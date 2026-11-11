@@ -1,0 +1,55 @@
+# Requirements: Booth studio
+
+**Version:** 0.1
+**Status:** Pre-alpha. Specification only. `apps/booth` is a placeholder package.
+**Parent:** `.kiro/specs/ghost-narrator/requirements.md` defines every REQ id. This file selects the ids that the Next.js studio must satisfy and adds screen-level acceptance criteria. It does not define new ids.
+
+## 1. Scope
+
+Booth is the web studio: project list, upload, analysis progress, timeline, cue list, review gate, audit view, export, demo mode, and public pages (landing, about). It runs on Vercel and talks to AWS through API routes. Scheduling and lifecycle rules come from `core/` (see `projectionist-core`); Booth never re-implements them.
+
+## 2. Requirements covered
+
+| Area | REQ ids |
+|---|---|
+| Studio behavior | REQ-STU-001, REQ-STU-002, REQ-STU-003, REQ-STU-004, REQ-STU-005, REQ-STU-006, REQ-STU-007, REQ-STU-008 |
+| Review gate | REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-006, REQ-REV-007, REQ-REV-008, REQ-REV-009 |
+| Ingest UI | REQ-ING-001, REQ-ING-003, REQ-ING-004, REQ-ING-005, REQ-ING-006 |
+| Speech map UI | REQ-SPC-005, REQ-SPC-006 |
+| Export UI | REQ-EXP-003, REQ-EXP-005, REQ-EXP-006, REQ-EXP-007 |
+| Audit | REQ-AUD-001, REQ-AUD-004 |
+| Accessibility | REQ-A11Y-001, REQ-A11Y-002, REQ-A11Y-003, REQ-A11Y-004, REQ-A11Y-005, REQ-A11Y-006, REQ-A11Y-007, REQ-A11Y-008, REQ-A11Y-009 |
+| Security | REQ-SEC-005, REQ-SEC-006, REQ-SEC-007, REQ-SEC-008, REQ-SEC-010 |
+| Cost | REQ-CST-004, REQ-CST-005, REQ-CST-006 |
+| Demo | REQ-DEM-001, REQ-DEM-002, REQ-DEM-003 |
+| Claims | REQ-PRD-002, REQ-PRD-004, REQ-PRD-005 |
+
+## 3. Screens and acceptance criteria
+
+| Route | Purpose | Acceptance criteria |
+|---|---|---|
+| `/` | Landing. States the product, the honest claim, the status (pre-alpha), the sourced facts. | AC-LAND-1: no unsourced statistic. AC-LAND-2: no WCAG conformance claim (REQ-PRD-002, REQ-PRD-005). |
+| `/about` | Method, limits, what is Planned. | AC-ABOUT-1: every unbuilt feature is labeled Planned with a task id (REQ-PRD-006). |
+| `/demo` | Pre-processed clip with real pipeline output. | AC-DEMO-1: works without sign-in and without any AWS call. AC-DEMO-2: changing a gap re-runs the scheduler in the browser (REQ-DEM-001, REQ-DEM-003). |
+| `/app` | Project list and upload. | AC-LIST-1: shows size and duration limits before upload (REQ-ING-003). AC-LIST-2: rejected files show the error code and a plain message (REQ-ING-004). |
+| `/app/[projectId]` | Studio: video, timeline, cue list, review panel. | AC-STU-1 to AC-STU-6 below. |
+| `/app/[projectId]/export` | Export WebVTT, sidecar, optional audio mix. | AC-EXP-1: export is disabled with a reason while any approved cue is unplaced (REQ-EXP-003, REQ-REV-007). AC-EXP-2: playback page explains the H96 limit and offers a fallback (REQ-EXP-007). |
+| `/app/[projectId]/audit` | Decision history. | AC-AUD-1: append-only list with actor, action, from, to, time (REQ-AUD-001). |
+
+Studio criteria:
+
+- AC-STU-1: The timeline shows speech spans, read-aloud blocks, placed cues and pauses on one axis with text labels, and an adjacent ordered list gives the same data (REQ-STU-002, REQ-A11Y-005).
+- AC-STU-2: Each cue row shows status text, measured duration, placement window, and the reason when unplaced (REQ-STU-004, REQ-REV-006).
+- AC-STU-3: Approve, reject, edit, extend and restore are available as buttons and by keyboard, and call the core lifecycle (REQ-STU-005, REQ-A11Y-001).
+- AC-STU-4: After an edit, the schedule updates and the change is announced in a polite live region (REQ-STU-003, REQ-A11Y-007).
+- AC-STU-5: Analysis progress lists the seven stages with their state and any error code (REQ-STU-006).
+- AC-STU-6: A banner on the speech map explains that detection can miss quiet speech, with a control to correct spans (REQ-SPC-005, REQ-SPC-006).
+
+## 4. Non-functional
+
+- Every interactive control has an accessible name, visible focus and a target of at least 24 by 24 CSS pixels (REQ-A11Y-002).
+- Status is never color only (REQ-A11Y-003). `prefers-reduced-motion` is honored (REQ-A11Y-004).
+- Layouts reflow at 320 CSS pixels (REQ-A11Y-006).
+- UI copy contains no em dashes (REQ-STU-008 and the writing-style steering).
+- Security headers are set in `next.config` (REQ-SEC-008). Generation routes check the invite code or daily cap first (REQ-SEC-007).
+- Design tokens and component rules follow `ghost-narrator-ui/ui.md` once it exists.

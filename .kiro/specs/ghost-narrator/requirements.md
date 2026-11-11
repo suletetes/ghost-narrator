@@ -328,6 +328,14 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-STU-008** The studio SHALL follow the design system in `ghost-narrator-ui/ui.md` once that document exists, and SHALL NOT use em dashes in UI copy.
 
+**REQ-STU-009** The studio SHALL provide a Listen mode, selected with the `mode=listen` query parameter on the project page and on `/demo`, that plays the video with the scheduled descriptions and needs no pointer or sight to operate.
+
+**REQ-STU-010** WHILE Listen mode is playing, the studio SHALL start each Approved or Extended cue audio at its scheduled start, SHALL pause the video for an Extended cue as decided in D-004, and SHALL show the cue text as captions (REQ-A11Y-009). Controls for play, pause and skip to the next or previous cue SHALL be operable by keyboard (REQ-A11Y-001).
+
+**REQ-STU-011** WHEN a listener marks a cue for review in Listen mode, the studio SHALL write an audit record for that cue and SHALL NOT change the cue status.
+
+**REQ-STU-012** The studio SHALL provide a settings dialog for the Polly voice and speaking rate of a project. WHEN the voice or rate is saved, the studio SHALL re-measure every cue duration (REQ-SCH-001) and re-run the scheduler, and SHALL announce the result in a polite live region.
+
 ## 17. Usher: CLI, hook and Power (USH)
 
 **REQ-USH-001** The Usher CLI SHALL scan HTML, JSX and TSX files for `<video>` elements and report each one that has no `<track kind="descriptions">` and no documented alternative.

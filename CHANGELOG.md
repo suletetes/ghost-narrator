@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/) once a release exists.
+
+## [Unreleased]
+
+Pre-alpha. Documentation, specifications and scaffolding only.
+
+### Added
+
+- MIT license, Node 22 pin, npm workspaces and strict TypeScript base config.
+- Style gate (`npm run style:check`) and `.kiro` guard (`npm run kiro:check`), each with tests.
+- Workspace scaffolds: `core`, `apps/booth`, `apps/usher`, `worker`, `mcp/projectionist`, `infra`.
+- Kiro steering, hooks, agents, Crew workflow and MCP settings under `.kiro/`.
+- Specifications: umbrella `ghost-narrator` plus `projectionist-core`, `booth-studio`, `usher-cli`, `projectionist-mcp`.
+- Gate scorecard in `docs/GATE.md`.
+- Project docs: architecture, cost, runbook, accessibility, security model, testing, demo script, submission checklist.
+- Architecture decision records 0001 to 0008.
+- Strategy research under `docs/strategy/` and the official Kiroween rules in `kiroween.md`.
+- Issue templates, pull request template and code owners.

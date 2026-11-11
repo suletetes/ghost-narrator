@@ -14,7 +14,7 @@
   },
   "then": {
     "type": "askAgent",
-    "prompt": "Planned: the `usher lint` command does not exist yet (owner: usher-cli spec, lint task). Until it lands, search the changed file for <video> elements and report each that lacks a <track kind=\"descriptions\"> or a documented alternative. Remember browsers do not natively support kind=descriptions (W3C H96), so also check for a playback fallback. Report findings only."
+    "prompt": "Planned: the `usher lint` command does not exist yet (owner: usher-cli spec, task UC-T03). Until it lands, search the changed file for <video> elements and report each that lacks a <track kind=\"descriptions\"> or a documented alternative. Remember browsers do not natively support kind=descriptions (W3C H96), so also check for a playback fallback. Report findings only."
   },
   "workspaceFolderName": "ghost-narrator"
 }

@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "name": "Style check",
+  "description": "Run the writing style gate when text or code files change.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.md",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.json",
+      "**/*.css",
+      "**/*.mjs"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run style:check`. If it reports an em dash, a spaced en dash or a banned phrase, rewrite the text following .kiro/steering/writing-style.md and run it again. Do not edit .stylecheckignore to hide a finding."
+  },
+  "workspaceFolderName": "ghost-narrator"
+}

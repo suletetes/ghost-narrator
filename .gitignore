@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# builds
+.next/
+out/
+dist/
+build/
+coverage/
+cdk.out/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment (names live in .env.example)
+.env
+.env.*
+!.env.example
+
+# vercel
+.vercel/
+
+# logs and OS files
+npm-debug.log*
+.DS_Store
+
+# local media (never commit source video or frames)
+/tmp-media/
+*.mp4.partial
+
+# NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.

@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Property tests on core change",
+  "description": "Run tests when scheduler, WebVTT or cue lifecycle code changes.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "core/src/**/*.ts",
+      "core/test/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Core scheduling code changed. Run `npm test`. If a property test fails, record the fast-check seed and shrunk counterexample under evidence/pbt/, then fix the code, not the property. Do not skip or delete tests. Check .kiro/steering/timing.md invariants."
+  },
+  "workspaceFolderName": "ghost-narrator"
+}

@@ -167,5 +167,5 @@ Import order in `apps/booth/app/globals.css`:
 
 1. Change `tokens.css`.
 2. Recompute the contrast table in section 3 and update it.
-3. Add a decision to the log in `ui.md` (section 12) with the reason.
+3. Add a decision to the log in `ui.md` (section 13) with the reason.
 4. Run `npm run style:check`.

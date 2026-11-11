@@ -1,0 +1,73 @@
+# Runbook
+
+**Status:** Plan only. Nothing is deployed and no AWS resources exist. Deployment needs explicit approval from the maintainer (task T-033). Do not run anything here against a real account until then.
+
+## Topology
+
+| Piece | Where | ADR |
+|---|---|---|
+| Booth (Next.js) | Vercel | 0003 |
+| Worker (ffmpeg) | AWS Lambda container image | 0004 |
+| Storage | S3 | 0003 |
+| Data | DynamoDB on-demand | 0002 |
+| Models | Amazon Bedrock (vision), Amazon Polly (Neural) | 0003 |
+| Infra as code | AWS CDK in `infra/` | 0003 |
+
+## Environment variables
+
+Names only. These are in `.env.example`. Values live in `.env.local` (ignored), Vercel project settings, and AWS.
+
+| Name | Meaning |
+|---|---|
+| `AWS_REGION` | Region for all AWS calls |
+| `BEDROCK_MODEL_ID` | Vision model id. Decision pending, task T-013 |
+| `BEDROCK_CHEAP_MODEL_ID` | Model used while developing and for public generation |
+| `POLLY_VOICE_ID` | Neural voice id |
+| `S3_BUCKET` | Bucket for video, frames, exports |
+| `DDB_TABLE` | DynamoDB table name |
+| `INVITE_CODE` | Gate for generation endpoints |
+| `DAILY_GENERATION_CAP` | Maximum generations per day |
+
+AWS access keys are not used. Vercel reaches AWS through an IAM role with OIDC federation (REQ-SEC-001).
+
+## Deploy plan (Planned, T-025 and T-033)
+
+1. Maintainer enables Bedrock model access in their own AWS account and records the model id (T-013).
+2. Create AWS Budgets alarms at $25 and $50 before anything else.
+3. Run `npx cdk synth` in `infra/` and review the template.
+4. With maintainer approval, `cdk deploy` the stacks: S3, DynamoDB, Lambda container, Budgets, OIDC role.
+5. Build and push the worker image. Test with a tiny clip.
+6. Set environment variables in the Vercel project. Deploy the Booth.
+7. Verify headers on the deployed URL with `curl -I` and save the output in `evidence/deploy/`.
+8. Open the app logged out. Confirm demo mode works without sign-in (REQ-DEM-001).
+9. Confirm the invite code and daily cap reject requests as designed.
+
+## Monitoring through judging (to 2027-01-29)
+
+| Check | How often |
+|---|---|
+| Budget alarm emails | On arrival |
+| Site opens logged out and demo loads | Weekly |
+| Lambda error count | Weekly |
+| Daily cap value | After any spike |
+
+If credit runs low, lower `DAILY_GENERATION_CAP` first. Turn the site off last.
+
+## Rollback
+
+| Problem | Action |
+|---|---|
+| Bad Booth release | Promote the previous Vercel deployment |
+| Bad worker image | Point the Lambda function back to the previous image tag |
+| Cost spike | Set `DAILY_GENERATION_CAP` to 0 and rotate `INVITE_CODE` |
+| Suspected credential leak | Disable the OIDC role, rotate, review CloudTrail |
+
+## Teardown (after 2027-01-29)
+
+1. Export anything worth keeping to `evidence/`.
+2. `cdk destroy` all stacks. Empty the S3 bucket first.
+3. Delete the Vercel project or revert it to a static notice page.
+4. Confirm in the AWS Billing console that no resources remain.
+5. Record the date here.
+
+Teardown date: not yet done.

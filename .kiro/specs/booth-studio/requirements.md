@@ -12,7 +12,7 @@ Booth is the web studio: project list, upload, analysis progress, timeline, cue 
 
 | Area | REQ ids |
 |---|---|
-| Studio behavior | REQ-STU-001, REQ-STU-002, REQ-STU-003, REQ-STU-004, REQ-STU-005, REQ-STU-006, REQ-STU-007, REQ-STU-008 |
+| Studio behavior | REQ-STU-001, REQ-STU-002, REQ-STU-003, REQ-STU-004, REQ-STU-005, REQ-STU-006, REQ-STU-007, REQ-STU-008, REQ-STU-009, REQ-STU-010, REQ-STU-011, REQ-STU-012 |
 | Review gate | REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-006, REQ-REV-007, REQ-REV-008, REQ-REV-009 |
 | Ingest UI | REQ-ING-001, REQ-ING-003, REQ-ING-004, REQ-ING-005, REQ-ING-006 |
 | Speech map UI | REQ-SPC-005, REQ-SPC-006 |
@@ -44,6 +44,13 @@ Studio criteria:
 - AC-STU-4: After an edit, the schedule updates and the change is announced in a polite live region (REQ-STU-003, REQ-A11Y-007).
 - AC-STU-5: Analysis progress lists the seven stages with their state and any error code (REQ-STU-006).
 - AC-STU-6: A banner on the speech map explains that detection can miss quiet speech, with a control to correct spans (REQ-SPC-005, REQ-SPC-006).
+- AC-STU-7: Listen mode starts each Approved cue audio at its scheduled start, shows its text as captions, and offers play, pause and skip by keyboard (REQ-STU-009, REQ-STU-010, REQ-A11Y-009).
+- AC-STU-8: Marking a cue for review in Listen mode writes an audit record and leaves the cue status unchanged (REQ-STU-011).
+- AC-STU-9: Saving voice or rate re-measures cues, re-runs the scheduler and announces the result politely (REQ-STU-012).
+
+### 3.1 API surface added for these screens
+
+The endpoints for project list, project delete, project settings, speech correction, per-cue audio URL, cue flag and audit read are listed in `design.md` section 6.1. Each satisfies the REQ ids named there.
 
 ## 4. Non-functional
 

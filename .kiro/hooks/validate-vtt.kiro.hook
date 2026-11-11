@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "name": "Validate WebVTT output",
-  "description": "Validate generated WebVTT files. Planned: needs the validator script from the projectionist-core spec (WebVTT task).",
+  "description": "Validate generated WebVTT files. Planned: needs the validator script from the projectionist-core spec (task PC-T04).",
   "version": "1",
   "when": {
     "type": "fileEdited",
@@ -12,7 +12,7 @@
   },
   "then": {
     "type": "askAgent",
-    "prompt": "Planned: the `validate:vtt` npm script does not exist yet (owner: projectionist-core spec, WebVTT task). Until it lands, check by reading the changed file: timestamps use HH:MM:SS.mmm or MM:SS.mmm, cue start is before end, cues do not overlap, the header is WEBVTT, and only approved cues appear. Report findings, do not invent a validator run."
+    "prompt": "Planned: the `validate:vtt` npm script does not exist yet (owner: projectionist-core spec, task PC-T04). Until it lands, check by reading the changed file: timestamps use HH:MM:SS.mmm or MM:SS.mmm, cue start is before end, cues do not overlap, the header is WEBVTT, and only approved cues appear. Report findings, do not invent a validator run."
   },
   "workspaceFolderName": "ghost-narrator"
 }

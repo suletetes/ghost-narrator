@@ -1,0 +1,24 @@
+name: Accessibility issue
+description: A barrier in the studio or in the docs
+labels: ["accessibility"]
+body:
+  - type: textarea
+    id: barrier
+    attributes:
+      label: The barrier
+      description: What you could not do, and where.
+    validations:
+      required: true
+  - type: input
+    id: at
+    attributes:
+      label: Assistive technology
+      description: Tool and version, for example a screen reader, magnifier or switch device.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce

@@ -1,0 +1,13 @@
+{
+  "name": "@ghost-narrator/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lambda container worker that runs ffmpeg for shots, title cards and keyframes.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

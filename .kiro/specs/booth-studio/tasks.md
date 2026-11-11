@@ -41,9 +41,9 @@ UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verificati
 ## BS-T05 Project list and upload
 
 - **Depends on:** BS-T03, BS-T04
-- **REQ:** REQ-ING-001, REQ-ING-003, REQ-ING-004, REQ-SEC-006, REQ-STU-001
-- **Files:** `apps/booth/app/app/page.tsx`, `apps/booth/app/api/projects/**`
-- **Acceptance:** AC-LIST-1, AC-LIST-2. Presigned URL has expiry, key and size limits.
+- **REQ:** REQ-ING-001, REQ-ING-003, REQ-ING-004, REQ-SEC-006, REQ-SEC-010, REQ-STU-001
+- **Files:** `apps/booth/app/app/page.tsx`, `apps/booth/app/api/projects/**` (list, create, delete)
+- **Acceptance:** AC-LIST-1, AC-LIST-2. Presigned URL has expiry, key and size limits. `DELETE /api/projects/[id]` removes video, frames, audio, exports and records.
 - **Verify:** `npm test -- apps/booth/test/projects.test.ts`
 
 ## BS-T06 Analysis progress
@@ -65,16 +65,16 @@ UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verificati
 ## BS-T08 Cue list and review panel
 
 - **Depends on:** BS-T07, PC-T07
-- **REQ:** REQ-STU-004, REQ-STU-005, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-006, REQ-REV-009
-- **Files:** `apps/booth/components/cues/*`, `apps/booth/app/api/projects/[id]/cues/[cueId]/transition/route.ts`
-- **Acceptance:** AC-STU-2, AC-STU-3. Disallowed actions are not rendered. An illegal API transition returns 409 with `E_STATE_ILLEGAL_TRANSITION`.
+- **REQ:** REQ-STU-004, REQ-STU-005, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-006, REQ-REV-009, REQ-STU-012
+- **Files:** `apps/booth/components/cues/*`, `apps/booth/components/settings/*`, `apps/booth/app/api/projects/[id]/route.ts` (PATCH settings), `apps/booth/app/api/projects/[id]/cues/[cueId]/transition/route.ts`
+- **Acceptance:** AC-STU-2, AC-STU-3, AC-STU-9. Disallowed actions are not rendered. An illegal API transition returns 409 with `E_STATE_ILLEGAL_TRANSITION`.
 - **Verify:** `npm test -- apps/booth/test/cues.test.tsx apps/booth/test/transition.test.ts`
 
 ## BS-T09 Live scheduling
 
 - **Depends on:** BS-T08, PC-T05, PC-T06
 - **REQ:** REQ-STU-003, REQ-SPC-005, REQ-SPC-006
-- **Files:** `apps/booth/lib/useSchedule.ts`, `apps/booth/app/api/projects/[id]/schedule/route.ts`
+- **Files:** `apps/booth/lib/useSchedule.ts`, `apps/booth/app/api/projects/[id]/schedule/route.ts`, `apps/booth/app/api/projects/[id]/speech/route.ts`
 - **Acceptance:** AC-STU-4, AC-STU-6. Client and server results match for the same input. Measured time to reschedule 200 cues is recorded in `evidence/` only after it is measured.
 - **Verify:** `npm test -- apps/booth/test/schedule.test.ts`
 
@@ -89,16 +89,16 @@ UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verificati
 ## BS-T11 Export page and playback fallback
 
 - **Depends on:** BS-T10, PC-T08
-- **REQ:** REQ-EXP-003, REQ-EXP-006, REQ-EXP-007, REQ-A11Y-009
-- **Files:** `apps/booth/app/app/[projectId]/export/page.tsx`, `apps/booth/app/api/projects/[id]/export/route.ts`
-- **Acceptance:** AC-EXP-1, AC-EXP-2. Audio mix uses Polly Neural and stays inside cue windows.
+- **REQ:** REQ-EXP-003, REQ-EXP-006, REQ-EXP-007, REQ-A11Y-009, REQ-STU-009, REQ-STU-010, REQ-STU-011
+- **Files:** `apps/booth/app/app/[projectId]/export/page.tsx`, `apps/booth/app/api/projects/[id]/export/route.ts`, `apps/booth/app/api/projects/[id]/cues/[cueId]/audio/route.ts`, `apps/booth/app/api/projects/[id]/cues/[cueId]/flag/route.ts`, `apps/booth/components/listen/*`
+- **Acceptance:** AC-EXP-1, AC-EXP-2, AC-STU-7, AC-STU-8. Audio mix uses Polly Neural and stays inside cue windows.
 - **Verify:** `npm test -- apps/booth/test/export.test.ts`
 
 ## BS-T12 Audit view
 
 - **Depends on:** BS-T03
 - **REQ:** REQ-AUD-001, REQ-AUD-004
-- **Files:** `apps/booth/app/app/[projectId]/audit/page.tsx`
+- **Files:** `apps/booth/app/app/[projectId]/audit/page.tsx`, `apps/booth/app/api/projects/[id]/audit/route.ts`
 - **Acceptance:** AC-AUD-1. Export is redacted.
 - **Verify:** `npm test -- apps/booth/test/audit.test.tsx`
 

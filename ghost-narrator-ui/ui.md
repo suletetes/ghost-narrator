@@ -290,7 +290,7 @@ Purpose: judge the track by ear, with eyes closed, the way a blind viewer would.
 5. The current cue text is mirrored in a polite region only when the user has turned on "Announce cues as text". By default the audio is the output, so the region stays silent and does not compete with the user's screen reader.
 6. A "Mark for review" action (button and `M`) flags the current cue for a second look. The flag is an audit record, not a status change.
 
-Backend: reads cues and schedule. Audio comes from `GET` presigned URLs for per-cue Polly audio (REQ-EXP-006). No write except the optional flag. Owner: BS-T09 and BS-T11. Listen mode is a UI proposal that needs its own REQ ids (see D-007).
+Backend: reads cues and schedule. Audio comes from `GET` presigned URLs for per-cue Polly audio (REQ-EXP-006). No write except the optional flag. Owner: BS-T09 and BS-T11. Listen mode is defined by REQ-STU-009 to REQ-STU-011 (see D-007).
 
 ### Flow 6: Export
 
@@ -448,27 +448,27 @@ Each row ties a UI element to its endpoint and requirement. Status: Planned mean
 | Demo-clip picker | `/app` | `POST /api/projects` with catalog id | REQ-ING-005 | BS-T05 | Planned |
 | Start analysis, invite code field | `/app/[projectId]` | `POST /api/projects/[id]/analyze` | REQ-SEC-007, REQ-CST-005 | BS-T04, BS-T06 | Planned |
 | Stage list | `/app/[projectId]` | `GET /api/projects/[id]` (stage state) | REQ-STU-006, REQ-A11Y-007 | BS-T06 | Planned |
-| Speech map banner and gap editor | `/app/[projectId]` | `PATCH /api/projects/[id]/speech` (to add) | REQ-SPC-005, REQ-SPC-006 | BS-T07 | Planned |
+| Speech map banner and gap editor | `/app/[projectId]` | `PATCH /api/projects/[id]/speech` | REQ-SPC-005, REQ-SPC-006 | BS-T07 | Planned |
 | Timeline and text equivalent | `/app/[projectId]` | `GET /api/projects/[id]/schedule` | REQ-STU-002, REQ-A11Y-005 | BS-T07 | Planned |
 | Cue list and status filter | `/app/[projectId]` | `GET /api/projects/[id]` | REQ-STU-004, REQ-REV-006, REQ-REV-008 | BS-T08 | Planned |
 | Approve, reject, edit, extend, restore | `/app/[projectId]` | `POST /api/projects/[id]/cues/[cueId]/transition` | REQ-STU-005, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-009 | BS-T08 | Planned |
 | Live schedule update | `/app/[projectId]` | `POST /api/projects/[id]/schedule` and `core.schedule` in browser | REQ-STU-003, REQ-SCH-006 | BS-T09 | Planned |
 | Extended cue playback | `/app/[projectId]` | none (client player) | REQ-SCH-008, REQ-EXP-005 | BS-T10 | Decision pending (D-004) |
-| Listen mode | `/app/[projectId]?mode=listen`, `/demo?mode=listen` | per-cue audio presigned GET (to add) | REQ-EXP-006, REQ-A11Y-001, REQ-A11Y-009 | BS-T09, BS-T11 | Planned, needs new REQ (D-007) |
-| Settings dialog (voice, rate) | `/app/[projectId]` | `PATCH /api/projects/[id]` (to add) | REQ-SCH-001 | BS-T08 | Planned, needs new REQ (D-008) |
+| Listen mode | `/app/[projectId]?mode=listen`, `/demo?mode=listen` | `GET /api/projects/[id]/cues/[cueId]/audio` | REQ-STU-009, REQ-STU-010, REQ-EXP-006, REQ-A11Y-001, REQ-A11Y-009 | BS-T09, BS-T11 | Planned |
+| Settings dialog (voice, rate) | `/app/[projectId]` | `PATCH /api/projects/[id]` | REQ-STU-012, REQ-SCH-001 | BS-T08 | Planned |
 | Export button and blocked reason | `/app/[projectId]/export` | `POST /api/projects/[id]/export` | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | BS-T11 | Planned |
 | Sidecar for Extended cues | `/app/[projectId]/export` | `POST /api/projects/[id]/export` | REQ-EXP-005 | BS-T11 | Planned |
 | Audio mix | `/app/[projectId]/export` | `POST /api/projects/[id]/export` (mix option) | REQ-EXP-006 | BS-T11 | Planned |
 | Playback explainer (H96) | `/app/[projectId]/export` | none (static) | REQ-EXP-007 | BS-T11 | Planned |
-| Audit table | `/app/[projectId]/audit` | `GET /api/projects/[id]/audit` (to add) | REQ-AUD-001, REQ-AUD-002 | BS-T12 | Planned |
-| Audit export with redaction | `/app/[projectId]/audit` | `GET /api/projects/[id]/audit?format=json` (to add) | REQ-AUD-004 | BS-T12 | Planned |
-| Delete project | `/app`, `/app/[projectId]` | `DELETE /api/projects/[id]` (to add) | REQ-SEC-010 | BS-T05 | Planned |
+| Audit table | `/app/[projectId]/audit` | `GET /api/projects/[id]/audit` | REQ-AUD-001, REQ-AUD-002 | BS-T12 | Planned |
+| Audit export with redaction | `/app/[projectId]/audit` | `GET /api/projects/[id]/audit?format=json` | REQ-AUD-004 | BS-T12 | Planned |
+| Delete project | `/app`, `/app/[projectId]` | `DELETE /api/projects/[id]` | REQ-SEC-010 | BS-T05 | Planned |
 | Security headers | all | `next.config` | REQ-SEC-008 | BS-T02 | Planned |
 | Error display | all | `{ error: { code, message, correlationId } }` | REQ-SEC-005 | BS-T02 | Planned |
 | Design system adoption | all | none | REQ-STU-008 | BS-T01 | Planned |
 | Keyboard and axe evidence | all | none | REQ-A11Y-001, REQ-A11Y-008 | BS-T14 | Planned |
 
-Rows marked "to add" name endpoints that `booth-studio/design.md` does not list yet. They are tracked in the decision log and must be added to the design before implementation.
+Every endpoint in this table is listed in `booth-studio/design.md` section 6.1 (decision D-008). The flag endpoint for Listen mode is `POST /api/projects/[id]/cues/[cueId]/flag` (REQ-STU-011).
 
 ### HTTP status mapping
 
@@ -506,13 +506,13 @@ The words match the lifecycle in the umbrella design. "Pending" and "Accepted" a
 
 Booth, Projectionist and Usher are project names. A new user cannot tell what they do, so each has a plain subtitle (section 7). Date: 2026-11-12.
 
-### D-007: Listen mode needs requirements
+### D-007: Listen mode has requirements
 
-Listen mode is the hero interaction in this document, but the requirements have no REQ ids for it. Action: add REQ ids to `requirements.md` in the next spec revision, then update `traceability.md`. Until then the stitch table cites the nearest existing ids. Owner: T-019 follow-up. Date: 2026-11-12.
+Listen mode is the hero interaction. It is now defined by REQ-STU-009, REQ-STU-010 and REQ-STU-011 in `requirements.md`, with rows in `traceability.md`. Status: closed. Date: 2026-11-12.
 
-### D-008: Settings dialog and extra endpoints need design updates
+### D-008: Settings dialog and extra endpoints are specified
 
-Voice and rate settings, the audit read endpoint, project deletion, the speech correction endpoint and per-cue audio URLs are used by this UI but are not in `booth-studio/design.md`. Action: add them to the design. Owner: T-019 follow-up. Date: 2026-11-12.
+The settings dialog is REQ-STU-012. Project list, project delete, project settings, speech correction, per-cue audio URL, cue flag and audit read endpoints are listed in `booth-studio/design.md` section 6.1. Status: closed. Date: 2026-11-12.
 
 ### D-009: No optimistic status changes
 
@@ -533,7 +533,7 @@ The audio is the product. Mirroring every cue to a live region by default would 
 | P03 | Demo | `/demo` | Planned (BS-T13) |
 | P04 | Projects | `/app` | Planned (BS-T05) |
 | P05 | Studio | `/app/[projectId]` | Planned (BS-T06 to BS-T09) |
-| P06 | Listen mode | `/app/[projectId]?mode=listen` | Planned (D-007) |
+| P06 | Listen mode | `/app/[projectId]?mode=listen` | Planned (REQ-STU-009) |
 | P07 | Export | `/app/[projectId]/export` | Planned (BS-T11) |
 | P08 | Audit log | `/app/[projectId]/audit` | Planned (BS-T12) |
 | P09 | Not found | any unknown route | Planned (BS-T01) |
@@ -559,11 +559,11 @@ The audio is the product. Mirroring every cue to a live region by default would 
 | A14 | Filter cues by status | P05 | List filtered, count announced | REQ-STU-004 |
 | A15 | Show timeline as list | P05 | Text equivalent visible | REQ-A11Y-005 |
 | A16 | Move playhead | P05 | Playhead nudged 100 ms or 1 s | REQ-A11Y-001 |
-| A17 | Open settings | P05 | Dialog opens | D-008 |
+| A17 | Open settings | P05 | Dialog opens | REQ-STU-012 |
 | A18 | Save voice and rate | P05 | Cues re-measured, schedule re-run | REQ-SCH-001 |
-| A19 | Enter Listen mode | P05, P03 | Listen layout | D-007 |
-| A20 | Play, pause, skip cue | P06 | Audio and video follow schedule | D-007 |
-| A21 | Mark cue for review | P06 | Audit record only | D-007 |
+| A19 | Enter Listen mode | P05, P03 | Listen layout | REQ-STU-009 |
+| A20 | Play, pause, skip cue | P06 | Audio and video follow schedule | REQ-STU-010 |
+| A21 | Mark cue for review | P06 | Audit record only | REQ-STU-011 |
 | A22 | Export WebVTT | P07 | File and sidecar | REQ-EXP-001 |
 | A23 | Export audio mix | P07 | Mixed audio | REQ-EXP-006 |
 | A24 | View audit log | P08 | Table of decisions | REQ-AUD-001 |
@@ -574,8 +574,4 @@ The audio is the product. Mirroring every cue to a live region by default would 
 
 ### Gaps against the current specs
 
-| Gap | Where it needs to land |
-|---|---|
-| Listen mode has no REQ id | `requirements.md` and `traceability.md` (D-007) |
-| Settings, audit read, delete, speech correction and per-cue audio endpoints are not in the design | `booth-studio/design.md` (D-008) |
-| `GET /api/projects` list endpoint is implied by REQ-STU-001 but not listed | `booth-studio/design.md` |
+None open. Listen mode and settings are REQ-STU-009 to REQ-STU-012 (D-007, D-008), and the extra endpoints are in `booth-studio/design.md` section 6.1.

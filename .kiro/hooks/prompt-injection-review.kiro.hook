@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "name": "Prompt injection review",
+  "description": "Review prompt and parser changes against the injection rules.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "core/src/**/*.ts",
+      "worker/src/**/*.ts",
+      "mcp/**/*.ts",
+      "apps/usher/src/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "If this change touches a prompt, a model response parser, OCR handling or title-card text, review it against the prompt injection section of .kiro/steering/security.md: untrusted text stays inside delimited data blocks, model output is schema validated, the model has no tools, and cue text is escaped on render and export. Use the security-reviewer agent (read-only). Report findings to evidence/security-reviewer/."
+  },
+  "workspaceFolderName": "ghost-narrator"
+}

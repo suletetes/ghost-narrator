@@ -1,0 +1,12 @@
+# Files exempt from scripts/check-style.mjs. One entry per line.
+# A trailing slash ignores a directory prefix.
+
+# Official hackathon text, kept verbatim.
+kiroween.md
+
+# These files must contain the forbidden characters and phrases to test and define the rules.
+scripts/check-style.mjs
+scripts/check-style.test.ts
+
+# Generated.
+package-lock.json

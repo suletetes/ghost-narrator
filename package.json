@@ -1,0 +1,38 @@
+{
+  "name": "ghost-narrator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A studio where AI drafts audio description, a human approves every line, and a scheduler places each approved line so it never collides with speech.",
+  "license": "MIT",
+  "author": "suletetes",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "core",
+    "apps/*",
+    "worker",
+    "mcp/*",
+    "infra"
+  ],
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "style:check": "node scripts/check-style.mjs",
+    "kiro:check": "node scripts/check-kiro-not-ignored.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.0",
+    "fast-check": "^3.23.2",
+    "prettier": "^3.4.2",
+    "typescript": "~5.7.3",
+    "typescript-eslint": "^8.20.0",
+    "vitest": "^2.1.8"
+  }
+}

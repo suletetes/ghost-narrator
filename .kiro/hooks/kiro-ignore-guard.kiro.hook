@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Kiro ignore guard",
+  "description": "Fail loudly if .kiro is ever gitignored.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".gitignore",
+      ".kiro/**"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run kiro:check`. The .kiro directory is part of the hackathon submission and must never be listed in .gitignore. If the check fails, remove the offending ignore rule and re-run."
+  },
+  "workspaceFolderName": "ghost-narrator"
+}

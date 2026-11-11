@@ -1,0 +1,69 @@
+# Tasks: Projectionist MCP server
+
+**Version:** 0.1
+**Status:** All tasks Not started. `mcp/projectionist` contains a placeholder package only.
+**Parent plan:** `.kiro/specs/ghost-narrator/tasks.md` (umbrella task T-024 covers this list). REQ ids are defined in `.kiro/specs/ghost-narrator/requirements.md`.
+
+## PM-T01 Server scaffold and shared-code decision
+
+- **Depends on:** PC-T10
+- **REQ:** REQ-MCP-001, REQ-MCP-003
+- **Files:** `mcp/projectionist/src/index.ts`, `mcp/projectionist/src/errors.ts`, `mcp/projectionist/package.json`
+- **Acceptance:** stdio server lists four tools with schemas. Decision recorded on how ffmpeg wrappers are shared (import from worker or move to a shared package).
+- **Verify:** `npm run typecheck`, `npm test -- mcp/projectionist`
+
+## PM-T02 Path sandbox and catalog
+
+- **Depends on:** PM-T01
+- **REQ:** REQ-MCP-002, REQ-SEC-009
+- **Files:** `mcp/projectionist/src/sandbox.ts`, `mcp/projectionist/src/catalog.ts`, tests
+- **Acceptance:** AC-MCP-10. Symlink escape test passes.
+- **Verify:** `npm test -- mcp/projectionist/test/sandbox.test.ts`
+
+## PM-T03 detect_shots
+
+- **Depends on:** PM-T02, PC-T09
+- **REQ:** REQ-SHT-001, REQ-SHT-002, REQ-SHT-003, REQ-SHT-005
+- **Files:** `mcp/projectionist/src/tools/detectShots.ts`, tests
+- **Acceptance:** AC-MCP-1, AC-MCP-2.
+- **Verify:** `npm test -- mcp/projectionist/test/detectShots.test.ts`
+
+## PM-T04 detect_speech
+
+- **Depends on:** PM-T02, PC-T03
+- **REQ:** REQ-SPC-001, REQ-SPC-002, REQ-SPC-003
+- **Files:** `mcp/projectionist/src/tools/detectSpeech.ts`, tests
+- **Acceptance:** AC-MCP-3, AC-MCP-4.
+- **Verify:** `npm test -- mcp/projectionist/test/detectSpeech.test.ts`
+
+## PM-T05 extract_frames
+
+- **Depends on:** PM-T02
+- **REQ:** REQ-SHT-004, REQ-SEC-009
+- **Files:** `mcp/projectionist/src/tools/extractFrames.ts`, tests
+- **Acceptance:** AC-MCP-5, AC-MCP-6.
+- **Verify:** `npm test -- mcp/projectionist/test/extractFrames.test.ts`
+
+## PM-T06 read_title_cards
+
+- **Depends on:** PM-T02, PC-T09
+- **REQ:** REQ-TIT-001, REQ-TIT-002, REQ-TIT-006, REQ-TIT-007, REQ-MCP-005, REQ-MCP-006
+- **Files:** `mcp/projectionist/src/tools/readTitleCards.ts`, tests
+- **Acceptance:** AC-MCP-7, AC-MCP-8, AC-MCP-9, AC-MCP-13.
+- **Verify:** `npm test -- mcp/projectionist/test/readTitleCards.test.ts`
+
+## PM-T07 Timeouts and error mapping
+
+- **Depends on:** PM-T03, PM-T04, PM-T05, PM-T06
+- **REQ:** REQ-MCP-003, REQ-MCP-004, REQ-SHT-006
+- **Files:** `mcp/projectionist/src/errors.ts`, tests
+- **Acceptance:** AC-MCP-11, AC-MCP-12.
+- **Verify:** `npm test -- mcp/projectionist/test/errors.test.ts`
+
+## PM-T08 Activate Kiro configuration
+
+- **Depends on:** PM-T07
+- **REQ:** REQ-MCP-001
+- **Files:** `.kiro/settings/mcp.json`, `mcp/projectionist/README.md`
+- **Acceptance:** Build output exists at `mcp/projectionist/dist/index.js`. The Planned label is removed in the same commit. No secrets in the file.
+- **Verify:** `npm --workspace @ghost-narrator/projectionist run build`, `npm run kiro:check`, `npm run style:check`

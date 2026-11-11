@@ -1,0 +1,44 @@
+# Accessibility
+
+**Status:** Plan. No studio UI exists yet. This file states what the project commits to test and what it does not claim.
+
+## What the project claims and does not claim
+
+The product supports a WCAG 1.2.5 workflow. WCAG 1.2.5 (audio description, prerecorded) is level AA. WCAG 1.2.7 (extended audio description, prerecorded) is level AAA. The project makes no claim that any video, page or the studio itself conforms to WCAG (REQ-PRD-002). Results of checks are recorded as results, not as conformance.
+
+## Why the studio itself must be accessible
+
+Describers include blind and low-vision professionals. A tool for audio description that cannot be used with a keyboard and a screen reader would fail its own purpose. The cue list, not the waveform, is the primary editor.
+
+## Commitments
+
+| Area | Commitment | REQ |
+|---|---|---|
+| Keyboard | Every action, including approve, reject, edit, extend and moving the playhead | REQ-A11Y-001 |
+| Controls | Accessible name, visible focus, target at least 24 by 24 CSS pixels | REQ-A11Y-002 |
+| Status | Text label for every status, never color alone | REQ-A11Y-003 |
+| Motion | Honor `prefers-reduced-motion` | REQ-A11Y-004 |
+| Timeline | Text equivalent as an ordered list of speech, read-aloud blocks and cues | REQ-A11Y-005 |
+| Reflow | Usable at 320 CSS pixels and at 200 percent zoom | REQ-A11Y-006 |
+| Live updates | Polite live regions, focus not moved | REQ-A11Y-007 |
+| Testing | axe plus a manual keyboard pass, results recorded | REQ-A11Y-008 |
+| Playback | Captions and transcript of the descriptions | REQ-A11Y-009 |
+
+## Playback note
+
+W3C technique H96 notes that browsers do not natively support `<track kind="descriptions">`. The WebVTT export is valid for tools that read it. The studio provides its own playback so a describer can hear the result (REQ-EXP-007, task BS-T11).
+
+## Test plan
+
+| Check | Tool | Owner task | Status |
+|---|---|---|---|
+| Automated rules | axe in Playwright | BS-T14 | Planned |
+| Keyboard-only pass | manual | T-032 | Planned |
+| Screen reader pass | tool and version recorded | T-032 | Planned |
+| Reflow and zoom | manual at 320 px and 200 percent | T-032 | Planned |
+
+Results go to `evidence/a11y/`. Gaps are listed, not hidden.
+
+## Description quality
+
+The scheduler cannot judge whether a description is good. Writing guidance for describers is in `.kiro/steering/description-guidelines.md`.

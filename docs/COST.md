@@ -6,11 +6,11 @@
 
 | Item | Figure | Label | Source or note |
 |---|---|---|---|
-| Amazon Polly Standard | $4 per 1M characters | Verified | AWS Polly pricing page, checked during research |
-| Amazon Polly Neural | $16 per 1M characters | Verified | AWS Polly pricing page, checked during research |
-| Vercel Hobby | $0, non-commercial use only | Verified | Vercel pricing page |
-| Vercel Pro | $20 per month | Verified | Vercel pricing page |
-| New AWS account credits | up to $200 | Verified | AWS Free Tier page. Depends on the account |
+| Amazon Polly Standard | $4 per 1M characters | Verified | Maintainer research, date not recorded (confirm on the AWS Polly pricing page) |
+| Amazon Polly Neural | $16 per 1M characters | Verified | Maintainer research, date not recorded (confirm on the AWS Polly pricing page) |
+| Vercel Hobby | $0, non-commercial use only | Verified | Maintainer research, date not recorded (confirm on the Vercel pricing page) |
+| Vercel Pro | $20 per month | Verified | Maintainer research, date not recorded (confirm on the Vercel pricing page) |
+| New AWS account credits | up to $200 | Verified | Maintainer research, date not recorded (confirm on the AWS Free Tier page). Depends on the account |
 | Bedrock vision per-token price | not stated here | Not verified | Check the Bedrock pricing page and record the page date |
 | Lambda, S3, DynamoDB on-demand | not stated here | Not verified | Check each AWS pricing page when the infra is sized |
 | Total project spend, lean | about $5 to $30 | Assumed | Maintainer estimate |

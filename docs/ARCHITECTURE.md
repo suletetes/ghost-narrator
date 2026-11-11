@@ -1,0 +1,103 @@
+# Architecture
+
+**Status:** Pre-alpha. This describes the design. Only domain types exist in code (`core/src/index.ts`). Full detail is in `.kiro/specs/ghost-narrator/design.md`, which this file summarizes.
+
+## Claim the architecture protects
+
+> No description is ever scheduled on top of speech, on top of another description, or on top of a title card being read aloud, and every approved line fits its window or becomes a labeled pause.
+
+The claim is about scheduling only. It says nothing about description quality. The product supports a WCAG 1.2.5 workflow and does not assert conformance (REQ-PRD-002).
+
+## System view
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    Booth[Booth studio<br/>Next.js on Vercel]
+  end
+  subgraph AWS
+    S3[(S3<br/>video, frames, exports)]
+    DDB[(DynamoDB<br/>projects, shots, cues,<br/>decisions, audit)]
+    Worker[Lambda container<br/>ffmpeg worker]
+    Bedrock[Amazon Bedrock<br/>vision model]
+    Polly[Amazon Polly<br/>Neural voices]
+  end
+  Core[core<br/>scheduler, WebVTT,<br/>lifecycle]
+  Booth -- presigned PUT --> S3
+  Booth -- API routes --> DDB
+  Booth -- imports --> Core
+  Booth -- invoke --> Worker
+  Worker --> S3
+  Worker -- frames --> Bedrock
+  Booth -- measure, render --> Polly
+```
+
+## Pipeline
+
+```mermaid
+flowchart TD
+  A[Upload or published clip] --> B[ffprobe]
+  B --> C[Shot detection]
+  C --> D[Title card detection]
+  D --> E[Speech and silence map]
+  E --> F[Keyframes per shot]
+  F --> G[Vision draft per shot]
+  G --> H[OCR of title cards to read-aloud blocks]
+  H --> I[Critic pass]
+  I --> J[Measure cue durations]
+  J --> K[Scheduler]
+  K --> L[Human review gate]
+  L --> M[Export WebVTT and optional audio mix]
+```
+
+| Stage | REQ ids | Owner task |
+|---|---|---|
+| Ingest | REQ-ING-001 to REQ-ING-004 | T-021 |
+| Shots | REQ-SHT-001 to REQ-SHT-004 | T-021 |
+| Title cards | REQ-TIT-001 to REQ-TIT-004 | T-021 |
+| Speech map | REQ-SPC-001 to REQ-SPC-003 | T-021 (PC-T12) |
+| Draft and critic | REQ-DRF-001, REQ-DRF-002, REQ-CRT-001 to REQ-CRT-003 | T-021 |
+| Schedule | REQ-SCH-002 to REQ-SCH-014 | T-020 |
+| Review | REQ-REV-001 to REQ-REV-009 | T-022 |
+| Export | REQ-EXP-001 to REQ-EXP-008 | T-020, T-022 |
+
+All stages are Planned. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`.
+
+## Components
+
+| Component | Folder | Role |
+|---|---|---|
+| core | `core/` | Pure TypeScript: types, scheduler, WebVTT codec, cue lifecycle. No I/O |
+| Booth | `apps/booth/` | Next.js studio and API routes |
+| Usher | `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without description tracks |
+| Worker | `worker/` | Lambda container running ffmpeg |
+| Projectionist MCP | `mcp/projectionist/` | Local MCP tools: `detect_shots`, `detect_speech`, `extract_frames`, `read_title_cards` |
+| Infra | `infra/` | AWS CDK TypeScript. Scaffold and document only |
+| Published | `published/` | Public-domain or CC0 films with provenance |
+| Evidence | `evidence/` | Redacted hook logs, property test seeds, Crew outputs |
+
+## Interfaces
+
+External services sit behind interfaces so tests use fakes and the real service can change: `VisionDrafter`, `CueMeasurer`, `ProjectRepository`. See design.md section 3.2.
+
+## Cue lifecycle
+
+A cue starts as `draft`. Only the review gate can move it to `approved`, `rejected` or `extended`. The scheduler and every export take approved cues only (REQ-PRD-003). See design.md section 5.
+
+## Measured defaults
+
+These numbers come from tests on short clips during research. They are not claims about every video.
+
+| Observation | Value |
+|---|---|
+| Scene threshold 0.08 | 163 false cuts in 120 s |
+| Scene threshold 0.15 | 28 cuts |
+| Scene threshold 0.25 | 17 cuts |
+| Scene threshold 0.35 | 12 cuts |
+| Near-duplicate cuts | cluster within 0.3 s, so cuts closer than about 1 s are merged |
+| Nosferatu test clip | black spans of 2.3 s and 16.2 s were English title cards |
+| 35-word title card | about 13 s to read at 160 words per minute, on screen about 16 s |
+
+## Decisions
+
+Recorded in `docs/adr/`. Open ones (D-004 to D-007) are in design.md section 13.

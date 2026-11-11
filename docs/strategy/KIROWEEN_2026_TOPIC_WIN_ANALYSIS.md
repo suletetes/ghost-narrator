@@ -786,6 +786,8 @@ An entry can win one overall or one category prize plus any bonuses, so Best Dem
 
 ### 6.6 Budget and cost (AWS + Vercel)
 
+> Unverified, do not quote. Only the Polly, Vercel and credit rows under "Verified" were checked. Every estimate below is a planning assumption. Use `docs/COST.md` for any figure that appears in the README, video or product copy.
+
 **Verified on the vendors' pages today**
 
 | Item | Price |

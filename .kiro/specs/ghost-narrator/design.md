@@ -59,7 +59,7 @@ flowchart LR
 - Web: Next.js 16 App Router, React 19, Tailwind v4 (CSS-first tokens), shadcn/ui with `@base-ui/react`, hosted on Vercel.
 - AWS: Bedrock (vision, model id from `BEDROCK_MODEL_ID`), Polly Neural, S3, Lambda container image, DynamoDB on-demand, CDK.
 - Tests: Vitest, fast-check, Testing Library, axe, Playwright (Planned, owner BS-T14).
-- Decision records live in `docs/adr/` (Planned, owner T-011): DynamoDB over Supabase, name retention, Vercel plus AWS split.
+- Decision records live in `docs/adr/` (Done, T-011, records 0001 to 0008): DynamoDB over Supabase, name retention, Vercel plus AWS split.
 
 ### 2.3 Pipeline stages
 
@@ -382,8 +382,8 @@ Controls: AWS Budgets alarms at $25 and $50, cache by image hash, cheap model in
 
 | Id | Decision | Status |
 |---|---|---|
-| D-001 | Keep the name "Ghost Narrator". A 2026 entry named "Ghost Captions" sits in the same theme. Rename stays possible. | Decided. ADR planned in T-011. |
-| D-002 | DynamoDB on-demand behind a repository interface. Supabase was the alternative. | Decided. ADR planned in T-011. |
+| D-001 | Keep the name "Ghost Narrator". A 2026 entry named "Ghost Captions" sits in the same theme. Rename stays possible. | Decided. ADR in `docs/adr/`, done in T-011. |
+| D-002 | DynamoDB on-demand behind a repository interface. Supabase was the alternative. | Decided. ADR in `docs/adr/`, done in T-011. |
 | D-003 | Vercel for the web app, AWS for backend. | Decided. |
 | D-004 | Standard-player behavior for `extended` cues (sidecar plus Booth player pause). | Decision pending, task BS-T10. |
 | D-005 | Scheduler algorithm: greedy earliest-fit or dynamic program. | Decision pending, task PC-T05, settled by P4 and P8 results. |

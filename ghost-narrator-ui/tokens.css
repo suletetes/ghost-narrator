@@ -1,0 +1,217 @@
+/*
+ * Ghost Narrator design tokens.
+ * Source of truth for color, type, space, radius and motion.
+ * Reference: ghost-narrator-ui/DESIGN.md and ghost-narrator-ui/ui.md.
+ * Components use these variables or the Tailwind theme names below.
+ * Do not hardcode hex values in components.
+ */
+
+:root {
+  /* Surfaces: dark charcoal, separated by borders, not shadows */
+  --gn-surface-0: #0c0c0e;
+  --gn-surface-1: #121214;
+  --gn-surface-2: #18181c;
+  --gn-surface-3: #202026;
+  --gn-surface-4: #2a2a32;
+  --gn-border: #2e2e38;
+  --gn-border-strong: #70708a; /* 3:1 or more on surfaces 0 to 3, for input and control boundaries */
+
+  /* Text: warm ivory */
+  --gn-text-primary: #ece6d8;
+  --gn-text-secondary: #b3ad9f;
+  --gn-text-tertiary: #8a8478;
+  --gn-text-disabled: #6b665c;
+
+  /* One accent: lime, used for the primary action and focus only */
+  --gn-accent: #b4f03c;
+  --gn-accent-hover: #c4f65e;
+  --gn-accent-active: #9ed82c;
+  --gn-accent-muted: rgb(180 240 60 / 0.12);
+  --gn-accent-border: rgb(180 240 60 / 0.4);
+  --gn-on-accent: #10140a;
+
+  /* Focus: 2px lime ring with offset, at least 3:1 against every surface */
+  --gn-focus-color: var(--gn-accent);
+  --gn-focus-width: 2px;
+  --gn-focus-offset: 2px;
+
+  /* Cue and schedule status. Each is always paired with an icon and a text label. */
+  --gn-status-draft: #d9a441;
+  --gn-status-draft-bg: rgb(217 164 65 / 0.12);
+  --gn-status-approved: #7cc4a0;
+  --gn-status-approved-bg: rgb(124 196 160 / 0.12);
+  --gn-status-rejected: #e08585;
+  --gn-status-rejected-bg: rgb(224 133 133 / 0.12);
+  --gn-status-extended: #8db4f0;
+  --gn-status-extended-bg: rgb(141 180 240 / 0.12);
+
+  /* Schedule result */
+  --gn-placed: #7cc4a0;
+  --gn-unplaced: #f0a35c;
+  --gn-unplaced-bg: rgb(240 163 92 / 0.12);
+  --gn-gap: #8a8478;
+
+  /* Timeline lanes (each lane also has a text label and a pattern) */
+  --gn-lane-speech: #6e6a8a;
+  --gn-lane-readaloud: #a07fb8;
+  --gn-lane-cue: #7cc4a0;
+  --gn-lane-pause: #8db4f0;
+
+  /* Feedback */
+  --gn-error: #ff7a70;
+  --gn-error-bg: rgb(255 122 112 / 0.1);
+  --gn-warning: #e8b04a;
+  --gn-warning-bg: rgb(232 176 74 / 0.1);
+  --gn-info: #8db4f0;
+  --gn-info-bg: rgb(141 180 240 / 0.1);
+  --gn-success: #7cc4a0;
+  --gn-success-bg: rgb(124 196 160 / 0.1);
+
+  /* Typography */
+  --gn-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gn-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --gn-text-xs: 0.75rem;
+  --gn-text-sm: 0.875rem;
+  --gn-text-base: 1rem;
+  --gn-text-lg: 1.125rem;
+  --gn-text-xl: 1.25rem;
+  --gn-text-2xl: 1.5rem;
+  --gn-text-3xl: 1.875rem;
+  --gn-text-4xl: 2.5rem;
+
+  --gn-leading-tight: 1.3;
+  --gn-leading-normal: 1.5;
+  --gn-leading-relaxed: 1.7;
+
+  /* Spacing: 4px base */
+  --gn-space-1: 0.25rem;
+  --gn-space-2: 0.5rem;
+  --gn-space-3: 0.75rem;
+  --gn-space-4: 1rem;
+  --gn-space-5: 1.25rem;
+  --gn-space-6: 1.5rem;
+  --gn-space-8: 2rem;
+  --gn-space-10: 2.5rem;
+  --gn-space-12: 3rem;
+  --gn-space-16: 4rem;
+
+  /* Radius: 8px maximum */
+  --gn-radius-sm: 2px;
+  --gn-radius-md: 4px;
+  --gn-radius-lg: 8px;
+
+  /* Layout */
+  --gn-target-min: 1.5rem; /* 24 CSS px, REQ-A11Y-002 */
+  --gn-target-comfortable: 2.75rem; /* 44 CSS px for primary actions */
+  --gn-content-max: 80rem;
+  --gn-cue-panel-width: 26rem;
+
+  /* Motion */
+  --gn-duration-fast: 100ms;
+  --gn-duration-base: 160ms;
+  --gn-duration-slow: 240ms;
+  --gn-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Z layers */
+  --gn-z-header: 20;
+  --gn-z-popover: 40;
+  --gn-z-dialog: 60;
+  --gn-z-toast: 80;
+
+  color-scheme: dark;
+}
+
+/* Reduced motion: remove transitions and animations (REQ-A11Y-004) */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --gn-duration-fast: 0ms;
+    --gn-duration-base: 0ms;
+    --gn-duration-slow: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Forced colors: let the system palette win, keep focus visible */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Base focus ring, applied to every focusable element */
+:focus-visible {
+  outline: var(--gn-focus-width) solid var(--gn-focus-color);
+  outline-offset: var(--gn-focus-offset);
+}
+
+/*
+ * Tailwind v4 theme mapping. Import order in apps/booth/app/globals.css:
+ *   @import "tailwindcss";
+ *   @import "../../../ghost-narrator-ui/tokens.css";
+ * The @theme block exposes utilities such as bg-surface-2 and text-fg.
+ */
+@theme inline {
+  --color-surface-0: var(--gn-surface-0);
+  --color-surface-1: var(--gn-surface-1);
+  --color-surface-2: var(--gn-surface-2);
+  --color-surface-3: var(--gn-surface-3);
+  --color-surface-4: var(--gn-surface-4);
+  --color-border: var(--gn-border);
+  --color-border-strong: var(--gn-border-strong);
+
+  --color-fg: var(--gn-text-primary);
+  --color-fg-muted: var(--gn-text-secondary);
+  --color-fg-subtle: var(--gn-text-tertiary);
+  --color-fg-disabled: var(--gn-text-disabled);
+
+  --color-accent: var(--gn-accent);
+  --color-accent-hover: var(--gn-accent-hover);
+  --color-accent-active: var(--gn-accent-active);
+  --color-accent-muted: var(--gn-accent-muted);
+  --color-accent-border: var(--gn-accent-border);
+  --color-on-accent: var(--gn-on-accent);
+
+  --color-status-draft: var(--gn-status-draft);
+  --color-status-draft-bg: var(--gn-status-draft-bg);
+  --color-status-approved: var(--gn-status-approved);
+  --color-status-approved-bg: var(--gn-status-approved-bg);
+  --color-status-rejected: var(--gn-status-rejected);
+  --color-status-rejected-bg: var(--gn-status-rejected-bg);
+  --color-status-extended: var(--gn-status-extended);
+  --color-status-extended-bg: var(--gn-status-extended-bg);
+
+  --color-placed: var(--gn-placed);
+  --color-unplaced: var(--gn-unplaced);
+  --color-unplaced-bg: var(--gn-unplaced-bg);
+  --color-gap: var(--gn-gap);
+
+  --color-lane-speech: var(--gn-lane-speech);
+  --color-lane-readaloud: var(--gn-lane-readaloud);
+  --color-lane-cue: var(--gn-lane-cue);
+  --color-lane-pause: var(--gn-lane-pause);
+
+  --color-error: var(--gn-error);
+  --color-error-bg: var(--gn-error-bg);
+  --color-warning: var(--gn-warning);
+  --color-warning-bg: var(--gn-warning-bg);
+  --color-info: var(--gn-info);
+  --color-info-bg: var(--gn-info-bg);
+  --color-success: var(--gn-success);
+  --color-success-bg: var(--gn-success-bg);
+
+  --font-sans: var(--gn-font-sans);
+  --font-mono: var(--gn-font-mono);
+
+  --radius-sm: var(--gn-radius-sm);
+  --radius-md: var(--gn-radius-md);
+  --radius-lg: var(--gn-radius-lg);
+}

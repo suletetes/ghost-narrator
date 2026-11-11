@@ -1,0 +1,13 @@
+{
+  "name": "@ghost-narrator/booth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Booth: studio web app (Next.js 16 on Vercel). Placeholder package.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

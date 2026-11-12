@@ -150,6 +150,13 @@ describe("tokens.css rules", () => {
     expect(noComments).toMatch(/forced-colors: active/);
   });
 
+  it("places the forced-colors focus rule after the base focus rule (GAP-047)", () => {
+    const base = noComments.indexOf(":focus-visible {\n  outline: var(--gn-focus-width)");
+    const forced = noComments.indexOf("@media (forced-colors: active)");
+    expect(base).toBeGreaterThan(-1);
+    expect(forced).toBeGreaterThan(base);
+  });
+
   it("uses the three font families of the identity", () => {
     expect(noComments).toMatch(/--gn-font-display:\s*"Newsreader"/);
     expect(noComments).toMatch(/--gn-font-sans:\s*"IBM Plex Sans"/);

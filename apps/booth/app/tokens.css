@@ -240,15 +240,15 @@
   }
 }
 
+/* Base focus ring, applied to every focusable element */
+:focus-visible {
+  outline: var(--gn-focus-width) solid var(--gn-focus-color);
+  outline-offset: var(--gn-focus-offset);
+}
+
 /* Forced colors: let the system palette win, keep focus visible */
 @media (forced-colors: active) {
   :focus-visible {
     outline: 2px solid Highlight;
   }
-}
-
-/* Base focus ring, applied to every focusable element */
-:focus-visible {
-  outline: var(--gn-focus-width) solid var(--gn-focus-color);
-  outline-offset: var(--gn-focus-offset);
 }

@@ -132,6 +132,11 @@ Each addition is a separate, small type commit owned by the task shown. None cha
 | `Cue.measuredHash` (hash of text, voice id and speaking rate) | Approve guard compares it with the current hash (section 5) | REQ-REV-014 | PC-T07 |
 | `Cue.replacesCueId` | Supersession of an Unplaced cue by a shorter draft (section 5) | REQ-CRT-006, REQ-REV-015 | PC-T07 |
 | `Decision.note` (optional, at most 280 characters) | Reject reason and supersession note | REQ-AUD-001, REQ-REV-015 | PC-T07 |
+| `Project.frameRateNumerator`, `Project.frameRateDenominator` and `Project.frameRateVariable: boolean` | Frame based timecodes need the recorded rate (GAP-021) | REQ-ING-002, REQ-STU-021 | PC-T10, BS-T07 |
+| `Project.voiceId`, `Project.speakingRate` and `Project.cast: string[]` | Settings dialog, measurement and drafter context (GAP-022) | REQ-STU-012, REQ-STU-020, REQ-DRF-002 | BS-T08 |
+| `Cue.provenance { modelId; promptVersion; imageHashes }` and `Cue.sourceFrameKey` | Review panel provenance line and audit record | REQ-AUD-003, REQ-REV-006 | T-021 |
+| `Cue.criticFindings: { check; result; note }[]` | Critic findings list in the review panel | REQ-CRT-002, REQ-REV-006 | T-021 |
+| `DecisionAction` gains `"flag"`; `Decision.previousText` and `Decision.idempotencyKey` | Flag audit rows, audit table diff, safe retry of a transition | REQ-AUD-001, REQ-STU-011 | PC-T07, BS-T11 |
 | `Project.ownerSessionId` (absent on published and demo projects) | Object level authorization on every `[id]` route (section 9.1) | REQ-SEC-017, REQ-SEC-018 | BS-T03 |
 | `Project.cancelRequested: boolean` | Cancel flag the Worker checks between stages and shots | REQ-STU-006 | T-021 |
 
@@ -164,6 +169,26 @@ interface ProjectRepository {
 `ImageRef` is an object storage key string and `DraftedCue` is a `Cue` with status `draft` and `source` `shot`. Both are defined by task T-021 with the Bedrock drafter.
 
 The model id is read from `BEDROCK_MODEL_ID` by the Bedrock implementation of `VisionDrafter` and nowhere else (REQ-DRF-003).
+
+### 3.3 Screen field map
+
+Each field a screen shows maps to a type, a field and an owner task. A field with no row here has no type yet and must get one before its screen task starts (GAP-010). Decision stays append-only; audit table views are computed from it.
+
+| Screen field | Type and field | Source | Owner |
+|---|---|---|---|
+| Stage list state and error | `StageRecord.state`, `StageRecord.errorCode` | Worker (section 10.1) | T-021, BS-T06 |
+| Cue text, status, confidence | `Cue.text`, `Cue.status`, `Cue.confidence` | existing | BS-T08 |
+| Measured duration, stale flag | `Cue.durationMs`, `Cue.measuredHash` compared with the current hash | Worker or Booth | PC-T07, BS-T08 |
+| Placement window and unplaced reason | `Schedule.placed`, `Schedule.reasons` (computed, not stored on the cue) | `core.schedule` | PC-T05, BS-T07 |
+| Provenance line | `Cue.provenance` | Worker | T-021 |
+| Source frame thumbnail | `Cue.sourceFrameKey` | Worker | T-021 |
+| Critic findings | `Cue.criticFindings` | Worker | T-021 |
+| Replaces another cue | `Cue.replacesCueId` | Booth | PC-T07 |
+| Audit row: who, when, from, to, note | `Decision.actor`, `at`, `from`, `to`, `note` | Booth (server derived actor) | PC-T07, BS-T12 |
+| Audit text diff | `Decision.previousText` with the new `Cue.text` | Booth | BS-T12 |
+| Settings: voice, rate, cast | `Project.voiceId`, `speakingRate`, `cast` | Booth | BS-T08 |
+| Timecode frames | `Project.frameRateNumerator`, `frameRateDenominator`, `frameRateVariable` | Worker probe | BS-T07 |
+| Owner check | `Project.ownerSessionId` | Booth session | BS-T03 |
 
 ## 4. Gaps and blocks
 

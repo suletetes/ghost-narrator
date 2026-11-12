@@ -84,7 +84,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-ING-001** WHEN a user uploads a video, the system SHALL store it in object storage under a project-scoped key.
 
-**REQ-ING-002** WHEN a video is stored, the system SHALL run `ffprobe` and record duration, container, video codec, audio codec and frame size.
+**REQ-ING-002** WHEN a video is stored, the system SHALL run `ffprobe` and record duration, container, video codec, audio codec, frame size, average frame rate and whether the frame rate is variable.
 
 **REQ-ING-003** IF the video duration exceeds the configured maximum (default 300 seconds) or the file size exceeds the configured maximum (default 500 MB), THEN the system SHALL reject it with error `E_INGEST_TOO_LARGE` before any paid model call.
 
@@ -445,6 +445,12 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 **REQ-STU-018** WHEN the voice or rate is saved, the studio SHALL re-measure every cue duration (REQ-SCH-001) and re-run the scheduler. (Split from REQ-STU-012.)
 
 **REQ-STU-019** WHEN the voice or rate is saved, the studio SHALL announce the result in a polite live region. (Split from REQ-STU-012.)
+
+**REQ-STU-020** The studio SHALL let a describer enter and edit a cast list of at most 20 names of at most 60 characters each, at project creation and in settings.
+
+**REQ-STU-021** The studio SHALL convert integer milliseconds to timecode frames using the recorded average frame rate.
+
+**REQ-STU-022** WHILE the frame rate of a clip is variable, the studio SHALL label timecodes as approximate.
 
 ## 17. Usher: CLI, hook and Power (USH)
 

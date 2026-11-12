@@ -205,7 +205,7 @@ See section 4. One row per stage with state text, error code and a Retry button 
 
 ### Upload panel
 
-File input with a visible label, accepted types, and the limits stated before choosing a file: maximum duration and size from configuration (default 300 seconds and 500 MB) (REQ-ING-003). Rejections show the code (`E_INGEST_TOO_LARGE` or `E_INGEST_UNSUPPORTED`) and a plain message (REQ-ING-004). File names are displayed as text, escaped, never interpreted (REQ-ING-006).
+File input with a visible label, accepted types, and the limits stated before choosing a file: maximum duration and size from configuration (default 300 seconds and 500 MB) (REQ-ING-003). Rejections show the code (`E_INGEST_TOO_LARGE` or `E_INGEST_UNSUPPORTED`) and a plain message (REQ-ING-004). An optional "Cast list" field (one name per line, at most 20 names of at most 60 characters) sits below the file input and is sent with the project (REQ-STU-020). Without a cast, the drafter describes people by visible traits only (REQ-DRF-009). File names are displayed as text, escaped, never interpreted (REQ-ING-006).
 
 ### Demo-clip picker
 
@@ -217,7 +217,7 @@ Lists the deliverables: WebVTT, sidecar JSON for Extended cues, optional audio m
 
 ### Settings dialog
 
-Voice (Polly Neural voices available to the project) and speaking rate. Changing either re-measures every cue and re-runs the scheduler, so the dialog says so before saving. Focus is trapped and returns to the opener on close.
+Voice (Polly Neural voices available to the project), speaking rate and the cast list (REQ-STU-020). Changing the cast list affects new drafts only and does not rewrite existing cues. Changing either re-measures every cue and re-runs the scheduler, so the dialog says so before saving. Focus is trapped and returns to the opener on close.
 
 ### Audit log
 
@@ -738,7 +738,7 @@ Screens, prompts and tests use one public-domain silent horror film so the conte
 - **Public-domain status:** Wikipedia states the film entered the public domain worldwide in 2019 ([Nosferatu](https://en.wikipedia.org/wiki/Nosferatu)). A specific print, restoration or score can carry its own rights, so the clip used in the demo comes from a print with a stated license. Which print is Not decided.
 - **Title cards:** only the film title card "Nosferatu, a symphony of horror" is used verbatim. Other title-card text is Planned and must be transcribed from the chosen print. It is never invented.
 - **Cue text:** original sentences written for this project in present tense, describing what is seen. They are labeled "Sample".
-- **Timecodes:** `HH:MM:SS:FF` at 24 frames per second for the sample.
+- **Timecodes:** `HH:MM:SS:FF` at 24 frames per second for the sample. In the product the frame rate is the recorded average frame rate of the clip: frame = floor(milliseconds x rate / 1000). For a variable frame rate clip the timecodes carry the word "approximate" and WebVTT times stay in milliseconds (REQ-STU-021).
 - **Statuses and confidence:** Draft, Approved, Rejected, Extended, Unplaced. Confidence is a label (High, Medium, Low) next to the value, for example "High, 0.91". The values are sample data.
 
 Sample cue list for screens (all values are sample data, not measurements):

@@ -86,6 +86,8 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-STU-008, REQ-STU-013 | T-019, BS-T01 | `ghost-narrator-ui/ui.md`, `apps/booth/app/globals.css` | `scripts/check-style.test.ts` | Not started |
 | REQ-STU-009, REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016 | BS-T09, BS-T11 | `apps/booth/components/listen/*`, `apps/booth/app/api/projects/[id]/cues/[cueId]/audio/route.ts` | `apps/booth/test/listen.test.tsx` | Not started |
 | REQ-STU-011, REQ-STU-017 | BS-T11 | `apps/booth/app/api/projects/[id]/cues/[cueId]/flag/route.ts` | `apps/booth/test/flag.test.ts` | Not started |
+| REQ-STU-020 | BS-T05, BS-T08 | `apps/booth/components/settings/*`, `apps/booth/app/api/projects/route.ts` | `apps/booth/test/settings.test.tsx` | Not started |
+| REQ-STU-021, REQ-STU-022 | BS-T07 | `apps/booth/components/timeline/*` | `apps/booth/test/timeline.test.tsx` | Not started |
 | REQ-STU-012, REQ-STU-018, REQ-STU-019 | BS-T08 | `apps/booth/components/settings/*`, `apps/booth/app/api/projects/[id]/route.ts` | `apps/booth/test/settings.test.tsx` | Not started |
 | REQ-USH-001, REQ-USH-002, REQ-USH-008 | UC-T01, UC-T02, UC-T03 | `apps/usher/src/rules/videoDescriptionTrack.ts` | `apps/usher/test/rule.test.ts` | Not started |
 | REQ-USH-003, REQ-USH-007, REQ-USH-012 | UC-T04 | `apps/usher/src/report.ts` | `apps/usher/test/report.test.ts` | Not started |

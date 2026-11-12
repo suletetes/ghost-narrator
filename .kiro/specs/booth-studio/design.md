@@ -77,9 +77,9 @@ Shows cue text (editable), measured duration, placement window, confidence, sour
 | Method and path | Purpose | REQ ids | Task |
 |---|---|---|---|
 | `GET /api/projects` | List projects owned by the current session, plus published projects, with status and clip length (design section 9.1) | REQ-STU-001 | BS-T05 |
-| `POST /api/projects` | Create a project from an upload or a demo-clip catalog id | REQ-ING-001, REQ-ING-007, REQ-ING-005 | BS-T05 |
+| `POST /api/projects` | Create a project from an upload or a demo-clip catalog id, with an optional cast list | REQ-ING-001, REQ-ING-007, REQ-ING-005 | BS-T05 |
 | `DELETE /api/projects/[id]` | Remove the project, its video, frames, audio, exports and records | REQ-SEC-010, REQ-SEC-016 | BS-T05 |
-| `PATCH /api/projects/[id]` | Save project settings: Polly voice and speaking rate. Triggers re-measure and reschedule | REQ-STU-012, REQ-STU-018, REQ-STU-019, REQ-SCH-001, REQ-SCH-015 | BS-T08 |
+| `PATCH /api/projects/[id]` | Save project settings: Polly voice, speaking rate and cast list (REQ-STU-020). Triggers re-measure and reschedule | REQ-STU-012, REQ-STU-018, REQ-STU-019, REQ-SCH-001, REQ-SCH-015 | BS-T08 |
 | `PATCH /api/projects/[id]/speech` | Correct speech spans. Recomputes gaps and writes an audit record | REQ-SPC-005, REQ-SPC-006 | BS-T09 |
 | `GET /api/projects/[id]/cues/[cueId]/audio` | Return a short-lived presigned GET URL for the rendered cue audio | REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016, REQ-EXP-006 | BS-T11 |
 | `POST /api/projects/[id]/cues/[cueId]/flag` | Record that a listener marked a cue for review. Audit only | REQ-STU-011, REQ-STU-017, REQ-AUD-001 | BS-T11 |

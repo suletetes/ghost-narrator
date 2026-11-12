@@ -190,7 +190,7 @@ describe("checkRepo", () => {
     writeFileSync(path.join(spec, "traceability.md"), TRACE);
     writeFileSync(
       path.join(spec, "tasks.md"),
-      "## T-001 One\n- **Depends on:** none\n- **Verify:** manual\n\n## PC-T01 Two\n- **Depends on:** T-001\n- **Verify:** manual\n",
+      "## T-001 One\n- **Depends on:** none\n- **Verify:** manual\n\n## PC-T01 Two\n- **Depends on:** T-001\n- **Verify:** manual\n\nT001 --> PC1\n",
     );
   });
   afterEach(() => {

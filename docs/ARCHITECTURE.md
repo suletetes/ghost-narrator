@@ -45,8 +45,9 @@ flowchart TD
   G --> H[OCR of title cards to read-aloud blocks]
   H --> I[Critic pass]
   I --> J[Measure cue durations]
-  J --> K[Scheduler]
-  K --> L[Human review gate]
+  J --> K[Human review gate]
+  K --> L[Scheduler: approved and extended cues only]
+  L --> K
   L --> M[Export WebVTT and optional audio mix]
 ```
 
@@ -79,6 +80,8 @@ All stages are Planned. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`
 ## Interfaces
 
 External services sit behind interfaces so tests use fakes and the real service can change: `VisionDrafter`, `CueMeasurer`, `ProjectRepository`. See design.md section 3.2.
+
+The scheduler runs after the review gate and again after each review decision. Draft and rejected cues never enter it (REQ-PRD-003).
 
 ## Cue lifecycle
 

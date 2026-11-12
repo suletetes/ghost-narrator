@@ -70,8 +70,8 @@ flowchart LR
 5. Draft: one vision call per shot with previous cues and cast list (REQ-DRF-001, REQ-DRF-002).
 6. Critic: structured checks and optional shortening (REQ-CRT-001 to REQ-CRT-003).
 7. Measure: Polly speech marks or rendered audio length for each cue (REQ-SCH-001).
-8. Schedule: pure function (REQ-SCH-002 to REQ-SCH-014).
-9. Review gate: human approves, rejects, edits or extends (REQ-REV-001 to REQ-REV-009).
+8. Review gate: human approves, rejects, edits or extends (REQ-REV-001 to REQ-REV-009).
+9. Schedule: pure function over approved and extended cues only (REQ-SCH-002 to REQ-SCH-014). It runs again after every review decision, so a draft cue is never placed.
 10. Export: WebVTT and optional audio mix (REQ-EXP-001 to REQ-EXP-008).
 
 Measured numbers that shape the defaults (from the project brief, measured on test clips, not claims about every video): scene threshold 0.08 gave 163 false cuts in 120 s, 0.15 gave 28, 0.25 gave 17, 0.35 gave 12. Near-duplicate cuts cluster within 0.3 s, so cuts closer than about 1 s are merged. On a Nosferatu test clip, black spans of 2.3 s and 16.2 s were English title cards. A 35-word card takes about 13 s to read at 160 words per minute while the card is on screen about 16 s, which is why the scheduler must treat read-aloud blocks as occupied time.

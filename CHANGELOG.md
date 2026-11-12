@@ -4,7 +4,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-Pre-alpha. Documentation, specifications and scaffolding only.
+Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell and a fixture-backed Studio review page. No gate has run and no real pipeline run exists.
 
 ### Added
 
@@ -22,3 +22,30 @@ Pre-alpha. Documentation, specifications and scaffolding only.
 - Contrast gate (`npm run ui:contrast`) for the light and dark design tokens, with tests.
 - Strategy research under `docs/strategy/` and the official Kiroween rules in `kiroween.md`.
 - Issue templates, pull request template and code owners.
+- Core library in `core/`: contracts and Result, cue lifecycle with fresh-measurement guard and supersession, invite check and project authorization, gap derivation and greedy scheduler with property tests, WebVTT serializer, parser and validator with `npm run validate:vtt` (f61297d, 9e06d79, 91c0907, 3f267d1, 3b07425).
+- Worker review transition handler in `worker/src/transition.ts` (b471b44).
+- Booth app shell with skip link, landmarks, live region, not-found and error pages and security headers (0b1e75f).
+- Booth Studio review page at `/studio` over a labelled fixture bundle, with keyboard review and approved-only export (6baa5b5). It is not a recorded run.
+- Usher `data-usher-alt` alternative check (1725f94).
+- 10 contrast pairs for surfaces 3 and 4 and dialogs; the gate now checks 68 pairs (0cee0e1).
+- PC-T14 gate slice, tasks T-039 to T-042 for deadlines and optional prizes, identity, ownership, fresh measurement and supersession rules, one analysis orchestration and one pipeline stage order in the specs (0662ce8, 891bbbe, 4fb79e1, fc09876, c5edbf0, db24f89).
+- ADR 0010 to 0013 as Proposed: gate date, category, identity and review lifecycle, Tailwind, shadcn and base-ui (1ea1a62, cb046e7, de4493d).
+- Proposed UI decisions UD-022 to UD-033, awaiting owner confirmation (c2998e4).
+- Per-finding status lines and a status summary in `docs/audit-2026/02-findings.md`.
+- P4 counterexample for the greedy scheduler in `evidence/pbt/2026-11-12-p4-greedy-counterexample.md` (6b0e6ee).
+
+### Fixed
+
+- Forced colors focus rule was overridden by the base focus rule (794a2ca).
+- Booth stylesheet used global element selectors; now scoped classes, Plex Sans 600 loaded (0b1e75f).
+- Usher no longer treats `aria-describedby` as a documented alternative (1725f94).
+- Hook patterns narrowed, Usher usage text fixed, unused `S3_BUCKET` removed from `mcp.json` (59d34aa).
+- Stale counts, ids, file names, stage order, cross references and ADR numbering in specs, docs and steering (f418c1d, e37d95a, 789ded4, a1f31e6, c721dfe, 1d7c7c4, 96be411, aa832ba).
+- Unused surface list removed from the contrast gate (d039ea2).
+
+### Known issues
+
+- Property P4 fails for the greedy scheduler. It is kept as an expected-fail test and the dynamic program is not built (D-009).
+- The Booth CSP still allows inline scripts until a nonce is added.
+- No HTTP route, session or invite endpoint exists, so the worker authorization logic is not reachable from the web app.
+- The 2026-11-13 gate has not run. No browser, screen reader, AWS, Bedrock or Kiro run is recorded.

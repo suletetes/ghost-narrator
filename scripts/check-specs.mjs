@@ -421,6 +421,24 @@ export function checkProperties(designs, lists) {
   return errors;
 }
 
+export function parseErrorCodes(designText) {
+  const codes = new Set();
+  for (const line of designText.split(/\r?\n/)) {
+    const m = /^\| `(E_[A-Z_]+)` \|/.exec(line);
+    if (m) codes.add(m[1]);
+  }
+  return codes;
+}
+
+export function findErrorCodeRefs(text) {
+  const refs = [];
+  text.split(/\r?\n/).forEach((l, i) => {
+    for (const m of l.matchAll(/\bE_[A-Z]+(?:_[A-Z]+)*\b(?!_)(?!\*)/g))
+      refs.push({ id: m[0], line: i + 1 });
+  });
+  return refs;
+}
+
 const STATES = ["draft", "approved", "rejected", "extended"];
 
 /** The lifecycle table and the state diagram in design.md must list the same transitions. */
@@ -561,6 +579,9 @@ export function checkRepo(root) {
   }
 
   const defined = new Set(defs.map((d) => d.id));
+  const errorCodes = existsSync(designPath)
+    ? parseErrorCodes(readFileSync(designPath, "utf8"))
+    : new Set();
   if (existsSync(designPath)) {
     errors.push(...checkLifecycle(readFileSync(designPath, "utf8")).map((e) => `design.md: ${e}`));
   }
@@ -579,6 +600,12 @@ export function checkRepo(root) {
       for (const r of findDecisionRefs(text)) {
         if (!decisions.has(r.id))
           errors.push(`${rel}:${r.line}: ${r.id} is not in the design.md decisions table`);
+      }
+    }
+    if (rel.endsWith(".md") && !rel.startsWith("docs/strategy/") && rel !== "kiroween.md") {
+      for (const r of findErrorCodeRefs(text)) {
+        if (errorCodes.size && !errorCodes.has(r.id))
+          errors.push(`${rel}:${r.line}: ${r.id} is not in the error taxonomy`);
       }
     }
     // Focused specs must not define ids.

@@ -21,6 +21,8 @@ import {
   parseTasks,
   checkTraceability,
   findDecisionRefs,
+  findErrorCodeRefs,
+  parseErrorCodes,
   findReferences,
   parseDecisions,
   parseAreas,
@@ -317,6 +319,34 @@ describe("properties", () => {
     expect(checkProperties(designs(), [["t.md", "1. No ids here.\n"]]).join()).toMatch(
       /expected ten numbered/,
     );
+  });
+});
+
+describe("error codes", () => {
+  it("reads the taxonomy and finds whole code citations only", () => {
+    expect(parseErrorCodes("| `E_VALIDATION` | any |\n| `E_FFMPEG` | x |\n")).toEqual(
+      new Set(["E_VALIDATION", "E_FFMPEG"]),
+    );
+    expect(
+      findErrorCodeRefs("E_VALIDATION and E_INGEST_* and E_VISION_ and E_NOPE.").map(
+        (r: { id: string }) => r.id,
+      ),
+    ).toEqual(["E_VALIDATION", "E_NOPE"]);
+  });
+  it("reports a code missing from the taxonomy", () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "codes-"));
+    try {
+      const spec = path.join(dir, ".kiro/specs/ghost-narrator");
+      mkdirSync(spec, { recursive: true });
+      writeFileSync(path.join(spec, "requirements.md"), REQ);
+      writeFileSync(path.join(spec, "design.md"), "| `E_KNOWN` | any |\n");
+      writeFileSync(path.join(dir, "NOTES.md"), "Returns E_KNOWN or E_MADE_UP.\n");
+      const errors = checkRepo(dir).join("\n");
+      expect(errors).toMatch(/NOTES.md:1: E_MADE_UP is not in the error taxonomy/);
+      expect(errors).not.toMatch(/E_KNOWN is not/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

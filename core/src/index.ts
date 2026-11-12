@@ -1,7 +1,15 @@
 /**
  * Core domain types for Ghost Narrator. Times are in milliseconds unless noted.
- * Types live here. Behavior lives in sibling modules re-exported at the bottom.
+ * Types live here. Behavior lives in sibling modules re-exported below.
  */
+
+export * from "./config";
+export * from "./result";
+export * from "./lifecycle";
+export * from "./authz";
+export * from "./intervals";
+export * from "./gaps";
+export * from "./scheduler";
 
 /** Milliseconds from the start of the video. */
 export type Millis = number;
@@ -127,11 +135,3 @@ export interface Decision {
   /** Text before an edit, for the audit diff. */
   previousText?: string;
 }
-
-export * from "./config";
-export * from "./result";
-export * from "./lifecycle";
-export * from "./authz";
-export * from "./intervals";
-export * from "./gaps";
-export * from "./scheduler";

@@ -1,7 +1,7 @@
 # Design: Ghost Narrator
 
 **Version:** 0.1
-**Status:** Pre-alpha. Design only. Nothing here is implemented yet except the type definitions in `core/src/index.ts`.
+**Status:** Pre-alpha. The type definitions, cue lifecycle, project authorization, gap derivation, greedy scheduler and WebVTT codec exist in `core/`. The export builder, the studio, the Worker pipeline and every AWS call do not.
 **Requirements:** `requirements.md` in this folder defines every REQ id cited below.
 **Focused designs:** `projectionist-core`, `booth-studio`, `usher-cli`, `projectionist-mcp` (siblings under `.kiro/specs/`). They add module-level detail and cite the same REQ ids.
 
@@ -93,6 +93,7 @@ interface ReadAloud { id: string; text: string; start: Millis; end: Millis }
 interface SpeechSpan { start: Millis; end: Millis }
 
 type CueStatus = "draft" | "approved" | "rejected" | "extended";
+type CueSource = "shot" | "title-card";
 interface Cue {
   id: string;
   shotId: string;
@@ -101,18 +102,51 @@ interface Cue {
   duration: Millis;    // measured (Polly speech marks or rendered audio)
   status: CueStatus;
   confidence: number;  // [0, 1]
+  source?: CueSource;
+  measuredHash?: string;   // hash of text, voice and rate the duration was measured for
+  replacesCueId?: string;  // set on a shorter draft that replaces an unplaced cue
 }
 
 interface PlacedCue { cueId: string; start: Millis; end: Millis }
 interface Pause { cueId: string; at: Millis; duration: Millis }
-interface Schedule { placed: PlacedCue[]; unplaced: string[]; pauses: Pause[] }
+type UnplacedReason = "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget";
+interface Schedule {
+  placed: PlacedCue[];
+  unplaced: string[];
+  pauses: Pause[];
+  reasons: Record<string, UnplacedReason>;
+}
 
 interface Shot { id: string; start: Millis; end: Millis; keyframeKeys: string[] }
 type ProjectState = "created" | "analyzed" | "drafted" | "in-review" | "exported";
-interface Project { id: string; title: string; videoKey: string; durationMs: Millis; state: ProjectState; createdAt: string }
+interface Project {
+  id: string;
+  title: string;
+  videoKey: string;
+  durationMs: Millis;
+  state: ProjectState;
+  createdAt: string;
+  ownerSessionId?: string;
+  frameRateNumerator?: number;
+  frameRateDenominator?: number;
+  frameRateVariable?: boolean;
+  voiceId?: string;
+  speakingRate?: number;
+  cast?: string[];
+}
 
-type DecisionAction = "approve" | "reject" | "edit" | "extend";
-interface Decision { id: string; cueId: string; action: DecisionAction; actor: string; at: string }
+type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore";
+interface Decision {
+  id: string;
+  cueId: string;
+  action: DecisionAction;
+  actor: string;
+  at: string;
+  from: CueStatus;
+  to: CueStatus;
+  note?: string;
+  previousText?: string;
+}
 ```
 
 ### 3.1 Planned additions (not in code yet)

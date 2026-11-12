@@ -1,792 +1,1128 @@
-<!DOCTYPE html><html lang="en" class="dark"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ghost Narrator: Cue Review Workspace</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'accent': '#e0a458',
-        'on-accent': '#1a1307',
-        'approved': '#7fb58a',
-        'rejected': '#d9776b',
-        'info': '#8fa3b8',
-        'chip-approved': '#1c2a20',
-        'chip-rejected': '#2e1b18',
-        'chip-info': '#1b222a',
-        'chip-extended': '#2e2414',
-        'border-hairline': '#34302b',
-        'border-strong': '#7a7266',
-        'light-primary': '#8f5c0c',
-        'light-on-primary': '#fffaf0',
-        'light-surface': '#fbf8f1',
-        'light-on-surface': '#1d1a16',
-        'light-panel': '#eee9dd',
-        'light-raised': '#e5dfd0',
-        'light-dialog': '#ffffff',
-        'light-border-hairline': '#d6cfbf',
-        'light-border-strong': '#857c6b',
-        'light-secondary': '#4f483e',
-        'light-tertiary': '#6b6354',
-        'light-chip-approved': '#dfeadb',
-        'light-chip-rejected': '#f3ddd8',
-        'light-chip-info': '#dde5ec',
-        'light-chip-extended': '#f3e6cb',
-        'dark-primary': '#e0a458',
-        'dark-on-primary': '#1a1307',
-        'dark-surface': '#121110',
-        'dark-on-surface': '#ede6d6',
-        'dark-panel': '#1b1917',
-        'dark-raised': '#24211e',
-        'dark-dialog': '#2b2825',
-        'dark-border-hairline': '#34302b',
-        'dark-border-strong': '#7a7266',
-        'dark-secondary': '#b5ad9d',
-        'dark-tertiary': '#948c7d',
-        'dark-chip-approved': '#1c2a20',
-        'dark-chip-rejected': '#2e1b18',
-        'dark-chip-info': '#1b222a',
-        'dark-chip-extended': '#2e2414',
-      },
-      borderRadius: {
-        'chip': '2px',
-        'sm': '4px',
-        'DEFAULT': '4px',
-        'md': '4px',
-        'panel': '6px',
-        'dialog': '6px',
-        'lg': '6px',
-        'full': '9999px',
-      },
-      spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '12px',
-        'base': '16px',
-        'lg': '20px',
-        'xl': '24px',
-        '2xl': '32px',
-        '3xl': '40px',
-        '4xl': '48px',
-        '5xl': '64px',
-        'cue-row': '56px',
-        'header': '56px',
-        'touch-min': '44px',
-      },
-      fontFamily: {
-        'display': ['"Newsreader"', 'sans-serif'],
-        'headline': ['"IBM Plex Sans"', 'sans-serif'],
-        'body': ['"IBM Plex Sans"', 'sans-serif'],
-        'label': ['"IBM Plex Sans"', 'sans-serif'],
-        'mono': ['"IBM Plex Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
-        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'display-md': ['32px', { lineHeight: '40px', fontWeight: '600' }],
-        'display-md-mobile': ['24px', { lineHeight: '32px', fontWeight: '600' }],
-        'headline-lg': ['24px', { lineHeight: '32px', fontWeight: '600' }],
-        'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
-        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
-        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
-        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
-        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
-        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
-      },
-      transitionDuration: {
-        'instant': '60ms',
-        'standard': '160ms',
-        'cue-snap': '280ms',
-      },
-      transitionDelay: {
-        'instant': '0ms',
-        'standard': '0ms',
-        'cue-snap': '0ms',
-      },
-      transitionTimingFunction: {
-        'instant': 'cubic-bezier(0.2, 0, 0, 1)',
-        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
-        'cue-snap': 'cubic-bezier(0.3, 0.9, 0.3, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
-    /* Timeline Hatch pattern for read-aloud title cards */
-    .hatch-pattern {
-      background-color: #24211e; border: 1px dashed #7a7266;
-    }
-  </style>
-</head>
-<body class="bg-dark-surface text-dark-on-surface min-h-[1024px] flex flex-col font-body antialiased select-none overflow-hidden text-body-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: Cue Review Workspace</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body
+    class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased text-body-md"
+  >
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></symbol>
+        <symbol id="gn-check-circle" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 12.5l3 3 5-6" />
+        </symbol>
+        <symbol id="gn-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+        <symbol id="gn-dashed" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" stroke-dasharray="3 3" />
+        </symbol>
+        <symbol id="gn-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6M12 7.5v.5" />
+        </symbol>
+        <symbol id="gn-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+        <symbol id="gn-play" viewBox="0 0 24 24">
+          <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+        </symbol>
+        <symbol id="gn-warning" viewBox="0 0 24 24">
+          <path d="M12 3.5L22 20H2z" />
+          <path d="M12 10v5M12 17.5v.5" />
+        </symbol>
+      </defs>
+    </svg>
 
-  <!-- Skip link for keyboard accessibility -->
-  <a href="#main-cue-list" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label">
-    Skip to cue list
-  </a>
-
-  <!-- Top bar 48px -->
-  <header class="h-12 border-b border-dark-border-hairline bg-dark-panel px-4 flex items-center justify-between shrink-0 z-30">
-    <div class="flex items-center gap-4">
-      <div class="flex items-center gap-2">
-        <span class="font-headline text-headline-sm font-semibold tracking-tight text-dark-on-surface">Ghost Narrator</span>
-        <span class="font-mono text-[11px] text-dark-tertiary px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Pre-alpha</span>
-      </div>
-      <span class="text-dark-border-strong">/</span>
-      <!-- Breadcrumb -->
-      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-body text-body-sm text-dark-secondary">
-        <a href="#" class="hover:underline hover:text-dark-on-surface">Projects</a>
-        <span class="text-dark-tertiary">/</span>
-        <span class="text-dark-on-surface font-medium truncate max-w-xs">Nosferatu, opening reel (Sample)</span>
-      </nav>
-      <!-- Secondary nav -->
-      <nav aria-label="Project tabs" class="flex items-center gap-1 ml-4 border-l border-dark-border-hairline pl-4">
-        <a href="#" aria-current="page" class="px-2.5 py-1 rounded-sm bg-dark-raised text-dark-on-surface font-label text-label-sm border border-dark-border-hairline">Studio</a>
-        <a href="#" class="px-2.5 py-1 rounded-sm text-dark-secondary hover:text-dark-on-surface hover:bg-dark-raised font-label text-label-sm transition-colors duration-instant">Export</a>
-        <a href="#" class="px-2.5 py-1 rounded-sm text-dark-secondary hover:text-dark-on-surface hover:bg-dark-raised font-label text-label-sm transition-colors duration-instant">Audit log</a>
-      </nav>
-    </div>
-
-    <!-- Right Controls -->
-    <div class="flex items-center gap-2">
-      <a href="#" class="h-8 px-3 rounded-sm bg-dark-raised text-dark-on-surface hover:bg-dark-surface border border-dark-border-hairline font-label text-label-sm flex items-center gap-1.5 transition-colors duration-instant">
-        <span class="material-symbols-outlined text-[16px] text-dark-secondary">headphones</span>
-        <span>Listen</span>
-      </a>
-      <button type="button" class="h-8 px-2.5 rounded-sm bg-dark-raised text-dark-on-surface hover:bg-dark-surface border border-dark-border-hairline font-label text-label-sm flex items-center gap-1.5 transition-colors duration-instant">
-        <span class="material-symbols-outlined text-[16px] text-dark-secondary">tune</span>
-        <span>Settings</span>
-      </button>
-
-      <!-- Theme Switch -->
-      <div class="flex items-center rounded-sm border border-dark-border-hairline bg-dark-surface p-0.5" role="group" aria-label="Theme switch">
-        <button type="button" aria-pressed="true" class="px-2 py-0.5 rounded-chip bg-dark-raised text-dark-on-surface font-label text-[11px] flex items-center gap-1">
-          <span class="material-symbols-outlined text-[12px]">dark_mode</span>
-          <span>Dark</span>
-        </button>
-        <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip text-dark-tertiary hover:text-dark-secondary font-label text-[11px] flex items-center gap-1">
-          <span class="material-symbols-outlined text-[12px]">light_mode</span>
-          <span>Light</span>
-        </button>
-      </div>
-
-      <!-- Command Menu Trigger -->
-      <button type="button" class="h-8 px-2.5 rounded-sm bg-dark-raised text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant">
-        <span class="material-symbols-outlined text-[16px]">terminal</span>
-        <span class="hidden sm:inline">Command menu</span>
-        <kbd class="font-mono text-mono-sm text-dark-tertiary bg-dark-surface px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Ctrl K</kbd>
-      </button>
-    </div>
-  </header>
-
-  <!-- Summary bar 40px (polite live region) -->
-  <div class="h-10 border-b border-dark-border-hairline bg-dark-surface px-4 flex items-center justify-between shrink-0 font-body text-body-sm z-20" aria-live="polite" role="status">
-    <div class="flex items-center gap-3">
-      <span class="font-medium text-dark-on-surface">6 cues.</span>
-      <div class="flex items-center gap-2 text-dark-secondary text-[13px]">
-        <span>2 Placed</span>
-        <span>·</span>
-        <span class="text-accent">1 Extended</span>
-        <span>·</span>
-        <span class="text-rejected font-medium">1 Unplaced</span>
-        <span>·</span>
-        <span>1 Draft</span>
-        <span>·</span>
-        <span class="text-dark-tertiary">1 Rejected</span>
-      </div>
-      <span class="text-dark-tertiary">|</span>
-      <span class="text-rejected font-medium flex items-center gap-1.5">
-        <span class="material-symbols-outlined text-[16px]">warning</span>
-        <span>Export is blocked until the Unplaced cue is resolved.</span>
-      </span>
-    </div>
-    <a href="#cue-5" class="text-accent hover:underline font-medium text-body-sm flex items-center gap-1">
-      <span>Go to cue 5</span>
-      <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+    <!-- Skip link for keyboard accessibility -->
+    <a
+      href="#main-cue-list"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+    >
+      Skip to cue list
     </a>
-  </div>
 
-  <!-- Main 3-Pane Editing Suite: Cue List (Left), Player & Timeline (Center), Inspector (Right) -->
-  <main class="flex-1 flex overflow-hidden">
-
-    <!-- LEFT PANE: Cues (28rem = 448px) -->
-    <aside id="main-cue-list" class="w-[28rem] shrink-0 border-r border-dark-border-hairline bg-dark-panel flex flex-col overflow-hidden" aria-label="Cue list">
-      <!-- Filter Toolbar -->
-      <div class="p-3 border-b border-dark-border-hairline bg-dark-panel space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="font-mono text-mono-sm text-dark-secondary uppercase tracking-wider text-[11px]">Cues</span>
-          <span class="font-mono text-mono-sm text-dark-tertiary">6 of 6 cues</span>
+    <!-- Top bar 48px -->
+    <header
+      class="min-h-12 py-2 flex-wrap gap-y-2 border-b border-hairline bg-panel px-4 flex items-center justify-between shrink-0 z-30"
+    >
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-headline text-headline-sm font-semibold tracking-tight text-on-surface"
+            >Ghost Narrator</span
+          >
+          <span
+            class="font-mono text-[12px] text-tertiary px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Pre-alpha</span
+          >
         </div>
-        <!-- Filter radio chips -->
-        <div class="flex items-center gap-1 overflow-x-auto pb-1 text-[12px] no-scrollbar">
-          <button type="button" aria-pressed="true" class="px-2 py-0.5 rounded-chip bg-dark-raised text-dark-on-surface border border-accent font-label text-[11px] shrink-0">All</button>
-          <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip bg-dark-surface text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-label text-[11px] shrink-0">Draft (1)</button>
-          <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip bg-dark-surface text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-label text-[11px] shrink-0">Approved (2)</button>
-          <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip bg-dark-surface text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-label text-[11px] shrink-0">Extended (1)</button>
-          <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip bg-dark-surface text-rejected hover:text-rejected border border-rejected/30 font-label text-[11px] shrink-0">Unplaced (1)</button>
-          <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip bg-dark-surface text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-label text-[11px] shrink-0">Rejected (1)</button>
-        </div>
+        <span class="text-strong">/</span>
+        <!-- Breadcrumb -->
+        <nav
+          aria-label="Breadcrumb"
+          class="flex flex-wrap items-center gap-2 font-body text-body-sm text-secondary"
+        >
+          <a href="../s02_project_library/code.html" class="hover:underline hover:text-on-surface"
+            >Projects</a
+          >
+          <span class="text-tertiary">/</span>
+          <span class="text-on-surface font-medium truncate max-w-xs"
+            >Nosferatu, opening reel (Sample)</span
+          >
+        </nav>
+        <!-- Secondary nav -->
+        <nav
+          aria-label="Project tabs"
+          class="flex flex-wrap items-center gap-1 sm:ml-4 sm:border-l sm:border-hairline sm:pl-4"
+        >
+          <a
+            href="../s05_cue_review_workspace/code.html"
+            aria-current="page"
+            class="px-2.5 py-1 rounded-sm bg-raised text-on-surface font-label text-label-sm border border-hairline"
+            >Studio</a
+          >
+          <a
+            href="../s09_export/code.html"
+            class="px-2.5 py-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised font-label text-label-sm transition-colors duration-instant"
+            >Export</a
+          >
+          <a
+            href="../s10_audit_log/code.html"
+            class="px-2.5 py-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised font-label text-label-sm transition-colors duration-instant"
+            >Audit log</a
+          >
+        </nav>
       </div>
 
-      <!-- Cue List Rows (Dense 56px rows, separated by 1px hairlines) -->
-      <div class="flex-1 overflow-y-auto divide-y divide-dark-border-hairline" role="listbox" aria-label="Cues in clip">
-        
-        <!-- Row 1 -->
-        <div role="option" aria-selected="false" class="h-cue-row px-3 py-2 bg-dark-panel hover:bg-dark-raised/50 transition-colors duration-instant flex items-start gap-3 cursor-pointer">
-          <span class="font-mono text-mono-sm text-dark-tertiary w-4 text-right pt-0.5">1</span>
-          <div class="flex-1 min-w-0">
-            <p class="font-body text-[13px] text-dark-on-surface truncate leading-tight">
-              Hutter, in a high-collared coat, bends over a trunk and folds a map across his knee.
-            </p>
-            <div class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-dark-tertiary text-[11px]">
-              <span>00:00:12:10 to 00:00:15:05</span>
-              <span>·</span>
-              <span>2.8 s</span>
-            </div>
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-approved border border-approved/40 text-approved font-label text-[10px]">
-              <span class="material-symbols-outlined text-[12px]">check</span>
-              <span>Approved</span>
-            </span>
-            <span class="font-mono text-[10px] text-approved">Placed</span>
-          </div>
-        </div>
+      <!-- Right Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="../s08_listen_mode/code.html"
+          class="h-8 px-3 rounded-sm bg-raised text-on-surface hover:bg-surface border border-hairline font-label text-label-sm flex items-center gap-1.5 transition-colors duration-instant"
+        >
+          <span>Listen</span>
+        </a>
+        <button
+          type="button"
+          class="h-8 px-2.5 rounded-sm bg-raised text-on-surface hover:bg-surface border border-hairline font-label text-label-sm flex items-center gap-1.5 transition-colors duration-instant"
+        >
+          <span>Settings</span>
+        </button>
 
-        <!-- Row 2 -->
-        <div role="option" aria-selected="false" class="h-cue-row px-3 py-2 bg-dark-panel hover:bg-dark-raised/50 transition-colors duration-instant flex items-start gap-3 cursor-pointer">
-          <span class="font-mono text-mono-sm text-dark-tertiary w-4 text-right pt-0.5">2</span>
-          <div class="flex-1 min-w-0">
-            <p class="font-body text-[13px] text-dark-on-surface truncate leading-tight">
-              Knock leans over his desk and reads a letter covered in strange symbols.
-            </p>
-            <div class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-dark-tertiary text-[11px]">
-              <span>00:00:21:00 to 00:00:23:12</span>
-              <span>·</span>
-              <span>2.5 s</span>
-            </div>
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-approved border border-approved/40 text-approved font-label text-[10px]">
-              <span class="material-symbols-outlined text-[12px]">check</span>
-              <span>Approved</span>
-            </span>
-            <span class="font-mono text-[10px] text-approved">Placed</span>
-          </div>
-        </div>
-
-        <!-- Row 3: SELECTED ROW -->
-        <div role="option" aria-selected="true" class="h-cue-row px-3 py-2 bg-dark-raised relative flex items-start gap-3 cursor-pointer">
-          <!-- 2px amber bar on left edge -->
-          <div class="absolute left-0 top-0 bottom-0 w-[2px] bg-accent"></div>
-          <span class="font-mono text-mono-sm text-dark-tertiary w-4 text-right pt-0.5">3</span>
-          <div class="flex-1 min-w-0">
-            <p class="font-body text-[13px] text-dark-on-surface truncate leading-tight font-medium">
-              Villagers at the inn go still as Hutter says the Count&#39;s name.
-            </p>
-            <div class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-dark-tertiary text-[11px]">
-              <span>00:00:34:06 to 00:00:36:18</span>
-              <span>·</span>
-              <span>2.5 s</span>
-            </div>
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip border border-dashed border-dark-border-strong text-dark-secondary font-label text-[10px]">
-              <span class="material-symbols-outlined text-[12px]">radio_button_unchecked</span>
-              <span>Draft</span>
-            </span>
-            <span class="font-mono text-[10px] text-dark-tertiary">Not scheduled</span>
-          </div>
-        </div>
-
-        <!-- Row 4 -->
-        <div role="option" aria-selected="false" class="h-cue-row px-3 py-2 bg-dark-panel hover:bg-dark-raised/50 transition-colors duration-instant flex items-start gap-3 cursor-pointer">
-          <span class="font-mono text-mono-sm text-dark-tertiary w-4 text-right pt-0.5">4</span>
-          <div class="flex-1 min-w-0">
-            <p class="font-body text-[13px] text-dark-on-surface truncate leading-tight">
-              A coach with a black team waits on the empty road. A hooded driver does not turn his head.
-            </p>
-            <div class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-dark-tertiary text-[11px]">
-              <span>00:00:41:14 to 00:00:45:02</span>
-              <span>·</span>
-              <span>3.5 s</span>
-            </div>
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-extended border border-accent/40 text-accent font-label text-[10px]">
-              <span class="material-symbols-outlined text-[12px]">pause</span>
-              <span>Extended</span>
-            </span>
-            <span class="font-mono text-[10px] text-accent">Placed with pause, 1.2 s</span>
-          </div>
-        </div>
-
-        <!-- Row 5 (Unplaced Warning) -->
-        <div id="cue-5" role="option" aria-selected="false" class="h-cue-row px-3 py-2 bg-dark-panel hover:bg-dark-raised/50 transition-colors duration-instant flex items-start gap-3 cursor-pointer">
-          <span class="font-mono text-mono-sm text-dark-tertiary w-4 text-right pt-0.5">5</span>
-          <div class="flex-1 min-w-0">
-            <p class="font-body text-[13px] text-dark-on-surface truncate leading-tight">
-              Orlok stands in the arched doorway, very tall, hands held in front of him.
-            </p>
-            <div class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-dark-tertiary text-[11px]">
-              <span>00:00:52:20 to 00:00:55:09</span>
-              <span>·</span>
-              <span>2.5 s</span>
-            </div>
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-approved border border-approved/40 text-approved font-label text-[10px]">
-              <span class="material-symbols-outlined text-[12px]">check</span>
-              <span>Approved</span>
-            </span>
-            <span class="inline-flex items-center gap-1 font-mono text-[10px] text-rejected font-medium">
-              <span class="material-symbols-outlined text-[12px]">warning</span>
-              <span>Unplaced</span>
-            </span>
-          </div>
-        </div>
-
-        <!-- Row 6 -->
-        <div role="option" aria-selected="false" class="h-cue-row px-3 py-2 bg-dark-panel hover:bg-dark-raised/50 transition-colors duration-instant flex items-start gap-3 cursor-pointer">
-          <span class="font-mono text-mono-sm text-dark-tertiary w-4 text-right pt-0.5">6</span>
-          <div class="flex-1 min-w-0">
-            <p class="font-body text-[13px] text-dark-on-surface truncate leading-tight line-through text-dark-tertiary">
-              Ellen sits up in bed, eyes open, and walks toward the balcony rail.
-            </p>
-            <div class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-dark-tertiary text-[11px]">
-              <span>00:01:03:01 to 00:01:05:16</span>
-              <span>·</span>
-              <span>2.6 s</span>
-            </div>
-          </div>
-          <div class="flex flex-col items-end gap-1 shrink-0">
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-rejected border border-rejected/40 text-rejected font-label text-[10px]">
-              <span class="material-symbols-outlined text-[12px]">close</span>
-              <span>Rejected</span>
-            </span>
-            <span class="font-mono text-[10px] text-dark-tertiary">Not scheduled</span>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Left Pane Footer Status -->
-      <div class="p-2 border-t border-dark-border-hairline bg-dark-panel flex items-center justify-between text-mono-sm font-mono text-dark-tertiary text-[11px]">
-        <span>Single-key shortcuts active</span>
-        <span>Press <kbd class="text-dark-secondary bg-dark-surface px-1 py-0.5 rounded-chip border border-dark-border-hairline">?</kbd> for map</span>
-      </div>
-    </aside>
-
-    <!-- CENTER PANE: Player & Read-only Timeline -->
-    <section class="flex-1 flex flex-col bg-dark-surface overflow-hidden min-w-0" aria-label="Playback and timeline view">
-      
-      <!-- Video Player Frame Area -->
-      <div class="flex-1 bg-[#0b0a09] flex flex-col items-center justify-center p-4 relative overflow-hidden">
-        <!-- 16:9 Video Canvas Mockup -->
-        <div class="w-full max-w-2xl aspect-video bg-[#1a1918] rounded-sm border border-dark-border-hairline relative flex flex-col justify-between overflow-hidden shadow-none">
-          <!-- Video Frame Header info overlay -->
-          <div class="p-2.5 flex items-center justify-between bg-dark-panel/90 border-b border-dark-border-hairline z-10 text-[11px] font-mono text-dark-secondary">
-            <span>Nosferatu (1922) · 24 fps · Reel 1</span>
-            <span class="text-dark-on-surface font-medium bg-black/60 px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Shot 04</span>
-          </div>
-
-          <!-- Silent Film Simulated Scene Frame (Public Domain Graphic Frame) -->
-          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div class="text-center space-y-2 opacity-60">
-              <span class="material-symbols-outlined text-[48px] text-dark-tertiary">movie</span>
-              <p class="font-mono text-mono-sm text-dark-secondary">16:9 Silent Film Frame (Public domain, Nosferatu 1922)</p>
-              <p class="font-display italic text-display-md-mobile text-dark-tertiary">&#34;Villagers at the inn go still...&#34;</p>
-            </div>
-          </div>
-
-          <!-- Video Transport Controls Strip -->
-          <div class="p-2 bg-dark-panel/90 border-t border-dark-border-hairline flex items-center justify-between z-10">
-            <div class="flex items-center gap-2">
-              <button type="button" aria-label="Back 5 seconds" class="p-1 rounded-sm text-dark-secondary hover:text-dark-on-surface hover:bg-dark-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent" title="Back 5 s (J)">
-                <span class="material-symbols-outlined text-[20px]">replay_5</span>
-              </button>
-              <button type="button" aria-label="Play" class="w-8 h-8 rounded-sm bg-accent text-on-accent hover:brightness-105 flex items-center justify-center font-bold focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent" title="Play or pause (Space)">
-                <span class="material-symbols-outlined text-[22px]">play_arrow</span>
-              </button>
-              <button type="button" aria-label="Forward 5 seconds" class="p-1 rounded-sm text-dark-secondary hover:text-dark-on-surface hover:bg-dark-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent" title="Forward 5 s (L)">
-                <span class="material-symbols-outlined text-[20px]">forward_5</span>
-              </button>
-              <button type="button" aria-label="Mute original audio" class="p-1 rounded-sm text-dark-secondary hover:text-dark-on-surface hover:bg-dark-raised focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ml-1" title="Mute audio (M)">
-                <span class="material-symbols-outlined text-[20px]">volume_up</span>
-              </button>
-            </div>
-
-            <!-- Timecodes in Mono with tabular figures -->
-            <div class="font-mono text-mono-sm text-dark-on-surface tabular-nums bg-black/60 px-2 py-1 rounded-chip border border-dark-border-hairline">
-              <span class="text-accent font-medium">00:00:36:02</span>
-              <span class="text-dark-tertiary mx-1">/</span>
-              <span class="text-dark-secondary">00:02:14:00</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Current Cue Caption Banner -->
-        <div class="mt-3 w-full max-w-2xl bg-dark-panel border border-dark-border-hairline rounded-sm p-2.5 flex items-start gap-3">
-          <span class="font-mono text-[11px] text-accent uppercase tracking-wider shrink-0 mt-0.5 px-1.5 py-0.5 rounded-chip bg-dark-raised border border-accent/30">Cue 3 · Draft</span>
-          <p class="font-body text-body-md text-dark-on-surface flex-1">
-            &#34;Villagers at the inn go still as Hutter says the Count&#39;s name.&#34;
-          </p>
-        </div>
-      </div>
-
-      <!-- READ-ONLY TIMELINE AREA -->
-      <div class="h-64 border-t border-dark-border-hairline bg-dark-panel flex flex-col shrink-0">
-        <!-- Timeline Header Bar -->
-        <div class="h-8 border-b border-dark-border-hairline px-4 flex items-center justify-between bg-dark-surface/60 text-[11px] font-mono text-dark-secondary">
-          <div class="flex items-center gap-4">
-            <span class="uppercase tracking-wider text-dark-tertiary">Timeline</span>
-            <span class="text-dark-tertiary">|</span>
-            <div class="flex items-center gap-3">
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-chip bg-info"></span>Speech</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-chip hatch-pattern border border-dark-border-strong"></span>Read-aloud card</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-chip bg-approved"></span>Cue (Fits)</span>
-              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-chip bg-accent"></span>Pause</span>
-            </div>
-          </div>
-          <button type="button" class="text-dark-secondary hover:text-dark-on-surface hover:underline flex items-center gap-1 font-body text-body-sm">
-            <span>Show as list</span>
+        <!-- Theme Switch -->
+        <div
+          class="flex items-center rounded-sm border border-hairline bg-surface p-0.5"
+          role="group"
+          aria-label="Theme switch"
+        >
+          <button
+            type="button"
+            aria-pressed="true"
+            class="px-2 py-0.5 rounded-chip bg-raised text-on-surface font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Dark</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            class="px-2 py-0.5 rounded-chip text-tertiary hover:text-secondary font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Light</span>
           </button>
         </div>
 
-        <!-- Time ruler with playhead line -->
-        <div class="relative flex-1 bg-dark-panel overflow-x-hidden flex flex-col justify-between p-3 select-none">
-          <!-- Time ruler ticks -->
-          <div class="h-5 border-b border-dark-border-hairline relative flex justify-between font-mono text-[10px] text-dark-tertiary">
-            <span>00:00:00</span>
-            <span>00:00:15</span>
-            <span>00:00:30</span>
-            <span class="text-accent font-medium">00:00:45</span>
-            <span>00:01:00</span>
-            <span>00:01:15</span>
-            <span>00:01:30</span>
-            <span>00:01:45</span>
-            <span>00:02:00</span>
-            <span>00:02:14</span>
-          </div>
-
-          <!-- Four Timeline Lanes -->
-          <div class="space-y-1.5 py-1 relative">
-
-            <!-- Lane 1: Speech (Blue-grey blocks) -->
-            <div class="h-6 bg-dark-surface rounded-sm relative flex items-center px-1 border border-dark-border-hairline">
-              <span class="absolute left-2 font-mono text-[9px] uppercase tracking-wider text-dark-tertiary pointer-events-none">Speech</span>
-              <!-- Speech block A -->
-              <div class="absolute left-[8%] w-[12%] h-4 bg-info/40 border border-info rounded-chip flex items-center px-1 font-mono text-[9px] text-dark-on-surface truncate" title="Dialogue: Knock instructs Hutter">
-                Knock speech
-              </div>
-              <!-- Speech block B -->
-              <div class="absolute left-[48%] w-[14%] h-4 bg-info/40 border border-info rounded-chip flex items-center px-1 font-mono text-[9px] text-dark-on-surface truncate" title="Innkeeper dialogue">
-                Innkeeper dialogue
-              </div>
-            </div>
-
-            <!-- Lane 2: Read-aloud Title Cards (Hatched secondary-text blocks) -->
-            <div class="h-6 bg-dark-surface rounded-sm relative flex items-center px-1 border border-dark-border-hairline">
-              <span class="absolute left-2 font-mono text-[9px] uppercase tracking-wider text-dark-tertiary pointer-events-none">Title card</span>
-              <!-- Card 1 -->
-              <div class="absolute left-[22%] w-[10%] h-4 hatch-pattern border border-dark-border-strong rounded-chip flex items-center px-1 font-mono text-[9px] text-dark-on-surface truncate" title="Intertitle: Letter from Transylvania">
-                Intertitle: Count
-              </div>
-            </div>
-
-            <!-- Lane 3: Cue Descriptions (Green / amber / red blocks with drag affordance) -->
-            <div class="h-6 bg-dark-surface rounded-sm relative flex items-center px-1 border border-dark-border-hairline">
-              <span class="absolute left-2 font-mono text-[9px] uppercase tracking-wider text-dark-tertiary pointer-events-none">Cue</span>
-              
-              <!-- Cue 1 (Approved Placed) -->
-              <div class="absolute left-[10%] w-[8%] h-4 bg-approved/40 border border-approved rounded-chip flex items-center px-1 font-mono text-[9px] text-dark-on-surface truncate" title="Cue 1: Hutter folds map">
-                Cue 1
-              </div>
-
-              <!-- Cue 2 (Approved Placed) -->
-              <div class="absolute left-[28%] w-[7%] h-4 bg-approved/40 border border-approved rounded-chip flex items-center px-1 font-mono text-[9px] text-dark-on-surface truncate" title="Cue 2: Knock letter">
-                Cue 2
-              </div>
-
-              <!-- Cue 3 (Draft, hovered/selected with timing handles) -->
-              <div class="absolute left-[36%] w-[9%] h-4 bg-dark-raised border-2 border-dashed border-accent rounded-chip flex items-center justify-between px-1 font-mono text-[9px] text-accent cursor-ew-resize group" title="Cue 3: Villagers go still (Start 00:00:34:06, end 00:00:36:18, 2.5 s)">
-                <span class="w-1 h-2 bg-accent rounded-chip"></span>
-                <span class="truncate">Cue 3 (Draft)</span>
-                <span class="w-1 h-2 bg-accent rounded-chip"></span>
-              </div>
-
-              <!-- Cue 4 (Extended Pause) -->
-              <div class="absolute left-[45%] w-[11%] h-4 bg-accent/30 border border-accent rounded-chip flex items-center px-1 font-mono text-[9px] text-accent truncate" title="Cue 4: Coach with black team">
-                Cue 4 (Ext 1.2s)
-              </div>
-
-              <!-- Cue 5 (Unplaced Warning Triangle) -->
-              <div class="absolute left-[62%] w-[8%] h-4 bg-chip-rejected border border-rejected rounded-chip flex items-center gap-0.5 px-1 font-mono text-[9px] text-rejected truncate" title="Cue 5: No gap near this shot is long enough for the cue.">
-                <span class="material-symbols-outlined text-[10px]">warning</span>
-                <span>Cue 5</span>
-              </div>
-            </div>
-
-            <!-- Lane 4: Pause Budget (Amber blocks) -->
-            <div class="h-6 bg-dark-surface rounded-sm relative flex items-center px-1 border border-dark-border-hairline">
-              <span class="absolute left-2 font-mono text-[9px] uppercase tracking-wider text-dark-tertiary pointer-events-none">Pause lane</span>
-              <div class="absolute left-[45%] w-[4%] h-4 bg-accent/60 border border-accent rounded-chip flex items-center px-1 font-mono text-[8px] text-on-accent truncate">
-                1.2 s
-              </div>
-            </div>
-
-            <!-- Playhead line (Amber with timecode flag) -->
-            <div class="absolute top-0 bottom-0 left-[38%] w-[2px] bg-accent z-20 pointer-events-none">
-              <div class="absolute -top-6 -left-7 bg-accent text-on-accent font-mono text-[10px] font-semibold px-1 rounded-chip">
-                00:00:36:02
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Drag feedback indicator toast simulation -->
-          <div class="h-6 flex items-center justify-between text-[11px] font-mono text-dark-secondary pt-1 border-t border-dark-border-hairline">
-            <span class="flex items-center gap-1.5 text-approved">
-              <span class="material-symbols-outlined text-[14px]">check</span>
-              <span>Cue 3 gap available: fits 2.8 s window</span>
-            </span>
-            <span class="text-dark-tertiary">Drag cues or handles to adjust candidate placement preview</span>
-          </div>
-        </div>
+        <!-- Command Menu Trigger -->
+        <button
+          type="button"
+          class="h-8 px-2.5 rounded-sm bg-raised text-secondary hover:text-on-surface border border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant"
+        >
+          <span class="hidden sm:inline">Command menu</span>
+          <kbd
+            class="font-mono text-mono-sm text-tertiary bg-surface px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Ctrl K</kbd
+          >
+        </button>
       </div>
-    </section>
+    </header>
 
-    <!-- RIGHT PANE: Cue Inspector (22rem = 352px) -->
-    <aside class="w-[22rem] shrink-0 border-l border-dark-border-hairline bg-dark-panel flex flex-col overflow-y-auto" aria-label="Cue inspector">
-      <!-- Inspector Header -->
-      <div class="p-3 border-b border-dark-border-hairline flex items-center justify-between bg-dark-panel">
-        <div class="flex items-center gap-2">
-          <span class="font-headline text-headline-sm font-semibold text-dark-on-surface">Cue inspector</span>
-          <span class="font-mono text-mono-sm text-dark-tertiary">#3</span>
+    <!-- Summary bar 40px (polite live region) -->
+    <div
+      class="min-h-10 py-1 gap-x-4 gap-y-1 flex-wrap border-b border-hairline bg-surface px-4 flex items-center justify-between shrink-0 font-body text-body-sm z-20"
+      aria-live="polite"
+      role="status"
+    >
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="font-medium text-on-surface">6 cues.</span>
+        <div class="flex flex-wrap items-center gap-x-2 text-secondary text-[14px]">
+          <span>2 Placed</span>
+          <span>·</span>
+          <span class="text-accent-text">1 Extended</span>
+          <span>·</span>
+          <span class="text-rejected font-medium">1 Unplaced</span>
+          <span>·</span>
+          <span>1 Draft</span>
+          <span>·</span>
+          <span class="text-tertiary">1 Rejected</span>
         </div>
-        <!-- Status Chip Draft -->
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-chip border border-dashed border-dark-border-strong text-dark-secondary font-label text-label-sm">
-          <span class="material-symbols-outlined text-[14px]">radio_button_unchecked</span>
-          <span data-design-text-token="label-sm">Draft</span>
+        <span class="text-tertiary">|</span>
+        <span class="text-rejected font-medium flex items-center gap-1.5">
+          <svg class="gn-icon w-[16px] h-[16px]" aria-hidden="true" focusable="false">
+            <use href="#gn-warning" />
+          </svg>
+          <span>Export is blocked until the Unplaced cue is resolved.</span>
         </span>
       </div>
+      <a
+        href="#cue-5"
+        class="shrink-0 whitespace-nowrap text-accent-text hover:underline font-medium text-body-sm flex items-center gap-1"
+      >
+        <span>Go to cue 5</span>
+      </a>
+    </div>
 
-      <!-- Inspector Body Content -->
-      <div class="p-4 space-y-4 flex-1">
-        
-        <!-- Frame thumbnail -->
-        <div class="space-y-1.5">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-dark-tertiary">Source frame</span>
-          <div class="w-full h-32 bg-dark-surface rounded-sm border border-dark-border-hairline relative flex flex-col justify-between p-2 overflow-hidden">
-            <span class="font-mono text-[10px] text-dark-tertiary">00:00:34:06 (Shot 04)</span>
-            <div class="flex items-center justify-center flex-1 text-dark-tertiary">
-              <span class="material-symbols-outlined text-[32px] opacity-40">image</span>
-            </div>
-            <span class="font-body text-[11px] text-dark-secondary text-right truncate">Innkeeper and villagers</span>
-          </div>
-        </div>
-
-        <!-- Editable Cue Textarea -->
-        <div class="space-y-1.5">
+    <!-- Main 3-Pane Editing Suite: Cue List (Left), Player & Timeline (Center), Inspector (Right) -->
+    <main
+      id="main-content"
+      class="flex-1 flex flex-col lg:flex-row lg:overflow-hidden lg:h-[calc(100vh-8rem)] lg:min-h-[44rem]"
+    >
+      <!-- LEFT PANE: Cues (28rem = 448px) -->
+      <aside
+        id="main-cue-list"
+        class="w-full lg:w-[28rem] shrink-0 border-b lg:border-b-0 lg:border-r border-hairline bg-panel flex flex-col overflow-hidden max-h-[28rem] lg:max-h-none"
+        aria-label="Cue list"
+      >
+        <!-- Filter Toolbar -->
+        <div class="p-3 border-b border-hairline bg-panel space-y-2">
           <div class="flex items-center justify-between">
-            <label for="cue-text-field" class="font-label text-label-sm text-dark-on-surface font-medium">Cue text</label>
-            <span class="font-mono text-[11px] text-dark-tertiary">12 words</span>
+            <span class="font-mono text-mono-sm text-secondary uppercase tracking-wider text-[12px]"
+              >Cues</span
+            >
+            <span class="font-mono text-mono-sm text-tertiary">6 of 6 cues</span>
           </div>
-          <textarea id="cue-text-field" rows="3" class="w-full p-2.5 bg-dark-surface text-dark-on-surface rounded-sm border border-dark-border-strong font-body text-body-md focus:border-accent focus:ring-1 focus:ring-accent focus:outline-none transition-colors duration-instant leading-snug">Villagers at the inn go still as Hutter says the Count&#39;s name.</textarea>
+          <!-- Filter radio chips -->
+          <div
+            class="flex items-center gap-1 overflow-x-auto pb-1 text-[12px]"
+            role="group"
+            aria-label="Filter cues by status"
+            data-segment="#cue-rows"
+          >
+            <button
+              type="button"
+              aria-pressed="true"
+              data-filter="all"
+              class="px-2.5 py-1 min-h-6 whitespace-nowrap rounded-sm border border-accent text-accent-text hover:text-on-surface font-label text-label-sm"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-filter="draft"
+              class="px-2.5 py-1 min-h-6 whitespace-nowrap rounded-sm border border-hairline text-secondary hover:text-on-surface font-label text-label-sm"
+            >
+              Draft (1)
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-filter="approved"
+              class="px-2.5 py-1 min-h-6 whitespace-nowrap rounded-sm border border-hairline text-secondary hover:text-on-surface font-label text-label-sm"
+            >
+              Approved (3)
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-filter="extended"
+              class="px-2.5 py-1 min-h-6 whitespace-nowrap rounded-sm border border-hairline text-secondary hover:text-on-surface font-label text-label-sm"
+            >
+              Extended (1)
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-filter="unplaced"
+              class="px-2.5 py-1 min-h-6 whitespace-nowrap rounded-sm border border-hairline text-secondary hover:text-on-surface font-label text-label-sm"
+            >
+              Unplaced (1)
+            </button>
+            <button
+              type="button"
+              aria-pressed="false"
+              data-filter="rejected"
+              class="px-2.5 py-1 min-h-6 whitespace-nowrap rounded-sm border border-hairline text-secondary hover:text-on-surface font-label text-label-sm"
+            >
+              Rejected (1)
+            </button>
+          </div>
         </div>
 
-        <!-- Window & Confidence Details -->
-        <div class="p-3 bg-dark-surface rounded-sm border border-dark-border-hairline space-y-2">
-          <div class="flex items-center justify-between font-mono text-[12px]">
-            <span class="text-dark-secondary">Window:</span>
-            <span class="text-dark-on-surface font-medium">00:00:34:06 to 00:00:36:18</span>
-          </div>
-          <div class="flex items-center justify-between font-mono text-[12px]">
-            <span class="text-dark-secondary">Duration:</span>
-            <span class="text-dark-on-surface font-medium">2.5 s (Estimated speech 2.1 s)</span>
-          </div>
-          <div class="flex items-center justify-between font-mono text-[12px]">
-            <span class="text-dark-secondary">Confidence:</span>
-            <span class="text-dark-on-surface font-medium">Medium, 0.74</span>
-          </div>
-        </div>
-
-        <!-- Critic Findings -->
-        <div class="space-y-2">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-dark-tertiary">Critic findings</span>
-          <div class="p-3 bg-dark-surface rounded-sm border border-dark-border-hairline space-y-2 text-[12px]">
-            <div class="flex items-start gap-2">
-              <span class="material-symbols-outlined text-[16px] text-accent shrink-0 mt-0.5">info</span>
-              <div>
-                <strong class="font-medium text-dark-on-surface">Length:</strong>
-                <span class="text-dark-secondary">Slightly tight for 2.5 s window; an extended pause of 0.4 s or a shorter wording may be preferred.</span>
+        <!-- Cue List Rows (Dense 56px rows, separated by 1px hairlines) -->
+        <div
+          class="flex-1 overflow-y-auto divide-y divide-hairline"
+          id="cue-rows"
+          role="listbox"
+          aria-label="Cues in clip"
+        >
+          <!-- Row 1 -->
+          <div
+            role="option"
+            data-status="approved placed"
+            aria-selected="false"
+            class="h-cue-row px-3 py-2 bg-panel hover:bg-raised transition-colors duration-instant flex items-start gap-3 cursor-pointer"
+          >
+            <span class="font-mono text-mono-sm text-tertiary w-4 text-right pt-0.5">1</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-body text-[14px] text-on-surface truncate leading-tight">
+                Hutter, in a high-collared coat, bends over a trunk and folds a map across his knee.
+              </p>
+              <div
+                class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-tertiary text-[12px]"
+              >
+                <span>00:00:12:10 to 00:00:15:05</span>
+                <span>·</span>
+                <span>2.8 s</span>
               </div>
             </div>
-            <div class="flex items-start gap-2">
-              <span class="material-symbols-outlined text-[16px] text-approved shrink-0 mt-0.5">check_circle</span>
-              <div>
-                <strong class="font-medium text-dark-on-surface">Continuity:</strong>
-                <span class="text-dark-secondary">Verified against previous scene characters.</span>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-approved border border-approved text-approved font-label text-[12px]"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-check" />
+                </svg>
+                <span>Approved</span>
+              </span>
+              <span class="font-mono text-[12px] text-approved">Placed</span>
+            </div>
+          </div>
+
+          <!-- Row 2 -->
+          <div
+            role="option"
+            data-status="approved placed"
+            aria-selected="false"
+            class="h-cue-row px-3 py-2 bg-panel hover:bg-raised transition-colors duration-instant flex items-start gap-3 cursor-pointer"
+          >
+            <span class="font-mono text-mono-sm text-tertiary w-4 text-right pt-0.5">2</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-body text-[14px] text-on-surface truncate leading-tight">
+                Knock leans over his desk and reads a letter covered in strange symbols.
+              </p>
+              <div
+                class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-tertiary text-[12px]"
+              >
+                <span>00:00:21:00 to 00:00:23:12</span>
+                <span>·</span>
+                <span>2.5 s</span>
               </div>
             </div>
-            <div class="flex items-start gap-2">
-              <span class="material-symbols-outlined text-[16px] text-approved shrink-0 mt-0.5">check_circle</span>
-              <div>
-                <strong class="font-medium text-dark-on-surface">Speculation:</strong>
-                <span class="text-dark-secondary">None found. Objective description of physical posture.</span>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-approved border border-approved text-approved font-label text-[12px]"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-check" />
+                </svg>
+                <span>Approved</span>
+              </span>
+              <span class="font-mono text-[12px] text-approved">Placed</span>
+            </div>
+          </div>
+
+          <!-- Row 3: SELECTED ROW -->
+          <div
+            role="option"
+            data-status="draft"
+            aria-selected="true"
+            class="h-cue-row px-3 py-2 bg-raised relative flex items-start gap-3 cursor-pointer"
+          >
+            <!-- 2px amber bar on left edge -->
+            <div class="absolute left-0 top-0 bottom-0 w-[2px] bg-accent"></div>
+            <span class="font-mono text-mono-sm text-tertiary w-4 text-right pt-0.5">3</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-body text-[14px] text-on-surface truncate leading-tight font-medium">
+                Villagers at the inn go still as Hutter says the Count&#39;s name.
+              </p>
+              <div
+                class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-tertiary text-[12px]"
+              >
+                <span>00:00:34:06 to 00:00:36:18</span>
+                <span>·</span>
+                <span>2.5 s</span>
               </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip border border-dashed border-strong text-secondary font-label text-[12px]"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-dashed" />
+                </svg>
+                <span>Draft</span>
+              </span>
+              <span class="font-mono text-[12px] text-tertiary">Not scheduled</span>
+            </div>
+          </div>
+
+          <!-- Row 4 -->
+          <div
+            role="option"
+            data-status="extended"
+            aria-selected="false"
+            class="h-cue-row px-3 py-2 bg-panel hover:bg-raised transition-colors duration-instant flex items-start gap-3 cursor-pointer"
+          >
+            <span class="font-mono text-mono-sm text-tertiary w-4 text-right pt-0.5">4</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-body text-[14px] text-on-surface truncate leading-tight">
+                A coach with a black team waits on the empty road. A hooded driver does not turn his
+                head.
+              </p>
+              <div
+                class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-tertiary text-[12px]"
+              >
+                <span>00:00:41:14 to 00:00:45:02</span>
+                <span>·</span>
+                <span>3.5 s</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-extended border border-accent text-accent-text font-label text-[12px]"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-pause" />
+                </svg>
+                <span>Extended</span>
+              </span>
+              <span class="font-mono text-[12px] text-accent-text">Placed with pause, 1.2 s</span>
+            </div>
+          </div>
+
+          <!-- Row 5 (Unplaced Warning) -->
+          <div
+            id="cue-5"
+            role="option"
+            data-status="approved unplaced"
+            aria-selected="false"
+            class="h-cue-row px-3 py-2 bg-panel hover:bg-raised transition-colors duration-instant flex items-start gap-3 cursor-pointer"
+          >
+            <span class="font-mono text-mono-sm text-tertiary w-4 text-right pt-0.5">5</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-body text-[14px] text-on-surface truncate leading-tight">
+                Orlok stands in the arched doorway, very tall, hands held in front of him.
+              </p>
+              <div
+                class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-tertiary text-[12px]"
+              >
+                <span>00:00:52:20 to 00:00:55:09</span>
+                <span>·</span>
+                <span>2.5 s</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-approved border border-approved text-approved font-label text-[12px]"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-check" />
+                </svg>
+                <span>Approved</span>
+              </span>
+              <span
+                class="inline-flex items-center gap-1 font-mono text-[12px] text-rejected font-medium"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-warning" />
+                </svg>
+                <span>Unplaced</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Row 6 -->
+          <div
+            role="option"
+            data-status="rejected"
+            aria-selected="false"
+            class="h-cue-row px-3 py-2 bg-panel hover:bg-raised transition-colors duration-instant flex items-start gap-3 cursor-pointer"
+          >
+            <span class="font-mono text-mono-sm text-tertiary w-4 text-right pt-0.5">6</span>
+            <div class="flex-1 min-w-0">
+              <p
+                class="font-body text-[14px] text-on-surface truncate leading-tight line-through text-tertiary"
+              >
+                Ellen sits up in bed, eyes open, and walks toward the balcony rail.
+              </p>
+              <div
+                class="flex items-center gap-2 mt-1 font-mono text-mono-sm text-tertiary text-[12px]"
+              >
+                <span>00:01:03:01 to 00:01:05:16</span>
+                <span>·</span>
+                <span>2.6 s</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <span
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-rejected border border-rejected text-rejected font-label text-[12px]"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-close" />
+                </svg>
+                <span>Rejected</span>
+              </span>
+              <span class="font-mono text-[12px] text-tertiary">Not scheduled</span>
             </div>
           </div>
         </div>
 
-        <!-- Provenance Line -->
-        <div class="font-mono text-[11px] text-dark-tertiary border-t border-dark-border-hairline pt-3">
-          <span>Model id: vision-desc-v0.2 · Prompt pack v0.1 recorded</span>
+        <!-- Left Pane Footer Status -->
+        <div
+          class="p-2 border-t border-hairline bg-panel flex items-center justify-between text-mono-sm font-mono text-tertiary text-[12px]"
+        >
+          <span>Single-key shortcuts active</span>
+          <span
+            >Press
+            <kbd class="text-secondary bg-surface px-1 py-0.5 rounded-chip border border-hairline"
+              >?</kbd
+            >
+            for map</span
+          >
+        </div>
+      </aside>
+
+      <!-- CENTER PANE: Player & Read-only Timeline -->
+      <section
+        class="flex-1 flex flex-col bg-surface lg:overflow-y-auto min-w-0"
+        aria-label="Playback and timeline view"
+      >
+        <!-- Video Player Frame Area -->
+        <div
+          class="flex-1 bg-surface flex flex-col items-center justify-center p-4 relative overflow-hidden"
+        >
+          <!-- 16:9 Video Canvas Mockup -->
+          <div
+            class="w-full max-w-2xl aspect-video bg-panel rounded-sm border border-hairline relative flex flex-col justify-between overflow-hidden shadow-none"
+          >
+            <!-- Video Frame Header info overlay -->
+            <div
+              class="p-2.5 flex items-center justify-between bg-panel border-b border-hairline z-10 text-[12px] font-mono text-secondary"
+            >
+              <span>Nosferatu (1922) · 24 fps · Reel 1</span>
+              <span
+                class="text-on-surface font-medium gn-scrim px-1.5 py-0.5 rounded-chip border border-hairline"
+                >Shot 04</span
+              >
+            </div>
+
+            <!-- Silent Film Simulated Scene Frame (Public Domain Graphic Frame) -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div class="text-center space-y-2 opacity-60">
+                <p class="font-mono text-mono-sm text-secondary">
+                  16:9 Silent Film Frame (Public domain, Nosferatu 1922)
+                </p>
+                <p class="font-display italic text-display-md-mobile text-tertiary">
+                  &#34;Villagers at the inn go still...&#34;
+                </p>
+              </div>
+            </div>
+
+            <!-- Video Transport Controls Strip -->
+            <div
+              class="p-2 bg-panel border-t border-hairline flex items-center justify-between z-10"
+            >
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Back 5 seconds"
+                  class="p-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised"
+                  title="Back 5 s (J)"
+                >
+                  <span class="font-mono text-mono-sm px-1">-5 s</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Play"
+                  class="w-8 h-8 rounded-sm bg-accent text-on-accent hover:bg-accent-hover flex items-center justify-center font-bold"
+                  title="Play or pause (Space)"
+                >
+                  <svg class="gn-icon w-[22px] h-[22px]" aria-hidden="true" focusable="false">
+                    <use href="#gn-play" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Forward 5 seconds"
+                  class="p-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised"
+                  title="Forward 5 s (L)"
+                >
+                  <span class="font-mono text-mono-sm px-1">+5 s</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Mute original audio"
+                  class="px-1.5 py-1 min-h-6 rounded-sm text-secondary hover:text-on-surface hover:bg-raised ml-1"
+                  title="Mute audio (M)"
+                >
+                  <span class="font-mono text-mono-sm px-1">Mute</span>
+                </button>
+              </div>
+
+              <!-- Timecodes in Mono with tabular figures -->
+              <div
+                class="font-mono text-mono-sm text-on-surface tabular-nums gn-scrim px-2 py-1 rounded-chip border border-hairline"
+              >
+                <span class="text-accent-text font-medium">00:00:36:02</span>
+                <span class="text-tertiary mx-1">/</span>
+                <span class="text-secondary">00:02:14:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Current Cue Caption Banner -->
+          <div
+            class="mt-3 w-full max-w-2xl bg-panel border border-hairline rounded-sm p-2.5 flex items-start gap-3"
+          >
+            <span
+              class="font-mono text-[12px] text-accent-text uppercase tracking-wider shrink-0 mt-0.5 px-1.5 py-0.5 rounded-chip bg-raised border border-accent"
+              >Cue 3 · Draft</span
+            >
+            <p class="font-body text-body-md text-on-surface flex-1">
+              &#34;Villagers at the inn go still as Hutter says the Count&#39;s name.&#34;
+            </p>
+          </div>
         </div>
 
-        <!-- Primary and Secondary Actions for Draft Cue -->
-        <div class="space-y-2 pt-2">
-          <!-- Primary Approve Button -->
-          <button type="button" class="w-full h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm flex items-center justify-between font-semibold transition-all duration-instant hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-            <span>Approve cue</span>
-            <kbd class="font-mono text-mono-sm bg-black/20 px-1.5 py-0.5 rounded-chip">A</kbd>
+        <!-- READ-ONLY TIMELINE AREA -->
+        <div class="min-h-64 border-t border-hairline bg-panel flex flex-col shrink-0">
+          <!-- Timeline Header Bar -->
+          <div
+            class="min-h-8 py-1 flex-wrap gap-y-1 border-b border-hairline px-4 flex items-center justify-between bg-surface text-[12px] font-mono text-secondary"
+          >
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span class="uppercase tracking-wider text-tertiary">Timeline</span>
+              <span class="text-tertiary">|</span>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="flex items-center gap-1.5"
+                  ><span class="w-2.5 h-2.5 rounded-chip bg-info"></span>Speech</span
+                >
+                <span class="flex items-center gap-1.5"
+                  ><span class="w-2.5 h-2.5 rounded-chip hatch-pattern border border-strong"></span
+                  >Read-aloud card</span
+                >
+                <span class="flex items-center gap-1.5"
+                  ><span class="w-2.5 h-2.5 rounded-chip bg-approved"></span>Cue (Fits)</span
+                >
+                <span class="flex items-center gap-1.5"
+                  ><span class="w-2.5 h-2.5 rounded-chip bg-accent"></span>Pause</span
+                >
+              </div>
+            </div>
+            <button
+              type="button"
+              class="text-secondary hover:text-on-surface hover:underline flex items-center gap-1 font-body text-body-sm"
+            >
+              <span>Show as list</span>
+            </button>
+          </div>
+
+          <!-- Time ruler with playhead line -->
+          <div class="relative flex-1 bg-panel overflow-x-hidden flex flex-col justify-between p-3">
+            <!-- Time ruler ticks -->
+            <div
+              class="h-5 border-b border-hairline relative flex justify-between font-mono text-[12px] text-tertiary"
+            >
+              <span>00:00:00</span>
+              <span>00:00:15</span>
+              <span>00:00:30</span>
+              <span class="text-accent-text font-medium">00:00:45</span>
+              <span>00:01:00</span>
+              <span>00:01:15</span>
+              <span>00:01:30</span>
+              <span>00:01:45</span>
+              <span>00:02:00</span>
+              <span>00:02:14</span>
+            </div>
+
+            <!-- Four Timeline Lanes -->
+            <div class="space-y-1.5 py-1 relative">
+              <!-- Lane 1: Speech (Blue-grey blocks) -->
+              <div
+                class="h-6 bg-surface rounded-sm relative flex items-center px-1 border border-hairline"
+              >
+                <span
+                  class="absolute left-2 font-mono text-[12px] uppercase tracking-wider text-tertiary pointer-events-none"
+                  >Speech</span
+                >
+                <!-- Speech block A -->
+                <div
+                  class="absolute left-[8%] w-[12%] h-4 bg-lane-speech border border-info rounded-chip flex items-center px-1 font-mono text-[12px] text-on-surface truncate"
+                  title="Dialogue: Knock instructs Hutter"
+                >
+                  Knock speech
+                </div>
+                <!-- Speech block B -->
+                <div
+                  class="absolute left-[48%] w-[14%] h-4 bg-lane-speech border border-info rounded-chip flex items-center px-1 font-mono text-[12px] text-on-surface truncate"
+                  title="Innkeeper dialogue"
+                >
+                  Innkeeper dialogue
+                </div>
+              </div>
+
+              <!-- Lane 2: Read-aloud Title Cards (Hatched secondary-text blocks) -->
+              <div
+                class="h-6 bg-surface rounded-sm relative flex items-center px-1 border border-hairline"
+              >
+                <span
+                  class="absolute left-2 font-mono text-[12px] uppercase tracking-wider text-tertiary pointer-events-none"
+                  >Title card</span
+                >
+                <!-- Card 1 -->
+                <div
+                  class="absolute left-[22%] w-[10%] h-4 hatch-pattern border border-strong rounded-chip flex items-center px-1 font-mono text-[12px] text-on-surface truncate"
+                  title="Intertitle: Letter from Transylvania"
+                >
+                  Intertitle: Count
+                </div>
+              </div>
+
+              <!-- Lane 3: Cue Descriptions (Green / amber / red blocks with drag affordance) -->
+              <div
+                class="h-6 bg-surface rounded-sm relative flex items-center px-1 border border-hairline"
+              >
+                <span
+                  class="absolute left-2 font-mono text-[12px] uppercase tracking-wider text-tertiary pointer-events-none"
+                  >Cue</span
+                >
+
+                <!-- Cue 1 (Approved Placed) -->
+                <div
+                  class="absolute left-[10%] w-[8%] h-4 bg-chip-approved border border-approved rounded-chip flex items-center px-1 font-mono text-[12px] text-on-surface truncate"
+                  title="Cue 1: Hutter folds map"
+                >
+                  Cue 1
+                </div>
+
+                <!-- Cue 2 (Approved Placed) -->
+                <div
+                  class="absolute left-[28%] w-[7%] h-4 bg-chip-approved border border-approved rounded-chip flex items-center px-1 font-mono text-[12px] text-on-surface truncate"
+                  title="Cue 2: Knock letter"
+                >
+                  Cue 2
+                </div>
+
+                <!-- Cue 3 (Draft, hovered/selected with timing handles) -->
+                <div
+                  class="absolute left-[36%] w-[9%] h-4 bg-raised border-2 border-dashed border-accent rounded-chip flex items-center justify-between px-1 font-mono text-[12px] text-accent-text cursor-ew-resize group"
+                  title="Cue 3: Villagers go still (Start 00:00:34:06, end 00:00:36:18, 2.5 s)"
+                >
+                  <span class="w-1 h-2 bg-accent rounded-chip"></span>
+                  <span class="truncate">Cue 3 (Draft)</span>
+                  <span class="w-1 h-2 bg-accent rounded-chip"></span>
+                </div>
+
+                <!-- Cue 4 (Extended Pause) -->
+                <div
+                  class="absolute left-[45%] w-[11%] h-4 bg-chip-extended border border-accent rounded-chip flex items-center px-1 font-mono text-[12px] text-accent-text truncate"
+                  title="Cue 4: Coach with black team"
+                >
+                  Cue 4 (Ext 1.2s)
+                </div>
+
+                <!-- Cue 5 (Unplaced Warning Triangle) -->
+                <div
+                  class="absolute left-[62%] w-[8%] h-4 bg-chip-rejected border border-rejected rounded-chip flex items-center gap-0.5 px-1 font-mono text-[12px] text-rejected truncate"
+                  title="Cue 5: No gap near this shot is long enough for the cue."
+                >
+                  <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                    <use href="#gn-warning" />
+                  </svg>
+                  <span>Cue 5</span>
+                </div>
+              </div>
+
+              <!-- Lane 4: Pause Budget (Amber blocks) -->
+              <div
+                class="h-6 bg-surface rounded-sm relative flex items-center px-1 border border-hairline"
+              >
+                <span
+                  class="absolute left-2 font-mono text-[12px] uppercase tracking-wider text-tertiary pointer-events-none"
+                  >Pause lane</span
+                >
+                <div
+                  class="absolute left-[45%] w-[4%] h-4 bg-chip-extended border border-accent rounded-chip flex items-center px-1 font-mono text-[12px] text-on-accent truncate"
+                >
+                  1.2 s
+                </div>
+              </div>
+
+              <!-- Playhead line (Amber with timecode flag) -->
+              <div
+                class="absolute top-0 bottom-0 left-[38%] w-[2px] bg-accent z-20 pointer-events-none"
+              >
+                <div
+                  class="absolute -top-6 -left-7 bg-accent text-on-accent font-mono text-[12px] font-semibold px-1 rounded-chip"
+                >
+                  00:00:36:02
+                </div>
+              </div>
+            </div>
+
+            <!-- Drag feedback indicator toast simulation -->
+            <div
+              class="min-h-6 flex-wrap gap-x-4 flex items-center justify-between text-[12px] font-mono text-secondary pt-1 border-t border-hairline"
+            >
+              <span class="flex items-center gap-1.5 text-approved">
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-check" />
+                </svg>
+                <span>Cue 3 gap available: fits 2.8 s window</span>
+              </span>
+              <span class="text-tertiary"
+                >Drag cues or handles to adjust candidate placement preview</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: Cue Inspector (22rem = 352px) -->
+      <aside
+        class="w-full lg:w-[22rem] shrink-0 border-t lg:border-t-0 lg:border-l border-hairline bg-panel flex flex-col lg:overflow-y-auto"
+        aria-label="Cue inspector"
+      >
+        <!-- Inspector Header -->
+        <div class="p-3 border-b border-hairline flex items-center justify-between bg-panel">
+          <div class="flex items-center gap-2">
+            <span class="font-headline text-headline-sm font-semibold text-on-surface"
+              >Cue inspector</span
+            >
+            <span class="font-mono text-mono-sm text-tertiary">#3</span>
+          </div>
+          <!-- Status Chip Draft -->
+          <span
+            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-chip border border-dashed border-strong text-secondary font-label text-label-sm"
+          >
+            <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+              <use href="#gn-dashed" />
+            </svg>
+            <span data-design-text-token="label-sm">Draft</span>
+          </span>
+        </div>
+
+        <!-- Inspector Body Content -->
+        <div class="p-4 space-y-4 flex-1">
+          <!-- Frame thumbnail -->
+          <div class="space-y-1.5">
+            <span class="font-mono text-[12px] uppercase tracking-wider text-tertiary"
+              >Source frame</span
+            >
+            <div
+              class="w-full h-32 bg-surface rounded-sm border border-hairline relative flex flex-col justify-between p-2 overflow-hidden"
+            >
+              <span class="font-mono text-[12px] text-tertiary">00:00:34:06 (Shot 04)</span>
+              <div class="flex items-center justify-center flex-1 text-tertiary"></div>
+              <span class="font-body text-[12px] text-secondary text-right truncate"
+                >Innkeeper and villagers</span
+              >
+            </div>
+          </div>
+
+          <!-- Editable Cue Textarea -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label
+                for="cue-text-field"
+                class="font-label text-label-sm text-on-surface font-medium"
+                >Cue text</label
+              >
+              <span class="font-mono text-[12px] text-tertiary">12 words</span>
+            </div>
+            <textarea
+              id="cue-text-field"
+              rows="3"
+              class="w-full p-2.5 bg-surface text-on-surface rounded-sm border border-strong font-body text-body-md focus:border-accent transition-colors duration-instant leading-snug"
+            >
+Villagers at the inn go still as Hutter says the Count&#39;s name.</textarea>
+          </div>
+
+          <!-- Window & Confidence Details -->
+          <div class="p-3 bg-surface rounded-sm border border-hairline space-y-2">
+            <div class="flex items-center justify-between font-mono text-[12px]">
+              <span class="text-secondary">Window:</span>
+              <span class="text-on-surface font-medium">00:00:34:06 to 00:00:36:18</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[12px]">
+              <span class="text-secondary">Duration:</span>
+              <span class="text-on-surface font-medium">2.5 s (Estimated speech 2.1 s)</span>
+            </div>
+            <div class="flex items-center justify-between font-mono text-[12px]">
+              <span class="text-secondary">Confidence:</span>
+              <span class="text-on-surface font-medium">Medium, 0.74</span>
+            </div>
+          </div>
+
+          <!-- Critic Findings -->
+          <div class="space-y-2">
+            <span class="font-mono text-[12px] uppercase tracking-wider text-tertiary"
+              >Critic findings</span
+            >
+            <div class="p-3 bg-surface rounded-sm border border-hairline space-y-2 text-[12px]">
+              <div class="flex items-start gap-2">
+                <svg
+                  class="gn-icon w-[16px] h-[16px] text-accent-text shrink-0 mt-0.5"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#gn-info" />
+                </svg>
+                <div>
+                  <strong class="font-medium text-on-surface">Length:</strong>
+                  <span class="text-secondary"
+                    >Slightly tight for 2.5 s window; an extended pause of 0.4 s or a shorter
+                    wording may be preferred.</span
+                  >
+                </div>
+              </div>
+              <div class="flex items-start gap-2">
+                <svg
+                  class="gn-icon w-[16px] h-[16px] text-approved shrink-0 mt-0.5"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#gn-check-circle" />
+                </svg>
+                <div>
+                  <strong class="font-medium text-on-surface">Continuity:</strong>
+                  <span class="text-secondary">Verified against previous scene characters.</span>
+                </div>
+              </div>
+              <div class="flex items-start gap-2">
+                <svg
+                  class="gn-icon w-[16px] h-[16px] text-approved shrink-0 mt-0.5"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#gn-check-circle" />
+                </svg>
+                <div>
+                  <strong class="font-medium text-on-surface">Speculation:</strong>
+                  <span class="text-secondary"
+                    >None found. Objective description of physical posture.</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Provenance Line -->
+          <div class="font-mono text-[12px] text-tertiary border-t border-hairline pt-3">
+            <span>Model id and prompt version are recorded with each draft</span>
+          </div>
+
+          <!-- Primary and Secondary Actions for Draft Cue -->
+          <div class="space-y-2 pt-2">
+            <!-- Primary Approve Button -->
+            <button
+              type="button"
+              class="w-full h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm flex items-center justify-between font-semibold transition-all duration-instant hover:bg-accent-hover active:bg-accent-active"
+            >
+              <span>Approve cue</span>
+              <kbd
+                class="font-mono text-mono-sm bg-transparent border border-on-accent px-1.5 py-0.5 rounded-chip"
+                >A</kbd
+              >
+            </button>
+
+            <!-- Split Secondary Actions -->
+            <div class="grid grid-cols-2 gap-2">
+              <!-- Reject Button -->
+              <button
+                type="button"
+                class="h-touch-min px-3 bg-transparent text-rejected font-label text-label-md rounded-sm border border-rejected flex items-center justify-between hover:bg-chip-rejected transition-colors duration-instant"
+              >
+                <span>Reject</span>
+                <kbd class="font-mono text-mono-sm text-rejected">R</kbd>
+              </button>
+              <!-- Save Edit Button -->
+              <button
+                type="button"
+                class="h-touch-min px-3 bg-transparent text-on-surface font-label text-label-md rounded-sm border border-strong flex items-center justify-between hover:bg-raised transition-colors duration-instant"
+              >
+                <span>Save edit</span>
+                <kbd class="font-mono text-mono-sm text-secondary">E</kbd>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inspector Footer -->
+        <div
+          class="p-3 border-t border-hairline bg-panel text-mono-sm font-mono text-tertiary text-[12px] flex items-center justify-between"
+        >
+          <span>Property tests: not run yet</span>
+          <button type="button" class="text-accent-text hover:underline">View spec</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom App Status Footer -->
+    <footer
+      class="min-h-7 py-1 flex-wrap gap-x-4 border-t border-hairline bg-panel px-4 flex items-center justify-between text-mono-sm font-mono text-tertiary text-[12px] shrink-0 z-20"
+    >
+      <div class="flex flex-wrap items-center gap-x-4">
+        <span>Ghost Narrator Studio v0.1</span>
+        <span>·</span>
+        <span>Clip: Nosferatu (1922)</span>
+        <span>·</span>
+        <span>Audio Describer: You (Reviewer of record)</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3">
+        <span>WCAG 1.2.5 diagnostic mode</span>
+        <span>·</span>
+        <span>Sample data</span>
+      </div>
+    </footer>
+
+    <!-- Floating Toast Simulation (Cue Approval Feedback) -->
+    <div
+      class="fixed bottom-14 left-1/2 -translate-x-1/2 z-40 max-w-[calc(100%-2rem)] bg-dialog border border-strong text-on-surface px-4 py-2.5 rounded-sm shadow-none flex items-center gap-3 text-body-sm font-body"
+      role="status"
+      aria-live="polite"
+    >
+      <svg class="gn-icon w-[18px] h-[18px] text-approved" aria-hidden="true" focusable="false">
+        <use href="#gn-check-circle" />
+      </svg>
+      <span
+        >Cue 2 approved by you at 14:32. Reject, then Restore to Draft, or Edit, changes it.</span
+      >
+    </div>
+
+    <!-- Keyboard Map Popover Modal (Triggered by ?) -->
+    <div
+      id="keyboard-map-dialog"
+      class="fixed inset-0 gn-scrim z-50 flex items-center justify-center p-4 hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="keyboard-dialog-title"
+    >
+      <div
+        class="w-full max-w-xl bg-dialog border border-strong rounded-panel p-6 shadow-none max-h-[85vh] overflow-y-auto"
+      >
+        <div class="flex items-center justify-between border-b border-hairline pb-3 mb-4">
+          <h2 id="keyboard-dialog-title" class="font-headline text-headline-md text-on-surface">
+            Keyboard shortcuts
+          </h2>
+          <button
+            type="button"
+            onclick="document.getElementById(&#39;keyboard-map-dialog&#39;).classList.add(&#39;hidden&#39;)"
+            aria-label="Close dialog"
+            class="text-secondary hover:text-on-surface p-1 rounded-sm"
+          >
+            <svg class="gn-icon w-[20px] h-[20px]" aria-hidden="true" focusable="false">
+              <use href="#gn-close" />
+            </svg>
           </button>
-
-          <!-- Split Secondary Actions -->
-          <div class="grid grid-cols-2 gap-2">
-            <!-- Reject Button -->
-            <button type="button" class="h-touch-min px-3 bg-transparent text-rejected font-label text-label-md rounded-sm border border-rejected/40 flex items-center justify-between hover:bg-chip-rejected transition-colors duration-instant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rejected">
-              <span>Reject</span>
-              <kbd class="font-mono text-mono-sm text-rejected/80">R</kbd>
-            </button>
-            <!-- Save Edit Button -->
-            <button type="button" class="h-touch-min px-3 bg-transparent text-dark-on-surface font-label text-label-md rounded-sm border border-dark-border-strong flex items-center justify-between hover:bg-dark-raised transition-colors duration-instant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-              <span>Save edit</span>
-              <kbd class="font-mono text-mono-sm text-dark-secondary">E</kbd>
-            </button>
-          </div>
         </div>
 
+        <p class="font-body text-body-sm text-secondary mb-4">
+          Single-key shortcuts work while focus is in the cue list, inspector buttons, or player.
+          They are disabled inside editable text fields.
+        </p>
+
+        <table class="w-full text-left font-body text-body-sm border-collapse">
+          <thead>
+            <tr class="border-b border-hairline text-secondary font-label text-label-sm">
+              <th scope="col" class="py-2 pr-4 font-medium">Key</th>
+              <th scope="col" class="py-2 font-medium">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-hairline font-mono text-[14px]">
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">Ctrl / Cmd + K</td>
+              <td class="py-2 font-body text-on-surface">Open the command palette</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">Space</td>
+              <td class="py-2 font-body text-on-surface">Play or pause</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">J / L</td>
+              <td class="py-2 font-body text-on-surface">Back 5 seconds / Forward 5 seconds</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">Up / Down</td>
+              <td class="py-2 font-body text-on-surface">Previous or next cue</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">A</td>
+              <td class="py-2 font-body text-on-surface">
+                Approve the selected Draft cue, or revert Extended
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">R</td>
+              <td class="py-2 font-body text-on-surface">Reject the selected cue</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">E</td>
+              <td class="py-2 font-body text-on-surface">Edit the selected cue</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">X</td>
+              <td class="py-2 font-body text-on-surface">Extend the selected Approved cue</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">Shift + A</td>
+              <td class="py-2 font-body text-on-surface">
+                Approve all Draft cues in view (opens review gate)
+              </td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">M</td>
+              <td class="py-2 font-body text-on-surface">Mute or unmute the original audio</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">Escape</td>
+              <td class="py-2 font-body text-on-surface">Close, cancel, or leave Listen mode</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-accent-text font-medium">?</td>
+              <td class="py-2 font-body text-on-surface">Show this keyboard map</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="mt-6 flex justify-end">
+          <button
+            type="button"
+            onclick="document.getElementById(&#39;keyboard-map-dialog&#39;).classList.add(&#39;hidden&#39;)"
+            class="h-touch-min px-4 bg-raised text-on-surface border border-strong rounded-sm font-label text-label-md hover:bg-panel"
+          >
+            Done
+          </button>
+        </div>
       </div>
-
-      <!-- Inspector Footer -->
-      <div class="p-3 border-t border-dark-border-hairline bg-dark-panel text-mono-sm font-mono text-dark-tertiary text-[11px] flex items-center justify-between">
-        <span>Property tests: not run yet</span>
-        <button type="button" class="text-accent hover:underline">View spec</button>
-      </div>
-    </aside>
-
-  </main>
-
-  <!-- Bottom App Status Footer -->
-  <footer class="h-7 border-t border-dark-border-hairline bg-dark-panel px-4 flex items-center justify-between text-mono-sm font-mono text-dark-tertiary text-[11px] shrink-0 z-20">
-    <div class="flex items-center gap-4">
-      <span>Ghost Narrator Studio v0.1</span>
-      <span>·</span>
-      <span>Clip: Nosferatu (1922)</span>
-      <span>·</span>
-      <span>Audio Describer: You (Reviewer of record)</span>
     </div>
-    <div class="flex items-center gap-3">
-      <span>WCAG 1.2.5 diagnostic mode</span>
-      <span>·</span>
-      <span class="text-approved flex items-center gap-1">
-        <span class="w-1.5 h-1.5 rounded-full bg-approved"></span>
-        <span>Local engine ready</span>
-      </span>
-    </div>
-  </footer>
 
-  <!-- Floating Toast Simulation (Cue Approval Feedback) -->
-  <div class="fixed bottom-10 left-1/2 -translate-x-1/2 z-40 bg-dark-dialog border border-dark-border-strong text-dark-on-surface px-4 py-2.5 rounded-sm shadow-none flex items-center gap-3 text-body-sm font-body" role="status" aria-live="polite">
-    <span class="material-symbols-outlined text-approved text-[18px]">check_circle</span>
-    <span>Cue 3 approved. Reject then Restore to Draft, or Edit, changes it.</span>
-  </div>
-
-  <!-- Keyboard Map Popover Modal (Triggered by ?) -->
-  <div id="keyboard-map-dialog" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="keyboard-dialog-title">
-    <div class="w-full max-w-xl bg-dark-dialog border border-dark-border-strong rounded-panel p-6 shadow-none max-h-[870px] overflow-y-auto" data-stitch-vh="max-h-[870px]===max-h-[85vh]">
-      <div class="flex items-center justify-between border-b border-dark-border-hairline pb-3 mb-4">
-        <h2 id="keyboard-dialog-title" class="font-headline text-headline-md text-dark-on-surface">Keyboard shortcuts</h2>
-        <button type="button" onclick="document.getElementById(&#39;keyboard-map-dialog&#39;).classList.add(&#39;hidden&#39;)" aria-label="Close dialog" class="text-dark-secondary hover:text-dark-on-surface p-1 rounded-sm">
-          <span class="material-symbols-outlined text-[20px]">close</span>
-        </button>
-      </div>
-
-      <p class="font-body text-body-sm text-dark-secondary mb-4">
-        Single-key shortcuts work while focus is in the cue list, inspector buttons, or player. They are disabled inside editable text fields.
-      </p>
-
-      <table class="w-full text-left font-body text-body-sm border-collapse">
-        <thead>
-          <tr class="border-b border-dark-border-hairline text-dark-secondary font-label text-label-sm">
-            <th scope="col" class="py-2 pr-4 font-medium">Key</th>
-            <th scope="col" class="py-2 font-medium">Action</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-dark-border-hairline font-mono text-[13px]">
-          <tr><td class="py-2 pr-4 text-accent font-medium">Ctrl / Cmd + K</td><td class="py-2 font-body text-dark-on-surface">Open the command palette</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">Space</td><td class="py-2 font-body text-dark-on-surface">Play or pause</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">J / L</td><td class="py-2 font-body text-dark-on-surface">Back 5 seconds / Forward 5 seconds</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">Up / Down</td><td class="py-2 font-body text-dark-on-surface">Previous or next cue</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">A</td><td class="py-2 font-body text-dark-on-surface">Approve the selected Draft cue, or revert Extended</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">R</td><td class="py-2 font-body text-dark-on-surface">Reject the selected cue</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">E</td><td class="py-2 font-body text-dark-on-surface">Edit the selected cue</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">X</td><td class="py-2 font-body text-dark-on-surface">Extend the selected Approved cue</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">Shift + A</td><td class="py-2 font-body text-dark-on-surface">Approve all Draft cues in view (opens review gate)</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">M</td><td class="py-2 font-body text-dark-on-surface">Mute or unmute the original audio</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">Escape</td><td class="py-2 font-body text-dark-on-surface">Close, cancel, or leave Listen mode</td></tr>
-          <tr><td class="py-2 pr-4 text-accent font-medium">?</td><td class="py-2 font-body text-dark-on-surface">Show this keyboard map</td></tr>
-        </tbody>
-      </table>
-
-      <div class="mt-6 flex justify-end">
-        <button type="button" onclick="document.getElementById(&#39;keyboard-map-dialog&#39;).classList.add(&#39;hidden&#39;)" class="h-touch-min px-4 bg-dark-raised text-dark-on-surface border border-dark-border-strong rounded-sm font-label text-label-md hover:bg-dark-panel">
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    // Handle keyboard dialog toggle on ? key press
-    window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === '?') {
-        const dialog = document.getElementById('keyboard-map-dialog');
-        if (dialog) dialog.classList.toggle('hidden');
-      } else if (e.key === 'Escape') {
-        const dialog = document.getElementById('keyboard-map-dialog');
-        if (dialog && !dialog.classList.contains('hidden')) {
-          dialog.classList.add('hidden');
+    <script>
+      // Handle keyboard dialog toggle on ? key press
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        if (e.key === "?") {
+          const dialog = document.getElementById("keyboard-map-dialog");
+          if (dialog) dialog.classList.toggle("hidden");
+        } else if (e.key === "Escape") {
+          const dialog = document.getElementById("keyboard-map-dialog");
+          if (dialog && !dialog.classList.contains("hidden")) {
+            dialog.classList.add("hidden");
+          }
         }
-      }
-    });
-  </script>
-
-
-</body></html>
+      });
+    </script>
+  </body>
+</html>

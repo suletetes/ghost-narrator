@@ -1,233 +1,189 @@
-<!DOCTYPE html><html lang="en" class="dark"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ghost Narrator: Export</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'accent': '#e0a458',
-        'on-accent': '#1a1307',
-        'approved': '#7fb58a',
-        'rejected': '#d9776b',
-        'info': '#8fa3b8',
-        'chip-approved': '#1c2a20',
-        'chip-rejected': '#2e1b18',
-        'chip-info': '#1b222a',
-        'chip-extended': '#2e2414',
-        'border-hairline': '#34302b',
-        'border-strong': '#7a7266',
-        'light-primary': '#8f5c0c',
-        'light-on-primary': '#fffaf0',
-        'light-surface': '#fbf8f1',
-        'light-on-surface': '#1d1a16',
-        'light-panel': '#eee9dd',
-        'light-raised': '#e5dfd0',
-        'light-dialog': '#ffffff',
-        'light-border-hairline': '#d6cfbf',
-        'light-border-strong': '#857c6b',
-        'light-secondary': '#4f483e',
-        'light-tertiary': '#6b6354',
-        'light-chip-approved': '#dfeadb',
-        'light-chip-rejected': '#f3ddd8',
-        'light-chip-info': '#dde5ec',
-        'light-chip-extended': '#f3e6cb',
-        'dark-primary': '#e0a458',
-        'dark-on-primary': '#1a1307',
-        'dark-surface': '#121110',
-        'dark-on-surface': '#ede6d6',
-        'dark-panel': '#1b1917',
-        'dark-raised': '#24211e',
-        'dark-dialog': '#2b2825',
-        'dark-border-hairline': '#34302b',
-        'dark-border-strong': '#7a7266',
-        'dark-secondary': '#b5ad9d',
-        'dark-tertiary': '#948c7d',
-        'dark-chip-approved': '#1c2a20',
-        'dark-chip-rejected': '#2e1b18',
-        'dark-chip-info': '#1b222a',
-        'dark-chip-extended': '#2e2414',
-      },
-      borderRadius: {
-        'chip': '2px',
-        'sm': '4px',
-        'DEFAULT': '4px',
-        'md': '4px',
-        'panel': '6px',
-        'dialog': '6px',
-        'lg': '6px',
-        'full': '9999px',
-      },
-      spacing: {
-        'xs': '4px',
-        'sm': '8px',
-        'md': '12px',
-        'base': '16px',
-        'lg': '20px',
-        'xl': '24px',
-        '2xl': '32px',
-        '3xl': '40px',
-        '4xl': '48px',
-        '5xl': '64px',
-        'cue-row': '56px',
-        'header': '56px',
-        'touch-min': '44px',
-      },
-      fontFamily: {
-        'display': ['"Newsreader"', 'sans-serif'],
-        'headline': ['"IBM Plex Sans"', 'sans-serif'],
-        'body': ['"IBM Plex Sans"', 'sans-serif'],
-        'label': ['"IBM Plex Sans"', 'sans-serif'],
-        'mono': ['"IBM Plex Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
-        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'display-md': ['32px', { lineHeight: '40px', fontWeight: '600' }],
-        'display-md-mobile': ['24px', { lineHeight: '32px', fontWeight: '600' }],
-        'headline-lg': ['24px', { lineHeight: '32px', fontWeight: '600' }],
-        'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
-        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
-        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
-        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
-        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
-        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
-        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
-        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
-      },
-      transitionDuration: {
-        'instant': '60ms',
-        'standard': '160ms',
-        'cue-snap': '280ms',
-      },
-      transitionDelay: {
-        'instant': '0ms',
-        'standard': '0ms',
-        'cue-snap': '0ms',
-      },
-      transitionTimingFunction: {
-        'instant': 'cubic-bezier(0.2, 0, 0, 1)',
-        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
-        'cue-snap': 'cubic-bezier(0.3, 0.9, 0.3, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
-  </style>
-</head>
-<body class="bg-dark-surface text-dark-on-surface min-h-[1024px] flex flex-col font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: Export</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased">
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-warning" viewBox="0 0 24 24">
+          <path d="M12 3.5L22 20H2z" />
+          <path d="M12 10v5M12 17.5v.5" />
+        </symbol>
+      </defs>
+    </svg>
 
-  <!-- Header 56px -->
-  <header class="h-header border-b border-dark-border-hairline bg-dark-panel px-6 flex items-center justify-between shrink-0">
-    <div class="flex items-center gap-6">
-      <div class="flex items-center gap-2">
-        <span class="font-headline text-headline-sm font-semibold tracking-tight text-dark-on-surface">Ghost Narrator</span>
-        <span class="font-mono text-[11px] text-dark-tertiary px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Pre-alpha</span>
-      </div>
-      <!-- Breadcrumb -->
-      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-body text-body-sm text-dark-secondary">
-        <a href="#" class="hover:underline hover:text-dark-on-surface">Projects</a>
-        <span class="text-dark-tertiary">/</span>
-        <span class="text-dark-on-surface font-medium truncate max-w-xs">Nosferatu, opening reel (Sample)</span>
-      </nav>
-      <!-- Secondary nav -->
-      <nav aria-label="Project tabs" class="flex items-center gap-1 ml-4 border-l border-dark-border-hairline pl-4">
-        <a href="#" class="px-2.5 py-1 rounded-sm text-dark-secondary hover:text-dark-on-surface hover:bg-dark-raised font-label text-label-sm transition-colors duration-instant">Studio</a>
-        <a href="#" aria-current="page" class="px-2.5 py-1 rounded-sm bg-dark-raised text-dark-on-surface font-label text-label-sm border border-dark-border-hairline">Export</a>
-        <a href="#" class="px-2.5 py-1 rounded-sm text-dark-secondary hover:text-dark-on-surface hover:bg-dark-raised font-label text-label-sm transition-colors duration-instant">Audit log</a>
-      </nav>
-    </div>
-
-    <div class="flex items-center gap-3">
-      <!-- Theme Switch -->
-      <div class="flex items-center rounded-sm border border-dark-border-hairline bg-dark-surface p-0.5" role="group" aria-label="Theme switch">
-        <button type="button" aria-pressed="true" class="px-2 py-0.5 rounded-chip bg-dark-raised text-dark-on-surface font-label text-[11px] flex items-center gap-1">
-          <span class="material-symbols-outlined text-[12px]">dark_mode</span>
-          <span>Dark</span>
-        </button>
-        <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip text-dark-tertiary hover:text-dark-secondary font-label text-[11px] flex items-center gap-1">
-          <span class="material-symbols-outlined text-[12px]">light_mode</span>
-          <span>Light</span>
-        </button>
-      </div>
-
-      <button type="button" class="h-8 px-2.5 rounded-sm bg-dark-raised text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant">
-        <span>Command menu</span>
-        <kbd class="font-mono text-mono-sm text-dark-tertiary bg-dark-surface px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Ctrl K</kbd>
-      </button>
-    </div>
-  </header>
-
-  <!-- Main Container -->
-  <main class="flex-1 w-full max-w-4xl mx-auto px-6 py-8 space-y-8">
-    
-    <div>
-      <h1 class="font-headline text-headline-lg font-semibold text-dark-on-surface">Export</h1>
-      <p class="font-body text-body-md text-dark-secondary mt-1">Export approved audio description tracks in standard WebVTT or pre-mixed audio formats.</p>
-    </div>
-
-    <!-- Region 2: Readiness Bar (Blocked State shown as main variant) -->
-    <div class="p-4 bg-dark-panel rounded-panel border border-rejected/40 flex items-center justify-between gap-4" role="alert">
-      <div class="flex items-center gap-3">
-        <span class="material-symbols-outlined text-rejected text-[24px]">warning</span>
-        <div class="space-y-0.5">
-          <span class="font-headline text-headline-sm font-semibold text-rejected">Export is blocked.</span>
-          <p class="font-body text-body-sm text-dark-secondary">1 approved cue is Unplaced. Every approved line must fit its scheduled gap or be assigned an extended pause.</p>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+      >Skip to main content</a
+    >
+    <!-- Header 56px -->
+    <header
+      class="min-h-header py-2 flex-wrap gap-y-2 border-b border-hairline bg-panel px-6 flex items-center justify-between shrink-0"
+    >
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-headline text-headline-sm font-semibold tracking-tight text-on-surface"
+            >Ghost Narrator</span
+          >
+          <span
+            class="font-mono text-[12px] text-tertiary px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Pre-alpha</span
+          >
         </div>
+        <!-- Breadcrumb -->
+        <nav
+          aria-label="Breadcrumb"
+          class="flex flex-wrap items-center gap-2 font-body text-body-sm text-secondary"
+        >
+          <a href="../s02_project_library/code.html" class="hover:underline hover:text-on-surface"
+            >Projects</a
+          >
+          <span class="text-tertiary">/</span>
+          <span class="text-on-surface font-medium truncate max-w-xs"
+            >Nosferatu, opening reel (Sample)</span
+          >
+        </nav>
+        <!-- Secondary nav -->
+        <nav
+          aria-label="Project tabs"
+          class="flex flex-wrap items-center gap-1 sm:ml-4 sm:border-l sm:border-hairline sm:pl-4"
+        >
+          <a
+            href="../s05_cue_review_workspace/code.html"
+            class="px-2.5 py-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised font-label text-label-sm transition-colors duration-instant"
+            >Studio</a
+          >
+          <a
+            href="../s09_export/code.html"
+            aria-current="page"
+            class="px-2.5 py-1 rounded-sm bg-raised text-on-surface font-label text-label-sm border border-hairline"
+            >Export</a
+          >
+          <a
+            href="../s10_audit_log/code.html"
+            class="px-2.5 py-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised font-label text-label-sm transition-colors duration-instant"
+            >Audit log</a
+          >
+        </nav>
       </div>
-      <a href="#" class="h-touch-min px-4 bg-dark-raised text-dark-on-surface hover:bg-dark-surface rounded-sm border border-dark-border-hairline font-label text-label-sm inline-flex items-center gap-1.5 shrink-0">
-        <span>Go to cue 5</span>
-        <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-      </a>
-    </div>
 
-    <!-- Region 3: Three stacked sections separated by hairlines (not cards) -->
-    <div class="border border-dark-border-hairline rounded-panel divide-y divide-dark-border-hairline bg-dark-panel">
-      
-      <!-- Section 3a: WebVTT description track -->
-      <section class="p-6 space-y-4">
-        <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Theme Switch -->
+        <div
+          class="flex items-center rounded-sm border border-hairline bg-surface p-0.5"
+          role="group"
+          aria-label="Theme switch"
+        >
+          <button
+            type="button"
+            aria-pressed="true"
+            class="px-2 py-0.5 rounded-chip bg-raised text-on-surface font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Dark</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            class="px-2 py-0.5 rounded-chip text-tertiary hover:text-secondary font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Light</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="h-8 px-2.5 rounded-sm bg-raised text-secondary hover:text-on-surface border border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant"
+        >
+          <span>Command menu</span>
+          <kbd
+            class="font-mono text-mono-sm text-tertiary bg-surface px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Ctrl K</kbd
+          >
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main id="main-content" class="flex-1 w-full max-w-4xl mx-auto px-6 py-8 space-y-8">
+      <div>
+        <h1 class="font-headline text-headline-lg font-semibold text-on-surface">Export</h1>
+        <p class="font-body text-body-md text-secondary mt-1">
+          Export approved audio description tracks in standard WebVTT or pre-mixed audio formats.
+        </p>
+      </div>
+
+      <!-- Region 2: Readiness Bar (Blocked State shown as main variant) -->
+      <div
+        class="p-4 bg-panel rounded-panel border border-rejected flex items-center justify-between gap-4"
+        role="alert"
+      >
+        <div class="flex items-center gap-3">
+          <svg class="gn-icon w-[24px] h-[24px] text-rejected" aria-hidden="true" focusable="false">
+            <use href="#gn-warning" />
+          </svg>
           <div class="space-y-0.5">
-            <h2 class="font-headline text-headline-sm font-semibold text-dark-on-surface">WebVTT description track</h2>
-            <span class="font-mono text-mono-sm text-dark-tertiary">nosferatu_reel_01.descriptions.vtt</span>
-          </div>
-          <!-- Blocked state disables buttons and explains why -->
-          <div class="flex items-center gap-3">
-            <span class="font-mono text-[11px] text-rejected font-medium">Blocked by cue 5</span>
-            <button type="button" disabled class="h-touch-min px-4 bg-dark-raised text-dark-tertiary font-label text-label-md rounded-sm border border-dark-border-hairline cursor-not-allowed opacity-60">
-              Download WebVTT
-            </button>
-            <button type="button" disabled class="h-touch-min px-3 bg-dark-surface text-dark-tertiary font-label text-label-md rounded-sm border border-dark-border-hairline cursor-not-allowed opacity-60">
-              Copy
-            </button>
+            <span class="font-headline text-headline-sm font-semibold text-rejected"
+              >Export is blocked.</span
+            >
+            <p class="font-body text-body-sm text-secondary">
+              1 approved cue is Unplaced. Every approved line must fit its scheduled gap or be
+              assigned an extended pause.
+            </p>
           </div>
         </div>
+        <a
+          href="../s05_cue_review_workspace/code.html#cue-5"
+          class="h-touch-min px-4 bg-raised text-on-surface hover:bg-surface rounded-sm border border-hairline font-label text-label-sm inline-flex items-center gap-1.5 shrink-0"
+        >
+          <span>Go to cue 5</span>
+        </a>
+      </div>
 
-        <!-- Code Preview -->
-        <pre class="p-4 bg-dark-surface rounded-sm border border-dark-border-hairline font-mono text-[12px] text-dark-secondary overflow-x-auto leading-relaxed">WEBVTT - Nosferatu (1922) Audio Description Track
+      <!-- Region 3: Three stacked sections separated by hairlines (not cards) -->
+      <div class="border border-hairline rounded-panel divide-y divide-hairline bg-panel">
+        <!-- Section 3a: WebVTT description track -->
+        <section class="p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <h2 class="font-headline text-headline-sm font-semibold text-on-surface">
+                WebVTT description track
+              </h2>
+              <span class="font-mono text-mono-sm text-tertiary"
+                >nosferatu_reel_01.descriptions.vtt</span
+              >
+            </div>
+            <!-- Blocked state disables buttons and explains why -->
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="font-mono text-[12px] text-rejected font-medium">Blocked by cue 5</span>
+              <button
+                type="button"
+                disabled
+                class="h-touch-min px-4 bg-raised text-tertiary font-label text-label-md rounded-sm border border-hairline cursor-not-allowed opacity-60"
+              >
+                Download WebVTT
+              </button>
+              <button
+                type="button"
+                disabled
+                class="h-touch-min px-3 bg-surface text-tertiary font-label text-label-md rounded-sm border border-hairline cursor-not-allowed opacity-60"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <!-- Code Preview -->
+          <pre
+            class="p-4 bg-surface rounded-sm border border-hairline font-mono text-[12px] text-secondary overflow-x-auto leading-relaxed"
+          >
+WEBVTT - Nosferatu (1922) Audio Description Track
 
 00:00:12.416 --&gt; 00:00:15.208
 Hutter, in a high-collared coat, bends over a trunk and folds a map across his knee.
@@ -236,134 +192,165 @@ Hutter, in a high-collared coat, bends over a trunk and folds a map across his k
 Knock leans over his desk and reads a letter covered in strange symbols.
         </pre>
 
-        <p class="font-body text-body-sm text-dark-tertiary">
-          Note: Browsers do not play description tracks natively. Use the player below or the audio mix.
-        </p>
-      </section>
+          <p class="font-body text-body-sm text-tertiary">
+            Note: Browsers do not play description tracks natively. Use the player below or the
+            audio mix.
+          </p>
+        </section>
 
-      <!-- Section 3b: Audio mix (optional) -->
-      <section class="p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <h2 class="font-headline text-headline-sm font-semibold text-dark-on-surface">Audio mix (optional)</h2>
-            <span class="inline-flex items-center px-1.5 py-0.5 rounded-chip border border-dashed border-info/50 text-info font-label text-[11px]">
-              Planned
-            </span>
+        <!-- Section 3b: Audio mix (optional) -->
+        <section class="p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <h2 class="font-headline text-headline-sm font-semibold text-on-surface">
+                Audio mix (optional)
+              </h2>
+              <span
+                class="inline-flex items-center px-1.5 py-0.5 rounded-chip border border-dashed border-info text-info font-label text-[12px]"
+              >
+                Planned
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled
+              class="h-touch-min px-4 bg-surface text-tertiary font-label text-label-md rounded-sm border border-hairline cursor-not-allowed opacity-60"
+            >
+              Create audio mix
+            </button>
           </div>
-          <button type="button" disabled class="h-touch-min px-4 bg-dark-surface text-dark-tertiary font-label text-label-md rounded-sm border border-dark-border-hairline cursor-not-allowed opacity-60">
-            Create audio mix
-          </button>
-        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="flex flex-col gap-1.5">
-            <label for="export-voice" class="font-label text-label-md text-dark-on-surface">Voice</label>
-            <select id="export-voice" disabled class="h-9 px-3 bg-dark-surface text-dark-tertiary rounded-sm border border-dark-border-hairline font-body text-body-sm cursor-not-allowed">
-              <option>Matthew (Standard)</option>
-            </select>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="export-voice" class="font-label text-label-md text-on-surface"
+                >Voice</label
+              >
+              <select
+                id="export-voice"
+                disabled
+                class="h-9 px-3 bg-surface text-tertiary rounded-sm border border-hairline font-body text-body-sm cursor-not-allowed"
+              >
+                <option>Matthew (Neural)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center pt-6">
+              <label
+                class="flex items-center gap-2 font-body text-body-sm text-tertiary cursor-not-allowed"
+              >
+                <input
+                  type="checkbox"
+                  checked
+                  disabled
+                  class="rounded-chip text-accent-text bg-surface border-hairline"
+                />
+                <span>Lower original audio under descriptions</span>
+              </label>
+            </div>
           </div>
 
-          <div class="flex items-center pt-6">
-            <label class="flex items-center gap-2 font-body text-body-sm text-dark-tertiary cursor-not-allowed">
-              <input type="checkbox" checked disabled class="rounded-chip text-accent bg-dark-surface border-dark-border-hairline">
-              <span>Lower original audio under descriptions</span>
-            </label>
+          <p class="font-mono text-mono-sm text-tertiary">Extended pauses: 1 cue, 1.2 s total</p>
+        </section>
+
+        <!-- Section 3c: Embed snippet -->
+        <section class="p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="font-headline text-headline-sm font-semibold text-on-surface">
+              Embed snippet
+            </h2>
+            <button
+              type="button"
+              class="h-touch-min px-3 bg-raised text-on-surface hover:bg-surface font-label text-label-sm rounded-sm border border-hairline"
+            >
+              Copy snippet
+            </button>
           </div>
-        </div>
 
-        <p class="font-mono text-mono-sm text-dark-tertiary">
-          Extended pauses: 1 cue, 1.2 s total
-        </p>
-      </section>
-
-      <!-- Section 3c: Embed snippet -->
-      <section class="p-6 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="font-headline text-headline-sm font-semibold text-dark-on-surface">Embed snippet</h2>
-          <button type="button" class="h-touch-min px-3 bg-dark-raised text-dark-on-surface hover:bg-dark-surface font-label text-label-sm rounded-sm border border-dark-border-hairline">
-            Copy snippet
-          </button>
-        </div>
-
-        <pre class="p-4 bg-dark-surface rounded-sm border border-dark-border-hairline font-mono text-[12px] text-dark-secondary overflow-x-auto leading-relaxed">&lt;video controls poster=&#34;nosferatu.jpg&#34;&gt;
+          <pre
+            class="p-4 bg-surface rounded-sm border border-hairline font-mono text-[12px] text-secondary overflow-x-auto leading-relaxed"
+          >
+&lt;video controls poster=&#34;nosferatu.jpg&#34;&gt;
   &lt;source src=&#34;nosferatu_reel_01.mp4&#34; type=&#34;video/mp4&#34;&gt;
   &lt;track kind=&#34;descriptions&#34; src=&#34;nosferatu_reel_01.descriptions.vtt&#34; srclang=&#34;en&#34; label=&#34;English Audio Description&#34;&gt;
 &lt;/video&gt;
         </pre>
 
-        <p class="font-body text-body-sm text-dark-tertiary">
-          This package supports a WCAG 1.2.5 workflow. It does not certify the video as conformant.
-        </p>
-      </section>
-
-    </div>
-
-    <!-- Region 4: Included cues table -->
-    <section class="space-y-3">
-      <h2 class="font-headline text-headline-sm font-semibold text-dark-on-surface">Included cues</h2>
-      <div class="bg-dark-panel rounded-panel border border-dark-border-hairline overflow-hidden">
-        <table class="w-full text-left border-collapse font-body text-body-sm">
-          <thead>
-            <tr class="border-b border-dark-border-hairline bg-dark-surface/60 text-dark-secondary font-label text-label-sm">
-              <th scope="col" class="py-2.5 px-4 font-medium">#</th>
-              <th scope="col" class="py-2.5 px-4 font-medium">Window</th>
-              <th scope="col" class="py-2.5 px-4 font-medium">Status</th>
-              <th scope="col" class="py-2.5 px-4 font-medium">Result</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-dark-border-hairline font-mono text-[12px]">
-            <tr>
-              <td class="py-2.5 px-4 text-dark-tertiary">1</td>
-              <td class="py-2.5 px-4 text-dark-on-surface">00:00:12:10 to 00:00:15:05</td>
-              <td class="py-2.5 px-4 text-approved">Approved</td>
-              <td class="py-2.5 px-4 text-approved">Placed</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 px-4 text-dark-tertiary">2</td>
-              <td class="py-2.5 px-4 text-dark-on-surface">00:00:21:00 to 00:00:23:12</td>
-              <td class="py-2.5 px-4 text-approved">Approved</td>
-              <td class="py-2.5 px-4 text-approved">Placed</td>
-            </tr>
-            <tr>
-              <td class="py-2.5 px-4 text-dark-tertiary">4</td>
-              <td class="py-2.5 px-4 text-dark-on-surface">00:00:41:14 to 00:00:45:02</td>
-              <td class="py-2.5 px-4 text-accent">Extended</td>
-              <td class="py-2.5 px-4 text-accent">Placed with pause, 1.2 s</td>
-            </tr>
-          </tbody>
-        </table>
+          <p class="font-body text-body-sm text-tertiary">
+            This package supports a WCAG 1.2.5 workflow. It does not certify the video as
+            conformant.
+          </p>
+        </section>
       </div>
 
-      <!-- Not exported table -->
-      <div class="pt-4 space-y-2">
-        <h3 class="font-label text-label-sm text-dark-secondary font-medium">Not exported</h3>
-        <div class="bg-dark-panel rounded-panel border border-dark-border-hairline p-4 space-y-2 font-mono text-[12px]">
-          <div class="flex items-center justify-between text-rejected">
-            <span>Cue 5 (00:00:52:20) · Approved</span>
-            <span>Reason: Unplaced (No gap near this shot is long enough)</span>
-          </div>
-          <div class="flex items-center justify-between text-dark-tertiary">
-            <span>Cue 3 (00:00:34:06) · Draft</span>
-            <span>Reason: Machine draft has not been approved by reviewer</span>
-          </div>
-          <div class="flex items-center justify-between text-dark-tertiary">
-            <span>Cue 6 (00:01:03:01) · Rejected</span>
-            <span>Reason: Rejected by reviewer</span>
+      <!-- Region 4: Included cues table -->
+      <section class="space-y-3">
+        <h2 class="font-headline text-headline-sm font-semibold text-on-surface">Included cues</h2>
+        <div class="bg-panel rounded-panel border border-hairline overflow-hidden">
+          <table class="w-full text-left border-collapse font-body text-body-sm">
+            <thead>
+              <tr
+                class="border-b border-hairline bg-surface text-secondary font-label text-label-sm"
+              >
+                <th scope="col" class="py-2.5 px-4 font-medium">#</th>
+                <th scope="col" class="py-2.5 px-4 font-medium">Window</th>
+                <th scope="col" class="py-2.5 px-4 font-medium">Status</th>
+                <th scope="col" class="py-2.5 px-4 font-medium">Result</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline font-mono text-[12px]">
+              <tr>
+                <td class="py-2.5 px-4 text-tertiary">1</td>
+                <td class="py-2.5 px-4 text-on-surface">00:00:12:10 to 00:00:15:05</td>
+                <td class="py-2.5 px-4 text-approved">Approved</td>
+                <td class="py-2.5 px-4 text-approved">Placed</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 text-tertiary">2</td>
+                <td class="py-2.5 px-4 text-on-surface">00:00:21:00 to 00:00:23:12</td>
+                <td class="py-2.5 px-4 text-approved">Approved</td>
+                <td class="py-2.5 px-4 text-approved">Placed</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-4 text-tertiary">4</td>
+                <td class="py-2.5 px-4 text-on-surface">00:00:41:14 to 00:00:45:02</td>
+                <td class="py-2.5 px-4 text-accent-text">Extended</td>
+                <td class="py-2.5 px-4 text-accent-text">Placed with pause, 1.2 s</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Not exported table -->
+        <div class="pt-4 space-y-2">
+          <h3 class="font-label text-label-sm text-secondary font-medium">Not exported</h3>
+          <div
+            class="bg-panel rounded-panel border border-hairline p-4 space-y-2 font-mono text-[12px]"
+          >
+            <div class="flex items-center justify-between text-rejected">
+              <span>Cue 5 (00:00:52:20) · Approved</span>
+              <span>Reason: Unplaced (No gap near this shot is long enough)</span>
+            </div>
+            <div class="flex items-center justify-between text-tertiary">
+              <span>Cue 3 (00:00:34:06) · Draft</span>
+              <span>Reason: Machine draft has not been approved by reviewer</span>
+            </div>
+            <div class="flex items-center justify-between text-tertiary">
+              <span>Cue 6 (00:01:03:01) · Rejected</span>
+              <span>Reason: Rejected by reviewer</span>
+            </div>
           </div>
         </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer
+      class="border-t border-hairline bg-panel px-6 py-4 mt-12 text-body-sm font-body text-secondary"
+    >
+      <div class="max-w-4xl mx-auto flex items-center justify-between text-[14px]">
+        <span>Ghost Narrator Studio · Pre-alpha</span>
+        <span>Export format: WebVTT (W3C standard)</span>
       </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="border-t border-dark-border-hairline bg-dark-panel px-6 py-4 mt-12 text-body-sm font-body text-dark-secondary">
-    <div class="max-w-4xl mx-auto flex items-center justify-between text-[13px]">
-      <span>Ghost Narrator Studio · Pre-alpha</span>
-      <span>Export format: WebVTT (W3C standard)</span>
-    </div>
-  </footer>
-
-
-
-</body></html>
+    </footer>
+  </body>
+</html>

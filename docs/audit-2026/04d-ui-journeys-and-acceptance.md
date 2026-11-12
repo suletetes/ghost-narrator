@@ -149,7 +149,7 @@ This journey covers three conflicts. Two of them are undefined in the source spe
 
 | Step | Person does | Interface does | Focus | Announcement |
 |---|---|---|---|---|
-| 1 | Saves a change in tab A after tab B changed the cue | The service refuses with a proposed code `E_VERSION_CONFLICT` (409) | Stays | Alert: "Cue 4 changed in another tab. Your change was not saved." |
+| 1 | Saves a change in tab A after tab B changed the cue | The service refuses with a new version conflict error code (status 409, name to be added to the taxonomy) | Stays | Alert: "Cue 4 changed in another tab. Your change was not saved." |
 | 2 | Reads the inline message | Row shows "Changed in another tab. Reload this cue." with "Reload". The typed text is kept in the editor and shown beside the latest saved text in a two column comparison | The Reload button | none |
 | 3 | Presses Reload | The row refreshes to the server version. The typed text stays in the editor with a banner "Your text is kept. Save it to apply it on top of the latest version." | The text area | Polite: "Cue 4 reloaded." |
 | 4 | Saves | A normal edit on the new version | The row | Polite per Journey 6 |
@@ -192,7 +192,7 @@ Rule: a message names what happened and what to do. It never blames the user, ne
 
 ## 14. Journey 13: session expiry
 
-The identity model does not exist (GAP-005). This journey specifies the interface contract that model needs. A proposed code `E_SESSION_EXPIRED` (401) and the existing `E_AUTH_INVITE` are the two triggers.
+The identity model does not exist (GAP-005). This journey specifies the interface contract that model needs. A new session expired error code (status 401, name to be added to the taxonomy) and the existing `E_AUTH_INVITE` are the two triggers.
 
 | Step | Person does | Interface does | Focus | Announcement |
 |---|---|---|---|---|
@@ -307,9 +307,9 @@ The first table is `ui.md` section 9, unchanged. The second is proposed and need
 
 | Proposed code | Message | Used in |
 |---|---|---|
-| `E_VERSION_CONFLICT` (409) | This cue changed in another tab. Your change was not saved. | Journey 9.3 |
-| `E_SESSION_EXPIRED` (401) | Your session ended. Sign in to continue. | Journey 13 |
-| `E_AUDIO_UNAVAILABLE` (502) | The voice for cue [n] could not be loaded. | Listen mode, preview |
+| Version conflict, new code (409) | This cue changed in another tab. Your change was not saved. | Journey 9.3 |
+| Session expired, new code (401) | Your session ended. Sign in to continue. | Journey 13 |
+| Audio unavailable, new code (502) | The voice for cue [n] could not be loaded. | Listen mode, preview |
 | Client only, no code | You are offline. Your edits are kept in this tab. | Offline banner |
 
 Unplaced reasons, unchanged from `ui.md` section 9: `no-gap`: "No gap near this shot is long enough for the cue." `outside-tolerance`: "The nearest gap is more than the allowed distance from the shot." `order-conflict`: "Placing this cue would put it after a cue from a later shot." `pause-budget`: "The pause would be longer than the limit for one pause or for the project."

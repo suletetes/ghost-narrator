@@ -24,7 +24,7 @@ Usher finds `<video>` elements that have no description track. It ships as three
 - AC-USH-1: `<video src="a.mp4"></video>` with no child `<track>` is reported with file, line, column and a fix hint (REQ-USH-001, REQ-USH-002, REQ-USH-008).
 - AC-USH-2: `<video><track kind="descriptions" src="a.vtt"></video>` passes (REQ-USH-001).
 - AC-USH-3: `<track kind="captions">` alone does not satisfy the rule, because captions are not descriptions (REQ-USH-001).
-- AC-USH-4: A `<video>` with `aria-describedby` pointing at an element that exists in the same file, or with a `data-usher-alt` attribute naming a documented alternative, is reported as "alternative present, not verified" and does not fail the run (REQ-USH-001, REQ-USH-007, REQ-USH-012).
+- AC-USH-4: A `<video>` with a non-empty `data-usher-alt` attribute naming a documented alternative is reported as "alternative present, not verified" and does not fail the run. An `aria-describedby` attribute is ordinary hint text, so it is reported as information and never satisfies the rule (REQ-USH-001, REQ-USH-007, REQ-USH-012).
 - AC-USH-5: JSX `<video>` and `<track kind="descriptions" />` are handled in `.jsx` and `.tsx` files, including self-closing tags and spread props reported as "unknown" rather than guessed (REQ-USH-001).
 - AC-USH-6: The exit code is 1 when at least one video lacks a track or alternative, and 0 otherwise. A usage or file error exits 2 (REQ-USH-002, REQ-USH-008).
 - AC-USH-7: `--json` prints an array of findings with `file`, `line`, `column`, `rule`, `severity` and `hint` (REQ-USH-003).

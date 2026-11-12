@@ -19,7 +19,7 @@
 
 - HTML and Markdown with inline HTML: parse with `parse5` using source locations.
 - JSX and TSX: parse with the TypeScript compiler API (`ts.createSourceFile`) and walk `JsxElement` and `JsxSelfClosingElement` nodes. No code from the file is executed.
-- A `<video>` element is a finding unless one of its descendant `<track>` elements has `kind="descriptions"` as a string literal, or the video has a documented alternative (AC-USH-4).
+- A `<video>` element is a finding unless one of its descendant `<track>` elements has `kind="descriptions"` as a string literal, or the video has a non-empty `data-usher-alt` marker (AC-USH-4). `aria-describedby` is not an alternative.
 - Spread attributes and non-literal `kind` values produce an "unknown" finding with severity `info`, not a failure, because the rule cannot prove either way.
 
 ## 3. Rule

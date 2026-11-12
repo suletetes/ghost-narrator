@@ -77,7 +77,7 @@ This list is the single stage order. `docs/ARCHITECTURE.md`, REQ-STU-006 and `gh
 9. Schedule: pure function over approved and extended cues only (REQ-SCH-002 to REQ-SCH-014). It runs again after every review decision, so a draft cue is never placed.
 10. Export: WebVTT and optional audio mix (REQ-EXP-001 to REQ-EXP-008).
 
-Measured numbers that shape the defaults (from the project brief, measured on test clips, not claims about every video): scene threshold 0.08 gave 163 false cuts in 120 s, 0.15 gave 28, 0.25 gave 17, 0.35 gave 12. Near-duplicate cuts cluster within 0.3 s, so cuts closer than about 1 s are merged. On a Nosferatu test clip, black spans of 2.3 s and 16.2 s were English title cards. A 35-word card takes about 13 s to read at 160 words per minute while the card is on screen about 16 s, which is why the scheduler must treat read-aloud blocks as occupied time.
+Numbers that shape the defaults (from the project brief, Assumption: no raw data is stored under `evidence/`, GAP-038; not claims about every video): scene threshold 0.08 gave 163 false cuts in 120 s, 0.15 gave 28, 0.25 gave 17, 0.35 gave 12. Near-duplicate cuts cluster within 0.3 s, so cuts closer than about 1 s are merged. On a Nosferatu test clip, black spans of 2.3 s and 16.2 s were English title cards. A 35-word card takes about 13 s to read at 160 words per minute while the card is on screen about 16 s, which is why the scheduler must treat read-aloud blocks as occupied time.
 
 ## 3. Data contracts (TypeScript)
 

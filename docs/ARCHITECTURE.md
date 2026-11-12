@@ -60,7 +60,7 @@ flowchart TD
 | Speech map | REQ-SPC-001 to REQ-SPC-003 | T-021 (PC-T12) |
 | Draft and critic | REQ-DRF-001, REQ-DRF-002, REQ-CRT-001 to REQ-CRT-003 | T-021 |
 | Schedule | REQ-SCH-002 to REQ-SCH-014 | T-020 |
-| Review | REQ-REV-001 to REQ-REV-009 | T-022 |
+| Review | REQ-REV-001 to REQ-REV-016 | T-022 |
 | Export | REQ-EXP-001 to REQ-EXP-008 | T-020, T-022 |
 
 All stages are Planned. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`.
@@ -92,9 +92,9 @@ The scheduler runs after the review gate and again after each review decision. D
 
 A cue starts as `draft`. Only the review gate can move it to `approved`, `rejected` or `extended`. The scheduler and every export take approved cues only (REQ-PRD-003). See design.md section 5.
 
-## Measured defaults
+## Detection defaults (unverified)
 
-These numbers come from tests on short clips during research. They are not claims about every video.
+These numbers come from tests on short clips during research. They are not claims about every video. Status: Assumption. The numbers come from the project brief. No clip name, command, log or date is stored under `evidence/`, and they were not re-measured in this repository (GAP-038). Re-run the four thresholds on a named clip and save the output before treating them as measured.
 
 | Observation | Value |
 |---|---|
@@ -108,4 +108,4 @@ These numbers come from tests on short clips during research. They are not claim
 
 ## Decisions
 
-Recorded in `docs/adr/`. Open ones (D-004 to D-007) are in design.md section 13.
+Recorded in `docs/adr/`. Open ones (D-004 to D-009) are in design.md section 13.

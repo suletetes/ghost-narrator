@@ -6,7 +6,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 - **No product code.** `core`, `worker`, `mcp/projectionist`, `infra` and `apps/usher` are typed placeholders. `apps/booth` is one static page. The scheduler, WebVTT codec and review studio are specified, not implemented. Status per item is in `README.md` and `KIRO_USAGE.md`.
 - **No Kiro hook, Crew or property-test runs are recorded.** `evidence/runs/` holds vendor price retrieval, `npm audit` before and after logs and script runs of the project checks. Script runs are not Kiro hook runs. A Kiro hook run needs Kiro IDE and a Crew run needs Kiro Crew, and neither runs in the environment that built this repository. Property tests need the product code. The "proof" counter in the UI shows "not run yet" until real data exists. How to record real runs is in `evidence/HOW-TO-RECORD.md`.
-- **Two hooks depend on tools that do not exist.** `validate:vtt` (PC-T04) and `usher lint` (UC-T03) are labeled Planned.
+- **One hook depends on a tool that does not exist.** `usher lint` (UC-T03) is labeled Planned. `validate:vtt` now exists (PC-T04); no Kiro hook run of it is recorded.
 - **Booth pages are not built.** `apps/booth/app/globals.css` imports a synced copy of `ghost-narrator-ui/tokens.css`, and `npm run tokens:check` fails if the copy drifts. The studio screens and the route and component table are Planned (T-022). The Stitch screens have not been generated, and each one needs a review against `ghost-narrator-ui/UI_AUDIT_PROMPT.md` before anything is built from it.
 - **Drag to nudge is preview only.** Core has no manual placement action, so the cue list stays the only editor that changes a decision (UD-017).
 
@@ -28,9 +28,13 @@ What is not done, not verified or deliberately limited today. Each item is also 
 - **Account plan:** the AWS Free plan closes the account 6 months after opening. Keeping the app online until 2027-01-29 may need a Paid plan.
 - **Strategy notes** under `docs/strategy/` keep unverified estimates. They are labeled not to be quoted.
 
+## Identity
+
+The hackathon build has no user accounts. A session cookie shows that a project belongs to one browser session, and the invite code makes a session a describer. The audit log names a session, not a person. This is the design in `.kiro/specs/ghost-narrator/design.md` section 9.1, and none of it is built yet.
+
 ## Decisions pending
 
-- **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided (T-036). The fallback is The Ferryman.
+- **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided, due 2026-11-20 (ADR 0011, owner confirmation needed). The fallback is The Ferryman.
 - **Bedrock model id.** Not chosen. It comes from `BEDROCK_MODEL_ID` at deploy time.
 - **Open design decisions** D-004 to D-007 in `.kiro/specs/ghost-narrator/design.md` section 13 have no ADR yet.
 
@@ -43,7 +47,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 ## Tooling
 
 - **`npm audit` reports 0 vulnerabilities** as of 2026-11-12 (13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
-- **CI lives on a separate branch.** Workflows are on `chore/ci-workflow` (PR #1) until merged. Until then, the checks run locally only.
+- **CI files are on `main`, and no CI run was verified here.** `.github/workflows/ci.yml` is tracked on `main`. The branch `chore/ci-workflow` was not found among the remote heads or local branches on 2026-11-12. This audit did not check a CI run result. Owner confirmation needed on the intended rule (GAP-036).
 - **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
 - **Booth has no tests yet.** Vitest does not include `apps/booth/app`.
 - **Markdown is gated by `style:check` and `links:check`, not Prettier.** Prettier covers code only.

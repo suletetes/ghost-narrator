@@ -2,7 +2,7 @@
 
 A Lambda container image that runs ffmpeg for media analysis on short clips.
 
-Status: pre-alpha placeholder. No image is built and nothing is deployed.
+Status: pre-alpha. No image is built and nothing is deployed. The only code is `src/transition.ts`, an authorized review transition handler over an injected repository. No HTTP route, DynamoDB client or Lambda entry exists yet.
 
 ## Planned
 

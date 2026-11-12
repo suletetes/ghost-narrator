@@ -10,8 +10,8 @@ Applies to `apps/booth`. Hosted on Vercel. Visual and interaction design lives i
 ## Stack
 
 - Next.js 16 App Router, React 19, TypeScript strict.
-- Tailwind CSS v4 with CSS-first design tokens (`@theme` in the global stylesheet). No hardcoded hex in components.
-- shadcn/ui with `@base-ui/react` primitives.
+- Styling uses the `--gn-*` CSS variables from the synced token copy (`apps/booth/app/tokens.css`). No hardcoded hex in components.
+- Tailwind CSS v4, shadcn/ui and `@base-ui/react` are not installed. Their use is deferred and awaits owner confirmation (ADR 0013, GAP-035). Do not add them without a new ADR.
 - Server Components by default. Add `"use client"` only for interaction (player, timeline, review actions).
 
 ## Rules
@@ -23,7 +23,7 @@ Applies to `apps/booth`. Hosted on Vercel. Visual and interaction design lives i
 5. Loading, empty, error and partial states exist for every data view.
 6. Copy follows `writing-style.md`: sentence case, short, no em or en dashes, no emoji.
 7. Run `accessibility.md` checks before finishing a UI change.
-   Visual identity (ADR 0009): editing-suite look, warm near-black and paper-white themes, one amber accent, green only for Approved, red only for Rejected and errors, blue-grey for information. IBM Plex Sans for the interface, IBM Plex Mono with tabular numerals for timecodes, Newsreader for display headings only. Hairlines instead of shadows, radius 6px at most, 4px spacing grid. No gradients, glow, blur, emoji or decorative icons.
+   Visual identity (ADR 0009): editing-suite look, warm near-black and paper-white themes, one amber accent, green for Approved, Placed and fits, red for Rejected, errors and Unplaced (UD-033), blue-grey for information. IBM Plex Sans for the interface, IBM Plex Mono with tabular numerals for timecodes, Newsreader for display headings only. Hairlines instead of shadows, radius 6px at most, 4px spacing grid. No gradients, glow, blur, emoji or decorative icons.
    The cue list is the primary editor and is fully keyboard operable. The keyboard map is in `ui.md` section 16. Single-key shortcuts only work inside their regions and can be turned off.
 8. Vercel Hobby is non-commercial only. Note the plan in `docs/` if the project changes status.
 

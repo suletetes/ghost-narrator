@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_SCHEDULER_CONFIG } from "../src/config";
+import type { Cue, CueStatus, Shot } from "../src/index";
+import { schedule } from "../src/scheduler";
+import type { SchedulerInput } from "../src/scheduler";
+
+const config = DEFAULT_SCHEDULER_CONFIG;
+const shots: Shot[] = [
+  { id: "s0", start: 0, end: 10000, keyframeKeys: [] },
+  { id: "s1", start: 10000, end: 20000, keyframeKeys: [] },
+];
+
+function cue(
+  id: string,
+  shotId: string,
+  anchor: number,
+  duration: number,
+  status: CueStatus = "approved",
+): Cue {
+  return { id, shotId, text: id, anchor, duration, status, confidence: 1 };
+}
+
+function input(over: Partial<SchedulerInput>): SchedulerInput {
+  return { durationMs: 20000, speech: [], readAloud: [], shots, cues: [], config, ...over };
+}
+
+function run(i: SchedulerInput) {
+  const r = schedule(i);
+  if (!r.ok) throw new Error(r.error.message);
+  return r.value;
+}
+
+describe("schedule", () => {
+  it("places a cue at its anchor when the gap is open and respects the margin", () => {
+    const s = run(input({ cues: [cue("a", "s0", 100, 1000)] }));
+    // margin 250 at the clip start moves the cue from 100 to 250.
+    expect(s.placed).toEqual([{ cueId: "a", start: 250, end: 1250 }]);
+    expect(s.unplaced).toEqual([]);
+  });
+
+  it("shifts a cue past speech within tolerance", () => {
+    const s = run(input({ speech: [{ start: 0, end: 3000 }], cues: [cue("a", "s0", 2000, 1000)] }));
+    expect(s.placed).toEqual([{ cueId: "a", start: 3250, end: 4250 }]);
+  });
+
+  it("AC-SCH-2: a 3000 ms cue with only a 2000 ms gap is unplaced with reason no-gap", () => {
+    const s = run(
+      input({
+        speech: [{ start: 2000, end: 20000 }],
+        cues: [cue("a", "s0", 0, 3000)],
+      }),
+    );
+    expect(s.placed).toEqual([]);
+    expect(s.unplaced).toEqual(["a"]);
+    expect(s.reasons).toEqual({ a: "no-gap" });
+  });
+
+  it("reports outside-tolerance when a gap exists only far from the anchor", () => {
+    const s = run(
+      input({
+        speech: [{ start: 0, end: 12000 }],
+        cues: [cue("a", "s0", 1000, 1000)],
+      }),
+    );
+    expect(s.reasons).toEqual({ a: "outside-tolerance" });
+  });
+
+  it("reports order-conflict when an earlier cue pushes the cursor past tolerance", () => {
+    const s = run(
+      input({
+        durationMs: 20000,
+        cues: [cue("a", "s0", 0, 4000), cue("b", "s1", 10000, 1000)],
+        shots: [
+          { id: "s0", start: 0, end: 1000, keyframeKeys: [] },
+          { id: "s1", start: 1000, end: 20000, keyframeKeys: [] },
+        ],
+        config: { ...config, toleranceMs: 500 },
+      }),
+    );
+    // a occupies 250 to 4250. b anchors at 10000, so it is fine; use a tighter anchor instead.
+    expect(s.unplaced).toEqual([]);
+    const t = run(
+      input({
+        cues: [cue("a", "s0", 0, 4000), cue("b", "s1", 1000, 1000)],
+        shots: [
+          { id: "s0", start: 0, end: 1000, keyframeKeys: [] },
+          { id: "s1", start: 1000, end: 20000, keyframeKeys: [] },
+        ],
+        config: { ...config, toleranceMs: 500 },
+      }),
+    );
+    expect(t.placed.map((p) => p.cueId)).toEqual(["a"]);
+    expect(t.reasons).toEqual({ b: "order-conflict" });
+  });
+
+  it("AC-SCH-3: draft and rejected cues appear nowhere", () => {
+    const s = run(
+      input({ cues: [cue("d", "s0", 0, 500, "draft"), cue("r", "s1", 10000, 500, "rejected")] }),
+    );
+    expect(s).toEqual({ placed: [], unplaced: [], pauses: [], reasons: {} });
+  });
+
+  it("AC-SCH-1: output is identical for a permuted cue array", () => {
+    const cues = [
+      cue("a", "s0", 100, 1000),
+      cue("b", "s1", 11000, 1000),
+      cue("c", "s1", 11000, 500),
+    ];
+    const forward = run(input({ cues }));
+    const reversed = run(input({ cues: [...cues].reverse() }));
+    expect(reversed).toEqual(forward);
+  });
+
+  it("does not change its input", () => {
+    const i = input({ cues: [cue("a", "s0", 100, 1000)] });
+    const copy = structuredClone(i);
+    run(i);
+    expect(i).toEqual(copy);
+  });
+
+  it("AC-SCH-4: invalid input returns E_VALIDATION", () => {
+    const bad: Array<Partial<SchedulerInput>> = [
+      { speech: [{ start: -5, end: 10 }] },
+      { speech: [{ start: 100, end: 100 }] },
+      {
+        speech: [
+          { start: 3000, end: 4000 },
+          { start: 0, end: 1000 },
+        ],
+      },
+      { cues: [cue("a", "nope", 0, 100)] },
+      { cues: [cue("a", "s0", 0, 100), cue("a", "s1", 0, 100)] },
+      { cues: [cue("a", "s0", 0, 0)] },
+      { cues: [cue("a", "s0", 1.5, 100)] },
+      { config: { ...config, marginMs: -1 } },
+      { durationMs: 0 },
+    ];
+    for (const b of bad) {
+      expect(schedule(input(b))).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    }
+  });
+
+  it("AC-SCH-5: an extended cue becomes a pause outside speech, within max and budget", () => {
+    const s = run(
+      input({
+        speech: [{ start: 1000, end: 5000 }],
+        cues: [cue("a", "s0", 4000, 3000, "extended")],
+      }),
+    );
+    expect(s.placed).toEqual([]);
+    expect(s.pauses).toEqual([{ cueId: "a", at: 5000, duration: 3000 }]);
+  });
+
+  it("labels an extended cue over the pause max or budget as pause-budget", () => {
+    const over = run(input({ cues: [cue("a", "s0", 0, 9000, "extended")] }));
+    expect(over.reasons).toEqual({ a: "pause-budget" });
+    const budget = run(
+      input({
+        cues: [cue("a", "s0", 0, 6000, "extended"), cue("b", "s1", 10000, 6000, "extended")],
+        config: { ...config, pauseBudgetMs: 10000 },
+      }),
+    );
+    expect(budget.pauses.map((p) => p.cueId)).toEqual(["a"]);
+    expect(budget.reasons).toEqual({ b: "pause-budget" });
+  });
+
+  it("keeps cues in shot order even when a later cue would fit earlier", () => {
+    const s = run(
+      input({
+        cues: [cue("a", "s0", 9000, 1000), cue("b", "s1", 10000, 1000)],
+        config: { ...config, toleranceMs: 4000 },
+      }),
+    );
+    const starts = s.placed.map((p) => p.start);
+    expect(starts).toEqual([...starts].sort((x, y) => x - y));
+    expect(s.placed[0]?.cueId).toBe("a");
+  });
+});

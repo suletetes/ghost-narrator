@@ -3,7 +3,7 @@
 Paste this whole file into Kiro. It is self-contained. Work on this packet only.
 
 - **Task id:** T-GATE-06
-- **Maps to:** T-017 (needs PC-T01 to PC-T05 in minimal form) in `.kiro/specs/ghost-narrator/tasks.md`
+- **Maps to:** T-017 through PC-T14 (the gate slice of PC-T01 to PC-T05) in `.kiro/specs/ghost-narrator/tasks.md`
 - **Gate item:** G4
 - **Depends on:** none
 - **Time box:** 4 hours
@@ -31,7 +31,7 @@ G4. Thresholds are fixed in `docs/GATE.md` and are not changed after results are
 ## Prerequisites
 
 - Node 22 and `npm ci` done.
-- Read `.kiro/specs/projectionist-core/` requirements, design and tasks (PC-T01 to PC-T05), and `.kiro/specs/ghost-narrator/design.md` sections 5 to 8.
+- Read `.kiro/specs/projectionist-core/` requirements, design and tasks (PC-T01, PC-T14, and the later PC-T02 to PC-T05), and `.kiro/specs/ghost-narrator/design.md` sections 5 to 8.
 
 ## Files to create or edit
 
@@ -45,7 +45,7 @@ G4. Thresholds are fixed in `docs/GATE.md` and are not changed after results are
 ## Steps
 
 1. Read `.kiro/steering/testing.md` and the properties list. P1: no two scheduled blocks overlap. P2: every standard cue lies fully inside a gap with at least the margin on both sides. P7: WebVTT serialize then parse round-trips to millisecond precision. Times are integer milliseconds.
-2. This is a gate-sized slice of PC-T01 to PC-T05. Do not skip their acceptance criteria that apply to what you write. Leave P3, P4, P5, P6, P8, P9 and P10 as `it.todo` with the REQ id comment, never faked.
+2. This is PC-T14, a gate-sized slice of PC-T01 to PC-T05. Do not skip their acceptance criteria that apply to what you write. Leave P3, P4, P5, P6, P8, P9 and P10 as `it.todo` with the REQ id comment, never faked.
 3. Test first. Write the arbitraries (gaps with random sizes and speech spans, cues with measured durations as integer ms, read-aloud blocks) and the three properties against the planned function signatures. Run `npm test -- core/test/properties.test.ts` and show the failure (the functions do not exist yet).
 4. Add a fourth test for the coverage rule: for any input, every approved cue id appears exactly once in `placed`, `unplaced` (with a reason code) or `pauses`. Write it first too.
 5. Implement config and result types, intervals and gap derivation, then the codec, then the scheduler as pure functions with no I/O in `core/src` (ADR 0006). Honor the honest claim: never schedule over speech, over another description, or over a read-aloud title card, and every approved line fits its window or becomes a labeled pause.

@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** Design. Nothing is deployed. Requirements: REQ-SEC-001 to REQ-SEC-010 and REQ-AUD-001 to REQ-AUD-004 in `.kiro/specs/ghost-narrator/requirements.md`. Reporting process: `SECURITY.md` at the repository root.
+**Status:** Design. Nothing is deployed. Requirements: REQ-SEC-001 to REQ-SEC-021 and REQ-AUD-001 to REQ-AUD-004 in `.kiro/specs/ghost-narrator/requirements.md`. Reporting process: `SECURITY.md` at the repository root.
 
 ## Assets
 
@@ -25,7 +25,8 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 | Model to core | Schema validation before use | REQ-DRF-006 |
 | Worker to ffmpeg | Argument arrays only, no shell strings | REQ-SEC-009 |
 | Anonymous to generation | Invite code or daily cap first | REQ-SEC-007 |
-| Human to approved state | Only the review gate sets `approved` | REQ-REV-002 |
+| Human to approved state | Only the review gate sets `approved`, and only for a describer session whose actor the server derived | REQ-REV-002, REQ-SEC-017 |
+| Session to project | Owner session must match on every route that takes a project id | REQ-SEC-018 |
 | Secrets | IAM roles and OIDC. No keys in the repo | REQ-SEC-001 |
 
 ## Threats and planned mitigations
@@ -38,6 +39,10 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 | Cost abuse | Invite code, daily cap, Budgets alarms | Planned |
 | Leaked credentials | No keys in repo, OIDC, names-only `.env.example` | Partly done: `.env.example` is names only |
 | Tampering with the audit log | Append-only, no update or delete API | Planned |
+| A client posts an approve action with a made-up actor | The server derives the actor from the session class and ignores a client value | Planned (REQ-SEC-017) |
+| One visitor lists, reads, exports or deletes another visitor's project | Owner session on every project, owner check on every `[id]` route, unguessable ids | Planned (REQ-SEC-018 to REQ-SEC-020) |
+| A visitor deletes or changes the demo or published project | Published and demo projects are read-only and not deletable | Planned (REQ-SEC-018 to REQ-SEC-020) |
+| Anyone with the invite code can approve | Accepted limit of the hackathon build: the invite code grants the describer class. No named identity | Accepted for the hackathon build, stated in `docs/KNOWN-LIMITATIONS.md` |
 | Missing browser protections | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` set in server config | Planned |
 
 ## Data retention

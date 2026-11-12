@@ -4,7 +4,7 @@ Source of truth: `kiroween.md` (official text, verbatim). Submission period: 202
 
 ## Before the deadline
 
-- [ ] Kiro credit request submitted by 2026-12-01 12:00 PM PT. Codes must be redeemed by 2026-12-04 (rules section 4)
+- [ ] Kiro credit request submitted by 2026-12-01 12:00 PM PT (task T-039, planned for 2026-11-30). Codes must be redeemed by 2026-12-04 (rules section 4)
 - [ ] Eligibility read in rules section 3: age of majority, country not excluded, team of at most 3 with one Representative
 
 ## Hard requirements
@@ -14,7 +14,7 @@ Source of truth: `kiroween.md` (official text, verbatim). Submission period: 202
 - [ ] Public GitHub repository (not GitLab or Bitbucket) with all source, assets and instructions needed to run the project
 - [ ] OSI-approved license file at the repository root (MIT), detected by GitHub and visible in the About section
 - [ ] `/.kiro` at the repository root, not in `.gitignore` (`npm run kiro:check`, `git check-ignore -v .kiro` prints nothing)
-- [ ] Category chosen on the Devpost form. Decision pending, owner T-036. Skeleton Crew would need two separate app folders in the repository; the planned layout has `apps/booth` and `apps/usher` but the category is not chosen
+- [ ] Category chosen on the Devpost form. Decision pending, due 2026-11-20 (ADR 0011, owner confirmation needed); T-036 only copies the choice. Skeleton Crew would need two separate app folders in the repository; the planned layout has `apps/booth` and `apps/usher` but the category is not chosen
 - [ ] Bonus categories chosen on the form, if any
 - [ ] Demo video on YouTube, public, under 3 minutes (REQ-DEM-005), showing the project running on the device it was built for
 - [ ] Video has no third-party trademarks and no copyrighted music or other material without permission
@@ -38,9 +38,9 @@ Source of truth: `kiroween.md` (official text, verbatim). Submission period: 202
 
 Each needs an item on the submission form. None is claimed yet.
 
-- [ ] Best Kiro Crew App: separate public repository `night-projectionist`, created during the submission period, with a description. Planned, not created
-- [ ] Social Blitz: a public post during the submission period that starts with `#KiroweenHackathon26`, shares a favorite thing about Kiro and how it changed the approach, with its URL in the form. Not posted
-- [ ] Bonus Blog: a public post on a third-party blog during the submission period that says it is written for the Kiroween 2026 hackathon, with its URL in the form. Not written
+- [ ] Best Kiro Crew App: separate public repository `night-projectionist`, created during the submission period, with a description. Planned, not created (task T-040, optional, ADR 0011)
+- [ ] Social Blitz: a public post during the submission period that starts with `#KiroweenHackathon26`, shares a favorite thing about Kiro and how it changed the approach, with its URL in the form. Not posted (task T-041, optional, ADR 0011)
+- [ ] Bonus Blog: a public post on a third-party blog during the submission period that says it is written for the Kiroween 2026 hackathon, with its URL in the form. Not written (task T-042, optional, ADR 0011)
 - [ ] Best Demo: no extra steps
 - [ ] Best Startup, Best Student, Ghost of Kiroween Past: apply only if true. The maintainer has not confirmed any of them
 

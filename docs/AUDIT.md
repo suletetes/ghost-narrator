@@ -1,6 +1,6 @@
 # Audit
 
-Audit of the repository on `main` and the CI branch `chore/ci-workflow`, covering specs, steering, hooks and agents, docs, tooling, hygiene, cross-document consistency, CI and the UI design system. This is a self-review using the repository's own tooling. It is not an external audit and makes no conformance claim.
+Audit of the repository on `main` (the CI branch `chore/ci-workflow` named in the first version of this text was not found on 2026-11-12), covering specs, steering, hooks and agents, docs, tooling, hygiene, cross-document consistency, CI and the UI design system. This is a self-review using the repository's own tooling. It is not an external audit and makes no conformance claim.
 
 ## Method
 
@@ -10,7 +10,7 @@ Audit of the repository on `main` and the CI branch `chore/ci-workflow`, coverin
 4. Check external facts against vendor and standards pages on 2026-11-12 (sources are in `docs/COST.md` and `docs/ACCESSIBILITY.md`).
 5. Fix with atomic commits. A finding is listed as fixed only when a commit exists and the relevant check was re-run afterwards. Every SHA below was confirmed with `git cat-file -e`; SHAs on `chore/ci-workflow` exist in the same repository.
 
-Final run on `main` (all exit 0): `npm run lint`, `format:check`, `typecheck`, `test` (246 tests in 11 files), `style:check`, `kiro:check`, `spec:check`, `links:check` (97 files, 187 external links not fetched), `ui:contrast` (58 pairs, 0 failing), `tokens:check`. `npm audit` reports 0 vulnerabilities. Counts are from the run on 2026-11-12.
+Final run on `main` (all exit 0): `npm run lint`, `format:check`, `typecheck`, `test` (246 tests in 11 files on 2026-11-12; the same run later in the day, after more tests were added, reports 451 passed in 23 files on this branch), `style:check`, `kiro:check`, `spec:check`, `links:check` (97 files and 187 external links on that date; 128 files and 189 external links on this branch, not fetched), `ui:contrast` (58 pairs on that date; 68 pairs after the GAP-045 pairs were added, 0 failing), `tokens:check`. `npm audit` reports 0 vulnerabilities. Counts are from the run on 2026-11-12.
 
 ## Severity scale
 
@@ -25,7 +25,7 @@ No Blocker was found. Counts: 6 High, 31 Medium, 31 Low, 5 Open (68 rows; Open m
 
 ## CI commits
 
-CI fixes live on branch `chore/ci-workflow` (PR #1), not on `main`: `2e86e3e`, `734aa16`, `7ccdd97` (merge of main), `c4417a3`, `6e7b48b`. Workflow files stay off `main` by design, so `spec:check`, `links:check` and `ui:contrast` run in CI only after that PR merges.
+CI fixes were recorded against branch `chore/ci-workflow` (PR #1). That branch is not among the remote heads or local branches, and `ci.yml` and `dependabot.yml` are tracked on `main` (GAP-036, owner confirmation needed). The commit ids resolve in the object store: `2e86e3e`, `734aa16`, `7ccdd97` (merge of main), `c4417a3`, `6e7b48b`. Whether CI currently runs `spec:check`, `links:check` and `ui:contrast` was not checked here.
 
 ## Findings
 
@@ -42,7 +42,7 @@ Ids are renumbered AUD-nnn. The original id from the working notes is in parenth
 | AUD-007 | Tooling | `scripts/` | (R-7) First review: no test covered hook JSON shape or npm script names in hooks. | Review "Not tested" | Medium | 7f305e4 |
 | AUD-008 | Hooks and agents | `.kiro/hooks/*.kiro.hook` | (C-01) Hook shape check against the real Kiro example (Harpita-P/Kiro-InteractionKit). All 8 hooks that existed then matched (10 exist now, all covered by the same test): enabled, name, description, version, when{type,patterns}, then{type askAgent,prompt}, workspaceFolderName. | Fetched real hook via gh api; new test scripts/check-hooks.test.ts passes on all hooks | Low | None needed (checked, no defect) |
 | AUD-009 | Hooks and agents | `scripts/ (missing)` | (C-02) No automated test parsed hooks or mcp.json, so a drifting hook (missing script, missing steering file, bad pattern) would go unnoticed. | No test existed before | Medium | 7f305e4 (test: 38 cases when added, 47 now; mutation check: renaming npm script in a hook made the suite fail) |
-| AUD-010 | Hooks and agents | `.kiro/hooks/validate-vtt.kiro.hook, video-without-descriptions-lint.kiro.hook` | (C-03) Hooks depend on scripts that do not exist yet (validate:vtt, usher lint). | Both name and prompt say Planned with owner task ids PC-T04 and UC-T03; test enforces the Planned label | Low | Open: both hooks still carry the Planned label and the scripts do not exist (checked 2026-11-12). They land with PC-T04 and UC-T03, which are product code |
+| AUD-010 | Hooks and agents | `.kiro/hooks/validate-vtt.kiro.hook, video-without-descriptions-lint.kiro.hook` | (C-03) Hooks depend on scripts that do not exist yet (validate:vtt, usher lint). | Both name and prompt say Planned with owner task ids PC-T04 and UC-T03; test enforces the Planned label | Low | Partly fixed: the validate:vtt script and hook prompt exist (PC-T04); the usher lint hook still carries the Planned label (UC-T03). No Kiro hook run is recorded |
 | AUD-011 | Hooks and agents | `.kiro/settings/mcp.json` | (C-04) mcp.json shape matches the real {mcpServers:{Name:{command,args,env,disabled,autoApprove}}}. No secrets, env values empty (names only), unbuilt projectionist server disabled. | Test 'holds no secrets' and 'keeps unbuilt servers disabled' | Low | 7f305e4 (test only) |
 | AUD-012 | Hooks and agents | `.kiro/hooks/style-check.kiro.hook` | (C-05a) Style hook fires on any md/ts/json/css/mjs edit including agent-made edits. It only asks the agent to run a check and does not edit files, so no loop. | Read prompt; test asserts no destructive commands | Low | Accepted: noisy but safe, no change |
 | AUD-014 | Specs | `scripts/ (missing)` | (A-01) No machine check of REQ id integrity existed. The old recipe in tasks.md was a manual grep. | tasks.md 'Verification of REQ ids' section | High | 10101a8 (spec:check, hook spec-integrity.kiro.hook, 16 tests), later extended in 32c9708, 44749c1, be41956, b08818d, 80b6802 |

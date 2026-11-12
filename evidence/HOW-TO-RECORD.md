@@ -27,7 +27,7 @@ Open the repository as a workspace in the Kiro IDE. Open the Agent Hooks view an
 | prompt-injection-review | `core/src/**/*.ts`, `worker/src/**/*.ts`, `mcp/**/*.ts`, `apps/usher/src/**/*.ts` | security-reviewer report in `evidence/security-reviewer/` | `evidence/hooks/prompt-injection-review/<timestamp>.md` |
 | spec-integrity | `.kiro/specs/**/*.md`, `docs/**/*.md`, `ghost-narrator-ui/**/*.md`, `README.md` | `npm run spec:check` ran | `evidence/hooks/spec-integrity/<timestamp>.md` |
 | link-check | any `*.md` | `npm run links:check` ran | `evidence/hooks/link-check/<timestamp>.md` |
-| validate-vtt | any `*.vtt` or `core/src/webvtt/**/*.ts` | Placeholder. It reads the file by eye, no validator script exists yet | `evidence/hooks/validate-vtt/<timestamp>.md` |
+| validate-vtt | any `*.vtt` or `core/src/webvtt/**/*.ts` | `npm run validate:vtt` ran on the file and its exit status was reported | `evidence/hooks/validate-vtt/<timestamp>.md` |
 | video-without-descriptions-lint | any `*.html`, `*.tsx`, `*.jsx`, `*.md` | Placeholder. It searches by eye, no `usher lint` exists yet | `evidence/hooks/video-without-descriptions-lint/<timestamp>.md` |
 
 The exact trigger patterns live in `.kiro/hooks/*.kiro.hook`. If a table row and a hook file disagree, the hook file is right.

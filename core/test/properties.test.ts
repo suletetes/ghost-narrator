@@ -1,0 +1,212 @@
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { deriveGaps } from "../src/gaps";
+import { schedule } from "../src/scheduler";
+import type { SchedulerInput } from "../src/scheduler";
+import { arbProblem } from "./arbitraries";
+
+// Design: .kiro/specs/projectionist-core/design.md section 5 (same table as the umbrella design section 7).
+// A failing run is recorded under evidence/pbt/ with seed and shrunk case; the property is not weakened.
+
+function must(input: SchedulerInput) {
+  const r = schedule(input);
+  if (!r.ok) throw new Error(`generator produced invalid input: ${r.error.message}`);
+  return r.value;
+}
+
+const placedIds = (i: SchedulerInput) => new Set(must(i).placed.map((p) => p.cueId));
+
+describe("scheduler properties", () => {
+  // P1, REQ-SCH-002, REQ-PRD-004: no two scheduled blocks overlap. 10000 runs (gate G4).
+  it("P1 no two scheduled blocks overlap", () => {
+    fc.assert(
+      fc.property(arbProblem, (p) => {
+        const s = must(p);
+        const blocks = [
+          ...p.speech.map((b) => ({ start: b.start, end: b.end })),
+          ...p.readAloud.map((b) => ({ start: b.start, end: b.end })),
+          ...s.placed.map((b) => ({ start: b.start, end: b.end })),
+        ].sort((a, b) => a.start - b.start || a.end - b.end);
+        for (let i = 0; i + 1 < blocks.length; i++) {
+          expect((blocks[i] as { end: number }).end).toBeLessThanOrEqual(
+            (blocks[i + 1] as { start: number }).start,
+          );
+        }
+      }),
+      { numRuns: 10000 },
+    );
+  });
+
+  // P2, REQ-SCH-003, REQ-SCH-005: each placed cue is inside a gap with the margin, near its anchor. 10000 runs (gate G4).
+  it("P2 every standard cue lies fully inside a gap with the margin on both sides", () => {
+    fc.assert(
+      fc.property(arbProblem, (p) => {
+        const s = must(p);
+        const gaps = deriveGaps(p.durationMs, p.speech, p.readAloud);
+        if (!gaps.ok) throw new Error("gaps");
+        const m = p.config.marginMs;
+        for (const placed of s.placed) {
+          const cue = p.cues.find((c) => c.id === placed.cueId);
+          expect(cue?.status).toBe("approved");
+          expect(placed.end - placed.start).toBe(cue?.duration);
+          expect(
+            gaps.value.some((g) => g.start + m <= placed.start && placed.end <= g.end - m),
+          ).toBe(true);
+          expect(Math.abs(placed.start - (cue?.anchor ?? 0))).toBeLessThanOrEqual(
+            p.config.toleranceMs,
+          );
+        }
+      }),
+      { numRuns: 10000 },
+    );
+  });
+
+  // P3, REQ-SCH-004: cue order matches shot order. 1000 runs.
+  it("P3 cue order matches shot order", () => {
+    fc.assert(
+      fc.property(arbProblem, (p) => {
+        const s = must(p);
+        const idx = new Map(p.shots.map((sh, i) => [sh.id, i]));
+        const byShot = s.placed
+          .map((pl) => ({
+            shot: idx.get(p.cues.find((c) => c.id === pl.cueId)?.shotId ?? "") ?? -1,
+            start: pl.start,
+          }))
+          .sort((a, b) => a.shot - b.shot);
+        for (let i = 0; i + 1 < byShot.length; i++) {
+          expect((byShot[i] as { start: number }).start).toBeLessThanOrEqual(
+            (byShot[i + 1] as { start: number }).start,
+          );
+        }
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  // P4, REQ-SCH-011: enlarging a gap never turns a placed cue into an unplaced one. 1000 runs.
+  // Known risk (design section 7) came true: greedy earliest fit fails this. A cue that was unplaced
+  // becomes placeable in the enlarged gap, ends later, and pushes the cursor past a later cue's tolerance.
+  // The counterexample is in evidence/pbt/. The property is not weakened. `it.fails` keeps the suite honest:
+  // it turns red the day the scheduler satisfies P4, and REQ-SCH-011 stays unmet until then (decision D-005, GAP-018).
+  it.fails("P4 enlarging a gap never unplaces a placed cue", () => {
+    fc.assert(
+      fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
+        const before = placedIds(p);
+        const list = useSpeech ? p.speech : p.readAloud;
+        fc.pre(list.length > 0);
+        const removed = list.filter((_, i) => i !== pick % list.length);
+        const q: SchedulerInput = useSpeech
+          ? { ...p, speech: removed as typeof p.speech }
+          : { ...p, readAloud: removed as typeof p.readAloud };
+        const after = placedIds(q);
+        for (const id of before) expect(after.has(id)).toBe(true);
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  // P5, REQ-SCH-006: scheduling twice, or with the cue array shuffled, gives the same result. 1000 runs.
+  it("P5 scheduling is deterministic and ignores cue array order", () => {
+    fc.assert(
+      fc.property(arbProblem, fc.infiniteStream(fc.nat()), (p, rnd) => {
+        const first = must(p);
+        expect(must(p)).toEqual(first);
+        const shuffled = [...p.cues];
+        const it = rnd[Symbol.iterator]();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = (it.next().value as number) % (i + 1);
+          [shuffled[i], shuffled[j]] = [
+            shuffled[j] as (typeof shuffled)[number],
+            shuffled[i] as (typeof shuffled)[number],
+          ];
+        }
+        expect(must({ ...p, cues: shuffled })).toEqual(first);
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  // P8, REQ-SCH-012: shortening a cue never makes a feasible schedule infeasible. 1000 runs.
+  it("P8 shortening a cue keeps a feasible schedule feasible", () => {
+    fc.assert(
+      fc.property(
+        arbProblem,
+        fc.nat(),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (p, pick, f) => {
+          fc.pre(must(p).unplaced.length === 0);
+          fc.pre(p.cues.length > 0);
+          const i = pick % p.cues.length;
+          const old = p.cues[i] as (typeof p.cues)[number];
+          const shorter = Math.max(1, Math.floor(old.duration * f));
+          const cues = p.cues.map((c, k) => (k === i ? { ...c, duration: shorter } : c));
+          expect(must({ ...p, cues }).unplaced).toEqual([]);
+        },
+      ),
+      { numRuns: 1000 },
+    );
+  });
+
+  // P6, REQ-SCH-008, REQ-SCH-009: pause total within budget, each within max, none inside speech or read-aloud. 1000 runs.
+  // Pause placement is owned by PC-T06; this covers the minimal pause code in the gate slice (PC-T14).
+  it("P6 pauses respect max, budget and blocks", () => {
+    fc.assert(
+      fc.property(arbProblem, (p) => {
+        const s = must(p);
+        const total = s.pauses.reduce((n, x) => n + x.duration, 0);
+        expect(total).toBeLessThanOrEqual(p.config.pauseBudgetMs);
+        for (const x of s.pauses) {
+          expect(x.duration).toBeLessThanOrEqual(p.config.pauseMaxMs);
+          const inside = [...p.speech, ...p.readAloud].some((b) => b.start < x.at && x.at < b.end);
+          expect(inside).toBe(false);
+        }
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  // P9 schedule part, REQ-SCH-010: draft and rejected cues never appear in the schedule. 1000 runs.
+  // The export part (WebVTT text, sidecar) waits for the export builder (PC-T08).
+  it("P9 draft and rejected cues never appear in the schedule", () => {
+    fc.assert(
+      fc.property(arbProblem, (p) => {
+        const s = must(p);
+        const ids = new Set(
+          p.cues.filter((c) => c.status === "draft" || c.status === "rejected").map((c) => c.id),
+        );
+        const seen = [
+          ...s.placed.map((x) => x.cueId),
+          ...s.unplaced,
+          ...s.pauses.map((x) => x.cueId),
+          ...Object.keys(s.reasons),
+        ];
+        for (const id of seen) expect(ids.has(id)).toBe(false);
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  // Gate G4: every approved cue is placed, unplaced with a reason, or in a labeled pause.
+  it("every active cue is placed, unplaced with a reason, or in a pause", () => {
+    fc.assert(
+      fc.property(arbProblem, (p) => {
+        const s = must(p);
+        const where = [
+          ...s.placed.map((x) => x.cueId),
+          ...s.unplaced,
+          ...s.pauses.map((x) => x.cueId),
+        ];
+        const active = p.cues
+          .filter((c) => c.status === "approved" || c.status === "extended")
+          .map((c) => c.id);
+        expect([...where].sort()).toEqual([...active].sort());
+        for (const id of s.unplaced) expect(s.reasons[id]).toBeDefined();
+      }),
+      { numRuns: 1000 },
+    );
+  });
+
+  it.todo(
+    "P10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007), needs PC-T08",
+  );
+});

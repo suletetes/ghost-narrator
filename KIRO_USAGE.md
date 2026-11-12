@@ -61,7 +61,7 @@ Done means the prompt file is committed. It does not mean the agent has run. Run
 | Hook files parse test (script run, not a hook run) | `scripts/check-hooks.test.ts` | Done | 7f305e4, `evidence/runs/2026-11-12-hooks-parse-test.md` |
 | Redacted hook run logs | `evidence/hooks/` | Planned | |
 
-Hook files are configuration. The parse test is an example-based test that checks the files are valid. It does not run a hook. A hook run log from inside Kiro is the only proof that a hook fired, and none exists yet. The Proof cells for hooks hold the commit that added the file. Two hooks are placeholders until their scripts exist. How to record a hook run: `evidence/HOW-TO-RECORD.md`.
+Hook files are configuration. The parse test is an example-based test that checks the files are valid. It does not run a hook. A hook run log from inside Kiro is the only proof that a hook fired, and none exists yet. No real hook run has been recorded as of this edit, and no Kiro agent or Crew output has been recorded either. The Proof cells for hooks hold the commit that added the file. Two hooks are placeholders until their scripts exist. How to record a hook run: `evidence/HOW-TO-RECORD.md`.
 
 ## 4. Spec-driven development
 
@@ -118,10 +118,10 @@ The server is a scaffold. The entry stays disabled until the tools exist (task T
 |---|---|---|---|
 | Ten properties defined | `.kiro/specs/ghost-narrator/design.md` section 7 | Done | e120a85 |
 | fast-check installed | `package.json` | Done | 157ef46 |
-| Property tests for core | `core/` | Planned | |
-| Seeds and fixes for failures found | `evidence/pbt/` | Planned | |
+| Property tests for core | `core/test/properties.test.ts` | In progress | not Done: P4 fails for the greedy scheduler |
+| Seeds and fixes for failures found | `evidence/pbt/` | In progress | `evidence/pbt/2026-11-12-p4-greedy-counterexample.md` (seed, no fix yet) |
 
-No property test exists and none has run. Property tests for core are owned by task PC-T13 (gate spike T-017), and seeds and fixes are collected by T-037. Whether PBT caught anything is unknown until the tests run. Do not write a catch that did not happen.
+Property tests for core exist and were run from a shell with vitest and fast-check, not from a Kiro hook. One recorded failure exists: P4 fails for the greedy scheduler and no fix has landed. Whether Kiro caught anything is not claimed. Do not write a catch that did not happen.
 
 ## 8. Kiro powers
 

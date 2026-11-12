@@ -18,7 +18,6 @@ export const UI_MIN = 3;
 
 const SURFACES_ALL = ["surface-0", "surface-1", "surface-2", "surface-3", "surface-4"];
 const SURFACES_LOW = ["surface-0", "surface-1", "surface-2"];
-const SURFACES_FOUR = ["surface-0", "surface-1", "surface-2", "surface-3"];
 
 /** Pairs: fg token, bg tokens, minimum ratio, kind, note. Token names omit the --gn- prefix. */
 export const PAIRS = [
@@ -45,7 +44,7 @@ export const PAIRS = [
   },
   {
     fg: "accent-text",
-    bgs: SURFACES_FOUR,
+    bgs: SURFACES_ALL,
     min: TEXT_MIN,
     kind: "text",
     note: "Links, current-step text",
@@ -59,35 +58,35 @@ export const PAIRS = [
   },
   {
     fg: "success",
-    bgs: ["success-bg", ...SURFACES_LOW],
+    bgs: ["success-bg", ...SURFACES_ALL],
     min: TEXT_MIN,
     kind: "text",
     note: "Approved text",
   },
   {
     fg: "danger",
-    bgs: ["danger-bg", ...SURFACES_LOW],
+    bgs: ["danger-bg", ...SURFACES_ALL],
     min: TEXT_MIN,
     kind: "text",
     note: "Rejected, error text",
   },
   {
     fg: "info",
-    bgs: ["info-bg", ...SURFACES_LOW],
+    bgs: ["info-bg", ...SURFACES_ALL],
     min: TEXT_MIN,
     kind: "text",
     note: "Information text",
   },
   {
     fg: "extended",
-    bgs: ["extended-bg", ...SURFACES_LOW],
+    bgs: ["extended-bg", ...SURFACES_ALL],
     min: TEXT_MIN,
     kind: "text",
     note: "Extended pause text",
   },
   {
     fg: "border-strong",
-    bgs: SURFACES_FOUR,
+    bgs: SURFACES_ALL,
     min: UI_MIN,
     kind: "boundary",
     note: "Input and control boundary",

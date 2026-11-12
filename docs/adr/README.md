@@ -15,5 +15,9 @@ Format: status, date, owner, related ids, context, decision, consequences. File 
 | 0007 | [Human approval is required for every description](0007-human-approval-required.md) | Accepted |
 | 0008 | [Keep the app online until 2027-01-29](0008-hosting-until-judging-ends.md) | Accepted |
 | 0009 | [Editing-suite visual identity](0009-visual-identity.md) | Accepted |
+| 0010 | [Gate date and scope (owner confirmation needed)](0010-gate-date-and-scope.md) | Proposed |
+| 0011 | [Competition category and deadline tasks (owner confirmation needed)](0011-category-and-deadline-tasks.md) | Proposed |
+| 0012 | [Identity, ownership and review lifecycle (owner confirmation needed)](0012-identity-and-review-lifecycle.md) | Proposed |
+| 0013 | [Defer Tailwind, shadcn and base-ui (owner confirmation needed)](0013-defer-tailwind-shadcn-base-ui.md) | Proposed |
 
-Open decisions (D-004, D-005, D-006, D-007) are listed in `.kiro/specs/ghost-narrator/design.md` section 13. They get an ADR when settled.
+Open decisions (D-004 to D-009) are listed in `.kiro/specs/ghost-narrator/design.md` section 13. They get an ADR when settled.

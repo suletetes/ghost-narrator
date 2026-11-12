@@ -84,7 +84,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-ING-001** WHEN a user uploads a video, the system SHALL store it in object storage under a project-scoped key.
 
-**REQ-ING-002** WHEN a video is stored, the system SHALL run `ffprobe` and record duration, container, video codec, audio codec and frame size.
+**REQ-ING-002** WHEN a video is stored, the system SHALL run `ffprobe` and record duration, container, video codec, audio codec, frame size, average frame rate and whether the frame rate is variable.
 
 **REQ-ING-003** IF the video duration exceeds the configured maximum (default 300 seconds) or the file size exceeds the configured maximum (default 500 MB), THEN the system SHALL reject it with error `E_INGEST_TOO_LARGE` before any paid model call.
 
@@ -212,7 +212,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-SCH-006** The scheduler SHALL be a pure, deterministic function of its inputs. Given identical inputs it SHALL return identical output.
 
-**REQ-SCH-007** IF an approved cue does not fit any gap within tolerance, THEN the scheduler SHALL apply this policy in order: (1) shift within tolerance, (2) request a shorter version from the critic as a new draft, (3) mark the cue `extended` with a human decision so the video pauses, (4) otherwise leave it in `unplaced` for a human.
+**REQ-SCH-007** IF an approved cue does not fit any gap after shifting within tolerance, THEN the scheduler SHALL return it as `unplaced` with a reason and the remaining options (a shorter version, an extended pause, or leaving it) for the studio to offer to a human.
 
 **REQ-SCH-008** WHERE a cue is `extended`, the scheduler SHALL place it as a pause with an explicit duration.
 
@@ -263,6 +263,12 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 **REQ-REV-012** Cue order SHALL follow shot order. (Split from REQ-REV-008.)
 
 **REQ-REV-013** The system SHALL allow a human to restore a rejected cue to `draft`. (Split from REQ-REV-009.)
+
+**REQ-REV-014** A cue SHALL become `approved` only when a duration was measured for its current text, voice and speaking rate.
+
+**REQ-REV-016** WHILE approval is unavailable because the measurement is missing or stale, the studio SHALL show the reason as text.
+
+**REQ-REV-015** WHEN a human approves a draft cue that replaces another cue, the system SHALL reject the replaced cue in the same operation and record a decision for each, so at most one approved or extended cue exists per shot.
 
 ## 10. Export (EXP)
 
@@ -356,6 +362,16 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-SEC-016** The project SHALL document retention. (Split from REQ-SEC-010.)
 
+**REQ-SEC-017** The server SHALL derive the actor of every decision from the session class (describer or system), ignoring any actor value sent by a client.
+
+**REQ-SEC-021** The transition, flag, settings and delete routes SHALL accept only a describer session.
+
+**REQ-SEC-018** The system SHALL store an owner session on every project and require an owner match on every route that takes a project id.
+
+**REQ-SEC-019** Published and demo projects SHALL be read-only and not deletable.
+
+**REQ-SEC-020** Project ids SHALL be unguessable random values.
+
 ## 14. Cost and capacity (CST)
 
 **REQ-CST-001** The system SHALL document estimated spend, labeling each number Verified or Assumption, with an AWS Budgets alarm plan at 25 and 50 US dollars.
@@ -402,11 +418,11 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-STU-005** The studio SHALL provide approve, reject, edit, extend and restore actions that call the lifecycle rules in REQ-REV-003.
 
-**REQ-STU-006** The studio SHALL show analysis progress per stage (probe, shots, title cards, speech map, drafts, critic, schedule) and per-stage errors from the error taxonomy.
+**REQ-STU-006** The studio SHALL show analysis progress per stage (probe, shots, title cards, speech map, drafts, critic, measure, schedule, in the order of design section 2.3) and per-stage errors from the error taxonomy.
 
 **REQ-STU-007** The studio SHALL work without JavaScript only for static pages (landing, about, docs). The review workflow MAY require JavaScript.
 
-**REQ-STU-008** The studio SHALL follow the design system in `ghost-narrator-ui/ui.md` once that document exists.
+**REQ-STU-008** The studio SHALL follow the design system in `ghost-narrator-ui/ui.md` (version 0.2 exists).
 
 **REQ-STU-009** The studio SHALL provide a Listen mode, selected with the `mode=listen` query parameter on the project page and on `/demo`, that plays the video with the scheduled descriptions and needs no pointer or sight to operate.
 
@@ -429,6 +445,12 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 **REQ-STU-018** WHEN the voice or rate is saved, the studio SHALL re-measure every cue duration (REQ-SCH-001) and re-run the scheduler. (Split from REQ-STU-012.)
 
 **REQ-STU-019** WHEN the voice or rate is saved, the studio SHALL announce the result in a polite live region. (Split from REQ-STU-012.)
+
+**REQ-STU-020** The studio SHALL let a describer enter and edit a cast list of at most 20 names of at most 60 characters each, at project creation and in settings.
+
+**REQ-STU-021** The studio SHALL convert integer milliseconds to timecode frames using the recorded average frame rate.
+
+**REQ-STU-022** WHILE the frame rate of a clip is variable, the studio SHALL label timecodes as approximate.
 
 ## 17. Usher: CLI, hook and Power (USH)
 

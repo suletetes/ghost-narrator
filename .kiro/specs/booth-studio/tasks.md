@@ -4,7 +4,7 @@
 **Status:** All tasks Not started. `apps/booth` contains a placeholder package only.
 **Parent plan:** `.kiro/specs/ghost-narrator/tasks.md` (umbrella task T-022 covers this list). REQ ids are defined in `.kiro/specs/ghost-narrator/requirements.md`.
 
-UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verification commands run from the repo root unless noted.
+UI tasks read `ghost-narrator-ui/ui.md` first (version 0.2, task T-019). Verification commands run from the repo root unless noted.
 
 ## BS-T01 App scaffold and tokens
 
@@ -25,9 +25,9 @@ UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verificati
 ## BS-T03 Repository layer
 
 - **Depends on:** BS-T01, PC-T07
-- **REQ:** REQ-AUD-001, REQ-AUD-002, REQ-SEC-010, REQ-SEC-016
-- **Files:** `apps/booth/lib/repository/{types,memory,dynamo}.ts`, tests
-- **Acceptance:** `MemoryRepository` and `DynamoRepository` pass the same contract test. `appendDecision` has no update or delete path. Delete project removes cues and audit records (documented retention).
+- **REQ:** REQ-AUD-001, REQ-AUD-002, REQ-SEC-010, REQ-SEC-016, REQ-SEC-017, REQ-SEC-018, REQ-SEC-019, REQ-SEC-020, REQ-SEC-021
+- **Files:** `apps/booth/lib/repository/{types,memory,dynamo}.ts`, `apps/booth/lib/session.ts`, tests
+- **Acceptance:** `MemoryRepository` and `DynamoRepository` pass the same contract test. `appendDecision` has no update or delete path. Delete project removes cues and audit records (documented retention). Every project has an owner session. A test shows that a client-supplied actor is ignored and that the stored actor comes from the session.
 - **Verify:** `npm test -- apps/booth/test/repository.test.ts`
 
 ## BS-T04 Generation gate
@@ -41,9 +41,9 @@ UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verificati
 ## BS-T05 Project list and upload
 
 - **Depends on:** BS-T03, BS-T04
-- **REQ:** REQ-ING-001, REQ-ING-003, REQ-ING-004, REQ-SEC-006, REQ-SEC-010, REQ-STU-001, REQ-STU-005, REQ-ING-007, REQ-ING-008, REQ-SEC-016
+- **REQ:** REQ-ING-001, REQ-ING-003, REQ-ING-004, REQ-SEC-006, REQ-SEC-010, REQ-STU-001, REQ-STU-005, REQ-ING-007, REQ-ING-008, REQ-SEC-016, REQ-SEC-017, REQ-SEC-018, REQ-SEC-019, REQ-SEC-020, REQ-SEC-021, REQ-STU-020
 - **Files:** `apps/booth/app/app/page.tsx`, `apps/booth/app/api/projects/**` (list, create, delete)
-- **Acceptance:** AC-LIST-1, AC-LIST-2. Presigned URL has expiry, key and size limits. `DELETE /api/projects/[id]` removes video, frames, audio, exports and records.
+- **Acceptance:** AC-LIST-1, AC-LIST-2. Presigned URL has expiry, key and size limits. `DELETE /api/projects/[id]` removes video, frames, audio, exports and records. Ownership tests: a second session gets `E_NOT_FOUND` on read, transition, export and delete of the first session's project, and published and demo projects cannot be deleted.
 - **Verify:** `npm test -- apps/booth/test/projects.test.ts`
 
 ## BS-T06 Analysis progress
@@ -57,7 +57,7 @@ UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verificati
 ## BS-T07 Timeline and text equivalent
 
 - **Depends on:** BS-T01, PC-T03
-- **REQ:** REQ-STU-002, REQ-A11Y-001, REQ-A11Y-003, REQ-A11Y-005, REQ-A11Y-002, REQ-STU-004
+- **REQ:** REQ-STU-002, REQ-A11Y-001, REQ-A11Y-003, REQ-A11Y-005, REQ-A11Y-002, REQ-STU-004, REQ-STU-021, REQ-STU-022
 - **Files:** `apps/booth/components/timeline/*`, tests
 - **Acceptance:** AC-STU-1. Keyboard navigation per design section 4. Labels are text, not color only.
 - **Verify:** `npm test -- apps/booth/test/timeline.test.tsx`
@@ -65,7 +65,7 @@ UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verificati
 ## BS-T08 Cue list and review panel
 
 - **Depends on:** BS-T07, PC-T07
-- **REQ:** REQ-STU-004, REQ-STU-005, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-006, REQ-REV-009, REQ-STU-012, REQ-REV-001, REQ-REV-005, REQ-REV-008, REQ-STU-001, REQ-STU-002, REQ-REV-010, REQ-REV-011, REQ-REV-012, REQ-REV-013, REQ-STU-018, REQ-STU-019
+- **REQ:** REQ-STU-004, REQ-STU-005, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-006, REQ-REV-009, REQ-STU-012, REQ-REV-001, REQ-REV-005, REQ-REV-008, REQ-STU-001, REQ-STU-002, REQ-REV-010, REQ-REV-011, REQ-REV-012, REQ-REV-013, REQ-STU-018, REQ-STU-019, REQ-STU-020, REQ-REV-014, REQ-REV-015, REQ-REV-016
 - **Files:** `apps/booth/components/cues/*`, `apps/booth/components/settings/*`, `apps/booth/app/api/projects/[id]/route.ts` (PATCH settings), `apps/booth/app/api/projects/[id]/cues/[cueId]/transition/route.ts`
 - **Acceptance:** AC-STU-2, AC-STU-3, AC-STU-9. Disallowed actions are not rendered. An illegal API transition returns 409 with `E_STATE_ILLEGAL_TRANSITION`.
 - **Verify:** `npm test -- apps/booth/test/cues.test.tsx apps/booth/test/transition.test.ts`

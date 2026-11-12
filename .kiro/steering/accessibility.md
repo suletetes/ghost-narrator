@@ -18,7 +18,7 @@ An accessibility product that is itself inaccessible fails its purpose. Apply th
 1. Every control works with the keyboard alone. Visible focus ring, at least 3:1 contrast against its background.
 2. Text contrast at least 4.5:1 (3:1 for large text and UI boundaries), in both the dark and the light theme. `npm run ui:contrast` checks every token pair. Tertiary text only on surfaces 0 to 2.
 3. Approve, reject and edit actions are real buttons with text labels. Color never carries meaning alone.
-4. The timeline has a text equivalent: a table of cues with start, end, status and reason.
+4. The timeline has a text equivalent: an ordered list of cues with start, end, status and reason (REQ-A11Y-005).
 5. Live changes (draft arrived, cue moved) are announced through a polite live region. Errors use an assertive one.
 6. Respect `prefers-reduced-motion`: every motion has a non-motion equivalent, and schedule changes are announced in text. No autoplay with sound.
    Single-character shortcuts are active only inside their regions, inactive in text fields, and can be turned off.
@@ -30,7 +30,7 @@ An accessibility product that is itself inaccessible fails its purpose. Apply th
 ## Output rules
 
 - WebVTT uses `kind="descriptions"` semantics and valid timestamps.
-- Because browsers do not natively support `<track kind="descriptions">` (W3C technique H96), the studio ships its own playback of descriptions through speech synthesis or mixed audio. Document this.
+- Because browsers do not natively support `<track kind="descriptions">` (W3C technique H96), the studio ships its own playback of descriptions through per-cue rendered Polly audio, or the mixed audio export. It does not use browser speech synthesis. Document this.
 - Cue text is plain text. No markup that screen readers read as noise.
 
 ## Process

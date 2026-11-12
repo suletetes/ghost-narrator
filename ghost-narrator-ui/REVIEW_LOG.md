@@ -1,6 +1,6 @@
 # Ghost Narrator: UI review log (template)
 
-**Status:** Template. Nothing in this file has been reviewed. Rows are blank on purpose and are filled only from real inspection of generated Stitch screens or built routes.
+**Status:** Template. No review has happened as of 2026-11-12. No Stitch screen exports exist and no route has been inspected with a browser or screen reader. Every row is blank on purpose and means "not reviewed", not "passed". Rows are filled only from real inspection of generated Stitch screens or built routes. The summary counts at the end are blank because nothing was counted.
 **Method:** [`UI_AUDIT_PROMPT.md`](UI_AUDIT_PROMPT.md). Task packet: [`T-GATE-11`](../docs/kiro-prompts/T-GATE-11.md). WCAG items are a diagnostic checklist and never a conformance claim.
 **Owner:** suletetes
 
@@ -32,7 +32,7 @@
 | F-01 | Landing and about: claim, pre-alpha status, sourced facts only, unbuilt features labeled Planned with a task id | | | | | | |
 | F-02 | Demo: opens without sign-in and without an AWS call, sample content labeled Sample, gap change re-runs the scheduler and is announced | | | | | | |
 | F-03 | Project list and upload: limits shown before choosing a file, rejected files show an error code and plain message, demo-clip picker shows license and provenance | | | | | | |
-| F-04 | Analysis progress: seven stages in an ordered list with aria-current step, failed stage shows its error code, no stage marked Done early | | | | | | |
+| F-04 | Analysis progress: eight stages in an ordered list with aria-current step, failed stage shows its error code, no stage marked Done early | | | | | | |
 | F-05 | Cue list and review panel: text, status, measured duration, window, Unplaced reason, keyboard approve, reject, edit, extend, restore, no reordering | | | | | | |
 | F-06 | Live scheduling: schedule updates after an edit or approval, polite live region announces it, focus does not move | | | | | | |
 | F-07 | Timeline: four lanes with text labels and patterns, text equivalent list matches the graphic, icon plus text for Placed, Extended and Unplaced | | | | | | |

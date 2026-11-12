@@ -1,7 +1,7 @@
 # Tasks: Ghost Narrator
 
 **Version:** 0.1
-**Status:** Planning. Task statuses are updated per task. T-010 and T-011 are committed (specs, `docs/GATE.md`, ADRs 0001 to 0009). Tasks without a Done note are Not started.
+**Status:** Planning. Task statuses are updated per task. T-010, T-011, T-012 and T-019 outputs are committed (specs, `docs/GATE.md`, ADRs 0001 to 0009). Tasks without a Done note are Not started.
 **Format:** Each task has a dependency list, REQ ids, files, acceptance criteria, a verification command and a target date. REQ ids are defined in `requirements.md`. Focused task lists (`PC-`, `BS-`, `UC-`, `PM-` prefixes) live in the sibling specs and are scheduled here through umbrella tasks T-020 to T-024.
 
 ## Foundation already in the repository
@@ -18,7 +18,7 @@ These items exist before the spec tasks start. They are facts about the repo, ve
 
 ## Schedule
 
-Today is 2026-11-11. The submission deadline is Friday 2026-12-04 at 2:00 PM PT. The plan targets submission on 2026-12-03 to leave a buffer day.
+The schedule below was written on 2026-11-11. The submission deadline is Friday 2026-12-04 at 2:00 PM PT. The plan targets submission on 2026-12-03 to leave a buffer day.
 
 | Window | Focus |
 |---|---|
@@ -56,6 +56,8 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-012 Strategy and fallback notes
 
+- **Done note:** Output exists: `docs/strategy/the-ferryman.md` and `docs/strategy/README.md`.
+
 - **Depends on:** T-010
 - **REQ:** REQ-PRD-006, REQ-PRD-009
 - **Files:** `docs/strategy/the-ferryman.md`, `docs/strategy/README.md`
@@ -67,7 +69,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** none
 - **REQ:** REQ-DRF-003, REQ-SEC-001, REQ-CST-001, REQ-CST-003, REQ-SEC-002, REQ-CST-007, REQ-SEC-011, REQ-SEC-012
-- **Files:** `docs/aws-setup.md`, `.env.example` (names only)
+- **Files:** `docs/aws-setup.md` (file does not exist yet), `.env.example` (names only)
 - **Acceptance:** Maintainer confirms Bedrock model access in the maintainer's own AWS account. Model id is set through `BEDROCK_MODEL_ID`. AWS Budgets alarms at 25 and 50 US dollars exist. Decision D-007 is recorded. No keys in the repo.
 - **Verify:** manual (maintainer), recorded in `docs/GATE.md` G5 row
 - **Target:** Nov 12
@@ -101,12 +103,12 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-017 Gate spike: property checks and cost per minute
 
-- **Depends on:** PC-T02, PC-T04, PC-T05
+- **Depends on:** PC-T14
 - **REQ:** REQ-CST-002, REQ-SCH-002, REQ-SCH-003, REQ-EXP-002, REQ-SCH-016
 - **Files:** `evidence/gate/props/`, `docs/GATE.md`
 - **Acceptance:** P1, P2 and P7 pass 10,000 runs and every approved cue is placed or labeled (G4). Cost per video minute is computed from real usage and written down (G6).
 - **Verify:** `npm test -- core/test/properties.test.ts` (the `test:props` script is added later by PC-T13)
-- **Target:** Nov 13 (a minimal scheduler and codec are enough for the gate; they are finished in T-020)
+- **Target:** Nov 13 (the minimal scheduler and codec of PC-T14 are enough for the gate; T-020 finishes them through PC-T02, PC-T04 and PC-T05)
 
 ### T-018 Gate review and decision
 
@@ -118,6 +120,8 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Target:** Nov 13
 
 ### T-019 UI specification and audit prompt
+
+- **Done note:** Output exists: `ghost-narrator-ui/ui.md` (version 0.2) and `UI_AUDIT_PROMPT.md`, added in a56bba0. This is a file existence note, not a review result.
 
 - **Depends on:** T-010
 - **REQ:** REQ-STU-008, REQ-A11Y-001, REQ-A11Y-002, REQ-STU-013
@@ -132,7 +136,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-018, PC-T13
 - **REQ:** REQ-SCH-001 to REQ-SCH-014 (see `projectionist-core` for the explicit list), REQ-REV-001, REQ-EXP-001, REQ-SCH-015, REQ-SCH-016, REQ-SCH-017, REQ-SCH-018
-- **Files:** tasks PC-T01 to PC-T09, PC-T13
+- **Files:** tasks PC-T01 to PC-T09, PC-T13 (PC-T14 is already done by the gate)
 - **Acceptance:** All PC tasks in this range are complete. P1 to P10 pass.
 - **Verify:** `npm test`, `npm run test:props`
 - **Target:** Nov 14 to Nov 20
@@ -197,7 +201,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-025
 - **REQ:** REQ-CST-001, REQ-CST-002, REQ-CST-003, REQ-CST-005, REQ-CST-006, REQ-CST-007
-- **Files:** `docs/costs.md`
+- **Files:** `docs/COST.md`
 - **Acceptance:** Table of numbers labeled Verified or Assumption. Measured cost per video minute from G6. Plan for keeping the app online until 2027-01-29.
 - **Verify:** `npm run style:check`
 - **Target:** Nov 28
@@ -224,7 +228,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-025, T-030, T-031
 - **REQ:** REQ-CST-006, REQ-SEC-007, REQ-SEC-008
-- **Files:** `docs/deploy.md`
+- **Files:** `docs/deploy.md` (file does not exist yet)
 - **Acceptance:** Booth on Vercel, backend on AWS, using OIDC roles. Invite code or daily cap active. Headers verified on the deployed URL. Requires explicit maintainer approval before any deploy.
 - **Verify:** `curl -I <url>` output saved in `evidence/deploy/`
 - **Target:** Dec 1
@@ -233,7 +237,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-033
 - **REQ:** REQ-DEM-005, REQ-DEM-008
-- **Files:** `docs/demo-script.md`
+- **Files:** `docs/DEMO-SCRIPT.md`
 - **Acceptance:** Public YouTube video under 3 minutes, showing only behavior that exists. Script and shot list in the repo.
 - **Verify:** manual
 - **Target:** Dec 2
@@ -251,8 +255,8 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-033
 - **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006, REQ-PRD-008, REQ-PRD-009
-- **Files:** `README.md`, `docs/devpost.md`
-- **Acceptance:** README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
+- **Files:** `README.md`, `docs/devpost.md` (file does not exist yet)
+- **Acceptance:** The category is the one chosen under ADR 0011 (due 2026-11-20). README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
 - **Verify:** `npm run style:check`, `npm run kiro:check`, `git check-ignore -v .kiro` prints nothing
 - **Target:** Dec 2
 
@@ -274,6 +278,42 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Verify:** manual checklist
 - **Target:** Dec 3
 
+### T-039 Kiro credit request
+
+- **Depends on:** none
+- **REQ:** REQ-DEM-006
+- **Files:** `docs/SUBMISSION-CHECKLIST.md`
+- **Acceptance:** The maintainer submits the Kiro credit request by 2026-12-01 12:00 PM PT and ticks the checklist box only after doing so. Codes are redeemed by 2026-12-04. Owner: suletetes.
+- **Verify:** manual
+- **Target:** Nov 30 (the day before the deadline, which falls on the deploy and security review day)
+
+### T-040 Best Kiro Crew App repository (optional)
+
+- **Depends on:** none
+- **REQ:** REQ-DEM-006
+- **Files:** `docs/SUBMISSION-CHECKLIST.md`
+- **Acceptance:** Only if the maintainer confirms (ADR 0011). A separate public repository `night-projectionist` is created during the submission period with a description. If not confirmed, the checklist line is struck. Owner: suletetes.
+- **Verify:** manual
+- **Target:** Dec 1
+
+### T-041 Social Blitz post (optional)
+
+- **Depends on:** none
+- **REQ:** REQ-DEM-006
+- **Files:** `docs/SUBMISSION-CHECKLIST.md`
+- **Acceptance:** Only if the maintainer confirms (ADR 0011). A public post that starts with `#KiroweenHackathon26` is published during the submission period, and its URL is added to the form. Owner: suletetes.
+- **Verify:** manual
+- **Target:** Dec 2
+
+### T-042 Bonus Blog post (optional)
+
+- **Depends on:** none
+- **REQ:** REQ-DEM-006
+- **Files:** `docs/SUBMISSION-CHECKLIST.md`
+- **Acceptance:** Only if the maintainer confirms (ADR 0011). A public post on a third-party blog says it is written for the Kiroween 2026 hackathon, and its URL is added to the form. Owner: suletetes.
+- **Verify:** manual
+- **Target:** Dec 2
+
 ## Dependency overview
 
 ```mermaid
@@ -284,9 +324,7 @@ flowchart TD
   T013[T-013 AWS access] --> T014[T-014 gate G1 G2]
   T013 --> T015[T-015 gate G3]
   T016[T-016 outreach G7]
-  PC4[PC-T04 WebVTT] --> T017[T-017 gate G4 G6]
-  PC5[PC-T05 scheduler] --> T017
-  PC2[PC-T02 arbitraries] --> T017
+  PC14[PC-T14 gate slice] --> T017[T-017 gate G4 G6]
   PC13[PC-T13 property runs] --> T020
   T014 --> T018[T-018 gate review]
   T015 --> T018

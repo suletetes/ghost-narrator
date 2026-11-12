@@ -17,7 +17,7 @@ Thresholds are fixed now. They are not changed after results are seen.
 | G1 | End-to-end pipeline on a short clip | A 60 to 90 s clip goes from video file to WebVTT in under 5 minutes of wall-clock time | Stopwatch from upload start to WebVTT written. Run log saved | `evidence/gate/g1/` | | | |
 | G2 | Draft quality | At least 20 cues rated. At least 60% usable as written. At most 15% wrong or misleading | A person rates each cue: usable as written, needs edit, or wrong or misleading. Ratings file saved. Percentages recomputed from the file | `evidence/gate/g2/` | | | |
 | G3 | Title card OCR | At least 90% of words exact, on at least 8 title cards | Compare model output to a hand transcription, word by word. Both files saved | `evidence/gate/g3/` | | | |
-| G4 | Scheduler properties | Properties P1, P2 and P7 each pass 10,000 fast-check runs, and every approved cue is either placed or labeled (unplaced with a reason, or a pause) | `npm test -- core/test/properties.test.ts` with `numRuns` of 10000 (the file is created by PC-T02 to PC-T05 and T-017; `npm run test:props` is Planned under PC-T13). Seeds and run log saved. A check that every approved cue appears in `placed`, `unplaced` or `pauses` | `evidence/gate/g4/` | | | |
+| G4 | Scheduler properties | Properties P1, P2 and P7 each pass 10,000 fast-check runs, and every approved cue is either placed or labeled (unplaced with a reason, or a pause) | `npm test -- core/test/properties.test.ts` with `numRuns` of 10000 (the file is created by PC-T14, the gate slice that T-017 depends on, and finished by PC-T02 to PC-T05; `npm run test:props` is Planned under PC-T13). Seeds and run log saved. A check that every approved cue appears in `placed`, `unplaced` or `pauses` | `evidence/gate/g4/` | | | |
 | G5 | Vision call from the maintainer's AWS account | One successful vision model call made from the maintainer's own AWS account, with the model id read from `BEDROCK_MODEL_ID` | Redacted call log with account id removed, region and model id kept | `evidence/gate/g5/` | | | |
 | G6 | Cost per video minute | A number is written down, computed from real usage on the G1 run | Usage from the AWS bill or console for the run, divided by clip minutes. Shown with its inputs | `evidence/gate/g6/` | | | |
 | G7 | Outreach to blind or low-vision contacts | Messages sent to at least 3 blind or low-vision contacts asking for feedback on the approach | Redacted copies of sent messages. Replies recorded as received, with permission to quote | `evidence/gate/g7/` | | | |
@@ -26,7 +26,7 @@ Notes on measurement:
 
 - Ratings in G2 are made by a person reading the cue and looking at the frame. A model must not rate its own output. The rater and date are recorded.
 - G3 counts a word as exact when it matches the hand transcription ignoring case and surrounding punctuation.
-- G4 may be run with a minimal scheduler and WebVTT codec. They are finished later in task T-020.
+- G4 may be run with a minimal scheduler and WebVTT codec (task PC-T14). They are finished later in task T-020 through PC-T02, PC-T04 and PC-T05.
 - G6 uses prices as of the run date. Unit prices and their retrieval dates are in `docs/COST.md`. If the model id used for the run is not listed there, check the Bedrock pricing page and record the page date next to the number.
 - G7 is about sending the messages. It does not require a reply by the gate date. Replies, when they arrive, are added as received.
 

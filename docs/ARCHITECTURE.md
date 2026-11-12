@@ -34,16 +34,17 @@ flowchart LR
 
 ## Pipeline
 
+The stage order is the one in `.kiro/specs/ghost-narrator/design.md` section 2.3, which is the single source. Title card OCR runs before drafting so the drafter receives the read-aloud blocks as context. The studio lists the analysis stages (everything up to the first schedule) in the order of REQ-STU-006.
+
 ```mermaid
 flowchart TD
   A[Upload or published clip] --> B[ffprobe]
   B --> C[Shot detection]
-  C --> D[Title card detection]
+  C --> D[Title card detection and OCR to read-aloud blocks]
   D --> E[Speech and silence map]
   E --> F[Keyframes per shot]
   F --> G[Vision draft per shot]
-  G --> H[OCR of title cards to read-aloud blocks]
-  H --> I[Critic pass]
+  G --> I[Critic pass]
   I --> J[Measure cue durations]
   J --> K[Human review gate]
   K --> L[Scheduler: approved and extended cues only]
@@ -59,7 +60,7 @@ flowchart TD
 | Speech map | REQ-SPC-001 to REQ-SPC-003 | T-021 (PC-T12) |
 | Draft and critic | REQ-DRF-001, REQ-DRF-002, REQ-CRT-001 to REQ-CRT-003 | T-021 |
 | Schedule | REQ-SCH-002 to REQ-SCH-014 | T-020 |
-| Review | REQ-REV-001 to REQ-REV-009 | T-022 |
+| Review | REQ-REV-001 to REQ-REV-016 | T-022 |
 | Export | REQ-EXP-001 to REQ-EXP-008 | T-020, T-022 |
 
 All stages are Planned. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`.
@@ -91,9 +92,9 @@ The scheduler runs after the review gate and again after each review decision. D
 
 A cue starts as `draft`. Only the review gate can move it to `approved`, `rejected` or `extended`. The scheduler and every export take approved cues only (REQ-PRD-003). See design.md section 5.
 
-## Measured defaults
+## Detection defaults (unverified)
 
-These numbers come from tests on short clips during research. They are not claims about every video.
+These numbers come from tests on short clips during research. They are not claims about every video. Status: Assumption. The numbers come from the project brief. No clip name, command, log or date is stored under `evidence/`, and they were not re-measured in this repository (GAP-038). Re-run the four thresholds on a named clip and save the output before treating them as measured.
 
 | Observation | Value |
 |---|---|
@@ -107,4 +108,4 @@ These numbers come from tests on short clips during research. They are not claim
 
 ## Decisions
 
-Recorded in `docs/adr/`. Open ones (D-004 to D-007) are in design.md section 13.
+Recorded in `docs/adr/`. Open ones (D-004 to D-009) are in design.md section 13.

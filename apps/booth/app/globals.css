@@ -4,24 +4,106 @@
  * mapping. Edit the source, then run npm run tokens:sync. npm run tokens:check fails when the copy drifts.
  * Dark is the default. Light follows data-theme or prefers-color-scheme, and
  * reduced motion zeroes the motion tokens. All of that lives in tokens.css.
+ *
+ * Rules are scoped by gn- class names. Only the body reset is global (GAP-046).
+ * Weights in use: Plex Sans 400 and 600, Plex Mono 400, Newsreader 500.
  */
 @import "./tokens.css";
 
-body {
+.gn-body {
   margin: 0;
-  padding: var(--gn-space-8);
   background: var(--gn-surface-0);
   color: var(--gn-text-primary);
   font-family: var(--gn-font-sans);
   font-size: var(--gn-text-base);
+  font-weight: 400;
   line-height: var(--gn-leading-normal);
 }
 
-main {
+.gn-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.gn-skip-link {
+  position: absolute;
+  left: var(--gn-space-4);
+  top: var(--gn-space-2);
+  z-index: var(--gn-z-toast);
+  padding: var(--gn-space-2) var(--gn-space-4);
+  background: var(--gn-surface-4);
+  color: var(--gn-text-primary);
+  border: var(--gn-hairline) solid var(--gn-border-strong);
+  border-radius: var(--gn-radius-md);
+  transform: translateY(-300%);
+}
+
+.gn-skip-link:focus {
+  transform: translateY(0);
+}
+
+.gn-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gn-space-4);
+  padding: var(--gn-space-3) var(--gn-space-8);
+  border-bottom: var(--gn-hairline) solid var(--gn-border);
+  background: var(--gn-surface-1);
+}
+
+.gn-brand {
+  margin: 0;
+  font-family: var(--gn-font-display);
+  font-size: var(--gn-text-xl);
+  font-weight: 500;
+}
+
+.gn-nav {
+  display: flex;
+  gap: var(--gn-space-4);
+}
+
+.gn-nav a,
+.gn-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--gn-target-min);
+  color: var(--gn-accent-text);
+}
+
+.gn-main {
+  max-width: var(--gn-content-max);
+  padding: var(--gn-space-8);
+}
+
+.gn-main:focus {
+  outline: none;
+}
+
+.gn-footer {
+  padding: var(--gn-space-4) var(--gn-space-8);
+  border-top: var(--gn-hairline) solid var(--gn-border);
+  color: var(--gn-text-secondary);
+  font-size: var(--gn-text-sm);
+}
+
+.gn-footer p {
+  margin: 0;
+}
+
+.gn-page {
   max-width: 40rem;
 }
 
-h1 {
+.gn-title {
   margin: 0 0 var(--gn-space-4);
   font-family: var(--gn-font-display);
   font-size: var(--gn-text-3xl);
@@ -29,16 +111,179 @@ h1 {
   line-height: var(--gn-leading-tight);
 }
 
-p {
-  margin: 0;
+.gn-lede {
   color: var(--gn-text-secondary);
-  border-top: var(--gn-hairline) solid var(--gn-border);
-  padding-top: var(--gn-space-4);
 }
 
-code,
-kbd,
-samp {
+.gn-mono {
   font-family: var(--gn-font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.gn-button {
+  min-height: var(--gn-target-comfortable);
+  padding: 0 var(--gn-space-4);
+  border: var(--gn-hairline) solid var(--gn-border-strong);
+  border-radius: var(--gn-radius-md);
+  background: var(--gn-surface-3);
+  color: var(--gn-text-primary);
+  font-family: var(--gn-font-sans);
+  font-size: var(--gn-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gn-button:disabled {
+  color: var(--gn-text-disabled);
+  cursor: not-allowed;
+}
+
+.gn-button--primary {
+  background: var(--gn-accent);
+  border-color: var(--gn-accent);
+  color: var(--gn-on-accent);
+}
+
+.gn-button--primary:hover:not(:disabled) {
+  background: var(--gn-accent-hover);
+}
+
+.gn-button--danger {
+  color: var(--gn-danger);
+}
+
+.gn-studio {
+  display: grid;
+  gap: var(--gn-space-4);
+}
+
+.gn-badge {
+  display: inline-block;
+  margin: 0;
+  padding: var(--gn-space-1) var(--gn-space-3);
+  border: var(--gn-hairline) solid var(--gn-border-strong);
+  border-radius: var(--gn-radius-md);
+  background: var(--gn-info-bg);
+  color: var(--gn-text-primary);
+  font-size: var(--gn-text-sm);
+}
+
+.gn-subtitle {
+  margin: 0 0 var(--gn-space-3);
+  font-size: var(--gn-text-lg);
+  font-weight: 600;
+}
+
+.gn-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--gn-space-2);
+  min-height: var(--gn-target-min);
+  font-size: var(--gn-text-sm);
+}
+
+.gn-review {
+  display: grid;
+  grid-template-columns: minmax(0, var(--gn-cue-list-width)) minmax(0, 1fr);
+  gap: var(--gn-space-6);
+}
+
+@media (max-width: 48rem) {
+  .gn-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gn-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--gn-hairline) solid var(--gn-border);
+  border-radius: var(--gn-radius-lg);
+  background: var(--gn-surface-1);
+}
+
+.gn-row + .gn-row {
+  border-top: var(--gn-hairline) solid var(--gn-border);
+}
+
+.gn-row-button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--gn-space-3);
+  width: 100%;
+  min-height: var(--gn-row-height);
+  padding: var(--gn-space-2) var(--gn-space-3);
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--gn-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gn-row-button[aria-current="true"] {
+  background: var(--gn-surface-3);
+  border-left-color: var(--gn-accent);
+}
+
+.gn-status {
+  font-size: var(--gn-text-sm);
+  font-weight: 600;
+}
+
+.gn-row[data-status="approved"] .gn-status {
+  color: var(--gn-success);
+}
+
+.gn-row[data-status="rejected"] .gn-status {
+  color: var(--gn-danger);
+}
+
+.gn-inspector,
+.gn-export {
+  padding: var(--gn-space-4);
+  border: var(--gn-hairline) solid var(--gn-border);
+  border-radius: var(--gn-radius-lg);
+  background: var(--gn-surface-1);
+}
+
+.gn-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--gn-space-1) var(--gn-space-4);
+  margin: 0 0 var(--gn-space-4);
+}
+
+.gn-facts dt {
+  color: var(--gn-text-secondary);
+}
+
+.gn-facts dd {
+  margin: 0;
+}
+
+.gn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gn-space-3);
+}
+
+.gn-note {
+  color: var(--gn-text-secondary);
+  font-size: var(--gn-text-sm);
+}
+
+.gn-error {
+  color: var(--gn-danger);
+}
+
+.gn-pre {
+  overflow-x: auto;
+  padding: var(--gn-space-3);
+  border: var(--gn-hairline) solid var(--gn-border);
+  background: var(--gn-surface-0);
+  font-size: var(--gn-text-sm);
 }

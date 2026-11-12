@@ -16,7 +16,9 @@ The scheduler in `core/` is the heart of the product. These rules protect it.
 
 A 35-word title card takes about 13 seconds to read at 160 words per minute. The same card may be on screen about 16 seconds. This is why a card needs its own read-aloud block and why descriptions must not overlap it.
 
-## Detection settings (measured)
+## Detection settings (unverified)
+
+Status: Assumption. The numbers come from the project brief. No clip name, command, log or date is stored under `evidence/`, and they were not re-measured in this repository (GAP-038). Re-run the four thresholds on a named clip and save the output before treating them as measured.
 
 Scene filter on a 120 second clip: threshold 0.08 gave 163 false cuts, 0.15 gave 28, 0.25 gave 17, 0.35 gave 12. Near-duplicate cuts cluster within 0.3 seconds, so merge cuts closer than about 1 second. Default to a threshold in the 0.25 to 0.35 range and expose it.
 
@@ -24,11 +26,11 @@ Title cards: black spans plus luma. On one Nosferatu clip, black spans of 2.3 an
 
 ## Placement policy
 
-When a cue does not fit its gap, in this order:
+When a cue does not fit its gap, in this order. The pure scheduler does step 1 and returns the reason and the options. The studio does steps 2 and 3 with a human, because a pure function cannot ask a model:
 
-1. Shift within tolerance of its anchor.
-2. Ask the critic to shorten it, then measure again.
-3. Mark it `extended`: the video pauses (WCAG 1.2.7), counted against a pause budget.
+1. Shift within tolerance of its anchor (scheduler).
+2. Ask the critic to shorten it, then measure again (studio, as a new draft that replaces the cue).
+3. Mark it `extended`: the video pauses (WCAG 1.2.7), counted against a pause budget (human decision).
 4. Leave it unplaced for a human.
 
 ## Invariants (see design.md for the ten properties)

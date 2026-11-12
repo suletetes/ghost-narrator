@@ -12,7 +12,7 @@ Booth is the web studio: project list, upload, analysis progress, timeline, cue 
 
 | Area | REQ ids |
 |---|---|
-| Studio behavior | REQ-STU-001, REQ-STU-002, REQ-STU-003, REQ-STU-004, REQ-STU-005, REQ-STU-006, REQ-STU-007, REQ-STU-008, REQ-STU-013, REQ-STU-009, REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016, REQ-STU-011, REQ-STU-017, REQ-STU-012, REQ-STU-018, REQ-STU-019 |
+| Studio behavior | REQ-STU-001, REQ-STU-002, REQ-STU-003, REQ-STU-004, REQ-STU-005, REQ-STU-006, REQ-STU-007, REQ-STU-008, REQ-STU-013, REQ-STU-009, REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016, REQ-STU-011, REQ-STU-017, REQ-STU-012, REQ-STU-018, REQ-STU-019, REQ-STU-020, REQ-STU-021, REQ-STU-022 |
 | Review gate | REQ-REV-002, REQ-REV-003, REQ-REV-010, REQ-REV-011, REQ-REV-004, REQ-REV-006, REQ-REV-007, REQ-REV-008, REQ-REV-012, REQ-REV-009, REQ-REV-013 |
 | Ingest UI | REQ-ING-001, REQ-ING-007, REQ-ING-003, REQ-ING-004, REQ-ING-008, REQ-ING-005, REQ-ING-006 |
 | Speech map UI | REQ-SPC-005, REQ-SPC-006 |
@@ -42,7 +42,7 @@ Studio criteria:
 - AC-STU-2: Each cue row shows status text, measured duration, placement window, and the reason when unplaced (REQ-STU-004, REQ-REV-006).
 - AC-STU-3: Approve, reject, edit, extend and restore are available as buttons and by keyboard, and call the core lifecycle (REQ-STU-005, REQ-A11Y-001).
 - AC-STU-4: After an edit, the schedule updates and the change is announced in a polite live region (REQ-STU-003, REQ-A11Y-007).
-- AC-STU-5: Analysis progress lists the seven stages with their state and any error code (REQ-STU-006).
+- AC-STU-5: Analysis progress lists the eight stages with their state and any error code (REQ-STU-006).
 - AC-STU-6: A banner on the speech map explains that detection can miss quiet speech, with a control to correct spans (REQ-SPC-005, REQ-SPC-006).
 - AC-STU-7: Listen mode starts each Approved cue audio at its scheduled start, shows its text as captions, and offers play, pause and skip by keyboard (REQ-STU-009, REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016, REQ-A11Y-009).
 - AC-STU-8: Marking a cue for review in Listen mode writes an audit record and leaves the cue status unchanged (REQ-STU-011, REQ-STU-017).
@@ -59,4 +59,4 @@ The endpoints for project list, project delete, project settings, speech correct
 - Layouts reflow at 320 CSS pixels (REQ-A11Y-006, REQ-A11Y-010).
 - UI copy contains no em dashes (REQ-STU-008, REQ-STU-013 and the writing-style steering).
 - Security headers are set in `next.config` (REQ-SEC-008). Generation routes check the invite code or daily cap first (REQ-SEC-007).
-- Design tokens and component rules follow `ghost-narrator-ui/ui.md` once it exists.
+- Design tokens and component rules follow `ghost-narrator-ui/ui.md` (version 0.2 exists).

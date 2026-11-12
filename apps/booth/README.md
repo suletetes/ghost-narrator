@@ -2,7 +2,19 @@
 
 The Booth: the studio where a describer reviews, edits and approves every description line.
 
-Status: pre-alpha app shell. One static page renders; the studio itself is Planned.
+Status: pre-alpha. The shell and a review screen over a built-in sample bundle exist. The rest of the studio is Planned.
+
+## What exists
+
+| Item | Where | Notes |
+| --- | --- | --- |
+| Shell: skip link, banner, navigation, main, footer, one polite live region | `app/layout.tsx` | `announce()` in `src/announce.ts` writes to the live region |
+| Not found and error pages | `app/not-found.tsx`, `app/error.tsx` | |
+| Security headers | `next.config.ts`, `src/security-headers.ts` | CSP allows inline scripts until a per-request nonce is added; HSTS applies on HTTPS only |
+| Studio review at `/studio` | `app/studio/`, `src/review.ts` | Labelled "Fixture data, not a recorded run". Approve, reject and restore use the core lifecycle. Placement comes from the core scheduler. Export writes approved, placed cues through the core WebVTT serializer |
+| Review keys | `src/review.ts` `keyToAction` | A approves a Draft or restores a Rejected cue, R rejects, Up and Down move. They work only inside the review region, not in text fields, not with a modifier, not on key repeat, and not when the switch is off. Every action is also a button |
+
+Limits of this slice: decisions live in the page and are not saved; there is no server call, no player, no Listen mode, no Extend, no edit and no gap editing. Tests cover the logic in `src/` with vitest. No browser, keyboard-only or screen reader testing has been done on these pages, and this README makes no accessibility conformance claim.
 
 ## Run
 
@@ -17,9 +29,9 @@ The shell was generated with `npx create-next-app@latest booth --ts --app --esli
 
 | Item | Status | Owner |
 | --- | --- | --- |
-| Tailwind v4, shadcn/ui with @base-ui/react on top of the Next.js 16 shell | Planned | `.kiro/specs/booth-studio` |
+| Tailwind v4, shadcn/ui with @base-ui/react on top of the Next.js 16 shell | Deferred: the slice uses plain CSS classes over the design tokens, and the packages are not installed | `.kiro/specs/booth-studio` |
 | Timeline with speech, read-aloud blocks and cues | Planned | `.kiro/specs/booth-studio` |
-| Human approval gate and audit log view | Planned | `.kiro/specs/booth-studio` |
+| Human approval gate (review screen exists over a sample bundle), audit log view | Partly built; audit view Planned | `.kiro/specs/booth-studio` |
 | Deployment on Vercel | Decision pending | `.kiro/specs/booth-studio` |
 
 ## Design tokens and fonts
@@ -36,4 +48,4 @@ Do not edit `app/tokens.css` by hand. `app/globals.css` imports it and uses `--g
 
 When Tailwind v4 is installed, set `STRIP_TAILWIND` to `false` in `scripts/sync-tokens.mjs`, import `tailwindcss` before the tokens in `globals.css`, and run `npm run tokens:sync`.
 
-Fonts are self-hosted with Fontsource packages (IBM Plex Sans 400, IBM Plex Mono 400, Newsreader 500, Latin subset) and imported in `app/layout.tsx`. Licenses are in `THIRD_PARTY_NOTICES.md`.
+Fonts are self-hosted with Fontsource packages (IBM Plex Sans 400 and 600, IBM Plex Mono 400, Newsreader 500, Latin subset) and imported in `app/layout.tsx`. Licenses are in `THIRD_PARTY_NOTICES.md`.

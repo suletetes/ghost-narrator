@@ -22,7 +22,7 @@
 3. Generate S05 (the cue review workspace) early and treat it as the reference screen. Every other screen should look like it belongs to the same product.
 4. Fix problems with the **iteration prompts** (section 4), one change per prompt. Do not regenerate a whole screen to change one thing.
 5. Run the **QA checklist** (section 5) on every screen before exporting.
-6. Export each screen as a self-contained `code.html` plus a screenshot, into `ghost-narrator-ui/<screen-name>/` the same way `necromancer-ui` is organized. The exports are a visual reference. The real components are written in React and Tailwind against `tokens.css` (section 6). Never paste exported hex values into components.
+6. Export each screen as a self-contained `code.html` plus a screenshot, into `ghost-narrator-ui/<screen-name>/` one folder per screen (no sibling export folder exists in this repository). The exports are a visual reference. The real components are written in React and Tailwind against `tokens.css` (section 6). Never paste exported hex values into components.
 
 What the first Stitch round (the earlier Necromancer project) taught us, and what these prompts do about it:
 
@@ -236,7 +236,7 @@ Shape: 1px hairlines, no shadows, no glow, radius 2/4/6px max, 4px grid. Sentenc
 
 REGIONS
 1. Header and breadcrumb "Projects / Cabinet of Dr. Caligari, fair scene (Sample)". Project secondary nav: Studio (current), Export, Audit log. h1 is the project name.
-2. Left 5 columns: "Analysis" panel with an ordered list of the seven real stages, each row 48 px with the state in words: 1 Probe, Done, 2 s. 2 Shots, Done, 6 s. 3 Title cards, Running, 14 s. 4 Speech map, Waiting. 5 Drafts, Waiting. 6 Critic, Waiting. 7 Schedule, Waiting. The running row has aria-current="step", a 2px amber bar on the left and an amber playhead-style marker, not a spinner. Done rows have a green check and the word Done. Waiting rows are tertiary text with a dashed circle. Above the list the sentence "Stage 3 of 7, Title cards, running for 14 s." There is no percentage bar, because the worker reports stages, not fractions.
+2. Left 5 columns: "Analysis" panel with an ordered list of the eight real stages, each row 48 px with the state in words: 1 Probe, Done, 2 s. 2 Shots, Done, 6 s. 3 Title cards, Running, 14 s. 4 Speech map, Waiting. 5 Drafts, Waiting. 6 Critic, Waiting. 7 Measure, Waiting. 8 Schedule, Waiting. The running row has aria-current="step", a 2px amber bar on the left and an amber playhead-style marker, not a spinner. Done rows have a green check and the word Done. Waiting rows are tertiary text with a dashed circle. Above the list the sentence "Stage 3 of 8, Title cards, running for 14 s." There is no percentage bar, because the worker reports stages, not fractions.
 3. Right 7 columns: the video player with the clip (gray 16:9 frame with a play button and a mono timecode 00:00:00:00 / 00:01:48:00) and, under it, "Drafts so far" which says "No drafts yet. Drafts start at stage 5." in an empty-state panel.
 4. A secondary button "Cancel analysis" with a confirmation dialog that says what is kept.
 
@@ -298,7 +298,7 @@ KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, k
 Single-key shortcuts work only while focus is in the cue list, the inspector buttons or the player. They are off in text fields.
 
 INTERACTIONS
-Pressing A on cue 3 changes the row to "Saving", then to Approved and Placed after the server answers, and the schedule summary updates in the live region: "Cue 3 moved to 00:00:34:06, fits." The cue block on the timeline slides into its gap in 280 ms. A toast with Undo appears bottom center for 6 seconds. Under reduced motion the block jumps and the timecode gets a static outline. The command palette (Ctrl or Cmd+K) is a dialog with a search field and a listbox of commands with their shortcuts.
+Pressing A on cue 3 changes the row to "Saving", then to Approved and Placed after the server answers, and the schedule summary updates in the live region: "Cue 3 moved to 00:00:34:06, fits." The cue block on the timeline slides into its gap in 280 ms. A toast reads "Cue 3 approved. Reject then Restore to Draft, or Edit, changes it." bottom center for 6 seconds and has no Undo button. Under reduced motion the block jumps and the timecode gets a static outline. The command palette (Ctrl or Cmd+K) is a dialog with a search field and a listbox of commands with their shortcuts.
 Do not add a stat dashboard, a chat panel, an "AI assistant" sparkle button, or a score.
 ```
 
@@ -320,7 +320,7 @@ The inspector shows a notice line above the field: "Saving returns this cue to D
 After saving, the row shows "Saving", then Draft, and a toast "Cue 4 saved as Draft" with an Undo button.
 
 STATE B, reject cue 3 with a reason
-Pressing R opens a small dialog (dialog surface, hairline, 6px radius, flat dimmed backdrop) titled "Reject cue 3". Body: the cue text in quotes and a labeled radio group "Reason (optional)": Not what is on screen, Too long for the gap, Guesses at what a character thinks, Duplicates another cue, Other. A labeled textarea "Note" appears under Other. Buttons: secondary "Cancel" (Esc), destructive-outline "Reject cue" (red text, hairline outline). Text: "The cue stays in the audit log and can be restored to Draft." Focus starts on the first radio and returns to the cue row on close.
+Pressing R rejects at once and shows a toast with a "Restore to Draft" button. The secondary panel button "Reject with reason" opens a small dialog (dialog surface, hairline, 6px radius, flat dimmed backdrop) titled "Reject cue 3". Body: the cue text in quotes and a labeled radio group "Reason (optional)": Not what is on screen, Too long for the gap, Guesses at what a character thinks, Duplicates another cue, Other. A labeled textarea "Note" appears under Other. Buttons: secondary "Cancel" (Esc), destructive-outline "Reject cue" (red text, hairline outline). Text: "The cue stays in the audit log and can be restored to Draft." Focus starts on the first radio and returns to the cue row on close.
 
 STATES
 Save failed: the field keeps the typed text, an inline error with mono code E_VALIDATION or E_STATE_ILLEGAL_TRANSITION, the plain message, and a Retry button. Status changes are never optimistic.
@@ -348,7 +348,7 @@ A scrollable list of the cues to be approved, each row with index, mono window, 
 7 | 00:01:12:00 to 00:01:14:20 | Ellen draws the curtain aside and looks out at the street. | Low, 0.58
 Rows with Low confidence show an info icon and the words "Read this one before approving." Filter note: "Filter is Draft. Rejected, Extended and Approved cues are not affected."
 Required control: a checkbox labeled "I read these 2 cues." The primary button "Approve 2 cues" stays disabled until it is checked, with the text "Check the box to continue" beside it. Secondary "Cancel" (Esc). Focus starts on the list heading, then the checkbox.
-After confirm: the dialog closes, the summary bar announces "2 cues approved by you at 14:32", and a toast with Undo (restores them to Draft) shows for 6 seconds.
+After confirm: the dialog closes, the summary bar announces "2 cues approved by you at 14:32", and a toast without an Undo button shows for 6 seconds. It says each cue can be rejected and restored to Draft one at a time.
 
 STATES
 Zero Draft cues in view: the command does not appear in the palette. Partial failure: the dialog stays open and says "1 of 2 cues was approved. Cue 7 failed with E_VALIDATION." with a Retry button and the failed row marked in red with icon and word.
@@ -549,7 +549,7 @@ src/components/Hero.tsx:18:5  error  video-description-track  This video has no 
 2 findings in 2 files. Exit code 1.
 2. Clean run: "No videos without a description track or documented alternative found." then "This checks markup, not description quality." and "Exit code 0."
 3. JSON output (--json): an array with file, line, column, rule, severity, hint for one finding.
-4. Usage error: "usage: usher <path> [--json]" and "Exit code 2."
+4. Usage error: "usage: usher lint [paths...] [--json]" and "Exit code 2."
 5. A legend table: Exit code 0 clean, 1 findings with severity error, 2 usage or I/O error. Color is optional and off when NO_COLOR is set or output is not a terminal; severity words always appear.
 Show the error word in red with the text "error" always present, the file path in primary text, and hints in blue-grey. Add a note: "Output never says compliant, conformant or passes WCAG. Usher never writes to scanned files."
 Do not add ASCII art banners, spinners, a fake prompt with a username, or emoji status marks.

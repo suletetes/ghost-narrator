@@ -12,3 +12,6 @@ kiroween.md
 # Markdown is hand-wrapped and its tables are aligned by hand; style:check and
 # links:check gate prose instead.
 *.md
+
+# Compiled by Tailwind from stitch_ghostnarrator/assets/stitch.src.css (see README.txt there)
+stitch_ghostnarrator/assets/stitch.css

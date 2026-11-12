@@ -38,6 +38,18 @@ export default tseslint.config(
     rules: { "no-restricted-imports": "off" },
   },
   {
+    // Stitch reference screens ship a browser script and a CommonJS Tailwind config.
+    files: ["stitch_ghostnarrator/assets/stitch.js"],
+    languageOptions: {
+      globals: { document: "readonly", window: "readonly", Element: "readonly" },
+    },
+  },
+  {
+    files: ["stitch_ghostnarrator/assets/tailwind.config.cjs"],
+    languageOptions: { globals: { module: "writable" } },
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
+  {
     // Node 22 global fetch, needed only by the price retrieval script.
     files: ["evidence/runs/2026-11-12-price-retrieval/extract.mjs"],
     languageOptions: { globals: { fetch: "readonly" } },

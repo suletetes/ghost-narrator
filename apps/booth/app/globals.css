@@ -1,0 +1,15 @@
+/* Shell only. The visual system lives in ghost-narrator-ui/tokens.css and is not wired in yet. */
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  padding: 2rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 40rem;
+}

@@ -11,7 +11,8 @@ Pre-alpha. Documentation, specifications and scaffolding only.
 - MIT license, Node 22 pin, npm workspaces and strict TypeScript base config.
 - Style gate (`npm run style:check`) and `.kiro` guard (`npm run kiro:check`), each with tests.
 - Spec integrity gate (`npm run spec:check`) and a hook and MCP configuration test, each with tests.
-- Workspace scaffolds: `core`, `apps/booth`, `apps/usher`, `worker`, `mcp/projectionist`, `infra`.
+- Next.js 16 app shell in `apps/booth` (one static page, no product features).
+- Workspace scaffolds: `core`, `apps/usher`, `worker`, `mcp/projectionist`, `infra`.
 - Kiro steering, hooks, agents, Crew workflow and MCP settings under `.kiro/`.
 - Specifications: umbrella `ghost-narrator` plus `projectionist-core`, `booth-studio`, `usher-cli`, `projectionist-mcp`.
 - Gate scorecard in `docs/GATE.md`.

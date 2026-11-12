@@ -32,11 +32,15 @@ export default function DemoPage() {
         aria-label="Demo notice"
       >
         <div style={{ display: "flex", alignItems: "center", gap: "var(--gn-space-3)" }}>
-          <span className="gn-tag" style={{ color: "var(--gn-accent)", borderColor: "var(--gn-accent)" }}>
+          <span
+            className="gn-tag"
+            style={{ color: "var(--gn-accent)", borderColor: "var(--gn-accent)" }}
+          >
             Sample
           </span>
           <span style={{ color: "var(--gn-text-secondary)" }}>
-            Sample content. Cue text is labeled Sample. No account, no upload, nothing leaves your browser.
+            Sample content. Cue text is labeled Sample. No account, no upload, nothing leaves your
+            browser.
           </span>
         </div>
 

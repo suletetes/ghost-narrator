@@ -12,15 +12,25 @@ export default function ListenModePage() {
 
   // In Listen mode, only approved and extended cues are played
   const approvedCues = FIXTURE_BUNDLE.cues.filter(
-    (c) => c.status === "approved" || c.status === "extended" || c.id === "c1" || c.id === "c2"
+    (c) => c.status === "approved" || c.status === "extended" || c.id === "c1" || c.id === "c2",
   );
 
   return (
     <div className="gn-main" style={{ maxWidth: "800px" }}>
       {/* Top Banner */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--gn-space-6)" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "var(--gn-space-6)",
+        }}
+      >
         <div>
-          <span className="gn-tag" style={{ color: "var(--gn-accent)", borderColor: "var(--gn-accent)" }}>
+          <span
+            className="gn-tag"
+            style={{ color: "var(--gn-accent)", borderColor: "var(--gn-accent)" }}
+          >
             Listen mode
           </span>
           <h1 className="gn-headline" style={{ margin: "var(--gn-space-2) 0 0" }}>
@@ -33,16 +43,34 @@ export default function ListenModePage() {
       </div>
 
       <p className="gn-lede">
-        Listen mode plays the film track with audio descriptions read aloud. Blind and low-vision reviewers judge placement and clarity by ear.
+        Listen mode plays the film track with audio descriptions read aloud. Blind and low-vision
+        reviewers judge placement and clarity by ear.
       </p>
 
       {/* Main Big Transport Player */}
-      <div className="gn-panel" style={{ textAlign: "center", padding: "var(--gn-space-8)", marginBottom: "var(--gn-space-8)" }}>
+      <div
+        className="gn-panel"
+        style={{
+          textAlign: "center",
+          padding: "var(--gn-space-8)",
+          marginBottom: "var(--gn-space-8)",
+        }}
+      >
         <div style={{ marginBottom: "var(--gn-space-4)" }}>
-          <span className="gn-mono" style={{ fontSize: "2rem", color: "var(--gn-accent)", fontWeight: 600 }}>
+          <span
+            className="gn-mono"
+            style={{ fontSize: "2rem", color: "var(--gn-accent)", fontWeight: 600 }}
+          >
             00:00:14:12
           </span>
-          <span className="gn-mono" style={{ fontSize: "1.25rem", color: "var(--gn-text-tertiary)", marginLeft: "var(--gn-space-2)" }}>
+          <span
+            className="gn-mono"
+            style={{
+              fontSize: "1.25rem",
+              color: "var(--gn-text-tertiary)",
+              marginLeft: "var(--gn-space-2)",
+            }}
+          >
             / {formatTimestamp(FIXTURE_BUNDLE.durationMs)}
           </span>
         </div>
@@ -65,7 +93,16 @@ export default function ListenModePage() {
           </div>
         )}
 
-        <div style={{ display: "flex", justifyContent: "center", gap: "var(--gn-space-4)", alignItems: "center", marginBottom: "var(--gn-space-6)", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            gap: "var(--gn-space-4)",
+            alignItems: "center",
+            marginBottom: "var(--gn-space-6)",
+            flexWrap: "wrap",
+          }}
+        >
           <button type="button" className="gn-button gn-button--lg" onClick={() => {}}>
             <span>Back 5s</span>
             <span className="gn-kbd">J</span>
@@ -85,8 +122,24 @@ export default function ListenModePage() {
           </button>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "var(--gn-space-2)", fontSize: "14px", color: "var(--gn-text-secondary)" }}>
-          <label style={{ display: "flex", alignItems: "center", gap: "var(--gn-space-2)", cursor: "pointer" }}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "var(--gn-space-2)",
+            fontSize: "14px",
+            color: "var(--gn-text-secondary)",
+          }}
+        >
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "var(--gn-space-2)",
+              cursor: "pointer",
+            }}
+          >
             <input
               type="checkbox"
               checked={announceText}
@@ -131,7 +184,9 @@ export default function ListenModePage() {
                   </td>
                   <td style={{ fontSize: "15px", lineHeight: "1.4" }}>{cue.text}</td>
                   <td style={{ width: "100px" }}>
-                    <span className={`gn-badge gn-badge--${cue.status === "extended" ? "extended" : "approved"}`}>
+                    <span
+                      className={`gn-badge gn-badge--${cue.status === "extended" ? "extended" : "approved"}`}
+                    >
                       {cue.status === "extended" ? "Extended" : "Approved"}
                     </span>
                   </td>

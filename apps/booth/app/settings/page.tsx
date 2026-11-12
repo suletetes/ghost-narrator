@@ -31,10 +31,10 @@ export default function SettingsPage() {
   return (
     <div className="gn-main" style={{ maxWidth: "720px" }}>
       <div style={{ marginBottom: "var(--gn-space-8)" }}>
-        <h1 className="gn-headline" style={{ margin: 0 }}>Settings</h1>
-        <p className="gn-lede">
-          Preferences are saved on this device and apply immediately.
-        </p>
+        <h1 className="gn-headline" style={{ margin: 0 }}>
+          Settings
+        </h1>
+        <p className="gn-lede">Preferences are saved on this device and apply immediately.</p>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--gn-space-8)" }}>
@@ -66,7 +66,14 @@ export default function SettingsPage() {
         <section className="gn-panel">
           <h2 className="gn-subtitle">Keyboard and motion</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--gn-space-4)" }}>
-            <label style={{ display: "flex", alignItems: "flex-start", gap: "var(--gn-space-3)", cursor: "pointer" }}>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "var(--gn-space-3)",
+                cursor: "pointer",
+              }}
+            >
               <input
                 type="checkbox"
                 checked={singleKeyShortcuts}
@@ -78,12 +85,20 @@ export default function SettingsPage() {
                   Single-key review shortcuts
                 </span>
                 <span className="gn-hint">
-                  Allows A to approve, R to reject, E to edit, and Space to play. Disabled automatically inside text fields.
+                  Allows A to approve, R to reject, E to edit, and Space to play. Disabled
+                  automatically inside text fields.
                 </span>
               </div>
             </label>
 
-            <label style={{ display: "flex", alignItems: "flex-start", gap: "var(--gn-space-3)", cursor: "pointer" }}>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "var(--gn-space-3)",
+                cursor: "pointer",
+              }}
+            >
               <input
                 type="checkbox"
                 checked={reducedMotion}
@@ -106,7 +121,9 @@ export default function SettingsPage() {
         <section className="gn-panel">
           <h2 className="gn-subtitle">Voice synthesis preview</h2>
           <div className="gn-field">
-            <label className="gn-label" htmlFor="voice-select">Default Polly voice</label>
+            <label className="gn-label" htmlFor="voice-select">
+              Default Polly voice
+            </label>
             <select
               id="voice-select"
               className="gn-select"
@@ -120,7 +137,9 @@ export default function SettingsPage() {
           </div>
 
           <div className="gn-field">
-            <label className="gn-label" htmlFor="rate-select">Speaking rate multiplier</label>
+            <label className="gn-label" htmlFor="rate-select">
+              Speaking rate multiplier
+            </label>
             <select
               id="rate-select"
               className="gn-select"
@@ -137,8 +156,15 @@ export default function SettingsPage() {
         {/* Data and Privacy */}
         <section className="gn-panel">
           <h2 className="gn-subtitle">Device data and privacy</h2>
-          <p style={{ fontSize: "14px", color: "var(--gn-text-secondary)", margin: "0 0 var(--gn-space-4)" }}>
-            Ghost Narrator stores your settings and draft review state locally. Nothing is uploaded to tracking servers.
+          <p
+            style={{
+              fontSize: "14px",
+              color: "var(--gn-text-secondary)",
+              margin: "0 0 var(--gn-space-4)",
+            }}
+          >
+            Ghost Narrator stores your settings and draft review state locally. Nothing is uploaded
+            to tracking servers.
           </p>
           <button
             ref={clearButtonRef}
@@ -153,20 +179,33 @@ export default function SettingsPage() {
 
       {/* Clear device data dialog */}
       {showClearModal && (
-        <div className="gn-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-dialog-title">
+        <div
+          className="gn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="clear-dialog-title"
+        >
           <div className="gn-dialog">
-            <h2 id="clear-dialog-title" className="gn-headline" style={{ margin: "0 0 var(--gn-space-3)" }}>
+            <h2
+              id="clear-dialog-title"
+              className="gn-headline"
+              style={{ margin: "0 0 var(--gn-space-3)" }}
+            >
               Clear device data
             </h2>
-            <p style={{ fontSize: "14px", color: "var(--gn-text-secondary)", lineHeight: "1.5", margin: "0 0 var(--gn-space-6)" }}>
-              This will remove all locally stored preferences, theme settings, and in-memory review state from this browser. This cannot be undone.
+            <p
+              style={{
+                fontSize: "14px",
+                color: "var(--gn-text-secondary)",
+                lineHeight: "1.5",
+                margin: "0 0 var(--gn-space-6)",
+              }}
+            >
+              This will remove all locally stored preferences, theme settings, and in-memory review
+              state from this browser. This cannot be undone.
             </p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--gn-space-3)" }}>
-              <button
-                type="button"
-                className="gn-button"
-                onClick={() => setShowClearModal(false)}
-              >
+              <button type="button" className="gn-button" onClick={() => setShowClearModal(false)}>
                 Cancel
               </button>
               <button

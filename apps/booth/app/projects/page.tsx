@@ -60,9 +60,7 @@ export default function ProjectsPage() {
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const cancelButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  const filtered = projects.filter((p) =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filtered = projects.filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()));
 
   function confirmDelete(project: ProjectItem) {
     setProjects((prev) => prev.filter((p) => p.id !== project.id));
@@ -74,7 +72,16 @@ export default function ProjectsPage() {
   return (
     <div className="gn-main">
       {/* Top action bar */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--gn-space-6)", flexWrap: "wrap", gap: "var(--gn-space-4)" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "var(--gn-space-6)",
+          flexWrap: "wrap",
+          gap: "var(--gn-space-4)",
+        }}
+      >
         <div>
           <h1 ref={headingRef} tabIndex={-1} className="gn-headline" style={{ margin: 0 }}>
             Projects
@@ -123,24 +130,32 @@ export default function ProjectsPage() {
                 <td>
                   <a
                     href="/studio"
-                    style={{ color: "var(--gn-text-primary)", fontWeight: 600, textDecoration: "none" }}
+                    style={{
+                      color: "var(--gn-text-primary)",
+                      fontWeight: 600,
+                      textDecoration: "none",
+                    }}
                     onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
                     onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}
                   >
                     {p.name}
                   </a>
                 </td>
-                <td className="gn-mono" style={{ fontSize: "11px", color: "var(--gn-text-tertiary)" }}>
+                <td
+                  className="gn-mono"
+                  style={{ fontSize: "11px", color: "var(--gn-text-tertiary)" }}
+                >
                   {p.aspect}
                 </td>
                 <td className="gn-mono">{p.duration}</td>
                 <td className="gn-mono">{p.cues} cues</td>
                 <td>
-                  <span className={`gn-badge gn-badge--${p.statusBadge}`}>
-                    {p.statusText}
-                  </span>
+                  <span className={`gn-badge gn-badge--${p.statusBadge}`}>{p.statusText}</span>
                 </td>
-                <td className="gn-mono" style={{ color: "var(--gn-text-tertiary)", fontSize: "12px" }}>
+                <td
+                  className="gn-mono"
+                  style={{ color: "var(--gn-text-tertiary)", fontSize: "12px" }}
+                >
                   {p.lastOpened}
                 </td>
                 <td style={{ textAlign: "right" }}>
@@ -170,10 +185,24 @@ export default function ProjectsPage() {
 
       {/* New Project Modal (S04) */}
       {showNewModal && (
-        <div className="gn-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div
+          className="gn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-title"
+        >
           <div className="gn-dialog">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--gn-space-4)" }}>
-              <h2 id="modal-title" className="gn-headline" style={{ margin: 0 }}>New project</h2>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "var(--gn-space-4)",
+              }}
+            >
+              <h2 id="modal-title" className="gn-headline" style={{ margin: 0 }}>
+                New project
+              </h2>
               <button
                 type="button"
                 className="gn-button gn-button--ghost gn-button--sm"
@@ -184,7 +213,9 @@ export default function ProjectsPage() {
             </div>
 
             <div className="gn-field">
-              <label className="gn-label" htmlFor="proj-name">Project name</label>
+              <label className="gn-label" htmlFor="proj-name">
+                Project name
+              </label>
               <input
                 id="proj-name"
                 type="text"
@@ -204,7 +235,13 @@ export default function ProjectsPage() {
                 marginBottom: "var(--gn-space-4)",
               }}
             >
-              <p style={{ margin: "0 0 var(--gn-space-2)", fontSize: "14px", color: "var(--gn-text-primary)" }}>
+              <p
+                style={{
+                  margin: "0 0 var(--gn-space-2)",
+                  fontSize: "14px",
+                  color: "var(--gn-text-primary)",
+                }}
+              >
                 Drag and drop a video file here, or
               </p>
               <button type="button" className="gn-button">
@@ -217,11 +254,7 @@ export default function ProjectsPage() {
 
             {/* Modal Footer */}
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--gn-space-3)" }}>
-              <button
-                type="button"
-                className="gn-button"
-                onClick={() => setShowNewModal(false)}
-              >
+              <button type="button" className="gn-button" onClick={() => setShowNewModal(false)}>
                 Cancel
               </button>
               <a
@@ -238,21 +271,60 @@ export default function ProjectsPage() {
 
       {/* S16.3 Destructive Dialog: Delete project */}
       {projectToDelete && (
-        <div className="gn-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title">
+        <div
+          className="gn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+        >
           <div className="gn-dialog">
-            <h2 id="delete-dialog-title" className="gn-headline" style={{ margin: "0 0 var(--gn-space-3)" }}>
+            <h2
+              id="delete-dialog-title"
+              className="gn-headline"
+              style={{ margin: "0 0 var(--gn-space-3)" }}
+            >
               Delete this project
             </h2>
-            <p style={{ fontSize: "14px", color: "var(--gn-text-secondary)", lineHeight: "1.5", margin: "0 0 var(--gn-space-3)" }}>
+            <p
+              style={{
+                fontSize: "14px",
+                color: "var(--gn-text-secondary)",
+                lineHeight: "1.5",
+                margin: "0 0 var(--gn-space-3)",
+              }}
+            >
               This will remove video, frames, cues and audit records for:
             </p>
-            <p className="gn-mono" style={{ fontSize: "13px", color: "var(--gn-text-primary)", background: "var(--gn-surface-2)", padding: "var(--gn-space-2) var(--gn-space-3)", borderRadius: "var(--gn-radius-sm)", margin: "0 0 var(--gn-space-3)" }}>
+            <p
+              className="gn-mono"
+              style={{
+                fontSize: "13px",
+                color: "var(--gn-text-primary)",
+                background: "var(--gn-surface-2)",
+                padding: "var(--gn-space-2) var(--gn-space-3)",
+                borderRadius: "var(--gn-radius-sm)",
+                margin: "0 0 var(--gn-space-3)",
+              }}
+            >
               {projectToDelete.name}
             </p>
-            <p style={{ fontSize: "13px", color: "var(--gn-text-secondary)", margin: "0 0 var(--gn-space-2)" }}>
+            <p
+              style={{
+                fontSize: "13px",
+                color: "var(--gn-text-secondary)",
+                margin: "0 0 var(--gn-space-2)",
+              }}
+            >
               Projects are stored on the service for 30 days.
             </p>
-            <p style={{ fontSize: "13px", color: "var(--gn-danger)", fontWeight: 600, margin: "0 0 var(--gn-space-6)" }}>
+            <p
+              style={{
+                fontSize: "13px",
+                color: "var(--gn-danger)",
+                fontWeight: 600,
+                margin: "0 0 var(--gn-space-6)",
+              }}
+            >
               This cannot be undone.
             </p>
 

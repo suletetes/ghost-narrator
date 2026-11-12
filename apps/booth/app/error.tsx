@@ -23,8 +23,15 @@ export default function ErrorPage({
   }
 
   return (
-    <div className="gn-main" style={{ maxWidth: "640px", paddingTop: "var(--gn-space-12)" }} role="alert">
-      <h1 className="gn-headline" style={{ fontSize: "2rem", color: "var(--gn-danger)", margin: "0 0 var(--gn-space-3)" }}>
+    <div
+      className="gn-main"
+      style={{ maxWidth: "640px", paddingTop: "var(--gn-space-12)" }}
+      role="alert"
+    >
+      <h1
+        className="gn-headline"
+        style={{ fontSize: "2rem", color: "var(--gn-danger)", margin: "0 0 var(--gn-space-3)" }}
+      >
         Something went wrong
       </h1>
       <p className="gn-lede">
@@ -42,7 +49,14 @@ export default function ErrorPage({
         }}
       >
         <div>
-          <span style={{ fontSize: "11px", color: "var(--gn-text-tertiary)", textTransform: "uppercase", display: "block" }}>
+          <span
+            style={{
+              fontSize: "11px",
+              color: "var(--gn-text-tertiary)",
+              textTransform: "uppercase",
+              display: "block",
+            }}
+          >
             Correlation id
           </span>
           <span className="gn-mono" style={{ fontSize: "13px", color: "var(--gn-text-primary)" }}>
@@ -54,7 +68,14 @@ export default function ErrorPage({
         </button>
       </div>
 
-      <div style={{ display: "flex", gap: "var(--gn-space-3)", flexWrap: "wrap", alignItems: "center" }}>
+      <div
+        style={{
+          display: "flex",
+          gap: "var(--gn-space-3)",
+          flexWrap: "wrap",
+          alignItems: "center",
+        }}
+      >
         <button type="button" className="gn-button gn-button--primary" onClick={() => reset()}>
           Retry
         </button>

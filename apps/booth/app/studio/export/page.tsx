@@ -33,7 +33,8 @@ export default function ExportPage() {
           Export approved, scheduled audio description tracks and mixed audio files.
         </p>
         <p className="gn-mono" style={{ fontSize: "13px", color: "var(--gn-text-secondary)" }}>
-          {summary.approved} Placed, 0 Extended, {summary.unplaced} Unplaced, {summary.rejected} Rejected, {summary.draft} Draft
+          {summary.approved} Placed, 0 Extended, {summary.unplaced} Unplaced, {summary.rejected}{" "}
+          Rejected, {summary.draft} Draft
         </p>
       </div>
 
@@ -54,7 +55,8 @@ export default function ExportPage() {
           <div>
             <strong style={{ color: "var(--gn-danger)", display: "block" }}>Export blocked</strong>
             <span style={{ fontSize: "14px" }}>
-              Export is blocked until {summary.unplaced} {summary.unplaced === 1 ? "cue is" : "cues are"} placed.
+              Export is blocked until {summary.unplaced}{" "}
+              {summary.unplaced === 1 ? "cue is" : "cues are"} placed.
             </span>
           </div>
           <a href="/studio" className="gn-button gn-button--sm">
@@ -64,12 +66,30 @@ export default function ExportPage() {
       )}
 
       {/* Deliverables Rows */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--gn-space-4)", marginBottom: "var(--gn-space-8)" }}>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: "var(--gn-space-4)",
+          marginBottom: "var(--gn-space-8)",
+        }}
+      >
         {/* Deliverable 1: WebVTT */}
-        <div className="gn-panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "var(--gn-space-4)" }}>
+        <div
+          className="gn-panel"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "var(--gn-space-4)",
+          }}
+        >
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "var(--gn-space-2)" }}>
-              <h2 style={{ fontSize: "16px", margin: 0, fontWeight: 600 }}>WebVTT description track (.vtt)</h2>
+              <h2 style={{ fontSize: "16px", margin: 0, fontWeight: 600 }}>
+                WebVTT description track (.vtt)
+              </h2>
               <span className="gn-badge gn-badge--approved">Standard</span>
             </div>
             <p style={{ margin: "4px 0 0", color: "var(--gn-text-secondary)", fontSize: "14px" }}>
@@ -87,10 +107,21 @@ export default function ExportPage() {
         </div>
 
         {/* Deliverable 2: Sidecar JSON */}
-        <div className="gn-panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "var(--gn-space-4)" }}>
+        <div
+          className="gn-panel"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "var(--gn-space-4)",
+          }}
+        >
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "var(--gn-space-2)" }}>
-              <h2 style={{ fontSize: "16px", margin: 0, fontWeight: 600 }}>Extended sidecar metadata (.json)</h2>
+              <h2 style={{ fontSize: "16px", margin: 0, fontWeight: 600 }}>
+                Extended sidecar metadata (.json)
+              </h2>
               <span className="gn-badge gn-badge--extended">Extended cues</span>
             </div>
             <p style={{ margin: "4px 0 0", color: "var(--gn-text-secondary)", fontSize: "14px" }}>
@@ -103,10 +134,21 @@ export default function ExportPage() {
         </div>
 
         {/* Deliverable 3: Rendered Audio Mix */}
-        <div className="gn-panel" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "var(--gn-space-4)" }}>
+        <div
+          className="gn-panel"
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "var(--gn-space-4)",
+          }}
+        >
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "var(--gn-space-2)" }}>
-              <h2 style={{ fontSize: "16px", margin: 0, fontWeight: 600 }}>Audio mix (.m4a / .wav)</h2>
+              <h2 style={{ fontSize: "16px", margin: 0, fontWeight: 600 }}>
+                Audio mix (.m4a / .wav)
+              </h2>
               <span className="gn-tag">Polly Neural</span>
             </div>
             <p style={{ margin: "4px 0 0", color: "var(--gn-text-secondary)", fontSize: "14px" }}>
@@ -121,27 +163,61 @@ export default function ExportPage() {
 
       {/* Sharing note (Journey 11 & acceptance checklist) */}
       <div className="gn-card" style={{ marginBottom: "var(--gn-space-8)" }}>
-        <h3 className="gn-mono" style={{ fontSize: "11px", textTransform: "uppercase", color: "var(--gn-text-secondary)", margin: "0 0 var(--gn-space-2)" }}>
+        <h3
+          className="gn-mono"
+          style={{
+            fontSize: "11px",
+            textTransform: "uppercase",
+            color: "var(--gn-text-secondary)",
+            margin: "0 0 var(--gn-space-2)",
+          }}
+        >
           Sharing note
         </h3>
-        <p style={{ margin: 0, fontSize: "14px", lineHeight: "1.5", color: "var(--gn-text-secondary)" }}>
+        <p
+          style={{
+            margin: 0,
+            fontSize: "14px",
+            lineHeight: "1.5",
+            color: "var(--gn-text-secondary)",
+          }}
+        >
           Projects are private to this session. To share the result, download the files.
         </p>
       </div>
 
       {/* Browser Support Explainer (W3C technique H96) */}
       <div className="gn-card" style={{ marginBottom: "var(--gn-space-8)" }}>
-        <h3 className="gn-mono" style={{ fontSize: "11px", textTransform: "uppercase", color: "var(--gn-text-secondary)", margin: "0 0 var(--gn-space-2)" }}>
+        <h3
+          className="gn-mono"
+          style={{
+            fontSize: "11px",
+            textTransform: "uppercase",
+            color: "var(--gn-text-secondary)",
+            margin: "0 0 var(--gn-space-2)",
+          }}
+        >
           Browser playback note
         </h3>
-        <p style={{ margin: 0, fontSize: "14px", lineHeight: "1.5", color: "var(--gn-text-secondary)" }}>
-          Standard HTML5 video elements do not natively synthesize audio from WebVTT description tracks (W3C technique H96). For client playback, use the Booth Studio player or include an audio mix track.
+        <p
+          style={{
+            margin: 0,
+            fontSize: "14px",
+            lineHeight: "1.5",
+            color: "var(--gn-text-secondary)",
+          }}
+        >
+          Standard HTML5 video elements do not natively synthesize audio from WebVTT description
+          tracks (W3C technique H96). For client playback, use the Booth Studio player or include an
+          audio mix track.
         </p>
       </div>
 
       {/* WebVTT Preview Block */}
       <div>
-        <h3 className="gn-headline" style={{ fontSize: "16px" }}>WebVTT output preview</h3>
+        <h3 className="gn-headline" style={{ fontSize: "16px" }}>
+          WebVTT output preview
+        </h3>
         <pre className="gn-pre gn-mono" style={{ maxHeight: "280px" }}>
           {out.vtt}
         </pre>
@@ -149,11 +225,19 @@ export default function ExportPage() {
 
       {/* Render Audio Mix Confirmation Dialog */}
       {showMixModal && (
-        <div className="gn-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mix-modal-title">
+        <div
+          className="gn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mix-modal-title"
+        >
           <div className="gn-dialog">
-            <h2 id="mix-modal-title" className="gn-headline">Create the audio mix</h2>
+            <h2 id="mix-modal-title" className="gn-headline">
+              Create the audio mix
+            </h2>
             <p style={{ fontSize: "14px", color: "var(--gn-text-secondary)", lineHeight: "1.5" }}>
-              This renders the original film audio with the descriptions mixed in. Duration: 2 min 14 s. Uses AWS Polly Neural.
+              This renders the original film audio with the descriptions mixed in. Duration: 2 min
+              14 s. Uses AWS Polly Neural.
             </p>
             <div className="gn-card" style={{ margin: "var(--gn-space-4) 0", fontSize: "13px" }}>
               <div style={{ display: "flex", justifyContent: "space-between" }} className="gn-mono">

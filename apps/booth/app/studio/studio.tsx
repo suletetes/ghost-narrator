@@ -164,7 +164,10 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%", flex: 1 }} onKeyDown={onKeyDown}>
+    <div
+      style={{ display: "flex", flexDirection: "column", height: "100%", flex: 1 }}
+      onKeyDown={onKeyDown}
+    >
       {/* Summary Bar 40px */}
       <div
         style={{
@@ -186,12 +189,24 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
           <span style={{ color: "var(--gn-text-secondary)" }}>
             {summary.approved} Approved · {summary.draft} Draft · {summary.rejected} Rejected
             {summary.unplaced > 0 ? (
-              <span style={{ color: "var(--gn-danger)", fontWeight: 600, marginLeft: "var(--gn-space-2)" }}>
+              <span
+                style={{
+                  color: "var(--gn-danger)",
+                  fontWeight: 600,
+                  marginLeft: "var(--gn-space-2)",
+                }}
+              >
                 · {summary.unplaced} Unplaced (export blocked)
               </span>
             ) : null}
             {summary.readyToExport ? (
-              <span style={{ color: "var(--gn-success)", fontWeight: 600, marginLeft: "var(--gn-space-2)" }}>
+              <span
+                style={{
+                  color: "var(--gn-success)",
+                  fontWeight: 600,
+                  marginLeft: "var(--gn-space-2)",
+                }}
+              >
                 · Ready to export
               </span>
             ) : null}
@@ -217,10 +232,26 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
         {/* LEFT PANE: Cue List */}
         <aside className="gn-studio-pane gn-studio-pane--left" aria-label="Cue list">
           {/* Filter Toolbar */}
-          <div style={{ padding: "var(--gn-space-3)", borderBottom: "var(--gn-hairline) solid var(--gn-border)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "var(--gn-text-tertiary)", textTransform: "uppercase", marginBottom: "var(--gn-space-2)" }}>
+          <div
+            style={{
+              padding: "var(--gn-space-3)",
+              borderBottom: "var(--gn-hairline) solid var(--gn-border)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "11px",
+                color: "var(--gn-text-tertiary)",
+                textTransform: "uppercase",
+                marginBottom: "var(--gn-space-2)",
+              }}
+            >
               <span>Cues</span>
-              <span className="gn-mono">{visibleCues.length} of {review.cues.length}</span>
+              <span className="gn-mono">
+                {visibleCues.length} of {review.cues.length}
+              </span>
             </div>
             <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
               {["all", "draft", "approved", "rejected", "unplaced"].map((f) => (
@@ -290,7 +321,10 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                       </span>
                     )}
                     {placement.kind === "placed" && (
-                      <span className="gn-mono" style={{ fontSize: "10px", color: "var(--gn-success)" }}>
+                      <span
+                        className="gn-mono"
+                        style={{ fontSize: "10px", color: "var(--gn-success)" }}
+                      >
                         Placed
                       </span>
                     )}
@@ -301,7 +335,16 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
           </div>
 
           {/* Footer Status */}
-          <div style={{ padding: "var(--gn-space-2) var(--gn-space-3)", borderTop: "var(--gn-hairline) solid var(--gn-border)", fontSize: "11px", color: "var(--gn-text-tertiary)", display: "flex", justifyContent: "space-between" }}>
+          <div
+            style={{
+              padding: "var(--gn-space-2) var(--gn-space-3)",
+              borderTop: "var(--gn-hairline) solid var(--gn-border)",
+              fontSize: "11px",
+              color: "var(--gn-text-tertiary)",
+              display: "flex",
+              justifyContent: "space-between",
+            }}
+          >
             <span>Single-key active: A, R, Space</span>
             <span>Press ? for shortcuts</span>
           </div>
@@ -310,23 +353,72 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
         {/* CENTER PANE: Player & Read-only Timeline */}
         <section className="gn-studio-pane gn-studio-pane--center" aria-label="Player and timeline">
           {/* Video Mockup Frame */}
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "var(--gn-space-4)", position: "relative" }}>
-            <div style={{ width: "100%", maxWidth: "680px", aspectRatio: "16/9", background: "#000", border: "var(--gn-hairline) solid var(--gn-border-strong)", borderRadius: "var(--gn-radius-sm)", display: "flex", flexDirection: "column", justifyContent: "space-between", overflow: "hidden" }}>
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "var(--gn-space-4)",
+              position: "relative",
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                maxWidth: "680px",
+                aspectRatio: "16/9",
+                background: "#000",
+                border: "var(--gn-hairline) solid var(--gn-border-strong)",
+                borderRadius: "var(--gn-radius-sm)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                overflow: "hidden",
+              }}
+            >
               {/* Video Header Strip */}
-              <div style={{ padding: "6px 10px", display: "flex", justifyContent: "space-between", fontSize: "11px", background: "rgba(18,17,16,0.9)", color: "var(--gn-text-secondary)" }} className="gn-mono">
+              <div
+                style={{
+                  padding: "6px 10px",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: "11px",
+                  background: "rgba(18,17,16,0.9)",
+                  color: "var(--gn-text-secondary)",
+                }}
+                className="gn-mono"
+              >
                 <span>{bundle.title} · 24 fps</span>
                 <span className="gn-tag">{selected?.shotId ?? "Shot 01"}</span>
               </div>
 
               {/* Simulated Scene Graphic */}
               <div style={{ textAlign: "center", color: "var(--gn-text-tertiary)" }}>
-                <p style={{ margin: 0, fontStyle: "italic", fontFamily: "var(--gn-font-display)", fontSize: "1.1rem" }}>
+                <p
+                  style={{
+                    margin: 0,
+                    fontStyle: "italic",
+                    fontFamily: "var(--gn-font-display)",
+                    fontSize: "1.1rem",
+                  }}
+                >
                   &ldquo;{selected?.text ?? "No cue selected"}&rdquo;
                 </p>
               </div>
 
               {/* Transport Strip */}
-              <div style={{ padding: "8px 12px", background: "rgba(18,17,16,0.95)", borderTop: "var(--gn-hairline) solid var(--gn-border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div
+                style={{
+                  padding: "8px 12px",
+                  background: "rgba(18,17,16,0.95)",
+                  borderTop: "var(--gn-hairline) solid var(--gn-border)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}
+              >
                 <div style={{ display: "flex", gap: "var(--gn-space-2)", alignItems: "center" }}>
                   <button
                     type="button"
@@ -354,8 +446,13 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                   </button>
                 </div>
 
-                <div className="gn-mono" style={{ fontSize: "12px", color: "var(--gn-text-primary)" }}>
-                  <span style={{ color: "var(--gn-accent)" }}>{formatTimestamp(currentTimeMs)}</span>
+                <div
+                  className="gn-mono"
+                  style={{ fontSize: "12px", color: "var(--gn-text-primary)" }}
+                >
+                  <span style={{ color: "var(--gn-accent)" }}>
+                    {formatTimestamp(currentTimeMs)}
+                  </span>
                   <span style={{ color: "var(--gn-text-tertiary)", margin: "0 4px" }}>/</span>
                   <span>{formatTimestamp(bundle.durationMs)}</span>
                 </div>
@@ -364,11 +461,29 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
 
             {/* Current Description Strip below Player */}
             {selected && (
-              <div style={{ marginTop: "var(--gn-space-3)", width: "100%", maxWidth: "680px", background: "var(--gn-surface-1)", border: "var(--gn-hairline) solid var(--gn-border)", borderRadius: "var(--gn-radius-sm)", padding: "var(--gn-space-3)", display: "flex", gap: "var(--gn-space-3)", alignItems: "flex-start" }}>
-                <span className="gn-tag" style={{ color: "var(--gn-accent)", borderColor: "var(--gn-accent)" }}>
+              <div
+                style={{
+                  marginTop: "var(--gn-space-3)",
+                  width: "100%",
+                  maxWidth: "680px",
+                  background: "var(--gn-surface-1)",
+                  border: "var(--gn-hairline) solid var(--gn-border)",
+                  borderRadius: "var(--gn-radius-sm)",
+                  padding: "var(--gn-space-3)",
+                  display: "flex",
+                  gap: "var(--gn-space-3)",
+                  alignItems: "flex-start",
+                }}
+              >
+                <span
+                  className="gn-tag"
+                  style={{ color: "var(--gn-accent)", borderColor: "var(--gn-accent)" }}
+                >
                   Cue {selected.id}
                 </span>
-                <p style={{ margin: 0, fontSize: "14px", color: "var(--gn-text-primary)", flex: 1 }}>
+                <p
+                  style={{ margin: 0, fontSize: "14px", color: "var(--gn-text-primary)", flex: 1 }}
+                >
                   &ldquo;{selected.text}&rdquo;
                 </p>
               </div>
@@ -378,7 +493,9 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
           {/* READ-ONLY TIMELINE */}
           <div className="gn-timeline">
             <div className="gn-timeline-ruler">
-              <span style={{ textTransform: "uppercase", color: "var(--gn-text-secondary)" }}>Timeline</span>
+              <span style={{ textTransform: "uppercase", color: "var(--gn-text-secondary)" }}>
+                Timeline
+              </span>
               <button
                 type="button"
                 className="gn-link"
@@ -420,7 +537,11 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                     <div
                       key={i}
                       className="gn-timeline-block"
-                      style={{ left: `${leftPct}%`, width: `${widthPct}%`, background: "var(--gn-surface-3)" }}
+                      style={{
+                        left: `${leftPct}%`,
+                        width: `${widthPct}%`,
+                        background: "var(--gn-surface-3)",
+                      }}
                     >
                       Card
                     </div>
@@ -463,14 +584,33 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
             {/* Timeline Text Equivalent (04b section 12) */}
             <div
               className={showTimelineList ? "gn-panel" : "gn-visually-hidden"}
-              style={showTimelineList ? { margin: "var(--gn-space-3)", maxHeight: "160px", overflowY: "auto" } : undefined}
+              style={
+                showTimelineList
+                  ? { margin: "var(--gn-space-3)", maxHeight: "160px", overflowY: "auto" }
+                  : undefined
+              }
               role="region"
               aria-label="Timeline events text equivalent"
             >
-              <h3 className="gn-mono" style={{ fontSize: "11px", textTransform: "uppercase", margin: "0 0 var(--gn-space-2)", color: "var(--gn-text-secondary)" }}>
+              <h3
+                className="gn-mono"
+                style={{
+                  fontSize: "11px",
+                  textTransform: "uppercase",
+                  margin: "0 0 var(--gn-space-2)",
+                  color: "var(--gn-text-secondary)",
+                }}
+              >
                 Timeline events
               </h3>
-              <ol style={{ margin: 0, paddingLeft: "var(--gn-space-4)", fontSize: "12px", lineHeight: "1.6" }}>
+              <ol
+                style={{
+                  margin: 0,
+                  paddingLeft: "var(--gn-space-4)",
+                  fontSize: "12px",
+                  lineHeight: "1.6",
+                }}
+              >
                 {bundle.speech.map((s, idx) => (
                   <li key={`speech-${idx}`}>
                     Speech, {formatTimestamp(s.start)} to {formatTimestamp(s.end)}
@@ -484,7 +624,8 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                 {review.cues.map((c) => {
                   const p = placementFor(review, c.id);
                   let desc = `Cue ${c.id}, ${STATUS_LABEL[c.status]}`;
-                  if (p.kind === "placed") desc += `, Placed, ${formatTimestamp(p.start)} to ${formatTimestamp(p.end)}`;
+                  if (p.kind === "placed")
+                    desc += `, Placed, ${formatTimestamp(p.start)} to ${formatTimestamp(p.end)}`;
                   else if (p.kind === "unplaced") desc += `, Unplaced, ${p.reason}`;
                   else desc += ", Not scheduled";
                   if (c.id === selectedId) desc += " (Selected)";
@@ -498,10 +639,21 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
         {/* RIGHT PANE: Cue Inspector */}
         <aside className="gn-studio-pane gn-studio-pane--right" aria-label="Cue inspector">
           {selected ? (
-            <div style={{ padding: "var(--gn-space-4)", display: "flex", flexDirection: "column", gap: "var(--gn-space-4)" }}>
+            <div
+              style={{
+                padding: "var(--gn-space-4)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "var(--gn-space-4)",
+              }}
+            >
               {/* Header */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <h2 className="gn-headline" style={{ margin: 0 }}>Cue #{selected.id}</h2>
+              <div
+                style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+              >
+                <h2 className="gn-headline" style={{ margin: 0 }}>
+                  Cue #{selected.id}
+                </h2>
                 <span className={`gn-badge gn-badge--${selected.status}`}>
                   {STATUS_LABEL[selected.status]}
                 </span>
@@ -509,9 +661,16 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
 
               {/* Editable Cue Textarea */}
               <div className="gn-field">
-                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-                  <label className="gn-label" htmlFor="inspector-cue-text">Cue text</label>
-                  <span className="gn-mono" style={{ fontSize: "11px", color: "var(--gn-text-tertiary)" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}
+                >
+                  <label className="gn-label" htmlFor="inspector-cue-text">
+                    Cue text
+                  </label>
+                  <span
+                    className="gn-mono"
+                    style={{ fontSize: "11px", color: "var(--gn-text-tertiary)" }}
+                  >
                     {selected.text.split(/\s+/).length} words
                   </span>
                 </div>
@@ -529,7 +688,9 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                         className="gn-button gn-button--primary gn-button--sm"
                         onClick={() => {
                           const updated = review.cues.map((c) =>
-                            c.id === selected.id ? { ...c, text: editedText, status: "draft" as const } : c
+                            c.id === selected.id
+                              ? { ...c, text: editedText, status: "draft" as const }
+                              : c,
                           );
                           setReview({ ...review, cues: updated });
                           setIsEditingText(false);
@@ -548,25 +709,51 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                     </div>
                   </>
                 ) : (
-                  <p style={{ margin: 0, fontSize: "14px", lineHeight: "1.4", background: "var(--gn-surface-2)", padding: "var(--gn-space-3)", borderRadius: "var(--gn-radius-sm)", border: "var(--gn-hairline) solid var(--gn-border)" }}>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: "14px",
+                      lineHeight: "1.4",
+                      background: "var(--gn-surface-2)",
+                      padding: "var(--gn-space-3)",
+                      borderRadius: "var(--gn-radius-sm)",
+                      border: "var(--gn-hairline) solid var(--gn-border)",
+                    }}
+                  >
                     {selected.text}
                   </p>
                 )}
               </div>
 
               {/* Timing & Placement Facts */}
-              <div className="gn-card" style={{ fontSize: "12px", display: "flex", flexDirection: "column", gap: "var(--gn-space-2)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }} className="gn-mono">
+              <div
+                className="gn-card"
+                style={{
+                  fontSize: "12px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "var(--gn-space-2)",
+                }}
+              >
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                  className="gn-mono"
+                >
                   <span style={{ color: "var(--gn-text-secondary)" }}>Anchor:</span>
                   <span>{formatTimestamp(selected.anchor)}</span>
                 </div>
-                <div style={{ display: "flex", justifyContent: "space-between" }} className="gn-mono">
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                  className="gn-mono"
+                >
                   <span style={{ color: "var(--gn-text-secondary)" }}>Duration:</span>
                   <span>{formatTimestamp(selected.duration)}</span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span style={{ color: "var(--gn-text-secondary)" }}>Placement:</span>
-                  <span style={{ fontWeight: 600 }}>{describePlacement(placementFor(review, selected.id))}</span>
+                  <span style={{ fontWeight: 600 }}>
+                    {describePlacement(placementFor(review, selected.id))}
+                  </span>
                 </div>
               </div>
 
@@ -589,7 +776,14 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                   <p style={{ margin: 0, color: "var(--gn-text-primary)", lineHeight: "1.4" }}>
                     {describePlacement(placementFor(review, selected.id))}
                   </p>
-                  <div style={{ display: "flex", flexDirection: "column", gap: "var(--gn-space-2)", marginTop: "4px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "var(--gn-space-2)",
+                      marginTop: "4px",
+                    }}
+                  >
                     <button
                       type="button"
                       className="gn-button gn-button--sm"
@@ -623,7 +817,13 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                   <span className="gn-kbd">A</span>
                 </button>
 
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--gn-space-2)" }}>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: "var(--gn-space-2)",
+                  }}
+                >
                   <button
                     type="button"
                     className="gn-button gn-button--danger"
@@ -659,7 +859,16 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
               </div>
 
               {error && (
-                <div style={{ color: "var(--gn-danger)", fontSize: "13px", padding: "8px", background: "var(--gn-danger-bg)", borderRadius: "var(--gn-radius-sm)" }} role="alert">
+                <div
+                  style={{
+                    color: "var(--gn-danger)",
+                    fontSize: "13px",
+                    padding: "8px",
+                    background: "var(--gn-danger-bg)",
+                    borderRadius: "var(--gn-radius-sm)",
+                  }}
+                  role="alert"
+                >
                   {error}
                 </div>
               )}
@@ -674,10 +883,24 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
 
       {/* Keyboard Shortcuts Dialog */}
       {showKeyboardMap && (
-        <div className="gn-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="kbd-map-title">
+        <div
+          className="gn-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="kbd-map-title"
+        >
           <div className="gn-dialog">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--gn-space-4)" }}>
-              <h2 id="kbd-map-title" className="gn-headline" style={{ margin: 0 }}>Keyboard shortcuts</h2>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "var(--gn-space-4)",
+              }}
+            >
+              <h2 id="kbd-map-title" className="gn-headline" style={{ margin: 0 }}>
+                Keyboard shortcuts
+              </h2>
               <button
                 type="button"
                 className="gn-button gn-button--ghost gn-button--sm"
@@ -688,13 +911,48 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
             </div>
             <table className="gn-table">
               <tbody>
-                <tr><td><span className="gn-kbd">A</span></td><td>Approve cue (or restore rejected cue)</td></tr>
-                <tr><td><span className="gn-kbd">R</span></td><td>Reject selected cue</td></tr>
-                <tr><td><span className="gn-kbd">E</span></td><td>Edit cue text</td></tr>
-                <tr><td><span className="gn-kbd">Space</span> / <span className="gn-kbd">K</span></td><td>Play or pause playback</td></tr>
-                <tr><td><span className="gn-kbd">J</span> / <span className="gn-kbd">L</span></td><td>Back 5 seconds / Forward 5 seconds</td></tr>
-                <tr><td><span className="gn-kbd">Up</span> / <span className="gn-kbd">Down</span></td><td>Previous or next cue</td></tr>
-                <tr><td><span className="gn-kbd">?</span></td><td>Toggle this keyboard map</td></tr>
+                <tr>
+                  <td>
+                    <span className="gn-kbd">A</span>
+                  </td>
+                  <td>Approve cue (or restore rejected cue)</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span className="gn-kbd">R</span>
+                  </td>
+                  <td>Reject selected cue</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span className="gn-kbd">E</span>
+                  </td>
+                  <td>Edit cue text</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span className="gn-kbd">Space</span> / <span className="gn-kbd">K</span>
+                  </td>
+                  <td>Play or pause playback</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span className="gn-kbd">J</span> / <span className="gn-kbd">L</span>
+                  </td>
+                  <td>Back 5 seconds / Forward 5 seconds</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span className="gn-kbd">Up</span> / <span className="gn-kbd">Down</span>
+                  </td>
+                  <td>Previous or next cue</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span className="gn-kbd">?</span>
+                  </td>
+                  <td>Toggle this keyboard map</td>
+                </tr>
               </tbody>
             </table>
           </div>

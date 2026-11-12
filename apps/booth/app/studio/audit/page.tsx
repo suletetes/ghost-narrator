@@ -83,7 +83,10 @@ export default function AuditLogPage() {
           <tbody>
             {logs.map((record) => (
               <tr key={record.id}>
-                <td className="gn-mono" style={{ fontSize: "12px", color: "var(--gn-text-secondary)" }}>
+                <td
+                  className="gn-mono"
+                  style={{ fontSize: "12px", color: "var(--gn-text-secondary)" }}
+                >
                   {record.time}
                 </td>
                 <td className="gn-mono" style={{ fontSize: "12px" }}>
@@ -96,14 +99,10 @@ export default function AuditLogPage() {
                   {record.cueId}
                 </td>
                 <td>
-                  <span className={`gn-badge gn-badge--${record.from}`}>
-                    {record.from}
-                  </span>
+                  <span className={`gn-badge gn-badge--${record.from}`}>{record.from}</span>
                 </td>
                 <td>
-                  <span className={`gn-badge gn-badge--${record.to}`}>
-                    {record.to}
-                  </span>
+                  <span className={`gn-badge gn-badge--${record.to}`}>{record.to}</span>
                 </td>
               </tr>
             ))}
@@ -112,7 +111,8 @@ export default function AuditLogPage() {
       </div>
 
       <p className="gn-hint" style={{ marginTop: "var(--gn-space-4)" }}>
-        Audit entries are permanent. Reversing an approval or rejection writes a new record rather than deleting an older one.
+        Audit entries are permanent. Reversing an approval or rejection writes a new record rather
+        than deleting an older one.
       </p>
     </div>
   );

@@ -52,11 +52,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span className="gn-mono">Property tests: 1,000 runs</span>
           </div>
           <div>
-            <span>WCAG 1.2.5 diagnostic workflow</span> · <span>No AI decision without human approval</span>
+            <span>WCAG 1.2.5 diagnostic workflow</span> ·{" "}
+            <span>No AI decision without human approval</span>
           </div>
         </footer>
         <div id={LIVE_REGION_ID} className="gn-visually-hidden" role="status" aria-live="polite" />
-        <div id="gn-alert-region" className="gn-visually-hidden" role="alert" aria-live="assertive" />
+        <div
+          id="gn-alert-region"
+          className="gn-visually-hidden"
+          role="alert"
+          aria-live="assertive"
+        />
       </body>
     </html>
   );

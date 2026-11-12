@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghost Narrator: Listen Mode</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#e0a458',
+        'on-accent': '#1a1307',
+        'approved': '#7fb58a',
+        'rejected': '#d9776b',
+        'info': '#8fa3b8',
+        'chip-approved': '#1c2a20',
+        'chip-rejected': '#2e1b18',
+        'chip-info': '#1b222a',
+        'chip-extended': '#2e2414',
+        'border-hairline': '#34302b',
+        'border-strong': '#7a7266',
+        'light-primary': '#8f5c0c',
+        'light-on-primary': '#fffaf0',
+        'light-surface': '#fbf8f1',
+        'light-on-surface': '#1d1a16',
+        'light-panel': '#eee9dd',
+        'light-raised': '#e5dfd0',
+        'light-dialog': '#ffffff',
+        'light-border-hairline': '#d6cfbf',
+        'light-border-strong': '#857c6b',
+        'light-secondary': '#4f483e',
+        'light-tertiary': '#6b6354',
+        'light-chip-approved': '#dfeadb',
+        'light-chip-rejected': '#f3ddd8',
+        'light-chip-info': '#dde5ec',
+        'light-chip-extended': '#f3e6cb',
+        'dark-primary': '#e0a458',
+        'dark-on-primary': '#1a1307',
+        'dark-surface': '#121110',
+        'dark-on-surface': '#ede6d6',
+        'dark-panel': '#1b1917',
+        'dark-raised': '#24211e',
+        'dark-dialog': '#2b2825',
+        'dark-border-hairline': '#34302b',
+        'dark-border-strong': '#7a7266',
+        'dark-secondary': '#b5ad9d',
+        'dark-tertiary': '#948c7d',
+        'dark-chip-approved': '#1c2a20',
+        'dark-chip-rejected': '#2e1b18',
+        'dark-chip-info': '#1b222a',
+        'dark-chip-extended': '#2e2414',
+      },
+      borderRadius: {
+        'chip': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'panel': '6px',
+        'dialog': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+        '5xl': '64px',
+        'cue-row': '56px',
+        'header': '56px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['32px', { lineHeight: '40px', fontWeight: '600' }],
+        'display-md-mobile': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'instant': '60ms',
+        'standard': '160ms',
+        'cue-snap': '280ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'standard': '0ms',
+        'cue-snap': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'cue-snap': 'cubic-bezier(0.3, 0.9, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface min-h-[1024px] flex flex-col font-body antialiased justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Strip -->
+  <header class="h-header border-b border-dark-border-hairline bg-dark-panel px-6 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-4">
+      <a href="#" class="h-touch-min px-3 rounded-sm bg-dark-raised text-dark-on-surface hover:bg-dark-surface border border-dark-border-hairline font-label text-label-sm inline-flex items-center gap-2 transition-colors duration-instant">
+        <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+        <span>Leave Listen mode</span>
+        <kbd class="font-mono text-mono-sm text-dark-tertiary">Esc</kbd>
+      </a>
+      <span class="font-body text-body-sm text-dark-secondary">Nosferatu, opening reel (Sample)</span>
+    </div>
+
+    <div class="flex items-center gap-4">
+      <!-- Toggle: Show video (off) -->
+      <label class="flex items-center gap-2 cursor-pointer text-body-sm font-body text-dark-secondary">
+        <input type="checkbox" class="sr-only peer">
+        <div class="w-9 h-5 bg-dark-surface peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[&#39;&#39;] after:absolute after:top-[2px] after:left-[2px] after:bg-dark-border-strong peer-checked:after:bg-accent after:rounded-full after:h-4 after:w-4 after:transition-all border border-dark-border-hairline relative"></div>
+        <span>Show video</span>
+      </label>
+
+      <!-- Toggle: Mute original audio -->
+      <button type="button" class="h-8 px-2.5 rounded-sm bg-dark-raised text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant">
+        <span class="material-symbols-outlined text-[16px]">volume_up</span>
+        <span>Mute original audio</span>
+        <kbd class="font-mono text-mono-sm text-dark-tertiary">M</kbd>
+      </button>
+    </div>
+  </header>
+
+  <!-- Center: Large Caption Area (Centered single column max 720px) -->
+  <main class="flex-1 w-full max-w-[720px] mx-auto px-6 py-12 flex flex-col items-center justify-center text-center space-y-8">
+    
+    <!-- Speaking state indicator -->
+    <div class="space-y-3">
+      <span class="font-mono text-[11px] text-accent uppercase tracking-widest px-2.5 py-1 rounded-chip bg-dark-raised border border-accent/30 inline-block">
+        Describer, now speaking
+      </span>
+      <!-- Spoken caption in Newsreader 32px -->
+      <blockquote class="font-display text-display-md text-dark-on-surface leading-relaxed max-w-xl mx-auto italic font-normal text-balance">
+        &#34;A coach with a black team waits on the empty road. A hooded driver does not turn his head.&#34;
+      </blockquote>
+      <p class="font-mono text-mono-sm text-dark-tertiary">
+        Cue 4 of 6, Extended pause of 1.2 s, 00:00:41:14
+      </p>
+    </div>
+
+    <!-- Scrubber with amber playhead and cue markers -->
+    <div class="w-full space-y-2 pt-6">
+      <div class="relative w-full h-2 bg-dark-panel rounded-full border border-dark-border-hairline">
+        <!-- Cue start tick markers -->
+        <span class="absolute left-[9%] top-0 bottom-0 w-1 bg-approved rounded-full" title="Cue 1: 00:00:12:10"></span>
+        <span class="absolute left-[16%] top-0 bottom-0 w-1 bg-approved rounded-full" title="Cue 2: 00:00:21:00"></span>
+        <span class="absolute left-[25%] top-0 bottom-0 w-1 bg-dark-border-strong rounded-full" title="Cue 3: 00:00:34:06 (Draft)"></span>
+        <span class="absolute left-[31%] top-0 bottom-0 w-1 bg-accent rounded-full" title="Cue 4: 00:00:41:14 (Extended)"></span>
+        <span class="absolute left-[39%] top-0 bottom-0 w-1 bg-rejected rounded-full" title="Cue 5: 00:00:52:20 (Unplaced)"></span>
+        <span class="absolute left-[47%] top-0 bottom-0 w-1 bg-dark-border-strong rounded-full" title="Cue 6: 00:01:03:01 (Rejected)"></span>
+
+        <!-- Played track progress -->
+        <div class="w-[31%] h-full bg-accent/30 rounded-full"></div>
+        <!-- Playhead thumb -->
+        <div class="absolute left-[31%] top-1/2 -translate-y-1/2 w-4 h-4 bg-accent rounded-full border-2 border-dark-surface shadow-none -translate-x-1/2 cursor-pointer"></div>
+      </div>
+      <div class="flex justify-between font-mono text-[11px] text-dark-tertiary">
+        <span>00:00:41:14</span>
+        <span>00:02:14:00</span>
+      </div>
+    </div>
+
+    <!-- Transport Controls (56px targets) -->
+    <div class="flex items-center justify-center gap-6 pt-2">
+      <!-- Back 5s -->
+      <button type="button" class="w-14 h-14 rounded-sm bg-dark-panel border border-dark-border-hairline text-dark-on-surface hover:bg-dark-raised flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" title="Back 5 seconds (J)">
+        <span class="material-symbols-outlined text-[24px]">replay_5</span>
+        <span class="font-mono text-[10px] text-dark-tertiary">J</span>
+      </button>
+
+      <!-- Play / Pause (Primary amber) -->
+      <button type="button" class="w-14 h-14 rounded-sm bg-accent text-on-accent hover:brightness-105 flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" title="Play or pause (Space)">
+        <span class="material-symbols-outlined text-[30px]">pause</span>
+        <span class="font-mono text-[10px] font-semibold">Space</span>
+      </button>
+
+      <!-- Forward 5s -->
+      <button type="button" class="w-14 h-14 rounded-sm bg-dark-panel border border-dark-border-hairline text-dark-on-surface hover:bg-dark-raised flex flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" title="Forward 5 seconds (L)">
+        <span class="material-symbols-outlined text-[24px]">forward_5</span>
+        <span class="font-mono text-[10px] text-dark-tertiary">L</span>
+      </button>
+    </div>
+
+    <!-- Review Marker Action & Transcript Link -->
+    <div class="pt-6 flex flex-col sm:flex-row items-center gap-4">
+      <button type="button" class="h-touch-min px-4 bg-transparent text-dark-on-surface font-label text-label-md rounded-sm border border-dark-border-strong hover:bg-dark-raised transition-colors duration-instant inline-flex items-center gap-2">
+        <span class="material-symbols-outlined text-[18px]">flag</span>
+        <span>Mark this cue for review</span>
+        <kbd class="font-mono text-mono-sm text-dark-tertiary">F</kbd>
+      </button>
+
+      <button type="button" class="text-accent hover:underline font-body text-body-sm">
+        Open the transcript
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Footer explanation note -->
+  <footer class="h-10 border-t border-dark-border-hairline bg-dark-panel px-6 flex items-center justify-between text-mono-sm font-mono text-dark-tertiary text-[11px] shrink-0">
+    <span>Audio described using built-in Web Audio engine</span>
+    <span>Press ? for keyboard map</span>
+  </footer>
+
+
+
+</body></html>

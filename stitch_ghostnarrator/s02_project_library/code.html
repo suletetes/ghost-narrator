@@ -1,0 +1,361 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghost Narrator: Project Library</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#e0a458',
+        'on-accent': '#1a1307',
+        'approved': '#7fb58a',
+        'rejected': '#d9776b',
+        'info': '#8fa3b8',
+        'chip-approved': '#1c2a20',
+        'chip-rejected': '#2e1b18',
+        'chip-info': '#1b222a',
+        'chip-extended': '#2e2414',
+        'border-hairline': '#34302b',
+        'border-strong': '#7a7266',
+        'light-primary': '#8f5c0c',
+        'light-on-primary': '#fffaf0',
+        'light-surface': '#fbf8f1',
+        'light-on-surface': '#1d1a16',
+        'light-panel': '#eee9dd',
+        'light-raised': '#e5dfd0',
+        'light-dialog': '#ffffff',
+        'light-border-hairline': '#d6cfbf',
+        'light-border-strong': '#857c6b',
+        'light-secondary': '#4f483e',
+        'light-tertiary': '#6b6354',
+        'light-chip-approved': '#dfeadb',
+        'light-chip-rejected': '#f3ddd8',
+        'light-chip-info': '#dde5ec',
+        'light-chip-extended': '#f3e6cb',
+        'dark-primary': '#e0a458',
+        'dark-on-primary': '#1a1307',
+        'dark-surface': '#121110',
+        'dark-on-surface': '#ede6d6',
+        'dark-panel': '#1b1917',
+        'dark-raised': '#24211e',
+        'dark-dialog': '#2b2825',
+        'dark-border-hairline': '#34302b',
+        'dark-border-strong': '#7a7266',
+        'dark-secondary': '#b5ad9d',
+        'dark-tertiary': '#948c7d',
+        'dark-chip-approved': '#1c2a20',
+        'dark-chip-rejected': '#2e1b18',
+        'dark-chip-info': '#1b222a',
+        'dark-chip-extended': '#2e2414',
+      },
+      borderRadius: {
+        'chip': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'panel': '6px',
+        'dialog': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+        '5xl': '64px',
+        'cue-row': '56px',
+        'header': '56px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['32px', { lineHeight: '40px', fontWeight: '600' }],
+        'display-md-mobile': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'instant': '60ms',
+        'standard': '160ms',
+        'cue-snap': '280ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'standard': '0ms',
+        'cue-snap': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'cue-snap': 'cubic-bezier(0.3, 0.9, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface min-h-[1024px] flex flex-col font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header 56px -->
+  <header class="h-header border-b border-dark-border-hairline bg-dark-panel px-6 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-2">
+        <span class="font-headline text-headline-sm font-semibold tracking-tight text-dark-on-surface">Ghost Narrator</span>
+        <span class="font-mono text-[11px] text-dark-tertiary px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Pre-alpha</span>
+      </div>
+      <nav aria-label="Main navigation" class="flex items-center gap-4 text-body-sm font-body text-dark-secondary">
+        <a href="#" class="hover:text-dark-on-surface hover:underline transition-colors duration-instant">Home</a>
+        <a href="#" class="hover:text-dark-on-surface hover:underline transition-colors duration-instant">Demo</a>
+        <a href="#" aria-current="page" class="text-dark-on-surface font-medium hover:underline">Projects</a>
+        <a href="#" class="hover:text-dark-on-surface hover:underline transition-colors duration-instant">About</a>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <!-- Theme Switch -->
+      <div class="flex items-center rounded-sm border border-dark-border-hairline bg-dark-surface p-0.5" role="group" aria-label="Theme switch">
+        <button type="button" aria-pressed="true" class="px-2 py-0.5 rounded-chip bg-dark-raised text-dark-on-surface font-label text-[11px] flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">dark_mode</span>
+          <span>Dark</span>
+        </button>
+        <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip text-dark-tertiary hover:text-dark-secondary font-label text-[11px] flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">light_mode</span>
+          <span>Light</span>
+        </button>
+      </div>
+
+      <!-- Ghost button Command menu showing Ctrl K -->
+      <button type="button" class="h-8 px-2.5 rounded-sm bg-transparent text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant">
+        <span>Command menu</span>
+        <kbd class="font-mono text-mono-sm text-dark-tertiary bg-dark-surface px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Ctrl K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main container -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 space-y-6">
+
+    <!-- Region 2: Page Title Row -->
+    <div class="flex items-center justify-between">
+      <h1 class="font-headline text-headline-lg font-semibold text-dark-on-surface">Projects</h1>
+      <!-- Primary button New project (44px tall) -->
+      <a href="#" class="h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm inline-flex items-center justify-center font-semibold gap-2 transition-all duration-instant hover:brightness-105 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        <span>New project</span>
+      </a>
+    </div>
+
+    <!-- Region 3: Toolbar (Search, Filter segmented control, Sort select) -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-3 bg-dark-panel rounded-sm border border-dark-border-hairline">
+      <!-- Search Input -->
+      <div class="relative flex-1 max-w-sm">
+        <label for="project-search" class="sr-only">Search projects</label>
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-dark-tertiary pointer-events-none">search</span>
+        <input id="project-search" type="search" placeholder="Search projects..." class="w-full h-9 pl-9 pr-3 bg-dark-surface text-dark-on-surface placeholder:text-dark-tertiary rounded-sm border border-dark-border-hairline font-body text-body-sm focus:border-accent focus:outline-none">
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <!-- Segmented Control for Status Filter -->
+        <div class="flex items-center rounded-sm border border-dark-border-hairline bg-dark-surface p-0.5" role="group" aria-label="Status filter">
+          <button type="button" aria-pressed="true" class="px-2.5 py-1 rounded-chip bg-dark-raised text-dark-on-surface font-label text-label-sm">All</button>
+          <button type="button" aria-pressed="false" class="px-2.5 py-1 rounded-chip text-dark-secondary hover:text-dark-on-surface font-label text-label-sm">Analyzing</button>
+          <button type="button" aria-pressed="false" class="px-2.5 py-1 rounded-chip text-dark-secondary hover:text-dark-on-surface font-label text-label-sm">In review</button>
+          <button type="button" aria-pressed="false" class="px-2.5 py-1 rounded-chip text-dark-secondary hover:text-dark-on-surface font-label text-label-sm">Ready to export</button>
+        </div>
+
+        <!-- Sort Select -->
+        <div class="flex items-center gap-2">
+          <label for="sort-select" class="font-body text-body-sm text-dark-secondary">Sort:</label>
+          <select id="sort-select" class="h-9 px-2.5 bg-dark-surface text-dark-on-surface rounded-sm border border-dark-border-hairline font-body text-body-sm focus:border-accent focus:outline-none">
+            <option selected>Last opened</option>
+            <option>Name</option>
+            <option>Cue count</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Region 4: Table, full width, hairline row separators -->
+    <div class="bg-dark-panel rounded-panel border border-dark-border-hairline overflow-hidden">
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse font-body text-body-sm">
+          <thead>
+            <tr class="border-b border-dark-border-hairline bg-dark-surface/60 text-dark-secondary font-label text-label-sm">
+              <th scope="col" class="py-3 px-4 font-medium">Name</th>
+              <th scope="col" class="py-3 px-4 font-medium">Film frame</th>
+              <th scope="col" class="py-3 px-4 font-medium">Length</th>
+              <th scope="col" class="py-3 px-4 font-medium">Cues</th>
+              <th scope="col" class="py-3 px-4 font-medium">Review progress</th>
+              <th scope="col" class="py-3 px-4 font-medium">Last opened</th>
+              <th scope="col" class="py-3 px-4 text-right font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-dark-border-hairline">
+            <!-- Row 1: Selected (raised surface and a 2px amber bar on the left edge) -->
+            <tr class="bg-dark-raised relative hover:bg-dark-raised/80 transition-colors duration-instant">
+              <td class="py-3 px-4 relative">
+                <div class="absolute left-0 top-0 bottom-0 w-[2px] bg-accent"></div>
+                <a href="#" class="text-dark-on-surface hover:underline font-medium text-body-md">
+                  Nosferatu, opening reel (Sample)
+                </a>
+              </td>
+              <td class="py-3 px-4">
+                <div class="w-16 h-9 bg-dark-surface border border-dark-border-hairline rounded-sm flex items-center justify-center text-dark-tertiary font-mono text-[10px]">
+                  64×36
+                </div>
+              </td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-secondary tabular-nums">2 min 14 s</td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-secondary tabular-nums">6 cues</td>
+              <td class="py-3 px-4">
+                <div class="space-y-1 max-w-[140px]">
+                  <div class="flex justify-between text-[11px] text-dark-secondary">
+                    <span>3 of 6 reviewed</span>
+                  </div>
+                  <div class="w-full h-1.5 bg-dark-surface rounded-full overflow-hidden border border-dark-border-hairline">
+                    <div class="w-1/2 h-full bg-accent"></div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-tertiary tabular-nums">Today, 14:32</td>
+              <td class="py-3 px-4 text-right">
+                <button type="button" aria-label="Row actions for Nosferatu reel 1" class="p-1.5 text-dark-secondary hover:text-dark-on-surface hover:bg-dark-panel rounded-sm">
+                  <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Row 2: Cabinet of Dr. Caligari -->
+            <tr class="hover:bg-dark-raised/50 transition-colors duration-instant">
+              <td class="py-3 px-4">
+                <a href="#" class="text-dark-on-surface hover:underline text-body-md">
+                  Cabinet of Dr. Caligari, fair scene (Sample)
+                </a>
+              </td>
+              <td class="py-3 px-4">
+                <div class="w-16 h-9 bg-dark-surface border border-dark-border-hairline rounded-sm flex items-center justify-center text-dark-tertiary font-mono text-[10px]">
+                  64×36
+                </div>
+              </td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-secondary tabular-nums">1 min 48 s</td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-secondary tabular-nums">0 cues</td>
+              <td class="py-3 px-4 text-accent font-medium">
+                Analyzing, stage 3 of 7
+              </td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-tertiary tabular-nums">Today, 13:05</td>
+              <td class="py-3 px-4 text-right">
+                <button type="button" aria-label="Row actions" class="p-1.5 text-dark-secondary hover:text-dark-on-surface hover:bg-dark-panel rounded-sm">
+                  <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Row 3: Nosferatu ship sequence -->
+            <tr class="hover:bg-dark-raised/50 transition-colors duration-instant">
+              <td class="py-3 px-4">
+                <a href="#" class="text-dark-on-surface hover:underline text-body-md">
+                  Nosferatu, ship sequence (Sample)
+                </a>
+              </td>
+              <td class="py-3 px-4">
+                <div class="w-16 h-9 bg-dark-surface border border-dark-border-hairline rounded-sm flex items-center justify-center text-dark-tertiary font-mono text-[10px]">
+                  64×36
+                </div>
+              </td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-secondary tabular-nums">1 min 02 s</td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-secondary tabular-nums">9 cues</td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center gap-1 text-approved font-medium">
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+                  <span>Ready to export</span>
+                </span>
+              </td>
+              <td class="py-3 px-4 font-mono text-mono-sm text-dark-tertiary tabular-nums">Yesterday</td>
+              <td class="py-3 px-4 text-right">
+                <button type="button" aria-label="Row actions" class="p-1.5 text-dark-secondary hover:text-dark-on-surface hover:bg-dark-panel rounded-sm">
+                  <span class="material-symbols-outlined text-[18px]">more_vert</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Region 5: Dismissible Panel "Start with the demo clip" -->
+    <div class="p-4 bg-dark-panel rounded-panel border border-dark-border-hairline flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <h2 class="font-headline text-headline-sm font-medium text-dark-on-surface">Start with the demo clip</h2>
+        <p class="font-body text-body-sm text-dark-secondary">
+          Try the audio description review studio with a pre-analyzed silent film clip from Nosferatu (1922).
+        </p>
+        <p class="font-body text-body-sm text-dark-secondary">
+          No sign-in required. Review 6 candidate cues in under three minutes.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button type="button" class="h-touch-min px-4 bg-transparent text-dark-on-surface font-label text-label-md rounded-sm border border-dark-border-strong hover:bg-dark-raised transition-colors duration-instant">
+          Open the demo clip
+        </button>
+        <button type="button" aria-label="Dismiss banner" class="p-2 text-dark-tertiary hover:text-dark-secondary">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Region 6: Footer -->
+  <footer class="border-t border-dark-border-hairline bg-dark-panel px-6 py-4 mt-auto text-body-sm font-body text-dark-secondary">
+    <div class="max-w-6xl mx-auto flex items-center justify-between text-[13px]">
+      <span>Ghost Narrator Studio · Pre-alpha</span>
+      <span>MIT License · WCAG 1.2.5 Workflow Diagnostic</span>
+    </div>
+  </footer>
+
+
+
+</body></html>

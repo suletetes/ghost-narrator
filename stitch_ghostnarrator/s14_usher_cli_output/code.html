@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghost Narrator: Usher CLI Specification</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#e0a458',
+        'on-accent': '#1a1307',
+        'approved': '#7fb58a',
+        'rejected': '#d9776b',
+        'info': '#8fa3b8',
+        'chip-approved': '#1c2a20',
+        'chip-rejected': '#2e1b18',
+        'chip-info': '#1b222a',
+        'chip-extended': '#2e2414',
+        'border-hairline': '#34302b',
+        'border-strong': '#7a7266',
+        'light-primary': '#8f5c0c',
+        'light-on-primary': '#fffaf0',
+        'light-surface': '#fbf8f1',
+        'light-on-surface': '#1d1a16',
+        'light-panel': '#eee9dd',
+        'light-raised': '#e5dfd0',
+        'light-dialog': '#ffffff',
+        'light-border-hairline': '#d6cfbf',
+        'light-border-strong': '#857c6b',
+        'light-secondary': '#4f483e',
+        'light-tertiary': '#6b6354',
+        'light-chip-approved': '#dfeadb',
+        'light-chip-rejected': '#f3ddd8',
+        'light-chip-info': '#dde5ec',
+        'light-chip-extended': '#f3e6cb',
+        'dark-primary': '#e0a458',
+        'dark-on-primary': '#1a1307',
+        'dark-surface': '#121110',
+        'dark-on-surface': '#ede6d6',
+        'dark-panel': '#1b1917',
+        'dark-raised': '#24211e',
+        'dark-dialog': '#2b2825',
+        'dark-border-hairline': '#34302b',
+        'dark-border-strong': '#7a7266',
+        'dark-secondary': '#b5ad9d',
+        'dark-tertiary': '#948c7d',
+        'dark-chip-approved': '#1c2a20',
+        'dark-chip-rejected': '#2e1b18',
+        'dark-chip-info': '#1b222a',
+        'dark-chip-extended': '#2e2414',
+      },
+      borderRadius: {
+        'chip': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'panel': '6px',
+        'dialog': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+        '5xl': '64px',
+        'cue-row': '56px',
+        'header': '56px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['32px', { lineHeight: '40px', fontWeight: '600' }],
+        'display-md-mobile': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'instant': '60ms',
+        'standard': '160ms',
+        'cue-snap': '280ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'standard': '0ms',
+        'cue-snap': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'cue-snap': 'cubic-bezier(0.3, 0.9, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <style>
+    pre {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface min-h-[1024px] p-8 max-w-5xl mx-auto font-body antialiased space-y-8" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header -->
+  <header class="border-b border-dark-border-hairline pb-4">
+    <div class="flex items-center gap-2 mb-1">
+      <span class="font-mono text-mono-sm text-accent uppercase tracking-wider">CLI Spec</span>
+      <span class="text-dark-tertiary">/</span>
+      <span class="font-headline text-headline-sm text-dark-on-surface">Usher Command Line Tool</span>
+    </div>
+    <h1 class="font-headline text-headline-lg font-semibold text-dark-on-surface">Usher CLI Output Format</h1>
+    <p class="font-body text-body-md text-dark-secondary mt-1">
+      Output specifications for Usher, the command-line accessibility scanner that detects video elements lacking description tracks. Flat monochrome styling, no traffic-light chrome, strictly informative diagnostics.
+    </p>
+  </header>
+
+  <!-- Panels Stack -->
+  <div class="space-y-6">
+
+    <!-- Panel 1: Text findings -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between font-label text-label-sm text-dark-secondary">
+        <span>Standard text output (Terminal with findings)</span>
+        <span class="font-mono text-[11px] text-rejected font-medium">Exit code 1</span>
+      </div>
+      <div class="p-4 bg-dark-panel rounded-sm border border-dark-border-hairline text-mono-md">
+        <pre class="text-dark-on-surface whitespace-pre-wrap"><span class="text-dark-on-surface font-medium">src/pages/Home.tsx:42:7</span>  <span class="text-rejected font-medium">error</span>  <span class="text-dark-secondary">video-description-track</span>  This video has no description track or documented alternative.
+  <span class="text-info">hint:</span> Browsers do not natively support &lt;track kind=&#34;descriptions&#34;&gt;. Add a described version or a playback fallback.
+
+<span class="text-dark-on-surface font-medium">src/components/Hero.tsx:18:5</span>  <span class="text-rejected font-medium">error</span>  <span class="text-dark-secondary">video-description-track</span>  This video has no description track or documented alternative.
+  <span class="text-info">hint:</span> Browsers do not natively support &lt;track kind=&#34;descriptions&#34;&gt;. Add a described version or a playback fallback.
+
+<span class="text-dark-secondary">2 findings in 2 files. Exit code 1.</span></pre>
+      </div>
+    </div>
+
+    <!-- Panel 2: Clean run -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between font-label text-label-sm text-dark-secondary">
+        <span>Clean run (No missing tracks detected)</span>
+        <span class="font-mono text-[11px] text-approved font-medium">Exit code 0</span>
+      </div>
+      <div class="p-4 bg-dark-panel rounded-sm border border-dark-border-hairline text-mono-md">
+        <pre class="text-dark-on-surface whitespace-pre-wrap"><span class="text-approved font-medium">No videos without a description track or documented alternative found.</span>
+<span class="text-dark-tertiary">This checks markup, not description quality.</span>
+<span class="text-dark-secondary">Exit code 0.</span></pre>
+      </div>
+    </div>
+
+    <!-- Panel 3: JSON output -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between font-label text-label-sm text-dark-secondary">
+        <span>Machine-readable JSON output (--json)</span>
+        <span class="font-mono text-[11px] text-dark-tertiary">Structured array</span>
+      </div>
+      <div class="p-4 bg-dark-panel rounded-sm border border-dark-border-hairline text-mono-md">
+        <pre class="text-dark-secondary whitespace-pre-wrap">[
+  {
+    <span class="text-dark-on-surface">&#34;file&#34;:</span> <span class="text-accent">&#34;src/pages/Home.tsx&#34;</span>,
+    <span class="text-dark-on-surface">&#34;line&#34;:</span> 42,
+    <span class="text-dark-on-surface">&#34;column&#34;:</span> 7,
+    <span class="text-dark-on-surface">&#34;rule&#34;:</span> <span class="text-accent">&#34;video-description-track&#34;</span>,
+    <span class="text-dark-on-surface">&#34;severity&#34;:</span> <span class="text-rejected">&#34;error&#34;</span>,
+    <span class="text-dark-on-surface">&#34;hint&#34;:</span> <span class="text-info">&#34;Browsers do not natively support &lt;track kind=\&#34;descriptions\&#34;&gt;. Add a described version or a playback fallback.&#34;</span>
+  }
+]</pre>
+      </div>
+    </div>
+
+    <!-- Panel 4: Usage error -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between font-label text-label-sm text-dark-secondary">
+        <span>Usage error</span>
+        <span class="font-mono text-[11px] text-rejected font-medium">Exit code 2</span>
+      </div>
+      <div class="p-4 bg-dark-panel rounded-sm border border-dark-border-hairline text-mono-md">
+        <pre class="text-dark-on-surface whitespace-pre-wrap"><span class="text-rejected">usage: usher lint [paths...] [--json]</span>
+<span class="text-dark-secondary">Exit code 2.</span></pre>
+      </div>
+    </div>
+
+    <!-- Panel 5: Legend table -->
+    <div class="space-y-2 pt-2">
+      <h2 class="font-label text-label-sm text-dark-on-surface font-semibold">Exit code specification</h2>
+      <div class="bg-dark-panel rounded-panel border border-dark-border-hairline overflow-hidden">
+        <table class="w-full text-left border-collapse font-body text-body-sm">
+          <thead>
+            <tr class="border-b border-dark-border-hairline bg-dark-surface/60 text-dark-secondary font-label text-label-sm">
+              <th scope="col" class="py-2.5 px-4 font-medium">Exit code</th>
+              <th scope="col" class="py-2.5 px-4 font-medium">Meaning</th>
+              <th scope="col" class="py-2.5 px-4 font-medium">Diagnostic severity</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-dark-border-hairline font-mono text-[12px]">
+            <tr>
+              <td class="py-2.5 px-4 text-approved font-medium">0</td>
+              <td class="py-2.5 px-4 font-body text-dark-on-surface">Clean run, all videos possess descriptions or declared exemptions</td>
+              <td class="py-2.5 px-4 text-approved">None</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 text-rejected font-medium">1</td>
+              <td class="py-2.5 px-4 font-body text-dark-on-surface">Findings with severity error detected in scanned codebase</td>
+              <td class="py-2.5 px-4 text-rejected">Error</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 text-accent font-medium">2</td>
+              <td class="py-2.5 px-4 font-body text-dark-on-surface">Usage error, invalid arguments, or filesystem I/O failure</td>
+              <td class="py-2.5 px-4 text-accent">Command error</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Note Footer -->
+  <footer class="p-4 bg-dark-panel rounded-sm border border-dark-border-hairline font-body text-body-sm text-dark-secondary space-y-1">
+    <p class="font-medium text-dark-on-surface">Diagnostic Guarantee:</p>
+    <p>
+      Output never says compliant, conformant or passes WCAG. Usher checks video tags for declared tracks or fallback documentation; it does not analyze narration content. Usher never writes to scanned files.
+    </p>
+  </footer>
+
+
+
+</body></html>

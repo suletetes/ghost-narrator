@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghost Narrator: New Project</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#e0a458',
+        'on-accent': '#1a1307',
+        'approved': '#7fb58a',
+        'rejected': '#d9776b',
+        'info': '#8fa3b8',
+        'chip-approved': '#1c2a20',
+        'chip-rejected': '#2e1b18',
+        'chip-info': '#1b222a',
+        'chip-extended': '#2e2414',
+        'border-hairline': '#34302b',
+        'border-strong': '#7a7266',
+        'light-primary': '#8f5c0c',
+        'light-on-primary': '#fffaf0',
+        'light-surface': '#fbf8f1',
+        'light-on-surface': '#1d1a16',
+        'light-panel': '#eee9dd',
+        'light-raised': '#e5dfd0',
+        'light-dialog': '#ffffff',
+        'light-border-hairline': '#d6cfbf',
+        'light-border-strong': '#857c6b',
+        'light-secondary': '#4f483e',
+        'light-tertiary': '#6b6354',
+        'light-chip-approved': '#dfeadb',
+        'light-chip-rejected': '#f3ddd8',
+        'light-chip-info': '#dde5ec',
+        'light-chip-extended': '#f3e6cb',
+        'dark-primary': '#e0a458',
+        'dark-on-primary': '#1a1307',
+        'dark-surface': '#121110',
+        'dark-on-surface': '#ede6d6',
+        'dark-panel': '#1b1917',
+        'dark-raised': '#24211e',
+        'dark-dialog': '#2b2825',
+        'dark-border-hairline': '#34302b',
+        'dark-border-strong': '#7a7266',
+        'dark-secondary': '#b5ad9d',
+        'dark-tertiary': '#948c7d',
+        'dark-chip-approved': '#1c2a20',
+        'dark-chip-rejected': '#2e1b18',
+        'dark-chip-info': '#1b222a',
+        'dark-chip-extended': '#2e2414',
+      },
+      borderRadius: {
+        'chip': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'panel': '6px',
+        'dialog': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+        '5xl': '64px',
+        'cue-row': '56px',
+        'header': '56px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['32px', { lineHeight: '40px', fontWeight: '600' }],
+        'display-md-mobile': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'instant': '60ms',
+        'standard': '160ms',
+        'cue-snap': '280ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'standard': '0ms',
+        'cue-snap': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'cue-snap': 'cubic-bezier(0.3, 0.9, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface min-h-[1024px] flex flex-col font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header 56px -->
+  <header class="h-header border-b border-dark-border-hairline bg-dark-panel px-6 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-2">
+        <span class="font-headline text-headline-sm font-semibold tracking-tight text-dark-on-surface">Ghost Narrator</span>
+        <span class="font-mono text-[11px] text-dark-tertiary px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Pre-alpha</span>
+      </div>
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-body text-body-sm text-dark-secondary">
+        <a href="#" class="hover:underline hover:text-dark-on-surface">Projects</a>
+        <span class="text-dark-tertiary">/</span>
+        <span class="text-dark-on-surface font-medium">New project</span>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <!-- Theme Switch -->
+      <div class="flex items-center rounded-sm border border-dark-border-hairline bg-dark-surface p-0.5" role="group" aria-label="Theme switch">
+        <button type="button" aria-pressed="true" class="px-2 py-0.5 rounded-chip bg-dark-raised text-dark-on-surface font-label text-[11px] flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">dark_mode</span>
+          <span>Dark</span>
+        </button>
+        <button type="button" aria-pressed="false" class="px-2 py-0.5 rounded-chip text-dark-tertiary hover:text-dark-secondary font-label text-[11px] flex items-center gap-1">
+          <span class="material-symbols-outlined text-[12px]">light_mode</span>
+          <span>Light</span>
+        </button>
+      </div>
+
+      <button type="button" class="h-8 px-2.5 rounded-sm bg-dark-raised text-dark-secondary hover:text-dark-on-surface border border-dark-border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant">
+        <span>Command menu</span>
+        <kbd class="font-mono text-mono-sm text-dark-tertiary bg-dark-surface px-1.5 py-0.5 rounded-chip border border-dark-border-hairline">Ctrl K</kbd>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 space-y-6">
+    
+    <!-- Title -->
+    <div>
+      <h1 class="font-headline text-headline-lg font-semibold text-dark-on-surface">New project</h1>
+      <p class="font-body text-body-md text-dark-secondary mt-1">Upload a video clip or begin reviewing with a pre-analyzed silent film demo.</p>
+    </div>
+
+    <!-- Two columns separated by a hairline: Left 7 cols, Right 5 cols -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- LEFT 7 COLUMNS: Upload a video -->
+      <div class="lg:col-span-7 bg-dark-panel p-6 rounded-panel border border-dark-border-hairline space-y-6">
+        <h2 class="font-headline text-headline-md font-semibold text-dark-on-surface">Upload a video</h2>
+
+        <!-- Dashed-outline drop area 220px tall -->
+        <div class="h-[220px] rounded-sm border-2 border-dashed border-dark-border-strong bg-dark-surface/50 flex flex-col items-center justify-center p-6 text-center space-y-3 hover:border-accent transition-colors duration-instant">
+          <span class="material-symbols-outlined text-[36px] text-dark-tertiary">cloud_upload</span>
+          <div class="space-y-1">
+            <p class="font-body text-body-md text-dark-on-surface font-medium">Drop a video here or choose a file</p>
+            <p class="font-body text-body-sm text-dark-secondary">MP4, WebM or MOV</p>
+          </div>
+          <button type="button" class="h-touch-min px-4 bg-transparent text-dark-on-surface font-label text-label-md rounded-sm border border-dark-border-strong hover:bg-dark-raised transition-colors duration-instant">
+            Choose a file
+          </button>
+        </div>
+
+        <!-- Limits table in mono -->
+        <div class="p-3 bg-dark-surface rounded-sm border border-dark-border-hairline font-mono text-[12px] space-y-1.5">
+          <div class="flex justify-between text-dark-secondary">
+            <span>Length:</span>
+            <span class="text-dark-on-surface">up to 300 seconds (default)</span>
+          </div>
+          <div class="flex justify-between text-dark-secondary">
+            <span>File size:</span>
+            <span class="text-dark-on-surface">up to 500 MB (default)</span>
+          </div>
+          <div class="flex justify-between text-dark-secondary">
+            <span>Formats:</span>
+            <span class="text-dark-on-surface">any video the studio can decode</span>
+          </div>
+          <div class="pt-1.5 border-t border-dark-border-hairline font-body text-[11px] text-dark-tertiary">
+            Note: Target 60 to 180 seconds. Feature-length films are out of scope.
+          </div>
+        </div>
+
+        <!-- Selected file state (Show it as specified) -->
+        <div class="p-3.5 bg-dark-surface rounded-sm border border-dark-border-strong flex items-center justify-between">
+          <div class="space-y-0.5">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-mono-sm text-dark-on-surface font-medium">nosferatu_reel_01.mp4</span>
+              <span class="inline-flex items-center gap-1 text-approved font-body text-body-sm">
+                <span class="material-symbols-outlined text-[14px]">check</span>
+                <span>Within limits</span>
+              </span>
+            </div>
+            <div class="font-mono text-[11px] text-dark-tertiary">
+              48.2 MB · 2 min 14 s
+            </div>
+          </div>
+          <button type="button" class="text-rejected hover:underline font-body text-body-sm">
+            Remove
+          </button>
+        </div>
+
+        <!-- Form fields -->
+        <div class="space-y-4">
+          <div class="flex flex-col gap-1.5">
+            <label for="project-name" class="font-label text-label-md text-dark-on-surface">Project name</label>
+            <input id="project-name" type="text" value="Nosferatu, opening reel" class="h-touch-min px-3 bg-dark-surface text-dark-on-surface rounded-sm border border-dark-border-strong font-body text-body-md focus:border-accent focus:outline-none">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="voice-select" class="font-label text-label-md text-dark-on-surface">Voice</label>
+            <select id="voice-select" class="h-touch-min px-3 bg-dark-surface text-dark-on-surface rounded-sm border border-dark-border-strong font-body text-body-md focus:border-accent focus:outline-none">
+              <option selected>Matthew (Standard)</option>
+              <option>Joanna (Standard)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <div class="pt-2 flex items-center gap-3">
+          <button type="button" class="h-touch-min px-5 bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold hover:brightness-105 transition-all duration-instant">
+            Create project
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT 5 COLUMNS: Or start from a demo clip -->
+      <div class="lg:col-span-5 bg-dark-panel p-6 rounded-panel border border-dark-border-hairline space-y-4">
+        <div>
+          <h2 class="font-headline text-headline-md font-semibold text-dark-on-surface">Or start from a demo clip</h2>
+          <p class="font-body text-body-sm text-dark-secondary mt-1">Pre-analyzed public domain clips ready for immediate review.</p>
+        </div>
+
+        <!-- Radio list of 3 rows -->
+        <div class="space-y-3" role="radiogroup" aria-label="Demo clips">
+          
+          <!-- Radio 1: Selected -->
+          <label class="p-3 bg-dark-raised border border-accent rounded-sm flex items-start gap-3 cursor-pointer">
+            <input type="radio" name="demo_clip" checked class="mt-1 text-accent focus:ring-accent bg-dark-surface border-dark-border-strong">
+            <div class="w-24 h-[54px] bg-dark-surface rounded-sm border border-dark-border-hairline shrink-0 flex items-center justify-center text-dark-tertiary font-mono text-[10px]">
+              96×54
+            </div>
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <span class="font-headline text-headline-sm font-medium text-dark-on-surface text-[14px] block truncate">Nosferatu, opening reel</span>
+              <span class="font-mono text-mono-sm text-dark-secondary text-[11px] block">2 min 14 s</span>
+              <span class="font-body text-body-sm text-dark-tertiary text-[11px] block truncate">Public domain print, license stated at source</span>
+            </div>
+          </label>
+
+          <!-- Radio 2 -->
+          <label class="p-3 bg-dark-surface border border-dark-border-hairline rounded-sm flex items-start gap-3 cursor-pointer hover:bg-dark-raised/50 transition-colors duration-instant">
+            <input type="radio" name="demo_clip" class="mt-1 text-accent focus:ring-accent bg-dark-surface border-dark-border-strong">
+            <div class="w-24 h-[54px] bg-dark-panel rounded-sm border border-dark-border-hairline shrink-0 flex items-center justify-center text-dark-tertiary font-mono text-[10px]">
+              96×54
+            </div>
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <span class="font-headline text-headline-sm font-medium text-dark-on-surface text-[14px] block truncate">Cabinet of Dr. Caligari, fair scene</span>
+              <span class="font-mono text-mono-sm text-dark-secondary text-[11px] block">1 min 48 s</span>
+              <span class="font-body text-body-sm text-dark-tertiary text-[11px] block truncate">Public domain print, license stated at source</span>
+            </div>
+          </label>
+
+          <!-- Radio 3 -->
+          <label class="p-3 bg-dark-surface border border-dark-border-hairline rounded-sm flex items-start gap-3 cursor-pointer hover:bg-dark-raised/50 transition-colors duration-instant">
+            <input type="radio" name="demo_clip" class="mt-1 text-accent focus:ring-accent bg-dark-surface border-dark-border-strong">
+            <div class="w-24 h-[54px] bg-dark-panel rounded-sm border border-dark-border-hairline shrink-0 flex items-center justify-center text-dark-tertiary font-mono text-[10px]">
+              96×54
+            </div>
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <span class="font-headline text-headline-sm font-medium text-dark-on-surface text-[14px] block truncate">Nosferatu, ship sequence</span>
+              <span class="font-mono text-mono-sm text-dark-secondary text-[11px] block">1 min 02 s</span>
+              <span class="font-body text-body-sm text-dark-tertiary text-[11px] block truncate">Public domain print, license stated at source</span>
+            </div>
+          </label>
+
+        </div>
+
+        <div class="pt-2 space-y-3">
+          <p class="font-body text-body-sm text-dark-secondary">
+            Demo clips are already analyzed. You will not wait.
+          </p>
+          <button type="button" class="w-full h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold hover:brightness-105 transition-all duration-instant">
+            Open this clip
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+
+
+</body></html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghost Narrator: System States</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#e0a458',
+        'on-accent': '#1a1307',
+        'approved': '#7fb58a',
+        'rejected': '#d9776b',
+        'info': '#8fa3b8',
+        'chip-approved': '#1c2a20',
+        'chip-rejected': '#2e1b18',
+        'chip-info': '#1b222a',
+        'chip-extended': '#2e2414',
+        'border-hairline': '#34302b',
+        'border-strong': '#7a7266',
+        'light-primary': '#8f5c0c',
+        'light-on-primary': '#fffaf0',
+        'light-surface': '#fbf8f1',
+        'light-on-surface': '#1d1a16',
+        'light-panel': '#eee9dd',
+        'light-raised': '#e5dfd0',
+        'light-dialog': '#ffffff',
+        'light-border-hairline': '#d6cfbf',
+        'light-border-strong': '#857c6b',
+        'light-secondary': '#4f483e',
+        'light-tertiary': '#6b6354',
+        'light-chip-approved': '#dfeadb',
+        'light-chip-rejected': '#f3ddd8',
+        'light-chip-info': '#dde5ec',
+        'light-chip-extended': '#f3e6cb',
+        'dark-primary': '#e0a458',
+        'dark-on-primary': '#1a1307',
+        'dark-surface': '#121110',
+        'dark-on-surface': '#ede6d6',
+        'dark-panel': '#1b1917',
+        'dark-raised': '#24211e',
+        'dark-dialog': '#2b2825',
+        'dark-border-hairline': '#34302b',
+        'dark-border-strong': '#7a7266',
+        'dark-secondary': '#b5ad9d',
+        'dark-tertiary': '#948c7d',
+        'dark-chip-approved': '#1c2a20',
+        'dark-chip-rejected': '#2e1b18',
+        'dark-chip-info': '#1b222a',
+        'dark-chip-extended': '#2e2414',
+      },
+      borderRadius: {
+        'chip': '2px',
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'panel': '6px',
+        'dialog': '6px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+        '5xl': '64px',
+        'cue-row': '56px',
+        'header': '56px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-md': ['32px', { lineHeight: '40px', fontWeight: '600' }],
+        'display-md-mobile': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'instant': '60ms',
+        'standard': '160ms',
+        'cue-snap': '280ms',
+      },
+      transitionDelay: {
+        'instant': '0ms',
+        'standard': '0ms',
+        'cue-snap': '0ms',
+      },
+      transitionTimingFunction: {
+        'instant': 'cubic-bezier(0.2, 0, 0, 1)',
+        'standard': 'cubic-bezier(0.2, 0, 0, 1)',
+        'cue-snap': 'cubic-bezier(0.3, 0.9, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface min-h-[1024px] p-8 max-w-6xl mx-auto font-body antialiased space-y-8" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Header -->
+  <header class="border-b border-dark-border-hairline pb-4">
+    <div class="flex items-center gap-2 mb-1">
+      <span class="font-mono text-mono-sm text-accent uppercase tracking-wider">Reference Sheet</span>
+      <span class="text-dark-tertiary">/</span>
+      <span class="font-headline text-headline-sm text-dark-on-surface">System States</span>
+    </div>
+    <h1 class="font-headline text-headline-lg font-semibold text-dark-on-surface">Empty, Error and Offline States</h1>
+    <p class="font-body text-body-md text-dark-secondary mt-1">
+      Six discrete state frames (400px wide, 6px radius) demonstrating honest state handling, error codes, and offline behavior without decorative illustration.
+    </p>
+  </header>
+
+  <!-- Frames Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <!-- Frame 1: Empty project list -->
+    <div class="space-y-2">
+      <span class="font-mono text-[11px] text-dark-tertiary block">FRAME 1: EMPTY PROJECT LIST</span>
+      <div class="w-full max-w-[400px] h-[260px] p-6 bg-dark-panel rounded-panel border border-dark-border-hairline flex flex-col justify-between">
+        <div class="space-y-2">
+          <h2 class="font-headline text-headline-sm font-semibold text-dark-on-surface">No projects yet</h2>
+          <p class="font-body text-body-md text-dark-secondary leading-relaxed">
+            A project is one clip and its description track.
+          </p>
+        </div>
+        <div class="space-y-2 pt-4">
+          <button type="button" class="w-full h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold hover:brightness-105">
+            Open the demo clip
+          </button>
+          <button type="button" class="w-full h-touch-min px-4 bg-transparent text-dark-on-surface font-label text-label-md rounded-sm border border-dark-border-strong hover:bg-dark-raised">
+            Upload a video
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frame 2: Empty cue list during analysis -->
+    <div class="space-y-2">
+      <span class="font-mono text-[11px] text-dark-tertiary block">FRAME 2: EMPTY CUE LIST (ANALYZING)</span>
+      <div class="w-full max-w-[400px] h-[260px] p-6 bg-dark-panel rounded-panel border border-dark-border-hairline flex flex-col justify-center text-center space-y-3">
+        <span class="material-symbols-outlined text-[32px] text-accent animate-pulse mx-auto">schedule</span>
+        <div class="space-y-1">
+          <h2 class="font-headline text-headline-sm font-semibold text-dark-on-surface">No drafts yet</h2>
+          <p class="font-body text-body-md text-dark-secondary">
+            Stage 3 of 7, Title cards, is running.
+          </p>
+        </div>
+        <p class="font-mono text-mono-sm text-dark-tertiary text-[11px]">
+          Draft candidate cues begin streaming at stage 5.
+        </p>
+      </div>
+    </div>
+
+    <!-- Frame 3: Empty cue list after analysis -->
+    <div class="space-y-2">
+      <span class="font-mono text-[11px] text-dark-tertiary block">FRAME 3: ANALYSIS FINISHED WITH NO DRAFTS</span>
+      <div class="w-full max-w-[400px] h-[260px] p-6 bg-dark-panel rounded-panel border border-dark-border-hairline flex flex-col justify-between">
+        <div class="space-y-2">
+          <h2 class="font-headline text-headline-sm font-semibold text-dark-on-surface">Analysis finished with no drafts</h2>
+          <p class="font-body text-body-sm text-dark-secondary">
+            No suitable gaps or candidate cues were found in this clip.
+          </p>
+          <div class="p-2.5 bg-dark-surface rounded-sm border border-dark-border-hairline font-mono text-[11px] space-y-1 text-dark-secondary">
+            <div>Stage 5: <span class="text-rejected">E_NO_SPEECH_GAPS</span></div>
+            <div>Stage 6: <span class="text-dark-tertiary">Skipped</span></div>
+          </div>
+        </div>
+        <button type="button" class="w-full h-touch-min px-4 bg-dark-raised text-dark-on-surface font-label text-label-md rounded-sm border border-dark-border-hairline hover:bg-dark-surface">
+          Re-analyze with lower threshold
+        </button>
+      </div>
+    </div>
+
+    <!-- Frame 4: Error with code -->
+    <div class="space-y-2">
+      <span class="font-mono text-[11px] text-dark-tertiary block">FRAME 4: ERROR WITH CODE</span>
+      <div class="w-full max-w-[400px] h-[260px] p-6 bg-dark-panel rounded-panel border border-rejected/40 flex flex-col justify-between" role="alert">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2 text-rejected">
+            <span class="material-symbols-outlined text-[18px]">warning</span>
+            <span class="font-headline text-headline-sm font-semibold">Error</span>
+            <span class="font-mono text-mono-sm ml-auto text-[11px] text-rejected/80">E_FFMPEG</span>
+          </div>
+          <p class="font-body text-body-md text-dark-secondary leading-snug">
+            A video processing step failed at Shots. Your project is unchanged.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 pt-4">
+          <button type="button" class="flex-1 h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold hover:brightness-105">
+            Retry
+          </button>
+          <button type="button" class="h-touch-min px-3 bg-dark-surface text-dark-secondary hover:text-dark-on-surface font-label text-label-sm rounded-sm border border-dark-border-hairline">
+            Copy details
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frame 5: Offline banner -->
+    <div class="space-y-2">
+      <span class="font-mono text-[11px] text-dark-tertiary block">FRAME 5: OFFLINE BANNER</span>
+      <div class="w-full max-w-[400px] h-[260px] p-6 bg-dark-panel rounded-panel border border-dark-border-hairline flex flex-col justify-between">
+        <div class="p-3 bg-dark-surface border border-info/40 rounded-sm space-y-2">
+          <div class="flex items-center gap-2 text-info">
+            <span class="material-symbols-outlined text-[18px]">wifi_off</span>
+            <span class="font-headline text-headline-sm font-semibold text-[14px]">You are offline</span>
+          </div>
+          <p class="font-body text-body-sm text-dark-secondary">
+            Changes you made are saved on this device and will be sent when you reconnect.
+          </p>
+        </div>
+        <div class="font-mono text-mono-sm text-[11px] text-dark-tertiary">
+          Local buffer: 2 edits pending sync. Cue text remains in editor.
+        </div>
+      </div>
+    </div>
+
+    <!-- Frame 6: Partial result -->
+    <div class="space-y-2">
+      <span class="font-mono text-[11px] text-dark-tertiary block">FRAME 6: PARTIAL RESULT</span>
+      <div class="w-full max-w-[400px] h-[260px] p-6 bg-dark-panel rounded-panel border border-dark-border-hairline flex flex-col justify-between">
+        <div class="space-y-2">
+          <h2 class="font-headline text-headline-sm font-semibold text-dark-on-surface">5 of 6 cues drafted</h2>
+          <p class="font-body text-body-sm text-rejected font-medium">
+            Shot 6 failed with E_VISION_INVALID.
+          </p>
+          <p class="font-body text-body-sm text-dark-secondary">
+            The drafting model could not resolve character posture. The other 5 candidate cues are ready.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 pt-4">
+          <button type="button" class="flex-1 h-touch-min px-3 bg-dark-raised text-dark-on-surface font-label text-label-sm rounded-sm border border-dark-border-strong hover:bg-dark-panel">
+            Retry shot 6
+          </button>
+          <button type="button" class="flex-1 h-touch-min px-3 bg-transparent text-dark-secondary hover:text-dark-on-surface font-label text-label-sm rounded-sm border border-dark-border-hairline">
+            Continue without it
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Loading Skeleton Section (For operations over 200ms) -->
+  <section class="p-6 bg-dark-panel rounded-panel border border-dark-border-hairline space-y-3">
+    <div class="flex items-center justify-between">
+      <span class="font-mono text-mono-sm text-dark-tertiary text-[11px] uppercase tracking-wider">Loading skeleton (Over 200 ms)</span>
+      <span class="sr-only">Loading cues</span>
+    </div>
+    <div class="divide-y divide-dark-border-hairline border border-dark-border-hairline rounded-sm overflow-hidden" aria-busy="true">
+      <div class="h-cue-row p-3 bg-dark-surface/50 flex items-center justify-between animate-pulse">
+        <div class="space-y-2 flex-1">
+          <div class="w-3/4 h-3 bg-dark-raised rounded-chip"></div>
+          <div class="w-1/3 h-2.5 bg-dark-raised/60 rounded-chip"></div>
+        </div>
+        <div class="w-16 h-5 bg-dark-raised rounded-chip"></div>
+      </div>
+      <div class="h-cue-row p-3 bg-dark-surface/50 flex items-center justify-between animate-pulse">
+        <div class="space-y-2 flex-1">
+          <div class="w-2/3 h-3 bg-dark-raised rounded-chip"></div>
+          <div class="w-1/4 h-2.5 bg-dark-raised/60 rounded-chip"></div>
+        </div>
+        <div class="w-16 h-5 bg-dark-raised rounded-chip"></div>
+      </div>
+      <div class="h-cue-row p-3 bg-dark-surface/50 flex items-center justify-between animate-pulse">
+        <div class="space-y-2 flex-1">
+          <div class="w-4/5 h-3 bg-dark-raised rounded-chip"></div>
+          <div class="w-1/3 h-2.5 bg-dark-raised/60 rounded-chip"></div>
+        </div>
+        <div class="w-16 h-5 bg-dark-raised rounded-chip"></div>
+      </div>
+    </div>
+  </section>
+
+
+
+</body></html>

@@ -30,6 +30,29 @@ describe("scanText", () => {
   });
 });
 
+describe("scanText edge cases", () => {
+  it("flags look-alike dashes that would dodge the em dash rule", () => {
+    for (const char of ["\u2012", "\u2015", "\u2011", "\u2E3A", "\uFF0D"]) {
+      expect(scanText(`a${char}b`, "a.md")).toHaveLength(1);
+    }
+  });
+
+  it("flags an em dash in a CRLF file on the right line", () => {
+    const result = scanText(`ok\r\nbad ${EM} line\r\nok\r\n`, "a.md");
+    expect(result).toEqual([{ file: "a.md", line: 2, message: "em dash (U+2014)" }]);
+  });
+
+  it("checks inside code fences and table rows", () => {
+    expect(scanText(`\`\`\`\nx ${EM} y\n\`\`\`\n`, "a.md")).toHaveLength(1);
+    expect(scanText(`| a | b ${EM} c |\n|---|---|\n`, "a.md")).toHaveLength(1);
+  });
+
+  it("flags emoji and pictographs but not plain symbols in prose", () => {
+    expect(scanText("done \u{1F680}", "a.md")).toHaveLength(1);
+    expect(scanText("a -> b, 5 > 3, (c)", "a.md")).toHaveLength(0);
+  });
+});
+
 describe("ignore rules", () => {
   it("matches exact paths, base names and directory prefixes", () => {
     const entries = parseIgnore("# comment\nkiroween.md\ndocs/quotes/\n\n");

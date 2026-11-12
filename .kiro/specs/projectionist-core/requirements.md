@@ -1,7 +1,7 @@
 # Requirements: Projectionist core
 
 **Version:** 0.1
-**Status:** Pre-alpha. Specification only. Only the types in `core/src/index.ts` exist.
+**Status:** Pre-alpha. Partly built; see `tasks.md`.
 **Parent:** `.kiro/specs/ghost-narrator/requirements.md` defines every REQ id. This file selects the ids that `core/` and the ffmpeg worker logic must satisfy and adds module acceptance criteria. It does not define new ids.
 
 ## 1. Scope

@@ -61,7 +61,7 @@ flowchart LR
 
 | Path | Contents | Status |
 |---|---|---|
-| `core/` | Types, scheduler, WebVTT codec, cue lifecycle | Types only. Logic Planned (T-020) |
+| `core/` | Types, scheduler, WebVTT codec, cue lifecycle | Built except the export builder; P4 fails for the greedy scheduler (T-020 partly done) |
 | `apps/booth/` | Next.js studio | Placeholder. Planned (T-022) |
 | `apps/usher/` | CLI, Kiro hook and Kiro Power for videos without description tracks | Placeholder. Planned (T-023) |
 | `worker/` | Lambda container running ffmpeg | Placeholder. Planned (T-021) |

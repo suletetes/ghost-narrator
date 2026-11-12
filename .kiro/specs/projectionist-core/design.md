@@ -1,7 +1,7 @@
 # Design: Projectionist core
 
 **Version:** 0.1
-**Status:** Pre-alpha. Design only.
+**Status:** Pre-alpha. Partly built; see `tasks.md` for what exists.
 **Parent design:** `.kiro/specs/ghost-narrator/design.md`. Contracts in umbrella section 3, state machine in section 5, scheduler policy in section 6. This file adds module layout, function signatures and the property test plan.
 
 ## 1. Module layout (planned)
@@ -40,7 +40,10 @@ deriveGaps(durationMs: Millis, speech: SpeechSpan[], readAloud: ReadAloud[]): Re
 
 schedule(input: SchedulerInput): Result<Schedule>
 
-transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", options?: { newText?: string; note?: string; currentMeasureHash?: string }): Result<{ cue: Cue; decision: Decision }>
+transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", options: { decisionId: string; at: string; newText?: string; note?: string; currentMeasureHash?: string; actorLabel?: string }): Result<{ cue: Cue; decision: Decision }>
+
+supersede(draft: Cue, replaced: Cue, actor: "human" | "system", options: TransitionOptions & { supersededDecisionId: string }): Result<{ cue: Cue; replaced: Cue; decisions: [Decision, Decision] }>
+measureHash(text: string, voiceId: string, speakingRate: number): string
 
 serializeVtt(placed: PlacedCue[], cues: Cue[]): string
 parseVtt(text: string): Result<Array<{ start: Millis; end: Millis; text: string }>>

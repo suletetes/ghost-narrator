@@ -27,5 +27,5 @@ Adopt an editing-suite identity, in the spirit of video and audio tools and code
 - Adding or changing a color token without a contrast pair fails `npm test`.
 - Two themes double the visual states to review. The audit prompt covers both.
 - Amber means "act here" and also colors the Extended state. Extended always carries its words and icon and is never a button fill (UD-021).
-- Fonts are loaded from the three families named above. Until `apps/booth` loads them, the stacks fall back to system fonts.
+- Fonts are self-hosted from the three families named above through Fontsource packages (SIL OFL 1.1, see `THIRD_PARTY_NOTICES.md`). The stacks still fall back to system fonts while a font loads.
 - The contrast script measures design tokens, not the running page. Computed styles in the built app are still audited, and no conformance claim follows from the table.

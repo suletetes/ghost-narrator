@@ -2,7 +2,7 @@
 
 **Status:** Not run. Result columns are blank on purpose. They are filled in only from real runs, with dates and evidence paths.
 **Owner:** suletetes
-**Related:** umbrella tasks T-014 to T-018 in `.kiro/specs/ghost-narrator/tasks.md`.
+**Related:** umbrella tasks T-014 to T-018 in `.kiro/specs/ghost-narrator/tasks.md`. Task packets that produce the evidence for each row: [`docs/GATE-TASKS.md`](GATE-TASKS.md) (Planned, none run).
 
 ## Purpose
 
@@ -27,7 +27,7 @@ Notes on measurement:
 - Ratings in G2 are made by a person reading the cue and looking at the frame. A model must not rate its own output. The rater and date are recorded.
 - G3 counts a word as exact when it matches the hand transcription ignoring case and surrounding punctuation.
 - G4 may be run with a minimal scheduler and WebVTT codec. They are finished later in task T-020.
-- G6 uses prices as of the run date. Bedrock per-token prices are not stated in this repository. Check the Bedrock pricing page and record the page date next to the number.
+- G6 uses prices as of the run date. Unit prices and their retrieval dates are in `docs/COST.md`. If the model id used for the run is not listed there, check the Bedrock pricing page and record the page date next to the number.
 - G7 is about sending the messages. It does not require a reply by the gate date. Replies, when they arrive, are added as received.
 
 ## Decision rule

@@ -1,0 +1,51 @@
+# Known limitations
+
+What is not done, not verified or deliberately limited today. Each item is also tracked in [`AUDIT.md`](AUDIT.md) or in the specs. Nothing here is hidden elsewhere.
+
+## Not built
+
+- **No product code.** `core`, `worker`, `mcp/projectionist`, `infra` and `apps/usher` are typed placeholders. `apps/booth` is one static page. The scheduler, WebVTT codec and review studio are specified, not implemented. Status per item is in `README.md` and `KIRO_USAGE.md`.
+- **No Kiro hook, Crew or property-test runs are recorded.** `evidence/runs/` holds vendor price retrieval, `npm audit` before and after logs and script runs of the project checks. Script runs are not Kiro hook runs. A Kiro hook run needs Kiro IDE and a Crew run needs Kiro Crew, and neither runs in the environment that built this repository. Property tests need the product code. The "proof" counter in the UI shows "not run yet" until real data exists. How to record real runs is in `evidence/HOW-TO-RECORD.md`.
+- **Two hooks depend on tools that do not exist.** `validate:vtt` (PC-T04) and `usher lint` (UC-T03) are labeled Planned.
+- **Booth pages are not built.** `apps/booth/app/globals.css` imports a synced copy of `ghost-narrator-ui/tokens.css`, and `npm run tokens:check` fails if the copy drifts. The studio screens and the route and component table are Planned (T-022). The Stitch screens have not been generated, and each one needs a review against `ghost-narrator-ui/UI_AUDIT_PROMPT.md` before anything is built from it.
+- **Drag to nudge is preview only.** Core has no manual placement action, so the cue list stays the only editor that changes a decision (UD-017).
+
+## Kiro usage
+
+- **Agents exist in two forms.** The Markdown role cards in `.kiro/agents/*.md` are advisory and run through the Crew workflow in `.kiro/crew.md`. Six `ghost-*.json` files beside them follow the [Kiro custom agent reference](https://kiro.dev/docs/custom-agents/configuration-reference/) and are checked by `scripts/check-agents.test.ts`. It is not verified that Kiro loads them, because Kiro cannot run here. The KiroCrew documentation folder was not read.
+- **Hooks are `askAgent` prompts.** They ask an agent to run a check. They do not run the check themselves.
+
+## Specs
+
+- **7 of 192 requirements still contain more than one SHALL clause.** 49 compound requirements were split into 56 new ids (appended per area, no id renumbered). The 7 that remain restate one obligation twice and are listed with a rationale in `.kiro/specs/ghost-narrator/compound-allowlist.json`. `spec:check` fails on any other requirement with more than one SHALL.
+- **Plan dates are static text.** The schedule assumes 2026-11-11 and a 2026-11-13 gate. The owner updates them.
+
+## Cost
+
+- **Verified 2026-11-12:** unit prices for Bedrock (Nova 2 Lite, Claude Haiku 4.5, Claude Sonnet 4.5 in `us-east-1`), Polly, Lambda, S3, DynamoDB, Fargate, Vercel Hobby and Pro, Supabase, and the new-account AWS credit. Sources and dates are in `docs/COST.md`, and the retrieval log is in `evidence/runs/2026-11-12-price-retrieval/`. Only `us-east-1` was read. Prices for any other Bedrock model or region are not stated.
+- **Assumption:** workload sizes (tokens per shot, narration length, worker size) and every total built on them. The lean total of about $7 and the comfortable total of about $98 are modeled, not measured.
+- **Not measured:** cost per video minute (gate G6).
+- **Account plan:** the AWS Free plan closes the account 6 months after opening. Keeping the app online until 2027-01-29 may need a Paid plan.
+- **Strategy notes** under `docs/strategy/` keep unverified estimates. They are labeled not to be quoted.
+
+## Decisions pending
+
+- **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided (T-036). The fallback is The Ferryman.
+- **Bedrock model id.** Not chosen. It comes from `BEDROCK_MODEL_ID` at deploy time.
+- **Open design decisions** D-004 to D-007 in `.kiro/specs/ghost-narrator/design.md` section 13 have no ADR yet.
+
+## Content and rights
+
+- **Public-domain film.** Nosferatu (1922) is public domain as a work. A specific print or score can carry separate rights. No print is chosen, and only the title card text is used verbatim in sample data. Verify rights before publishing any film in `published/`.
+- **Claim scope.** The scheduler guarantees only that approved descriptions do not overlap speech, other cues, or title cards read aloud, within its stated tolerance. It supports a WCAG 1.2.5 workflow. It does not make a video conform.
+- **Silent film.** For silent film, the guarantee is about collisions with title cards and other cues, not about speech.
+
+## Tooling
+
+- **`npm audit` reports 0 vulnerabilities** as of 2026-11-12 (13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
+- **CI lives on a separate branch.** Workflows are on `chore/ci-workflow` (PR #1) until merged. Until then, the checks run locally only.
+- **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
+- **Booth has no tests yet.** Vitest does not include `apps/booth/app`.
+- **Markdown is gated by `style:check` and `links:check`, not Prettier.** Prettier covers code only.
+- **Loose files inside `.git`:** `defined.txt`, `gc.sh`, `intrace.txt`, `tdef.txt`, `tused.txt` and `used.txt`. They are not in the tree and cannot be committed. Their contents were not reviewed, and the owner may delete them (AUD-006).
+- **Commit count is high.** `main` has 169 commits, above the 25 to 45 target. History is not rewritten without the maintainer's say (AUD-005).

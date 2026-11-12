@@ -77,6 +77,10 @@ All stages are Planned. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`
 | Published | `published/` | Public-domain or CC0 films with provenance |
 | Evidence | `evidence/` | Redacted hook logs, property test seeds, Crew outputs |
 
+## Design token flow
+
+`ghost-narrator-ui/tokens.css` is the single source of truth for color, type, space, motion and layers. Vercel builds `apps/booth` with that folder as the root, so the build cannot import files outside it. `npm run tokens:sync` therefore writes a copy to `apps/booth/app/tokens.css` (the source without its Tailwind `@theme` mapping, which Booth does not use yet). `npm run tokens:check` fails when the copy differs, and `scripts/check-tokens.test.ts` covers the mutation case. Never edit the copy by hand. `apps/booth/app/globals.css` imports it and reads `--gn-*` variables only. Fonts are self-hosted through Fontsource packages and listed in `THIRD_PARTY_NOTICES.md`.
+
 ## Interfaces
 
 External services sit behind interfaces so tests use fakes and the real service can change: `VisionDrafter`, `CueMeasurer`, `ProjectRepository`. See design.md section 3.2.

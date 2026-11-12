@@ -43,11 +43,9 @@ describe("cost labeling", () => {
     .filter((l) => l.startsWith("|") && /\$\d/.test(l) && !l.startsWith("| Control"));
 
   it("labels every row with a dollar figure", () => {
-    expect(figureRows.length).toBeGreaterThan(5);
+    expect(figureRows.length).toBeGreaterThan(20);
     for (const row of figureRows) {
-      expect(row, row).toMatch(
-        /\| (Verified \d{4}-\d{2}-\d{2}|Assumed|Not verified|Not measured) \|/,
-      );
+      expect(row, row).toMatch(/\| (Verified \d{4}-\d{2}-\d{2}|Assumption|Not measured) \|/);
     }
   });
 
@@ -57,12 +55,39 @@ describe("cost labeling", () => {
     }
   });
 
-  it("states no Bedrock per-token price", () => {
-    for (const rel of [
-      "docs/COST.md",
-      ".kiro/steering/aws.md",
-      ".kiro/specs/ghost-narrator/design.md",
+  it("ends every Verified row with the date it was retrieved", () => {
+    for (const row of figureRows.filter((r) => r.includes("| Verified "))) {
+      const status = /\| Verified (\d{4}-\d{2}-\d{2}) \|/.exec(row)?.[1];
+      expect(row, row).toMatch(new RegExp(`\\| ${status} \\|$`));
+    }
+  });
+
+  it("covers the services the plan depends on", () => {
+    for (const item of [
+      "Nova 2 Lite",
+      "Claude Haiku 4.5",
+      "Claude Sonnet 4.5",
+      "Polly Standard",
+      "Polly Neural",
+      "Lambda compute",
+      "S3 Standard storage",
+      "DynamoDB on-demand write",
+      "Fargate vCPU",
+      "Vercel Pro",
     ]) {
+      expect(
+        figureRows.some((r) => r.includes(item)),
+        item,
+      ).toBe(true);
+    }
+  });
+
+  it("uses one label vocabulary", () => {
+    expect(cost).not.toMatch(/\bAssumed\b|Not verified/);
+  });
+
+  it("keeps Bedrock per-token prices in docs/COST.md only", () => {
+    for (const rel of [".kiro/steering/aws.md", ".kiro/specs/ghost-narrator/design.md"]) {
       expect(read(rel)).not.toMatch(/Bedrock[^\n]{0,80}\$\d/);
     }
   });

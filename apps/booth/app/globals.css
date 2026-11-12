@@ -1,15 +1,44 @@
-/* Shell only. The visual system lives in ghost-narrator-ui/tokens.css and is not wired in yet. */
-:root {
-  color-scheme: light dark;
-}
+/*
+ * Booth global styles. Tokens come from tokens.css, a copy of
+ * ghost-narrator-ui/tokens.css (the source of truth) without its Tailwind
+ * mapping. Edit the source, then run npm run tokens:sync. npm run tokens:check fails when the copy drifts.
+ * Dark is the default. Light follows data-theme or prefers-color-scheme, and
+ * reduced motion zeroes the motion tokens. All of that lives in tokens.css.
+ */
+@import "./tokens.css";
 
 body {
   margin: 0;
-  padding: 2rem;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+  padding: var(--gn-space-8);
+  background: var(--gn-surface-0);
+  color: var(--gn-text-primary);
+  font-family: var(--gn-font-sans);
+  font-size: var(--gn-text-base);
+  line-height: var(--gn-leading-normal);
 }
 
 main {
   max-width: 40rem;
+}
+
+h1 {
+  margin: 0 0 var(--gn-space-4);
+  font-family: var(--gn-font-display);
+  font-size: var(--gn-text-3xl);
+  font-weight: 500;
+  line-height: var(--gn-leading-tight);
+}
+
+p {
+  margin: 0;
+  color: var(--gn-text-secondary);
+  border-top: var(--gn-hairline) solid var(--gn-border);
+  padding-top: var(--gn-space-4);
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--gn-font-mono);
+  font-variant-numeric: tabular-nums;
 }

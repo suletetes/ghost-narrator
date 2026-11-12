@@ -16,7 +16,7 @@ Use DynamoDB in on-demand mode, behind a `ProjectRepository` interface. Supabase
 ## Consequences
 
 - One cloud account and one IAM model for storage, compute and data. No second vendor key.
-- On-demand billing suits low, bursty traffic. Check the DynamoDB pricing page before quoting numbers.
+- On-demand billing suits low, bursty traffic. DynamoDB unit prices are in `docs/COST.md`.
 - No relational queries. Anything that needs them is done in application code.
 - The repository interface keeps the choice reversible. An in-memory implementation is used in tests.
 - Row-level security is not available. Authorization is checked in API routes (see `docs/SECURITY-MODEL.md`).

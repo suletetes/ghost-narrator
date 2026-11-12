@@ -39,7 +39,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-010 Specs and gate scorecard
 
 - **Depends on:** none
-- **REQ:** REQ-PRD-006
+- **REQ:** REQ-PRD-006, REQ-PRD-009
 - **Files:** `.kiro/specs/*`, `docs/GATE.md`
 - **Acceptance:** Umbrella and four focused specs exist. Every REQ id used anywhere exists in `requirements.md`. `docs/GATE.md` has G1 to G7 with blank results.
 - **Verify:** `npm run style:check`, `npm run spec:check`
@@ -48,7 +48,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-011 Architecture decision records
 
 - **Depends on:** T-010
-- **REQ:** REQ-PRD-006
+- **REQ:** REQ-PRD-006, REQ-PRD-009
 - **Files:** `docs/adr/0001-keep-ghost-narrator-name.md`, `docs/adr/0002-dynamodb-over-supabase.md`, `docs/adr/0003-vercel-and-aws-split.md`
 - **Acceptance:** ADR 0001 records the name decision and the rename risk (a 2026 entry named "Ghost Captions" is in the same theme) and that a rename stays possible. ADR 0002 names Supabase as the alternative. Each ADR has status, context, decision, consequences.
 - **Verify:** `npm run style:check`
@@ -57,7 +57,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-012 Strategy and fallback notes
 
 - **Depends on:** T-010
-- **REQ:** REQ-PRD-006
+- **REQ:** REQ-PRD-006, REQ-PRD-009
 - **Files:** `docs/strategy/the-ferryman.md`, `docs/strategy/README.md`
 - **Acceptance:** Fallback project "The Ferryman" (an after-death digital estate executor) is described in scope, risks and first-week plan, as a plan only. No code is created for it.
 - **Verify:** `npm run style:check`
@@ -66,7 +66,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-013 AWS account access and model selection
 
 - **Depends on:** none
-- **REQ:** REQ-DRF-003, REQ-SEC-001, REQ-CST-001, REQ-CST-003, REQ-SEC-002
+- **REQ:** REQ-DRF-003, REQ-SEC-001, REQ-CST-001, REQ-CST-003, REQ-SEC-002, REQ-CST-007, REQ-SEC-011, REQ-SEC-012
 - **Files:** `docs/aws-setup.md`, `.env.example` (names only)
 - **Acceptance:** Maintainer confirms Bedrock model access in the maintainer's own AWS account. Model id is set through `BEDROCK_MODEL_ID`. AWS Budgets alarms at 25 and 50 US dollars exist. Decision D-007 is recorded. No keys in the repo.
 - **Verify:** manual (maintainer), recorded in `docs/GATE.md` G5 row
@@ -84,7 +84,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-015 Gate spike: title card OCR
 
 - **Depends on:** T-013
-- **REQ:** REQ-TIT-001, REQ-TIT-002, REQ-TIT-007
+- **REQ:** REQ-TIT-001, REQ-TIT-002, REQ-TIT-007, REQ-TIT-011
 - **Files:** `evidence/gate/ocr/`
 - **Acceptance:** At least 8 title cards are read. Word accuracy is computed against a hand transcription (G3).
 - **Verify:** accuracy recomputed from saved files
@@ -102,7 +102,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-017 Gate spike: property checks and cost per minute
 
 - **Depends on:** PC-T02, PC-T04, PC-T05
-- **REQ:** REQ-CST-002, REQ-SCH-002, REQ-SCH-003, REQ-EXP-002
+- **REQ:** REQ-CST-002, REQ-SCH-002, REQ-SCH-003, REQ-EXP-002, REQ-SCH-016
 - **Files:** `evidence/gate/props/`, `docs/GATE.md`
 - **Acceptance:** P1, P2 and P7 pass 10,000 runs and every approved cue is placed or labeled (G4). Cost per video minute is computed from real usage and written down (G6).
 - **Verify:** `npm test -- core/test/properties.test.ts` (the `test:props` script is added later by PC-T13)
@@ -111,7 +111,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-018 Gate review and decision
 
 - **Depends on:** T-014, T-015, T-016, T-017
-- **REQ:** REQ-PRD-006
+- **REQ:** REQ-PRD-006, REQ-PRD-009
 - **Files:** `docs/GATE.md`
 - **Acceptance:** Results filled in with dates and evidence paths. Decision rule applied as written.
 - **Verify:** reviewer reads the evidence
@@ -120,7 +120,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-019 UI specification and audit prompt
 
 - **Depends on:** T-010
-- **REQ:** REQ-STU-008, REQ-A11Y-001, REQ-A11Y-002
+- **REQ:** REQ-STU-008, REQ-A11Y-001, REQ-A11Y-002, REQ-STU-013
 - **Files:** `ghost-narrator-ui/ui.md`, `ghost-narrator-ui/UI_AUDIT_PROMPT.md`
 - **Acceptance:** Design system, information architecture, components, flows and an audit prompt exist. The audit prompt treats WCAG as a checklist for review and never as a conformance claim.
 - **Verify:** `npm run style:check`
@@ -131,7 +131,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-020 Core library
 
 - **Depends on:** T-018, PC-T13
-- **REQ:** REQ-SCH-001 to REQ-SCH-014 (see `projectionist-core` for the explicit list), REQ-REV-001, REQ-EXP-001
+- **REQ:** REQ-SCH-001 to REQ-SCH-014 (see `projectionist-core` for the explicit list), REQ-REV-001, REQ-EXP-001, REQ-SCH-015, REQ-SCH-016, REQ-SCH-017, REQ-SCH-018
 - **Files:** tasks PC-T01 to PC-T09, PC-T13
 - **Acceptance:** All PC tasks in this range are complete. P1 to P10 pass.
 - **Verify:** `npm test`, `npm run test:props`
@@ -140,7 +140,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-021 Worker pipeline and Bedrock drafter
 
 - **Depends on:** T-020
-- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004, REQ-AUD-003, REQ-CRT-001, REQ-CRT-002, REQ-CRT-003, REQ-CRT-004, REQ-DRF-003, REQ-DRF-005, REQ-DRF-006, REQ-DRF-007, REQ-DRF-008, REQ-DRF-009, REQ-SCH-001, REQ-TIT-002, REQ-TIT-007
+- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004, REQ-AUD-003, REQ-CRT-001, REQ-CRT-002, REQ-CRT-003, REQ-CRT-004, REQ-DRF-003, REQ-DRF-005, REQ-DRF-006, REQ-DRF-007, REQ-DRF-008, REQ-DRF-009, REQ-SCH-001, REQ-TIT-002, REQ-TIT-007, REQ-CRT-005, REQ-CRT-006, REQ-DRF-010, REQ-DRF-011, REQ-DRF-012, REQ-DRF-013, REQ-DRF-014, REQ-SCH-015, REQ-TIT-011
 - **Files:** tasks PC-T10 to PC-T12, `worker/`, `apps/booth/lib/drafter/`, `apps/booth/lib/measure/`
 - **Acceptance:** Worker image builds locally. `VisionDrafter` and `CueMeasurer` have fake and real implementations. Cache by image hash works.
 - **Verify:** `npm test`, `docker build worker` when Docker is available
@@ -149,7 +149,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-022 Booth studio
 
 - **Depends on:** T-020
-- **REQ:** REQ-STU-001 to REQ-STU-008 (see `booth-studio`), REQ-A11Y-001, REQ-PRD-001, REQ-PRD-007
+- **REQ:** REQ-STU-001 to REQ-STU-008 (see `booth-studio`), REQ-A11Y-001, REQ-PRD-001, REQ-PRD-007, REQ-STU-013
 - **Files:** tasks BS-T01 to BS-T15
 - **Acceptance:** All BS tasks complete. Keyboard-only flow works.
 - **Verify:** `npm test`, `npx playwright test`
@@ -158,7 +158,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-023 Usher
 
 - **Depends on:** T-010
-- **REQ:** REQ-USH-001 to REQ-USH-007 (see `usher-cli`)
+- **REQ:** REQ-USH-001 to REQ-USH-007 (see `usher-cli`), REQ-USH-008, REQ-USH-009, REQ-USH-010, REQ-USH-011, REQ-USH-012
 - **Files:** tasks UC-T01 to UC-T08
 - **Acceptance:** All UC tasks complete. The Planned hook is updated.
 - **Verify:** `npm test`
@@ -167,7 +167,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-024 Projectionist MCP
 
 - **Depends on:** PC-T10
-- **REQ:** REQ-MCP-001 to REQ-MCP-006 (see `projectionist-mcp`)
+- **REQ:** REQ-MCP-001 to REQ-MCP-006 (see `projectionist-mcp`), REQ-MCP-007, REQ-MCP-008, REQ-MCP-009, REQ-MCP-010, REQ-MCP-011
 - **Files:** tasks PM-T01 to PM-T08
 - **Acceptance:** All PM tasks complete. MCP settings entry is active.
 - **Verify:** `npm test`
@@ -176,7 +176,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-025 Infrastructure scaffold
 
 - **Depends on:** T-013
-- **REQ:** REQ-SEC-001, REQ-SEC-006, REQ-SEC-010, REQ-CST-001, REQ-SEC-002
+- **REQ:** REQ-SEC-001, REQ-SEC-006, REQ-SEC-010, REQ-CST-001, REQ-SEC-002, REQ-SEC-011, REQ-SEC-012, REQ-SEC-016
 - **Files:** `infra/lib/*.ts`, `infra/README.md`
 - **Acceptance:** CDK stacks for S3, DynamoDB, Lambda container, Budgets and an OIDC role synthesize with `cdk synth`. Nothing is deployed by this task. No keys.
 - **Verify:** `npm run typecheck`, `npx cdk synth` in `infra/`
@@ -185,7 +185,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-026 Published clips and demo bundle
 
 - **Depends on:** T-021
-- **REQ:** REQ-ING-005, REQ-DEM-001, REQ-DEM-002, REQ-CST-004, REQ-DEM-003
+- **REQ:** REQ-ING-005, REQ-DEM-001, REQ-DEM-002, REQ-CST-004, REQ-DEM-003, REQ-DEM-007
 - **Files:** `published/*`, `published/CATALOG.json`, `apps/booth/demo-data/*`
 - **Acceptance:** At least one public-domain or CC0 clip with recorded provenance and license. Demo bundle comes from a real pipeline run and records date and commit.
 - **Verify:** provenance fields present, `npm test`
@@ -196,16 +196,16 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-030 Cost controls
 
 - **Depends on:** T-025
-- **REQ:** REQ-CST-001, REQ-CST-002, REQ-CST-003, REQ-CST-005, REQ-CST-006
+- **REQ:** REQ-CST-001, REQ-CST-002, REQ-CST-003, REQ-CST-005, REQ-CST-006, REQ-CST-007
 - **Files:** `docs/costs.md`
-- **Acceptance:** Table of numbers labeled Verified or Assumed. Measured cost per video minute from G6. Plan for keeping the app online until 2027-01-29.
+- **Acceptance:** Table of numbers labeled Verified or Assumption. Measured cost per video minute from G6. Plan for keeping the app online until 2027-01-29.
 - **Verify:** `npm run style:check`
 - **Target:** Nov 28
 
 ### T-031 Security review
 
 - **Depends on:** T-022, T-021
-- **REQ:** REQ-SEC-001 to REQ-SEC-010, REQ-AUD-004, REQ-DRF-008, REQ-DRF-009, REQ-ING-006
+- **REQ:** REQ-SEC-001 to REQ-SEC-010, REQ-AUD-004, REQ-DRF-008, REQ-DRF-009, REQ-ING-006, REQ-AUD-005, REQ-DRF-014, REQ-SEC-011, REQ-SEC-012, REQ-SEC-013, REQ-SEC-014, REQ-SEC-015, REQ-SEC-016
 - **Files:** `evidence/security/`
 - **Acceptance:** Review by the security-reviewer agent and a human. Prompt-injection cases run against the drafter and critic (OCR text with instructions, file names with instructions). Findings and fixes recorded honestly.
 - **Verify:** tests listed in the review
@@ -214,7 +214,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-032 Accessibility pass
 
 - **Depends on:** T-022
-- **REQ:** REQ-A11Y-001 to REQ-A11Y-009
+- **REQ:** REQ-A11Y-001 to REQ-A11Y-009, REQ-A11Y-010, REQ-A11Y-011, REQ-A11Y-012
 - **Files:** `evidence/a11y/`
 - **Acceptance:** BS-T14 results plus a manual keyboard pass and a screen reader pass with the tool and version noted. Gaps are listed, not hidden. No conformance claim.
 - **Verify:** `npx playwright test`
@@ -232,7 +232,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-034 Demo video
 
 - **Depends on:** T-033
-- **REQ:** REQ-DEM-005
+- **REQ:** REQ-DEM-005, REQ-DEM-008
 - **Files:** `docs/demo-script.md`
 - **Acceptance:** Public YouTube video under 3 minutes, showing only behavior that exists. Script and shot list in the repo.
 - **Verify:** manual
@@ -250,7 +250,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-036 README and submission text
 
 - **Depends on:** T-033
-- **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006
+- **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006, REQ-PRD-008, REQ-PRD-009
 - **Files:** `README.md`, `docs/devpost.md`
 - **Acceptance:** README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
 - **Verify:** `npm run style:check`, `npm run kiro:check`, `git check-ignore -v .kiro` prints nothing

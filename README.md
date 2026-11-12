@@ -4,7 +4,7 @@
 
 A studio where AI drafts audio description from video frames, a human describer approves every line, and a scheduler places each approved line so it never collides with speech, other cues, or title cards read aloud.
 
-> **Status: pre-alpha.** This repository holds specifications, steering, scaffolding and domain types. The scheduler, pipeline and studio UI are not built yet. Every unbuilt item is labeled Planned with an owner task id.
+> **Status: pre-alpha.** This repository holds specifications, steering, scaffolding and domain types. The scheduler, pipeline and studio UI are not built yet. Every unbuilt item is labeled Planned with an owner task id. The work for the 2026-11-13 gate is written as task packets in [`docs/GATE-TASKS.md`](docs/GATE-TASKS.md) (Planned, none run).
 
 ## The claim
 
@@ -84,6 +84,7 @@ npm run style:check
 npm run kiro:check
 npm run spec:check
 npm run links:check
+npm run ui:contrast
 ```
 
 There is no app to run yet. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
@@ -104,7 +105,7 @@ There is no app to run yet. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 | Date | Milestone | Task |
 |---|---|---|
-| 2026-11-13 | Gate: build or fall back ([`docs/GATE.md`](docs/GATE.md)) | T-014 to T-018 |
+| 2026-11-13 | Gate: build or fall back ([`docs/GATE.md`](docs/GATE.md), packets in [`docs/GATE-TASKS.md`](docs/GATE-TASKS.md)) | T-014 to T-018 |
 | Nov 14 to Nov 20 | Core: scheduler, WebVTT, lifecycle, ten properties | T-020 |
 | Nov 16 to Nov 24 | Worker and Bedrock drafter | T-021 |
 | Nov 20 to Nov 29 | Booth studio and demo mode | T-022, T-026 |
@@ -129,18 +130,22 @@ How Kiro is used, with status per item: [`KIRO_USAGE.md`](KIRO_USAGE.md). Offici
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, pipeline, interfaces |
 | [`docs/GATE.md`](docs/GATE.md) | 2026-11-13 build or fall back scorecard |
-| [`docs/COST.md`](docs/COST.md) | Spend plan, Verified and Assumed |
+| [`docs/GATE-TASKS.md`](docs/GATE-TASKS.md) | Eleven task packets for the gate, with one Kiro prompt each in [`docs/kiro-prompts/`](docs/kiro-prompts/) |
+| [`IMPLEMENT.md`](IMPLEMENT.md) | Paste-into-Kiro prompt for the gate work, in dependency order |
+| [`docs/COST.md`](docs/COST.md) | Spend plan, Verified and Assumption |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Deploy, monitor, roll back, tear down (plan only) |
 | [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md) | Trust boundaries and threats |
 | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Commitments and test plan |
 | [`docs/TESTING.md`](docs/TESTING.md) | Commands, layers, ten properties |
 | [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) | Video storyboard |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | Audit method, severity scale, findings and fix commits |
+| [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md) | What is not built, not verified or pending |
 | [`docs/adr/`](docs/adr/README.md) | Decision records |
 | [`docs/strategy/`](docs/strategy/README.md) | Research behind the project choice |
 
 ## Honesty rules
 
-Planned work is labeled Planned with an owner task id. Prices and statistics are labeled Verified or Assumed. Evidence in `evidence/` comes only from runs that happened.
+Planned work is labeled Planned with an owner task id. Prices and statistics are labeled Verified or Assumption. Evidence in `evidence/` comes only from runs that happened.
 
 ## Security and conduct
 

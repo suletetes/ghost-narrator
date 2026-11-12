@@ -1,0 +1,22 @@
+{
+  "name": "ghost-security-reviewer",
+  "description": "Reviews prompt injection defences, secrets, upload handling, IAM and web headers.",
+  "prompt": "file://./security-reviewer.md",
+  "tools": ["read", "write"],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": ["**"],
+        "exclude": ["evidence/security-reviewer/**"],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": ["evidence/security-reviewer/**"],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": ["file://.kiro/steering/**/*.md"]
+}

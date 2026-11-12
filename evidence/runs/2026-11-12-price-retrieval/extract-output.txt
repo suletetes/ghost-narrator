@@ -1,0 +1,49 @@
+## AmazonPolly (publicationDate 2026-10-22T17:14:03Z)
+USE1-SynthesizeSpeechNeural-Characters | $16 per million characters for SynthesizeSpeechNeural-Characters in US East (N. Virginia) | 0-Inf Characters | USD 0.000016
+USE1-SynthesizeSpeech-Characters | $4 per million characters | 0-Inf Characters | USD 0.000004
+
+## AWSLambda (publicationDate 2026-11-11T22:30:04Z)
+Lambda-GB-Second | AWS Lambda - Total Compute - US East (Northern Virginia)-Tier-1 | 0-6000000000 Lambda-GB-Second | USD 0.0000166667
+Lambda-GB-Second | AWS Lambda - Total Compute - US East (Northern Virginia)-Tier-2 | 6000000000-15000000000 Lambda-GB-Second | USD 0.000015
+Lambda-GB-Second | AWS Lambda - Total Compute - US East (Northern Virginia)-Tier-3 | 15000000000-Inf Lambda-GB-Second | USD 0.0000133334
+Request | AWS Lambda - Total Requests - US East (Northern Virginia) | 0-Inf Requests | USD 2e-7
+
+## AmazonS3 (publicationDate 2026-11-09T15:43:10Z)
+Requests-Tier2 | $0.004 per 10,000 GET and all other requests | 0-Inf Requests | USD 4e-7
+Requests-Tier1 | $0.005 per 1,000 PUT, COPY, POST, or LIST requests | 0-Inf Requests | USD 0.000005
+TimedStorage-ByteHrs | $0.023 per GB - first 50 TB / month of storage used | 0-51200 GB-Mo | USD 0.023
+TimedStorage-ByteHrs | $0.022 per GB - next 450 TB / month of storage used | 51200-512000 GB-Mo | USD 0.022
+TimedStorage-ByteHrs | $0.021 per GB - storage used / month over 500 TB | 512000-Inf GB-Mo | USD 0.021
+
+## AmazonDynamoDB (publicationDate 2026-11-11T15:36:12Z)
+TimedStorage-ByteHrs | $0.00 per GB-Month of storage for first 25 free GB-Months | 0-25 GB-Mo | USD 0
+TimedStorage-ByteHrs | $0.25 per GB-Month of storage used beyond first 25 free GB-Months | 25-Inf GB-Mo | USD 0.25
+WriteRequestUnits | $0.625 per million write request units (N. Virginia) | 0-Inf WriteRequestUnits | USD 6.25e-7
+ReadRequestUnits | $0.125 per million read request units (N. Virginia) | 0-Inf ReadRequestUnits | USD 1.25e-7
+
+## AmazonECS (Fargate, Linux x86) (publicationDate 2026-11-11T23:46:23Z)
+USE1-Fargate-vCPU-Hours:perCPU | AWS Fargate - vCPU - US East (N.Virginia) | 0-Inf hours | USD 0.04048
+USE1-Fargate-GB-Hours | AWS Fargate - Memory  - US East (N.Virginia) | 0-Inf hours | USD 0.004445
+
+## AmazonBedrockFoundationModels (Claude, on-demand and batch tokens) (publicationDate 2026-11-09T22:43:12Z)
+Claude Sonnet 4.5 | On-demand Inference | Input tokens | Million Input Tokens Global | 0-Inf 1M tokens | USD 3
+Claude Haiku 4.5 | Batch Inference | Output tokens | Million Batch Response Tokens Global | 0-Inf 1M tokens | USD 2.5
+Claude Sonnet 4.5 | On-demand Inference | Input tokens | Million Input Tokens Regional | 0-Inf 1M tokens | USD 3.3
+Claude Haiku 4.5 | On-demand Inference | Input tokens | Million Input Tokens Global | 0-Inf 1M tokens | USD 1
+Claude Sonnet 4.5 | Batch Inference | Input tokens | Million Batch Input Tokens Regional | 0-Inf 1M tokens | USD 1.65
+Claude Sonnet 4.5 | Batch Inference | Output tokens | Million Batch Response Tokens Global | 0-Inf 1M tokens | USD 7.5
+Claude Sonnet 4.5 | On-demand Inference | Output tokens | Million Response Tokens Global | 0-Inf 1M tokens | USD 15
+Claude Haiku 4.5 | On-demand Inference | Input tokens | Million Input Tokens Regional | 0-Inf 1M tokens | USD 1.1
+Claude Haiku 4.5 | On-demand Inference | Output tokens | Million Response Tokens Global | 0-Inf 1M tokens | USD 5
+Claude Haiku 4.5 | On-demand Inference | Output tokens | Million Response Tokens Regional | 0-Inf 1M tokens | USD 5.5
+Claude Haiku 4.5 | Batch Inference | Output tokens | Million Batch Response Tokens Regional | 0-Inf 1M tokens | USD 2.75
+Claude Sonnet 4.5 | Batch Inference | Input tokens | Million Batch Input Tokens Global | 0-Inf 1M tokens | USD 1.5
+Claude Haiku 4.5 | Batch Inference | Input tokens | Million Batch Input Tokens Global | 0-Inf 1M tokens | USD 0.5
+Claude Sonnet 4.5 | On-demand Inference | Output tokens | Million Response Tokens Regional | 0-Inf 1M tokens | USD 16.5
+Claude Haiku 4.5 | Batch Inference | Input tokens | Million Batch Input Tokens Regional | 0-Inf 1M tokens | USD 0.55
+Claude Sonnet 4.5 | Batch Inference | Output tokens | Million Batch Response Tokens Regional | 0-Inf 1M tokens | USD 8.25
+
+## AmazonBedrock (Amazon Nova 2.0 Lite, in-region standard tokens) (publicationDate 2026-11-11T01:30:37Z)
+Nova 2.0 Lite | On-demand Inference | Input tokens | $0.00033 per 1K tokens for USE1-Nova2.0Lite-input-tokens in US East (N. Virginia) | 0-Inf 1K tokens | USD 0.00033
+Nova 2.0 Lite | On-demand Inference | Output tokens | $0.00275 per 1K tokens for USE1-Nova2.0Lite-output-tokens in US East (N. Virginia) | 0-Inf 1K tokens | USD 0.00275
+

@@ -1,0 +1,33 @@
+## Per shot tokens
+nova2Lite: image 230 tokens, input 1280, output 400, cost $0.001522 = (1280 x 0.33 + 400 x 2.75) / 1e6
+haiku45: image 1196 tokens, input 2246, output 400, cost $0.004671 = (2246 x 1.1 + 400 x 5.5) / 1e6
+sonnet45: image 1196 tokens, input 2246, output 400, cost $0.014012 = (2246 x 3.3 + 400 x 16.5) / 1e6
+Claude image tokens at 1280x720: ceil(1280/28) x ceil(720/28) = 1196
+
+## Jobs (Bedrock + Polly Neural + Lambda + S3 + DynamoDB)
+2 min, 15 shots, nova2Lite: bedrock $0.0228, polly $0.0192 (1200 chars), lambda $0.0020, s3 $0.0016, ddb $0.0001, total $0.0458
+2 min, 15 shots, haiku45: bedrock $0.0701, polly $0.0192 (1200 chars), lambda $0.0020, s3 $0.0016, ddb $0.0001, total $0.0930
+2 min, 15 shots, sonnet45: bedrock $0.2102, polly $0.0192 (1200 chars), lambda $0.0020, s3 $0.0016, ddb $0.0001, total $0.2331
+10 min, 75 shots, nova2Lite: bedrock $0.1142, polly $0.0960 (6000 chars), lambda $0.0100, s3 $0.0080, ddb $0.0007, total $0.2288
+10 min, 75 shots, haiku45: bedrock $0.3503, polly $0.0960 (6000 chars), lambda $0.0100, s3 $0.0080, ddb $0.0007, total $0.4649
+10 min, 75 shots, sonnet45: bedrock $1.0509, polly $0.0960 (6000 chars), lambda $0.0100, s3 $0.0080, ddb $0.0007, total $1.1655
+
+## Development month (100 two-minute test clips + 5 ten-minute demo films)
+lean: 100 x $0.0458 (nova2Lite) + 5 x $0.4649 (haiku45) = $6.90
+comfortable: 100 x $0.0930 (haiku45) + 5 x $1.1655 (sonnet45) = $15.13
+runaway: (100 dev + 200 public) ten-minute films x $1.1655 (sonnet45) = $349.66
+
+## Hosting window
+days from 2026-11-12 to 2027-01-29: 78; hours: 1872
+Fargate 0.25 vCPU + 0.5 GB: $0.012343 per hour x 1872 = $23.11
+Vercel Pro: 3 billing months (Nov, Dec, Jan) x $20 = $60.00
+
+## Project totals (one development month + hosting window)
+lean (Hobby, no Fargate): $6.90
+comfortable (Pro, Fargate, mid model for films): $98.23
+runaway: $432.76
+
+## Abuse cap
+$25 budget / $1.1655 per ten-minute film (sonnet45) = 21 films
+$50 budget / $1.1655 per ten-minute film (sonnet45) = 42 films
+Per-job ceiling at a 10 minute cap, mid model: $1.1655; at a 2 minute cap: $0.2331

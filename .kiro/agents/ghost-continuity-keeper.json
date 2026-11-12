@@ -1,0 +1,22 @@
+{
+  "name": "ghost-continuity-keeper",
+  "description": "Keeps names, descriptors and recurring places consistent across all cues in a project.",
+  "prompt": "file://./continuity-keeper.md",
+  "tools": ["read", "write"],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": ["**"],
+        "exclude": ["evidence/continuity-keeper/**"],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": ["evidence/continuity-keeper/**"],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": ["file://.kiro/steering/**/*.md"]
+}

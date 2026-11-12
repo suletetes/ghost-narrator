@@ -18,6 +18,7 @@ Pre-alpha. Documentation, specifications and scaffolding only.
 - Gate scorecard in `docs/GATE.md`.
 - Project docs: architecture, cost, runbook, accessibility, security model, testing, demo script, submission checklist.
 - Architecture decision records 0001 to 0009.
+- Audit report (`docs/AUDIT.md`) and known limitations (`docs/KNOWN-LIMITATIONS.md`).
 - Contrast gate (`npm run ui:contrast`) for the light and dark design tokens, with tests.
 - Strategy research under `docs/strategy/` and the official Kiroween rules in `kiroween.md`.
 - Issue templates, pull request template and code owners.

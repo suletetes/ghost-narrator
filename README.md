@@ -136,6 +136,8 @@ How Kiro is used, with status per item: [`KIRO_USAGE.md`](KIRO_USAGE.md). Offici
 | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Commitments and test plan |
 | [`docs/TESTING.md`](docs/TESTING.md) | Commands, layers, ten properties |
 | [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) | Video storyboard |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | Audit method, severity scale, findings and fix commits |
+| [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md) | What is not built, not verified or pending |
 | [`docs/adr/`](docs/adr/README.md) | Decision records |
 | [`docs/strategy/`](docs/strategy/README.md) | Research behind the project choice |
 

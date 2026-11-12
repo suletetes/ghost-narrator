@@ -1,0 +1,48 @@
+# Known limitations
+
+What is not done, not verified or deliberately limited today. Each item is also tracked in [`AUDIT.md`](AUDIT.md) or in the specs. Nothing here is hidden elsewhere.
+
+## Not built
+
+- **No product code.** `core`, `worker`, `mcp/projectionist`, `infra` and `apps/usher` are typed placeholders. `apps/booth` is one static page. The scheduler, WebVTT codec and review studio are specified, not implemented. Status per item is in `README.md` and `KIRO_USAGE.md`.
+- **No recorded runs.** `evidence/` is empty. There are no recorded hook runs, agent outputs or property-test runs. The "proof" counter in the UI shows "not run yet" until real data exists.
+- **Two hooks depend on tools that do not exist.** `validate:vtt` (PC-T04) and `usher lint` (UC-T03) are labeled Planned.
+- **Booth is not wired to the design tokens.** `apps/booth/app/globals.css` does not import `ghost-narrator-ui/tokens.css`. The Stitch prompt pack and its route and component table are Planned (T-022).
+- **Drag to nudge is preview only.** Core has no manual placement action, so the cue list stays the only editor that changes a decision (UD-017).
+
+## Kiro usage
+
+- **Agents are Markdown role cards**, not Kiro custom agent JSON. They are advisory and run through the Crew workflow described in `.kiro/crew.md`.
+- **Hooks are `askAgent` prompts.** They ask an agent to run a check. They do not run the check themselves.
+
+## Specs
+
+- **56 of 136 requirements contain more than one SHALL clause.** Splitting them would renumber ids and every traceability row, so it was not done. `spec:check` requires at least one SHALL, SHOULD or MAY, not exactly one.
+- **Plan dates are static text.** The schedule assumes 2026-11-11 and a 2026-11-13 gate. The owner updates them.
+
+## Cost
+
+- **Verified:** Polly Standard and Neural prices, the Polly free tier, the new-account AWS credit, Vercel Hobby and Pro. Sources and dates are in `docs/COST.md`.
+- **Not verified:** Bedrock vision token prices, Lambda, S3, DynamoDB, Fargate, Supabase. The totals that include them are assumptions.
+- **Strategy notes** under `docs/strategy/` keep unverified estimates. They are labeled not to be quoted.
+
+## Decisions pending
+
+- **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided (T-036). The fallback is The Ferryman.
+- **Bedrock model id.** Not chosen. It comes from `BEDROCK_MODEL_ID` at deploy time.
+- **Open design decisions** D-004 to D-007 in `.kiro/specs/ghost-narrator/design.md` section 13 have no ADR yet.
+
+## Content and rights
+
+- **Public-domain film.** Nosferatu (1922) is public domain as a work. A specific print or score can carry separate rights. No print is chosen, and only the title card text is used verbatim in sample data. Verify rights before publishing any film in `published/`.
+- **Claim scope.** The scheduler guarantees only that approved descriptions do not overlap speech, other cues, or title cards read aloud, within its stated tolerance. It supports a WCAG 1.2.5 workflow. It does not make a video conform.
+- **Silent film.** For silent film, the guarantee is about collisions with title cards and other cues, not about speech.
+
+## Tooling
+
+- **`npm audit` reports vulnerabilities in the dev-only test chain** (vitest 2.x, vite, tinypool). The fix is a semver-major bump to Vitest. It does not touch shipped code and is planned after scope is stable.
+- **CI lives on a separate branch.** Workflows are on `chore/ci-workflow` (PR #1) until merged. Until then, the checks run locally only.
+- **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
+- **Booth has no tests yet.** Vitest does not include `apps/booth/app`.
+- **Markdown is gated by `style:check` and `links:check`, not Prettier.** Prettier covers code only.
+- **Stray file `.git/props.md`** sits inside `.git`. It is not in the tree and cannot be committed. The owner may delete it.

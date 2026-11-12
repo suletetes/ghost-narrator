@@ -50,6 +50,19 @@ export default tseslint.config(
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   {
+    // On-demand browser measurement scripts run callbacks inside the page.
+    files: ["scripts/measure-responsive.mjs", "scripts/measure-focus.mjs"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+        window: "readonly",
+        getComputedStyle: "readonly",
+        innerWidth: "readonly",
+        innerHeight: "readonly",
+      },
+    },
+  },
+  {
     // Node 22 global fetch, needed only by the price retrieval script.
     files: ["evidence/runs/2026-11-12-price-retrieval/extract.mjs"],
     languageOptions: { globals: { fetch: "readonly" } },

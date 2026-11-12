@@ -2,7 +2,7 @@
 
 Maps each question in `KIRO_USAGE.md` to its artifact, status, proof that exists and proof that is missing. Last updated 2026-11-12, checked against commit a4b5e54.
 
-"Script run" means a command run in a shell, recorded in `evidence/runs/`. It is not a Kiro hook run, Crew run or property test run. How to produce Kiro records: `evidence/HOW-TO-RECORD.md`.
+"Script run" means a command run in a shell, recorded in `evidence/runs/`. It is not a Kiro hook run, Crew run or property test run. Test counts in the logs (227, 246, and 290 at HEAD) are point in time: each is correct for the commit named in its log. How to produce Kiro records: `evidence/HOW-TO-RECORD.md`.
 
 | # | Question | Artifact path | Status | Proof that exists | Proof that is missing | Produced by |
 |---|---|---|---|---|---|---|

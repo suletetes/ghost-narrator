@@ -16,7 +16,7 @@
 | How sure are we | **Not very.** Ghost Narrator leads The Ferryman by about 1 point out of 50, and the spread of outcomes is about 4.7 points. Treat it as a lead, not a certainty |
 | What decides it | One 48-hour test (section 5) with objective pass/fail numbers, due **Friday, November 13** |
 | Stack (decided) | **AWS** (Bedrock, Polly, S3, Lambda) + **Vercel** (web app) + Supabase (database) |
-| Rough cost | About **$5 to $30** lean, under **$150** comfortable; hosting must stay up until **January 29, 2027** (section 6.6) |
+| Rough cost | See [`docs/COST.md`](../COST.md) for verified prices and totals (the figures in this file are earlier estimates); hosting must stay up until **January 29, 2027** (section 6.6) |
 | Realistic odds | About 3 to 6% for a top-three prize, 8 to 15% for a category prize, 15 to 25% for any cash prize, **if** the build is polished (section 6.7) |
 | Name | Rename before creating the repo; suggested **The Projectionist** (section 4.1.9) |
 | Aggressive variant | Skeleton Crew: one core plus two apps. Only with a teammate (section 4.1.13) |
@@ -817,8 +817,8 @@ An entry can win one overall or one category prize plus any bonuses, so Best Dem
 
 | Setup | Total for the month |
 |---|---|
-| Lean (Lambda worker, Vercel Hobby, free tiers, cheap model while developing) | About $5 to $30 |
-| Comfortable (Vercel Pro $20, a better model for final clips, small always-on worker) | Under about $150 |
+| Lean (Lambda worker, Vercel Hobby, free tiers, cheap model while developing) | Earlier estimate, superseded by [`docs/COST.md`](../COST.md) |
+| Comfortable (Vercel Pro $20, a better model for final clips, small always-on worker) | Earlier estimate, superseded by [`docs/COST.md`](../COST.md) |
 | Runaway (top-tier model on every iteration, public upload, services left on) | $300 or more |
 
 **Rules that keep it lean**

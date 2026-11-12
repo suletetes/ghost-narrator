@@ -17,5 +17,6 @@ Format: status, date, owner, related ids, context, decision, consequences. File 
 | 0009 | [Editing-suite visual identity](0009-visual-identity.md) | Accepted |
 | 0010 | [Gate date and scope (owner confirmation needed)](0010-gate-date-and-scope.md) | Proposed |
 | 0011 | [Competition category and deadline tasks (owner confirmation needed)](0011-category-and-deadline-tasks.md) | Proposed |
+| 0012 | [Identity, ownership and review lifecycle (owner confirmation needed)](0012-identity-and-review-lifecycle.md) | Proposed |
 
 Open decisions (D-004, D-005, D-006, D-007) are listed in `.kiro/specs/ghost-narrator/design.md` section 13. They get an ADR when settled.

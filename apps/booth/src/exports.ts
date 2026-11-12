@@ -69,7 +69,9 @@ export function auditRows(state: ReviewState): AuditRow[] {
 }
 
 export function auditCsv(rows: AuditRow[]): string {
-  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+  // Neutralise spreadsheet formulas: cells starting with = + - @ (or tab/CR) get a leading quote.
+  const safe = (v: string) => (/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+  const esc = (v: string) => `"${safe(v).replace(/"/g, '""')}"`;
   const head = ["id", "at", "actor", "action", "cue", "from", "to", "note"];
   const lines = rows.map((r) =>
     [r.id, r.at, r.actor, r.action, r.cueId, r.from, r.to, r.note].map(esc).join(","),

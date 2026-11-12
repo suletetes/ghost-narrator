@@ -55,6 +55,14 @@ export function parseSession(raw: string | null, bundle: StoredBundle): ReviewSt
     const ids = new Set(bundle.cues.map((c) => c.id));
     if (data.cues.length !== ids.size || !data.cues.every((c) => ids.has(c.id))) return fresh;
     if (!data.decisions.every((d) => ids.has(d.cueId))) return fresh;
+    if (new Set(data.decisions.map((d) => d.id)).size !== data.decisions.length) return fresh;
+    // A stored status must be backed by the decision log: the last decision for a cue must
+    // end in that status, and a cue with no decisions must still have its bundle status.
+    const original = new Map(bundle.cues.map((c) => [c.id, c.status]));
+    for (const cue of data.cues) {
+      const last = data.decisions.filter((d) => d.cueId === cue.id).at(-1);
+      if (last ? last.to !== cue.status : cue.status !== original.get(cue.id)) return fresh;
+    }
     return { bundle, cues: data.cues, decisions: data.decisions };
   } catch {
     return fresh;

@@ -90,6 +90,24 @@ describe("session storage", () => {
     });
     expect(parseSession(forged, FIXTURE_BUNDLE).decisions).toEqual([]);
   });
+
+  it("rejects an approved cue that has no matching decision", () => {
+    const s = initialReview(FIXTURE_BUNDLE);
+    const edited = JSON.stringify({
+      cues: s.cues.map((c, i) => (i === 0 ? { ...c, status: "approved" } : c)),
+      decisions: [],
+    });
+    expect(reviewSummary(parseSession(edited, FIXTURE_BUNDLE)).approved).toBe(0);
+  });
+
+  it("rejects a status that disagrees with the last decision", () => {
+    const r = approveAll(initialReview(FIXTURE_BUNDLE), AT);
+    const tampered = JSON.stringify({
+      cues: r.cues.map((c, i) => (i === 0 ? { ...c, status: "draft" } : c)),
+      decisions: r.decisions,
+    });
+    expect(parseSession(tampered, FIXTURE_BUNDLE).decisions).toEqual([]);
+  });
 });
 
 describe("export generators", () => {
@@ -122,5 +140,22 @@ describe("export generators", () => {
       },
     ]);
     expect(csv.split("\n")[1]).toContain('"He said ""no"""');
+  });
+
+  it("neutralises spreadsheet formulas in the audit CSV", () => {
+    const row = {
+      id: "d1",
+      at: AT,
+      actor: "a",
+      action: "Reject cue",
+      cueId: "c1",
+      from: "draft",
+      to: "rejected",
+    };
+    for (const note of ["=HYPERLINK(1)", "+1", "-1", "@SUM(A1)"]) {
+      const cell = auditCsv([{ ...row, note }]).split("\n")[1] ?? "";
+      expect(cell).toContain(`"'${note}"`);
+    }
+    expect(auditCsv([{ ...row, note: "plain" }])).toContain('"plain"');
   });
 });

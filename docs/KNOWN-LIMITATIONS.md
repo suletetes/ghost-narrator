@@ -6,7 +6,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 - **No product code.** `core`, `worker`, `mcp/projectionist`, `infra` and `apps/usher` are typed placeholders. `apps/booth` is one static page. The scheduler, WebVTT codec and review studio are specified, not implemented. Status per item is in `README.md` and `KIRO_USAGE.md`.
 - **No Kiro hook, Crew or property-test runs are recorded.** `evidence/runs/` holds vendor price retrieval, `npm audit` before and after logs and script runs of the project checks. Script runs are not Kiro hook runs. A Kiro hook run needs Kiro IDE and a Crew run needs Kiro Crew, and neither runs in the environment that built this repository. Property tests need the product code. The "proof" counter in the UI shows "not run yet" until real data exists. How to record real runs is in `evidence/HOW-TO-RECORD.md`.
-- **Two hooks depend on tools that do not exist.** `validate:vtt` (PC-T04) and `usher lint` (UC-T03) are labeled Planned.
+- **One hook depends on a tool that does not exist.** `usher lint` (UC-T03) is labeled Planned. `validate:vtt` now exists (PC-T04); no Kiro hook run of it is recorded.
 - **Booth pages are not built.** `apps/booth/app/globals.css` imports a synced copy of `ghost-narrator-ui/tokens.css`, and `npm run tokens:check` fails if the copy drifts. The studio screens and the route and component table are Planned (T-022). The Stitch screens have not been generated, and each one needs a review against `ghost-narrator-ui/UI_AUDIT_PROMPT.md` before anything is built from it.
 - **Drag to nudge is preview only.** Core has no manual placement action, so the cue list stays the only editor that changes a decision (UD-017).
 

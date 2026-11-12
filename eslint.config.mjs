@@ -32,6 +32,12 @@ export default tseslint.config(
     },
   },
   {
+    // The validate:vtt entry reads a file, so it is the one core file allowed to use Node I/O.
+    files: ["core/src/webvtt/cli.ts"],
+    languageOptions: { globals: { process: "readonly", console: "readonly" } },
+    rules: { "no-restricted-imports": "off" },
+  },
+  {
     // Node 22 global fetch, needed only by the price retrieval script.
     files: ["evidence/runs/2026-11-12-price-retrieval/extract.mjs"],
     languageOptions: { globals: { fetch: "readonly" } },

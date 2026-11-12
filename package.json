@@ -28,7 +28,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "tokens:sync": "node scripts/sync-tokens.mjs --write",
-    "tokens:check": "node scripts/sync-tokens.mjs --check"
+    "tokens:check": "node scripts/sync-tokens.mjs --check",
+    "validate:vtt": "node --experimental-strip-types --no-warnings core/src/webvtt/cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

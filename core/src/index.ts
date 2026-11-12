@@ -10,6 +10,7 @@ export * from "./authz";
 export * from "./intervals";
 export * from "./gaps";
 export * from "./scheduler";
+export * from "./webvtt/index.ts";
 
 /** Milliseconds from the start of the video. */
 export type Millis = number;

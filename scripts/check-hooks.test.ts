@@ -67,9 +67,15 @@ describe("kiro hooks", () => {
   });
 
   it("marks hooks that depend on missing scripts as Planned", () => {
+    const scripts = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"))
+      .scripts as Record<string, string>;
     for (const { data } of hooks) {
       const prompt: string = data.then.prompt;
-      if (/validate:vtt|usher lint/.test(prompt)) {
+      const missing = [
+        /validate:vtt/.test(prompt) && !scripts["validate:vtt"],
+        /usher lint/.test(prompt),
+      ].some(Boolean);
+      if (missing) {
         expect(prompt).toMatch(/Planned/);
         expect(data.description).toMatch(/Planned/);
       }

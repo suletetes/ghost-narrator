@@ -60,7 +60,7 @@ Results are JSON text content with a `schemaVersion` field. Errors use `{ "error
 | `BEDROCK_MODEL_ID` and AWS credentials from the environment role | Calls the vision model through the shared `VisionDrafter.readCard` |
 | Not set | Returns candidates with empty text and `status: "ocr not configured"` |
 
-The server never reads credentials from files in the repo. The tool description names the provider and says a call may cost money (REQ-MCP-006).
+The server never reads credentials from files in the repo. The tool description names the provider and says a call may cost money (REQ-MCP-006, REQ-MCP-011).
 
 ## 6. Kiro configuration
 

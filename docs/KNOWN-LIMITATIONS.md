@@ -17,7 +17,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Specs
 
-- **56 of 136 requirements contain more than one SHALL clause.** Splitting them would renumber ids and every traceability row, so it was not done. `spec:check` requires at least one SHALL, SHOULD or MAY, not exactly one.
+- **7 of 192 requirements still contain more than one SHALL clause.** 49 compound requirements were split into 56 new ids (appended per area, no id renumbered). The 7 that remain restate one obligation twice and are listed with a rationale in `.kiro/specs/ghost-narrator/compound-allowlist.json`. `spec:check` fails on any other requirement with more than one SHALL.
 - **Plan dates are static text.** The schedule assumes 2026-11-11 and a 2026-11-13 gate. The owner updates them.
 
 ## Cost

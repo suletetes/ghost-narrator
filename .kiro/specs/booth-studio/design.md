@@ -6,7 +6,7 @@
 
 ## 1. Stack
 
-Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4 with CSS-first tokens, shadcn/ui with `@base-ui/react` primitives. Hosted on Vercel. Backend calls go to AWS from route handlers using short-lived credentials from an IAM role assumed through OIDC, never stored keys (REQ-SEC-001).
+Next.js 16 App Router, React 19, TypeScript strict, Tailwind v4 with CSS-first tokens, shadcn/ui with `@base-ui/react` primitives. Hosted on Vercel. Backend calls go to AWS from route handlers using short-lived credentials from an IAM role assumed through OIDC, never stored keys (REQ-SEC-001, REQ-SEC-011).
 
 ## 2. Structure (planned)
 
@@ -63,7 +63,7 @@ Shows cue text (editable), measured duration, placement window, confidence, sour
 
 | Concern | Rule |
 |---|---|
-| Validation | Zod schemas with explicit bounds on every body (REQ-SEC-005) |
+| Validation | Zod schemas with explicit bounds on every body (REQ-SEC-005, REQ-SEC-015) |
 | Errors | `{ error: { code, message, correlationId } }`. Code from the umbrella taxonomy |
 | Status mapping | `E_VALIDATION` 400, `E_AUTH_INVITE` 401, `E_NOT_FOUND` 404, `E_STATE_ILLEGAL_TRANSITION` 409, `E_EXPORT_BLOCKED` 409, `E_CAP_EXCEEDED` 429, `E_FFMPEG` and `E_VISION_*` and `E_POLLY` 502, `E_INGEST_*` 422 |
 | Generation gate | `lib/gate.ts` runs before any Bedrock, Polly or Lambda call (REQ-SEC-007) |
@@ -75,19 +75,19 @@ Shows cue text (editable), measured duration, placement window, confidence, sour
 | Method and path | Purpose | REQ ids | Task |
 |---|---|---|---|
 | `GET /api/projects` | List projects for the current visitor with status and clip length | REQ-STU-001 | BS-T05 |
-| `POST /api/projects` | Create a project from an upload or a demo-clip catalog id | REQ-ING-001, REQ-ING-005 | BS-T05 |
-| `DELETE /api/projects/[id]` | Remove the project, its video, frames, audio, exports and records | REQ-SEC-010 | BS-T05 |
-| `PATCH /api/projects/[id]` | Save project settings: Polly voice and speaking rate. Triggers re-measure and reschedule | REQ-STU-012, REQ-SCH-001 | BS-T08 |
+| `POST /api/projects` | Create a project from an upload or a demo-clip catalog id | REQ-ING-001, REQ-ING-007, REQ-ING-005 | BS-T05 |
+| `DELETE /api/projects/[id]` | Remove the project, its video, frames, audio, exports and records | REQ-SEC-010, REQ-SEC-016 | BS-T05 |
+| `PATCH /api/projects/[id]` | Save project settings: Polly voice and speaking rate. Triggers re-measure and reschedule | REQ-STU-012, REQ-STU-018, REQ-STU-019, REQ-SCH-001, REQ-SCH-015 | BS-T08 |
 | `PATCH /api/projects/[id]/speech` | Correct speech spans. Recomputes gaps and writes an audit record | REQ-SPC-005, REQ-SPC-006 | BS-T09 |
-| `GET /api/projects/[id]/cues/[cueId]/audio` | Return a short-lived presigned GET URL for the rendered cue audio | REQ-STU-010, REQ-EXP-006 | BS-T11 |
-| `POST /api/projects/[id]/cues/[cueId]/flag` | Record that a listener marked a cue for review. Audit only | REQ-STU-011, REQ-AUD-001 | BS-T11 |
-| `GET /api/projects/[id]/audit` | Return the append-only decision list. `?format=json` returns the redacted download | REQ-AUD-001, REQ-AUD-004 | BS-T12 |
+| `GET /api/projects/[id]/cues/[cueId]/audio` | Return a short-lived presigned GET URL for the rendered cue audio | REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016, REQ-EXP-006 | BS-T11 |
+| `POST /api/projects/[id]/cues/[cueId]/flag` | Record that a listener marked a cue for review. Audit only | REQ-STU-011, REQ-STU-017, REQ-AUD-001 | BS-T11 |
+| `GET /api/projects/[id]/audit` | Return the append-only decision list. `?format=json` returns the redacted download | REQ-AUD-001, REQ-AUD-004, REQ-AUD-005 | BS-T12 |
 
 All endpoints use the conventions in section 6. Audio URLs expire after a few minutes and are never stored in the project record. Deletion is idempotent and returns 404 only when the project never existed.
 
 ## 7. Demo mode
 
-`/demo` loads a JSON bundle generated from a real pipeline run on a `published/` clip (shots, speech, read-aloud blocks, cues with statuses, schedule). It uses `MemoryRepository` and `FakeMeasurer` backed by stored durations. No network call is made. Any hand-written sample data is labeled "Sample" (REQ-DEM-002). The bundle is created only after a real run exists (task T-026).
+`/demo` loads a JSON bundle generated from a real pipeline run on a `published/` clip (shots, speech, read-aloud blocks, cues with statuses, schedule). It uses `MemoryRepository` and `FakeMeasurer` backed by stored durations. No network call is made. Any hand-written sample data is labeled "Sample" (REQ-DEM-002, REQ-DEM-007). The bundle is created only after a real run exists (task T-026).
 
 ## 8. Playback of descriptions
 
@@ -100,7 +100,7 @@ Browsers do not natively support `<track kind="descriptions">` (W3C H96). The st
 
 ## 9. Accessibility approach
 
-Semantic landmarks, a skip link, headings in order, labeled controls, visible focus, 24 by 24 minimum targets, reduced motion, 320 pixel reflow, polite live region for progress and schedule changes. Automated checks (axe) and a manual keyboard pass are recorded in `evidence/` with the date and scope. The record never claims conformance (REQ-A11Y-008, REQ-PRD-002).
+Semantic landmarks, a skip link, headings in order, labeled controls, visible focus, 24 by 24 minimum targets, reduced motion, 320 pixel reflow, polite live region for progress and schedule changes. Automated checks (axe) and a manual keyboard pass are recorded in `evidence/` with the date and scope. The record never claims conformance (REQ-A11Y-008, REQ-A11Y-011, REQ-A11Y-012, REQ-PRD-002, REQ-PRD-008).
 
 ## 10. Testing
 

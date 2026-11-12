@@ -19,7 +19,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T02 Arbitraries and property harness
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-SCH-002, REQ-SCH-003, REQ-SCH-004, REQ-SCH-006, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-EXP-002, REQ-EXP-004
+- **REQ:** REQ-SCH-002, REQ-SCH-003, REQ-SCH-004, REQ-SCH-006, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-EXP-002, REQ-EXP-004, REQ-SCH-016
 - **Files:** `core/test/arbitraries.ts`, `core/test/properties.test.ts`, `core/package.json` (fast-check dev dependency)
 - **Acceptance:** Generators from design section 5 produce valid problems (sorted, non-overlapping, integer ms). `properties.test.ts` defines P1 to P10 with comments citing REQ ids. Tests run against the real functions once they exist; before that, they are marked `it.todo`, not faked. The property table in this spec and in the umbrella design are identical (diff check in review).
 - **Verify:** `npm test -- core/test/properties.test.ts`
@@ -27,7 +27,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T03 Intervals and gap derivation
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-SPC-003, REQ-SPC-004, REQ-TIT-003, REQ-SCH-002, REQ-SCH-014
+- **REQ:** REQ-SPC-003, REQ-SPC-004, REQ-TIT-003, REQ-SCH-002, REQ-SCH-014, REQ-SCH-016
 - **Files:** `core/src/intervals.ts`, `core/src/gaps.ts`, `core/test/gaps.test.ts`
 - **Acceptance:** AC-GAP-1 and AC-GAP-2 pass. Touching intervals do not overlap. Invalid input returns `E_VALIDATION`.
 - **Verify:** `npm test -- core/test/gaps.test.ts`
@@ -43,7 +43,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T05 Scheduler
 
 - **Depends on:** PC-T02, PC-T03
-- **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002
+- **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002, REQ-SCH-015, REQ-SCH-016, REQ-SCH-018
 - **Files:** `core/src/scheduler.ts`, `core/test/scheduler.test.ts`
 - **Acceptance:** AC-SCH-1 to AC-SCH-4. P1 to P6 and P8 pass. Record decision D-005 in `docs/adr/` with the P4 and P8 results that drove it. Any fast-check failure is recorded under `evidence/pbt/` with seed and shrunk case.
 - **Verify:** `npm test -- core/test/scheduler.test.ts core/test/properties.test.ts`
@@ -51,7 +51,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T06 Pause placement
 
 - **Depends on:** PC-T05
-- **REQ:** REQ-SCH-008, REQ-SCH-009
+- **REQ:** REQ-SCH-008, REQ-SCH-009, REQ-SCH-017
 - **Files:** `core/src/pauses.ts`, `core/test/pauses.test.ts`
 - **Acceptance:** AC-SCH-5. P6 passes. Over-budget pauses produce `unplaced` with reason `pause-budget`.
 - **Verify:** `npm test -- core/test/pauses.test.ts`
@@ -59,7 +59,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T07 Cue lifecycle
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002, REQ-TIT-005
+- **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002, REQ-TIT-005, REQ-REV-010, REQ-REV-011, REQ-REV-013
 - **Files:** `core/src/lifecycle.ts`, `core/src/index.ts` (additive `Decision` fields and `restore`), `core/test/lifecycle.test.ts`
 - **Acceptance:** AC-LIFE-1 to AC-LIFE-3. An exhaustive table test covers all 4 by 4 status pairs for human and system actors. Illegal transitions leave the input object unchanged.
 - **Verify:** `npm test -- core/test/lifecycle.test.ts`
@@ -67,7 +67,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T08 Export builder
 
 - **Depends on:** PC-T04, PC-T05, PC-T06
-- **REQ:** REQ-EXP-001, REQ-EXP-003, REQ-EXP-004, REQ-EXP-005, REQ-REV-007, REQ-PRD-003, REQ-SCH-010
+- **REQ:** REQ-EXP-001, REQ-EXP-003, REQ-EXP-004, REQ-EXP-005, REQ-REV-007, REQ-PRD-003, REQ-SCH-010, REQ-EXP-009
 - **Files:** `core/src/export.ts`, `core/test/export.test.ts`
 - **Acceptance:** AC-EXP-1, AC-EXP-2, AC-VTT-4. P9 and P10 pass. Sidecar contains no draft or rejected id.
 - **Verify:** `npm test -- core/test/export.test.ts core/test/properties.test.ts`
@@ -75,7 +75,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T09 Shot and title-card logic
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-SHT-002, REQ-SHT-003, REQ-SHT-005, REQ-TIT-004, REQ-TIT-006
+- **REQ:** REQ-SHT-002, REQ-SHT-003, REQ-SHT-005, REQ-TIT-004, REQ-TIT-006, REQ-TIT-008, REQ-TIT-009, REQ-TIT-010
 - **Files:** `core/src/shots.ts`, `core/src/titlecards.ts`, `core/test/shots.test.ts`, `core/test/titlecards.test.ts`
 - **Acceptance:** AC-SHT-1, AC-TIT-1. Property: shots always cover `[0, duration)` without gap or overlap for any sorted cut list.
 - **Verify:** `npm test -- core/test/shots.test.ts core/test/titlecards.test.ts`
@@ -83,7 +83,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T10 Worker ffmpeg wrappers
 
 - **Depends on:** PC-T09
-- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-SHT-006, REQ-TIT-001, REQ-SPC-001, REQ-SPC-002, REQ-SEC-009
+- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-SHT-006, REQ-TIT-001, REQ-SPC-001, REQ-SPC-002, REQ-SEC-009, REQ-SHT-007, REQ-SPC-007
 - **Files:** `worker/src/ffmpeg/{probe,scenes,black,silence}.ts`, `worker/test/*.test.ts`
 - **Acceptance:** AC-WRK-1, AC-WRK-2. Stderr parsers are tested on small original text fixtures. Tests that need a real ffmpeg binary are skipped with a stated reason when it is missing, never faked.
 - **Verify:** `npm test -- worker`
@@ -91,7 +91,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T11 Keyframes and worker handler
 
 - **Depends on:** PC-T10
-- **REQ:** REQ-SHT-004, REQ-ING-001, REQ-ING-003, REQ-ING-004
+- **REQ:** REQ-SHT-004, REQ-ING-001, REQ-ING-003, REQ-ING-004, REQ-ING-007, REQ-ING-008
 - **Files:** `worker/src/ffmpeg/keyframes.ts`, `worker/src/handler.ts`, `worker/Dockerfile`
 - **Acceptance:** Handler runs stages in order, returns shots, read-aloud candidates, speech spans and keyframe keys, and maps failures to error codes. Dockerfile builds locally when Docker is available. No deployment.
 - **Verify:** `npm run typecheck`, `npm test -- worker`, `docker build worker` when Docker exists
@@ -107,7 +107,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T13 Property runs and evidence
 
 - **Depends on:** PC-T05, PC-T08
-- **REQ:** REQ-SCH-002, REQ-SCH-003, REQ-EXP-002
+- **REQ:** REQ-SCH-002, REQ-SCH-003, REQ-EXP-002, REQ-SCH-016
 - **Files:** `evidence/pbt/` (seeds, counterexamples, run log), `package.json` (script `test:props`)
 - **Acceptance:** P1, P2 and P7 run 10,000 times and pass. The run log records command, date, seed and commit hash. Nothing is written until the run happened.
 - **Verify:** `npm run test:props`

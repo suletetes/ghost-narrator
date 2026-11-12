@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   checkDefinitions,
+  checkCompound,
   checkEars,
   CLAIM,
   PITCH,
@@ -404,5 +405,40 @@ describe("checkRepo", () => {
     mkdirSync(sub, { recursive: true });
     writeFileSync(path.join(sub, "requirements.md"), "**REQ-ABC-001** The system SHALL fork.\n");
     expect(checkRepo(dir).join("\n")).toMatch(/redefines a requirement id/);
+  });
+});
+
+describe("checkCompound", () => {
+  const compound = `**REQ-ABC-001** The system SHALL do one thing and SHALL NOT do another.\n`;
+  const why = "Restates one obligation in the negative.";
+
+  it("flags a requirement with more than one SHALL", () => {
+    const errors = checkCompound(parseDefinitions(compound), {}).join("\n");
+    expect(errors).toMatch(/REQ-ABC-001 line 1: 2 SHALL clauses/);
+  });
+
+  it("accepts a single SHALL and ignores SHOULD and MAY", () => {
+    const defs = parseDefinitions(
+      "**REQ-ABC-001** The system SHALL do it and MAY log it, and SHOULD warn.\n",
+    );
+    expect(checkCompound(defs, {})).toEqual([]);
+  });
+
+  it("accepts an allowlisted compound requirement that has a rationale", () => {
+    expect(checkCompound(parseDefinitions(compound), { "REQ-ABC-001": why })).toEqual([]);
+  });
+
+  it("rejects an allowlist entry without a real rationale", () => {
+    const errors = checkCompound(parseDefinitions(compound), { "REQ-ABC-001": "ok" }).join("\n");
+    expect(errors).toMatch(/needs a rationale/);
+  });
+
+  it("rejects a stale allowlist entry for a requirement that is no longer compound", () => {
+    const defs = parseDefinitions("**REQ-ABC-001** The system SHALL do one thing.\n");
+    expect(checkCompound(defs, { "REQ-ABC-001": why }).join("\n")).toMatch(/no longer compound/);
+  });
+
+  it("rejects an allowlist entry for an unknown id", () => {
+    expect(checkCompound([], { "REQ-ABC-009": why }).join("\n")).toMatch(/not a defined/);
   });
 });

@@ -114,6 +114,32 @@ export function checkEars(defs) {
   return errors;
 }
 
+/**
+ * One obligation per requirement. A requirement with more than one SHALL or
+ * SHALL NOT must be split (new ids, never renumbered) or listed in the
+ * compound allowlist with a rationale. A stale allowlist entry is an error.
+ */
+export function checkCompound(defs, allowlist) {
+  const errors = [];
+  const byId = new Map(defs.map((d) => [d.id, d]));
+  for (const d of defs) {
+    const count = (d.body.match(/\b(?:SHALL NOT|SHALL)\b/g) ?? []).length;
+    if (count > 1 && !allowlist[d.id])
+      errors.push(
+        `${d.id} line ${d.line}: ${count} SHALL clauses; split it into new ids or add it to compound-allowlist.json with a rationale`,
+      );
+  }
+  for (const [id, why] of Object.entries(allowlist)) {
+    const d = byId.get(id);
+    if (!d) errors.push(`compound-allowlist.json: ${id} is not a defined requirement`);
+    else if ((d.body.match(/\b(?:SHALL NOT|SHALL)\b/g) ?? []).length < 2)
+      errors.push(`compound-allowlist.json: ${id} is no longer compound; remove it`);
+    if (typeof why !== "string" || why.trim().length < 20)
+      errors.push(`compound-allowlist.json: ${id} needs a rationale of at least 20 characters`);
+  }
+  return errors;
+}
+
 /** Every defined id must appear in the traceability table. */
 export function checkTraceability(defs, traceText) {
   const errors = [];
@@ -507,6 +533,9 @@ export function checkRepo(root) {
   const areas = parseAreas(reqText);
   errors.push(...checkDefinitions(defs, areas).map((e) => `requirements.md: ${e}`));
   errors.push(...checkEars(defs).map((e) => `requirements.md: ${e}`));
+  const allowPath = path.join(root, ".kiro/specs/ghost-narrator/compound-allowlist.json");
+  const allowlist = existsSync(allowPath) ? JSON.parse(readFileSync(allowPath, "utf8")) : {};
+  errors.push(...checkCompound(defs, allowlist).map((e) => `requirements.md: ${e}`));
   if (existsSync(tracePath)) {
     errors.push(
       ...checkTraceability(defs, readFileSync(tracePath, "utf8")).map(

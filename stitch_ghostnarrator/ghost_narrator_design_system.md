@@ -5,7 +5,7 @@ description: "A calm, exact, dense editing suite design system for professional 
 
 ## Overview
 
-Ghost Narrator is a web studio for audio description. It is designed like a professional editing suite (such as DaVinci Resolve's Edit page, Pro Tools, Linear, and Frame.io)—not like a marketing site and not like a generic SaaS dashboard.
+Ghost Narrator is a web studio for audio description. It is designed like a professional editing suite (such as DaVinci Resolve's Edit page, Pro Tools, Linear, and Frame.io), not like a marketing site and not like a generic SaaS dashboard.
 
 Audio description is a spoken track that tells blind and low-vision viewers what is happening on screen. In Ghost Narrator, AI drafts audio descriptions from video frames, a human describer reviews and approves every single line, and an intelligent scheduler places each approved line so it never collides with dialogue, other descriptions, or title cards read aloud. The interface is engineered for high operational tempo, keyboard-first navigation, and unambiguous decision-making.
 
@@ -169,7 +169,7 @@ Ghost Narrator strictly avoids shadows, blur effects, gradients, and glassmorphi
 
 ## Shapes
 
-Shapes are crisp and restrained. Border radii are strictly limited to 2px, 4px, or 6px:
+Shapes are crisp and restrained. Border radii are strictly limited to 2px, 4px, or 6px. There is no fully rounded shape:
 - 2px on chips, badges, and status markers
 - 4px on buttons, inputs, segmented controls, and terminal panels
 - 6px on major panels, dialogs, and floating menus
@@ -183,7 +183,6 @@ rounded:
   panel: 6px
   dialog: 6px
   lg: 6px
-  full: 9999px
 ```
 
 ## Motion & Micro-interaction
@@ -217,11 +216,13 @@ Ghost Narrator speaks with the calm, honest authority of professional production
 
 ## Components
 
-Component implementations live as individual HTML sticker sheet files in
-`components/`. Each file contains the canonical, styled HTML components with
-`<!-- COMPONENT: name -->` comment markers. Read each file before use.
+There is no `components/` sticker sheet in this export. The reusable patterns are
+the 15 screens themselves (`s01` to `s15`), built from one shared stylesheet in
+`assets/`. Colors resolve to the `--gn-*` variables in `ghost-narrator-ui/tokens.css`,
+which is the source of truth. The hex values in the YAML above are a copy for
+reading and must match that file.
 
-- **Button** → `@components/button.html`: `button-primary`, `button-icon`, `button-with-icon`
-- **Chip** → `@components/chip.html`: `chip-action`, `chip-input`, `chip-with-icon`
-- **Input Field** → `@components/input-field.html`: `input-field-text`, `input-field-icon`
-- **Table** → `@components/table.html`: `table-standard`, `table-interactive`, `table-selectable`
+- **Button**: primary (amber fill), secondary (strong border), destructive (red text and border, never filled). See `s03`, `s06`, `s07`.
+- **Chip and status**: word first, then a fixed icon shape. See `s05` and `s09`.
+- **Table**: hairline row separators, scrollable on narrow screens. See `s02`, `s09`, `s10`.
+- **Input field**: visible label above, no placeholder as label. See `s03`, `s11`.

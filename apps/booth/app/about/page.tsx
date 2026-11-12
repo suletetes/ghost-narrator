@@ -234,6 +234,26 @@ export default function AboutPage() {
             </table>
           </div>
         </section>
+
+        <section aria-labelledby="about-more">
+          <h2 id="about-more" className="gn-subtitle">
+            More
+          </h2>
+          <div className="gn-row">
+            <a href="/usher" className="gn-button">
+              Usher output format (Planned)
+            </a>
+            <a href="/states" className="gn-button">
+              System states
+            </a>
+            <a href="/studio/audit" className="gn-button">
+              Audit log
+            </a>
+            <a href="/demo" className="gn-button gn-button--primary">
+              Open the demo
+            </a>
+          </div>
+        </section>
       </div>
     </div>
   );

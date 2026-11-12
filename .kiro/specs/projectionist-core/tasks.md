@@ -27,7 +27,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T03 Intervals and gap derivation
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-SPC-003, REQ-SPC-004, REQ-TIT-003, REQ-SCH-002
+- **REQ:** REQ-SPC-003, REQ-SPC-004, REQ-TIT-003, REQ-SCH-002, REQ-SCH-014
 - **Files:** `core/src/intervals.ts`, `core/src/gaps.ts`, `core/test/gaps.test.ts`
 - **Acceptance:** AC-GAP-1 and AC-GAP-2 pass. Touching intervals do not overlap. Invalid input returns `E_VALIDATION`.
 - **Verify:** `npm test -- core/test/gaps.test.ts`
@@ -35,7 +35,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T04 WebVTT serializer, parser and validator
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-EXP-001, REQ-EXP-002, REQ-EXP-005, REQ-EXP-008
+- **REQ:** REQ-EXP-001, REQ-EXP-002, REQ-EXP-005, REQ-EXP-008, REQ-EXP-004
 - **Files:** `core/src/webvtt/serialize.ts`, `core/src/webvtt/parse.ts`, `core/src/webvtt/validate.ts`, `core/src/webvtt/cli.ts`, `core/package.json` (script `validate:vtt`), root `package.json` (script `validate:vtt`), `core/test/webvtt.test.ts`
 - **Acceptance:** AC-VTT-1 to AC-VTT-4. P7 passes 10,000 runs. `npm run validate:vtt -- <file>` exits 0 for a valid file and non-zero with a line number for an invalid one. This task is the owner named by the Planned `validate-vtt` hook: when it lands, update `.kiro/hooks/validate-vtt.kiro.hook` to call the script.
 - **Verify:** `npm test -- core/test/webvtt.test.ts`, `npm run validate:vtt -- core/test/fixtures/valid.vtt`
@@ -43,7 +43,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T05 Scheduler
 
 - **Depends on:** PC-T02, PC-T03
-- **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014
+- **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002
 - **Files:** `core/src/scheduler.ts`, `core/test/scheduler.test.ts`
 - **Acceptance:** AC-SCH-1 to AC-SCH-4. P1 to P6 and P8 pass. Record decision D-005 in `docs/adr/` with the P4 and P8 results that drove it. Any fast-check failure is recorded under `evidence/pbt/` with seed and shrunk case.
 - **Verify:** `npm test -- core/test/scheduler.test.ts core/test/properties.test.ts`
@@ -59,7 +59,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T07 Cue lifecycle
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002
+- **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002, REQ-TIT-005
 - **Files:** `core/src/lifecycle.ts`, `core/src/index.ts` (additive `Decision` fields and `restore`), `core/test/lifecycle.test.ts`
 - **Acceptance:** AC-LIFE-1 to AC-LIFE-3. An exhaustive table test covers all 4 by 4 status pairs for human and system actors. Illegal transitions leave the input object unchanged.
 - **Verify:** `npm test -- core/test/lifecycle.test.ts`
@@ -67,7 +67,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T08 Export builder
 
 - **Depends on:** PC-T04, PC-T05, PC-T06
-- **REQ:** REQ-EXP-001, REQ-EXP-003, REQ-EXP-004, REQ-EXP-005, REQ-REV-007, REQ-PRD-003
+- **REQ:** REQ-EXP-001, REQ-EXP-003, REQ-EXP-004, REQ-EXP-005, REQ-REV-007, REQ-PRD-003, REQ-SCH-010
 - **Files:** `core/src/export.ts`, `core/test/export.test.ts`
 - **Acceptance:** AC-EXP-1, AC-EXP-2, AC-VTT-4. P9 and P10 pass. Sidecar contains no draft or rejected id.
 - **Verify:** `npm test -- core/test/export.test.ts core/test/properties.test.ts`

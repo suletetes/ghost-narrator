@@ -66,7 +66,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-013 AWS account access and model selection
 
 - **Depends on:** none
-- **REQ:** REQ-DRF-003, REQ-SEC-001, REQ-CST-001
+- **REQ:** REQ-DRF-003, REQ-SEC-001, REQ-CST-001, REQ-CST-003, REQ-SEC-002
 - **Files:** `docs/aws-setup.md`, `.env.example` (names only)
 - **Acceptance:** Maintainer confirms Bedrock model access in the maintainer's own AWS account. Model id is set through `BEDROCK_MODEL_ID`. AWS Budgets alarms at 25 and 50 US dollars exist. Decision D-007 is recorded. No keys in the repo.
 - **Verify:** manual (maintainer), recorded in `docs/GATE.md` G5 row
@@ -75,7 +75,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-014 Gate spike: clip to WebVTT and quality rating
 
 - **Depends on:** T-013
-- **REQ:** REQ-PRD-001, REQ-DRF-001, REQ-EXP-001
+- **REQ:** REQ-PRD-001, REQ-DRF-001, REQ-EXP-001, REQ-PRD-007
 - **Files:** `evidence/gate/` (run log, ratings)
 - **Acceptance:** A 60 to 90 second clip goes from file to WebVTT in under 5 minutes of wall-clock time (G1). At least 20 cues are rated by a person as usable as written, needs edit, or wrong or misleading (G2). Raw ratings are saved.
 - **Verify:** counts recomputed from the saved ratings file
@@ -84,7 +84,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-015 Gate spike: title card OCR
 
 - **Depends on:** T-013
-- **REQ:** REQ-TIT-001, REQ-TIT-002
+- **REQ:** REQ-TIT-001, REQ-TIT-002, REQ-TIT-007
 - **Files:** `evidence/gate/ocr/`
 - **Acceptance:** At least 8 title cards are read. Word accuracy is computed against a hand transcription (G3).
 - **Verify:** accuracy recomputed from saved files
@@ -140,7 +140,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-021 Worker pipeline and Bedrock drafter
 
 - **Depends on:** T-020
-- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004
+- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004, REQ-AUD-003, REQ-CRT-001, REQ-CRT-002, REQ-CRT-003, REQ-CRT-004, REQ-DRF-003, REQ-DRF-005, REQ-DRF-006, REQ-DRF-007, REQ-DRF-008, REQ-DRF-009, REQ-SCH-001, REQ-TIT-002, REQ-TIT-007
 - **Files:** tasks PC-T10 to PC-T12, `worker/`, `apps/booth/lib/drafter/`, `apps/booth/lib/measure/`
 - **Acceptance:** Worker image builds locally. `VisionDrafter` and `CueMeasurer` have fake and real implementations. Cache by image hash works.
 - **Verify:** `npm test`, `docker build worker` when Docker is available
@@ -149,7 +149,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-022 Booth studio
 
 - **Depends on:** T-020
-- **REQ:** REQ-STU-001 to REQ-STU-008 (see `booth-studio`), REQ-A11Y-001
+- **REQ:** REQ-STU-001 to REQ-STU-008 (see `booth-studio`), REQ-A11Y-001, REQ-PRD-001, REQ-PRD-007
 - **Files:** tasks BS-T01 to BS-T15
 - **Acceptance:** All BS tasks complete. Keyboard-only flow works.
 - **Verify:** `npm test`, `npx playwright test`
@@ -176,7 +176,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-025 Infrastructure scaffold
 
 - **Depends on:** T-013
-- **REQ:** REQ-SEC-001, REQ-SEC-006, REQ-SEC-010, REQ-CST-001
+- **REQ:** REQ-SEC-001, REQ-SEC-006, REQ-SEC-010, REQ-CST-001, REQ-SEC-002
 - **Files:** `infra/lib/*.ts`, `infra/README.md`
 - **Acceptance:** CDK stacks for S3, DynamoDB, Lambda container, Budgets and an OIDC role synthesize with `cdk synth`. Nothing is deployed by this task. No keys.
 - **Verify:** `npm run typecheck`, `npx cdk synth` in `infra/`
@@ -185,7 +185,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-026 Published clips and demo bundle
 
 - **Depends on:** T-021
-- **REQ:** REQ-ING-005, REQ-DEM-001, REQ-DEM-002, REQ-CST-004
+- **REQ:** REQ-ING-005, REQ-DEM-001, REQ-DEM-002, REQ-CST-004, REQ-DEM-003
 - **Files:** `published/*`, `published/CATALOG.json`, `apps/booth/demo-data/*`
 - **Acceptance:** At least one public-domain or CC0 clip with recorded provenance and license. Demo bundle comes from a real pipeline run and records date and commit.
 - **Verify:** provenance fields present, `npm test`
@@ -205,7 +205,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-031 Security review
 
 - **Depends on:** T-022, T-021
-- **REQ:** REQ-SEC-001 to REQ-SEC-010, REQ-AUD-004
+- **REQ:** REQ-SEC-001 to REQ-SEC-010, REQ-AUD-004, REQ-DRF-008, REQ-DRF-009, REQ-ING-006
 - **Files:** `evidence/security/`
 - **Acceptance:** Review by the security-reviewer agent and a human. Prompt-injection cases run against the drafter and critic (OCR text with instructions, file names with instructions). Findings and fixes recorded honestly.
 - **Verify:** tests listed in the review
@@ -250,7 +250,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-036 README and submission text
 
 - **Depends on:** T-033
-- **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005
+- **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006
 - **Files:** `README.md`, `docs/devpost.md`
 - **Acceptance:** README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
 - **Verify:** `npm run style:check`, `npm run kiro:check`, `git check-ignore -v .kiro` prints nothing

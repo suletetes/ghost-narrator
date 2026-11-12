@@ -1,6 +1,6 @@
 # Audit
 
-Audit of the repository on `main` and the CI branch `chore/ci-workflow`, covering specs, steering, hooks and agents, docs, tooling, hygiene, cross-document consistency, CI and the UI design system. This is a self-review using the repository's own tooling. It is not an external audit and makes no conformance claim.
+Audit of the repository on `main` (the CI branch `chore/ci-workflow` named in the first version of this text was not found on 2026-11-12), covering specs, steering, hooks and agents, docs, tooling, hygiene, cross-document consistency, CI and the UI design system. This is a self-review using the repository's own tooling. It is not an external audit and makes no conformance claim.
 
 ## Method
 
@@ -10,7 +10,7 @@ Audit of the repository on `main` and the CI branch `chore/ci-workflow`, coverin
 4. Check external facts against vendor and standards pages on 2026-11-12 (sources are in `docs/COST.md` and `docs/ACCESSIBILITY.md`).
 5. Fix with atomic commits. A finding is listed as fixed only when a commit exists and the relevant check was re-run afterwards. Every SHA below was confirmed with `git cat-file -e`; SHAs on `chore/ci-workflow` exist in the same repository.
 
-Final run on `main` (all exit 0): `npm run lint`, `format:check`, `typecheck`, `test` (246 tests in 11 files), `style:check`, `kiro:check`, `spec:check`, `links:check` (97 files, 187 external links not fetched), `ui:contrast` (58 pairs, 0 failing), `tokens:check`. `npm audit` reports 0 vulnerabilities. Counts are from the run on 2026-11-12.
+Final run on `main` (all exit 0): `npm run lint`, `format:check`, `typecheck`, `test` (246 tests in 11 files on 2026-11-12; the same run later in the day, after more tests were added, reports 451 passed in 23 files on this branch), `style:check`, `kiro:check`, `spec:check`, `links:check` (97 files and 187 external links on that date; 128 files and 189 external links on this branch, not fetched), `ui:contrast` (58 pairs on that date; 68 pairs after the GAP-045 pairs were added, 0 failing), `tokens:check`. `npm audit` reports 0 vulnerabilities. Counts are from the run on 2026-11-12.
 
 ## Severity scale
 
@@ -25,7 +25,7 @@ No Blocker was found. Counts: 6 High, 31 Medium, 31 Low, 5 Open (68 rows; Open m
 
 ## CI commits
 
-CI fixes live on branch `chore/ci-workflow` (PR #1), not on `main`: `2e86e3e`, `734aa16`, `7ccdd97` (merge of main), `c4417a3`, `6e7b48b`. Workflow files stay off `main` by design, so `spec:check`, `links:check` and `ui:contrast` run in CI only after that PR merges.
+CI fixes were recorded against branch `chore/ci-workflow` (PR #1). That branch is not among the remote heads or local branches, and `ci.yml` and `dependabot.yml` are tracked on `main` (GAP-036, owner confirmation needed). The commit ids resolve in the object store: `2e86e3e`, `734aa16`, `7ccdd97` (merge of main), `c4417a3`, `6e7b48b`. Whether CI currently runs `spec:check`, `links:check` and `ui:contrast` was not checked here.
 
 ## Findings
 

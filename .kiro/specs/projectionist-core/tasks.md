@@ -6,6 +6,8 @@
 
 Test-first order: write the arbitraries and property tests (PC-T02) before the scheduler (PC-T05), watch them fail, then implement.
 
+Gate order: the 2026-11-13 gate (G4) needs a minimal scheduler and codec before the full library exists. PC-T14 is that slice. It depends only on PC-T01, so the gate never waits for a task that umbrella T-020 owns after the gate. PC-T02, PC-T04 and PC-T05 later finish what PC-T14 started (audit finding GAP-001, GAP-019).
+
 Verification commands run from the repo root: `npm run typecheck`, `npm test`, `npm run style:check`.
 
 ## PC-T01 Config, Result and ErrorCode types
@@ -16,9 +18,17 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 - **Acceptance:** `SchedulerConfig` with defaults 250, 2000, 8000, 60000. `SchedulerInput` as the single argument type of `schedule` and `buildExport`. `Result<T>` and the `ErrorCode` union from umbrella design section 8. Optional `Cue.source`. Existing fields unchanged. Lint fails if `core/src` imports `node:*`, `react` or `@aws-sdk/*`.
 - **Verify:** `npm run typecheck`, `npm run lint`
 
-## PC-T02 Arbitraries and property harness
+## PC-T14 Gate slice: minimal scheduler and WebVTT codec
 
 - **Depends on:** PC-T01
+- **REQ:** REQ-SCH-002, REQ-SCH-003, REQ-SCH-016, REQ-EXP-001, REQ-EXP-002
+- **Files:** `core/test/arbitraries.ts`, `core/test/properties.test.ts`, `core/src/webvtt/serialize.ts`, `core/src/webvtt/parse.ts`, `core/src/scheduler.ts`, `core/package.json` (fast-check dev dependency)
+- **Acceptance:** A minimal pure greedy earliest-fit scheduler and a WebVTT serializer and parser exist. P1, P2 and P7 are written first, fail first, then pass 10,000 runs each, and every approved cue is placed, unplaced with a reason, or in a labeled pause. P3 to P6 and P8 to P10 stay `it.todo` with the REQ id in a comment. Decision D-005 stays pending. PC-T02, PC-T04 and PC-T05 finish this slice; nothing here is thrown away.
+- **Verify:** `npm test -- core/test/properties.test.ts`
+
+## PC-T02 Arbitraries and property harness
+
+- **Depends on:** PC-T01, PC-T14
 - **REQ:** REQ-SCH-002, REQ-SCH-003, REQ-SCH-004, REQ-SCH-006, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-EXP-002, REQ-EXP-004, REQ-SCH-016
 - **Files:** `core/test/arbitraries.ts`, `core/test/properties.test.ts`, `core/package.json` (fast-check dev dependency)
 - **Acceptance:** Generators from design section 5 produce valid problems (sorted, non-overlapping, integer ms). `properties.test.ts` defines P1 to P10 with comments citing REQ ids. Tests run against the real functions once they exist; before that, they are marked `it.todo`, not faked. The property table in this spec and in the umbrella design are identical (diff check in review).
@@ -34,7 +44,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 
 ## PC-T04 WebVTT serializer, parser and validator
 
-- **Depends on:** PC-T01
+- **Depends on:** PC-T01, PC-T14
 - **REQ:** REQ-EXP-001, REQ-EXP-002, REQ-EXP-005, REQ-EXP-008, REQ-EXP-004
 - **Files:** `core/src/webvtt/serialize.ts`, `core/src/webvtt/parse.ts`, `core/src/webvtt/validate.ts`, `core/src/webvtt/cli.ts`, `core/package.json` (script `validate:vtt`), root `package.json` (script `validate:vtt`), `core/test/webvtt.test.ts`
 - **Acceptance:** AC-VTT-1 to AC-VTT-4. P7 passes 10,000 runs. `npm run validate:vtt -- <file>` exits 0 for a valid file and non-zero with a line number for an invalid one. This task is the owner named by the Planned `validate-vtt` hook: when it lands, update `.kiro/hooks/validate-vtt.kiro.hook` to call the script.
@@ -42,10 +52,10 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 
 ## PC-T05 Scheduler
 
-- **Depends on:** PC-T02, PC-T03
+- **Depends on:** PC-T02, PC-T03, PC-T14
 - **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002, REQ-SCH-015, REQ-SCH-016, REQ-SCH-018
 - **Files:** `core/src/scheduler.ts`, `core/test/scheduler.test.ts`
-- **Acceptance:** AC-SCH-1 to AC-SCH-4. P1 to P6 and P8 pass. Record decision D-005 in `docs/adr/` with the P4 and P8 results that drove it. Any fast-check failure is recorded under `evidence/pbt/` with seed and shrunk case.
+- **Acceptance:** AC-SCH-1 to AC-SCH-4. P1 to P5 and P8 pass. P6 (pause budget) is owned by PC-T06, which builds pause placement; it cannot pass here. Record decision D-005 in `docs/adr/` with the P4 and P8 results that drove it. Any fast-check failure is recorded under `evidence/pbt/` with seed and shrunk case.
 - **Verify:** `npm test -- core/test/scheduler.test.ts core/test/properties.test.ts`
 
 ## PC-T06 Pause placement
@@ -53,7 +63,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 - **Depends on:** PC-T05
 - **REQ:** REQ-SCH-008, REQ-SCH-009, REQ-SCH-017
 - **Files:** `core/src/pauses.ts`, `core/test/pauses.test.ts`
-- **Acceptance:** AC-SCH-5. P6 passes. Over-budget pauses produce `unplaced` with reason `pause-budget`.
+- **Acceptance:** AC-SCH-5. P6 passes (moved here from PC-T05, which has no pause placement). Over-budget pauses produce `unplaced` with reason `pause-budget`.
 - **Verify:** `npm test -- core/test/pauses.test.ts`
 
 ## PC-T07 Cue lifecycle

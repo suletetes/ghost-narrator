@@ -101,12 +101,12 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-017 Gate spike: property checks and cost per minute
 
-- **Depends on:** PC-T02, PC-T04, PC-T05
+- **Depends on:** PC-T14
 - **REQ:** REQ-CST-002, REQ-SCH-002, REQ-SCH-003, REQ-EXP-002, REQ-SCH-016
 - **Files:** `evidence/gate/props/`, `docs/GATE.md`
 - **Acceptance:** P1, P2 and P7 pass 10,000 runs and every approved cue is placed or labeled (G4). Cost per video minute is computed from real usage and written down (G6).
 - **Verify:** `npm test -- core/test/properties.test.ts` (the `test:props` script is added later by PC-T13)
-- **Target:** Nov 13 (a minimal scheduler and codec are enough for the gate; they are finished in T-020)
+- **Target:** Nov 13 (the minimal scheduler and codec of PC-T14 are enough for the gate; T-020 finishes them through PC-T02, PC-T04 and PC-T05)
 
 ### T-018 Gate review and decision
 
@@ -132,7 +132,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-018, PC-T13
 - **REQ:** REQ-SCH-001 to REQ-SCH-014 (see `projectionist-core` for the explicit list), REQ-REV-001, REQ-EXP-001, REQ-SCH-015, REQ-SCH-016, REQ-SCH-017, REQ-SCH-018
-- **Files:** tasks PC-T01 to PC-T09, PC-T13
+- **Files:** tasks PC-T01 to PC-T09, PC-T13 (PC-T14 is already done by the gate)
 - **Acceptance:** All PC tasks in this range are complete. P1 to P10 pass.
 - **Verify:** `npm test`, `npm run test:props`
 - **Target:** Nov 14 to Nov 20
@@ -284,9 +284,7 @@ flowchart TD
   T013[T-013 AWS access] --> T014[T-014 gate G1 G2]
   T013 --> T015[T-015 gate G3]
   T016[T-016 outreach G7]
-  PC4[PC-T04 WebVTT] --> T017[T-017 gate G4 G6]
-  PC5[PC-T05 scheduler] --> T017
-  PC2[PC-T02 arbitraries] --> T017
+  PC14[PC-T14 gate slice] --> T017[T-017 gate G4 G6]
   PC13[PC-T13 property runs] --> T020
   T014 --> T018[T-018 gate review]
   T015 --> T018

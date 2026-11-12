@@ -15,7 +15,7 @@ Each packet is one self-contained prompt in [`docs/kiro-prompts/`](kiro-prompts/
 |---|---|---|---|---|---|---|---|
 | 1 | T-GATE-01 | AWS account, budget alarms, role and one vision call | T-013 | G5 | none | 2 | [`T-GATE-01.md`](kiro-prompts/T-GATE-01.md) |
 | 2 | T-GATE-02 | Cut a 60 to 90 second clip with provenance and rights note | T-026 (first half), prerequisite of T-014 | G1 (input), G2, G3 | none | 1.5 | [`T-GATE-02.md`](kiro-prompts/T-GATE-02.md) |
-| 3 | T-GATE-06 | Minimal scheduler, WebVTT codec and properties P1, P2, P7 at 10,000 runs | T-017 (needs PC-T01 to PC-T05 in minimal form) | G4 | none | 4 | [`T-GATE-06.md`](kiro-prompts/T-GATE-06.md) |
+| 3 | T-GATE-06 | Minimal scheduler, WebVTT codec and properties P1, P2, P7 at 10,000 runs | T-017 through PC-T14 (the gate slice; needs the PC-T01 types it uses) | G4 | none | 4 | [`T-GATE-06.md`](kiro-prompts/T-GATE-06.md) |
 | 4 | T-GATE-09 | Outreach to at least 3 blind or low-vision contacts | T-016 | G7 | none | 1.5 | [`T-GATE-09.md`](kiro-prompts/T-GATE-09.md) |
 | 5 | T-GATE-03 | ffmpeg spike: shots, merge, title-card spans, keyframes | T-014 (part), PC-T10 (spike form) | G1 (part) | T-GATE-02 | 3 | [`T-GATE-03.md`](kiro-prompts/T-GATE-03.md) |
 | 6 | T-GATE-04 | Draft cues with the vision model and rating sheet | T-014 (G2 half) | G2 | T-GATE-01, T-GATE-02, T-GATE-03 | 3 | [`T-GATE-04.md`](kiro-prompts/T-GATE-04.md) |
@@ -61,7 +61,7 @@ The umbrella ids are the ones `spec:check` validates. The T-GATE ids are packet 
 | T-GATE-03 | T-014 | PC-T10 (spike form only) | Throwaway scripts under `scripts/gate/`. The real ffmpeg wrappers are PC-T10. |
 | T-GATE-04 | T-014 | none | G2 half of T-014. Product drafter is T-021. |
 | T-GATE-05 | T-015 | none | Product `readCard` is in T-021. |
-| T-GATE-06 | T-017 | PC-T01 to PC-T05 (minimal) | Gate-sized slice. T-020 finishes the library. |
+| T-GATE-06 | T-017 | PC-T14 (gate slice); PC-T02, PC-T04 and PC-T05 finish it | Gate-sized slice. T-017 depends on PC-T14 only, so the gate never waits for tasks that T-020 owns after the gate. |
 | T-GATE-07 | T-014 | none | G1 half of T-014. |
 | T-GATE-08 | T-017 | none | G6 half of T-017. Feeds T-030. |
 | T-GATE-09 | T-016 | none | G7. |

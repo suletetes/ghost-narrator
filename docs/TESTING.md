@@ -11,6 +11,7 @@
 | `npm run style:check` | Fails on em dashes, en dashes used as dashes, and banned filler phrases |
 | `npm run kiro:check` | Fails if `.kiro` is missing or gitignored |
 | `npm run spec:check` | Fails on duplicate or undefined REQ ids, requirements missing from the traceability table, weasel words and missing SHALL, SHOULD or MAY |
+| `npm run links:check` | Fails on a relative Markdown link to a missing file or an anchor with no matching heading. External links are counted, not fetched |
 | `npm run lint` | ESLint |
 | `npm run format:check` | Prettier check |
 | `npm run test:props` | Planned: the ten property tests (task PC-T01 to PC-T09) |

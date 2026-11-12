@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Markdown link check",
+  "description": "Run the link and anchor checker when Markdown files change.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run links:check`. It fails on a relative link to a missing file and on an anchor with no matching heading. Fix the link or the heading. External links are not fetched, so check a changed external URL by hand."
+  },
+  "workspaceFolderName": "ghost-narrator"
+}

@@ -53,6 +53,8 @@ Done means the prompt file is committed. It does not mean the agent has run. Run
 | a11y-on-ui-change | `.kiro/hooks/a11y-on-ui-change.kiro.hook` | Done | |
 | kiro-ignore-guard | `.kiro/hooks/kiro-ignore-guard.kiro.hook` | Done | |
 | prompt-injection-review | `.kiro/hooks/prompt-injection-review.kiro.hook` | Done | |
+| spec-integrity | `.kiro/hooks/spec-integrity.kiro.hook` | Done | |
+| link-check | `.kiro/hooks/link-check.kiro.hook` | Done | |
 | validate-vtt (needs PC-T04) | `.kiro/hooks/validate-vtt.kiro.hook` | In progress | |
 | video-without-descriptions-lint (needs UC-T03) | `.kiro/hooks/video-without-descriptions-lint.kiro.hook` | In progress | |
 | Redacted hook run logs | `evidence/hooks/` | Planned | |

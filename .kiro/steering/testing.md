@@ -43,4 +43,4 @@ Tests for the scripts in `scripts/` use temporary files and real git repos. They
 
 ## Before finishing a task
 
-`npm run typecheck && npm test && npm run style:check && npm run kiro:check && npm run spec:check`
+`npm run typecheck && npm test && npm run style:check && npm run kiro:check && npm run spec:check && npm run links:check`

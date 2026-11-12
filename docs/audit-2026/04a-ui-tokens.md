@@ -265,7 +265,7 @@ Placeholder text is therefore `--gn-text-secondary`, not tertiary. This is the o
 
 ### 4.8 Pairs the existing gate does not cover
 
-`scripts/check-contrast.mjs` checks 58 pairs. The pairs in sections 4.3 to 4.6 above that are not among them: meaning colors on surfaces 3 and 4, secondary and primary text on every meaning background, the strong border on surface 4 and on meaning backgrounds, the focus ring on meaning backgrounds, accent as a graphic on surface 3, and the selected row rail. All pass. A token commit should add them to the declared list (GAP-045). The lowest values: danger on surface 4 dark 4.74, danger on surface 3 light 4.77, accent as a boundary on surface 3 light 4.26, border-strong on surface 4 dark 3.08, focus ring inside a banner light 5.23 or better.
+`scripts/check-contrast.mjs` checked 58 pairs when this section was written (it now checks 68, after the GAP-045 pairs were added). The pairs in sections 4.3 to 4.6 above that are not among them: meaning colors on surfaces 3 and 4, secondary and primary text on every meaning background, the strong border on surface 4 and on meaning backgrounds, the focus ring on meaning backgrounds, accent as a graphic on surface 3, and the selected row rail. All pass. A token commit should add them to the declared list (GAP-045). The lowest values: danger on surface 4 dark 4.74, danger on surface 3 light 4.77, accent as a boundary on surface 3 light 4.26, border-strong on surface 4 dark 3.08, focus ring inside a banner light 5.23 or better.
 
 ## 5. Typography
 
@@ -470,7 +470,7 @@ When `prefers-reduced-motion: reduce` is set, or the app setting "Reduce motion"
 | Offset | 2px, outside the element, so the ring is drawn against the surface behind the element |
 | Shape | Follows the element's radius |
 | Trigger | `:focus-visible` only. Mouse clicks on buttons show no ring. Text fields always show it |
-| Contrast | At least 3 to 1 against every surface and every meaning background in both themes. Lowest value in section 4.6 is 5.23 (light, inside a banner) |
+| Contrast | At least 3 to 1 against every surface and every meaning background in both themes. Lowest focus ring value in section 4.6 is 5.23 (light, inside a banner) |
 | Rows | A focused cue row shows the ring around the whole row. The row's own selected rail is not the focus indicator |
 | Dense cases | Ring may be inset by 2px only inside a scrolling container that would clip it. It is then drawn at offset -2px and stays 2px thick |
 | Primary button | The ring is amber and the button is amber. The 2px offset exposes the surface between them, so the ring reads against the surface, not the button |

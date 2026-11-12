@@ -6,11 +6,11 @@ Audit of the repository on `main` and the CI branch `chore/ci-workflow`, coverin
 
 1. Read every spec, steering file, hook, agent, doc and script against the rules in the task brief and against `kiroween.md`.
 2. Replace manual reading with checks that run on every change: `spec:check` (REQ and decision id integrity, task graph, lifecycle, contracts, claim wording, properties), `links:check`, `style:check`, `ui:contrast`, and Vitest suites for hooks, steering, ADRs, cost labels and the Stitch prompt pack.
-3. Mutate-test the new checkers. A deliberate defect must make the check fail: renaming an npm script in a hook, changing a steering inclusion value, relabeling a COST row, renaming a link target, darkening a text token, citing an undefined REQ id, adding an em dash. Each failed as intended. The last four were re-run in the final pass.
+3. Mutate-test the new checkers. A deliberate defect must make the check fail: renaming an npm script in a hook, changing a steering inclusion value, relabeling a COST row, renaming a link target, darkening a text token, citing an undefined REQ id, adding an em dash. Each was done by hand and each failed as intended. These edits were not recorded in a script or log, so they are not reproducible from the repository.
 4. Check external facts against vendor and standards pages on 2026-11-12 (sources are in `docs/COST.md` and `docs/ACCESSIBILITY.md`).
 5. Fix with atomic commits. A finding is listed as fixed only when a commit exists and the relevant check was re-run afterwards. Every SHA below was confirmed with `git cat-file`.
 
-Final run on `main` (all exit 0): `npm run lint`, `format:check`, `typecheck`, `test` (217 tests), `style:check`, `kiro:check`, `spec:check`, `links:check` (78 files, external links not fetched), `ui:contrast` (58 pairs, 0 failing).
+Final run on `main` (all exit 0): `npm run lint`, `format:check`, `typecheck`, `test` (217 tests), `style:check`, `kiro:check`, `spec:check`, `links:check` (80 files, external links not fetched), `ui:contrast` (58 pairs, 0 failing).
 
 ## Severity scale
 
@@ -21,7 +21,7 @@ Final run on `main` (all exit 0): `npm run lint`, `format:check`, `typecheck`, `
 | Medium | A gap that weakens a check, a source or a document, with a clear fix. |
 | Low | Cosmetic, informational or accepted risk. |
 
-No Blocker was found. Counts: 6 High, 30 Medium, 31 Low, 13 Open (rows whose status starts with Open).
+No Blocker was found. Counts: 6 High, 30 Medium, 30 Low, 12 Open (rows whose status starts with Open).
 
 ## CI commits
 
@@ -38,14 +38,13 @@ Ids are renumbered AUD-nnn. The original id from the working notes is in parenth
 | AUD-003 | Docs | `docs/strategy/KIROWEEN_2026_TOPIC_WIN_ANALYSIS.md:~800-830` | (R-3) First review: unsourced per-service prices labeled "from memory". | Review issue 3, confirmed | Medium | c127062 (flagged as unverified, not to be quoted) |
 | AUD-004 | Docs | `docs/COST.md` | (R-4) First review: source names without URL or date. | Review issue 4 | Medium | 9e4e06d, then ba4618e (URLs and 2026-11-12 dates) |
 | AUD-005 | Hygiene | `git history` | (R-5) First review: commit count above the 25 to 45 target. | Review issue 5 | Low | Open: informational. History is not rewritten without the maintainer's say |
-| AUD-006 | Hygiene | `.git/props.md` | (R-6) First review: stray files inside .git (design_head.md and design_tail.md are gone, props.md remains). Same as C-06 below. | ls .git | Low | Open: not in the tree, cannot be committed, owner may delete |
+| AUD-006 | Hygiene | `.git/props.md` | (R-6) First review: stray files inside .git (design_head.md and design_tail.md are gone, props.md remains). Same file as AUD-013, which is merged into this row. | ls .git | Low | Open: not in the tree, cannot be committed, owner may delete |
 | AUD-007 | Tooling | `scripts/` | (R-7) First review: no test covered hook JSON shape or npm script names in hooks. | Review "Not tested" | Medium | 7f305e4 |
-| AUD-008 | Hooks and agents | `.kiro/hooks/*.kiro.hook` | (C-01) Hook shape check against the real Kiro example (Harpita-P/Kiro-InteractionKit). All 8 hooks already match: enabled, name, description, version, when{type,patterns}, then{type askAgent,prompt}, workspaceFolderName. | Fetched real hook via gh api; new test scripts/check-hooks.test.ts passes on all 8 | Low | None needed (checked, no defect) |
-| AUD-009 | Hooks and agents | `scripts/ (missing)` | (C-02) No automated test parsed hooks or mcp.json, so a drifting hook (missing script, missing steering file, bad pattern) would go unnoticed. | No test existed before | Medium | 7f305e4 (test: 38 cases; mutation check: renaming npm script in a hook made the suite fail) |
+| AUD-008 | Hooks and agents | `.kiro/hooks/*.kiro.hook` | (C-01) Hook shape check against the real Kiro example (Harpita-P/Kiro-InteractionKit). All 8 hooks that existed then matched (10 exist now, all covered by the same test): enabled, name, description, version, when{type,patterns}, then{type askAgent,prompt}, workspaceFolderName. | Fetched real hook via gh api; new test scripts/check-hooks.test.ts passes on all hooks | Low | None needed (checked, no defect) |
+| AUD-009 | Hooks and agents | `scripts/ (missing)` | (C-02) No automated test parsed hooks or mcp.json, so a drifting hook (missing script, missing steering file, bad pattern) would go unnoticed. | No test existed before | Medium | 7f305e4 (test: 38 cases when added, 47 now; mutation check: renaming npm script in a hook made the suite fail) |
 | AUD-010 | Hooks and agents | `.kiro/hooks/validate-vtt.kiro.hook, video-without-descriptions-lint.kiro.hook` | (C-03) Hooks depend on scripts that do not exist yet (validate:vtt, usher lint). | Both name and prompt say Planned with owner task ids PC-T04 and UC-T03; test enforces the Planned label | Low | Open: honest Planned labels, scripts land with PC-T04 and UC-T03 |
 | AUD-011 | Hooks and agents | `.kiro/settings/mcp.json` | (C-04) mcp.json shape matches the real {mcpServers:{Name:{command,args,env,disabled,autoApprove}}}. No secrets, env values empty (names only), unbuilt projectionist server disabled. | Test 'holds no secrets' and 'keeps unbuilt servers disabled' | Low | 7f305e4 (test only) |
-| AUD-012 | Hooks and agents | `.kiro/hooks/style-check.kiro.hook` | (C-05) Style hook fires on any md/ts/json/css/mjs edit including agent-made edits. It only asks the agent to run a check and does not edit files, so no loop. | Read prompt; test asserts no destructive commands | Low | Open: accepted, noisy but safe |
-| AUD-013 | Hooks and agents | `.git/props.md` | (C-06) Stray untracked file inside .git (not part of the tree, cannot be committed). | ls -la .git/props.md, dated Nov 11 | Low | Open: left alone, not in the repository tree; owner may delete |
+| AUD-012 | Hooks and agents | `.kiro/hooks/style-check.kiro.hook` | (C-05a) Style hook fires on any md/ts/json/css/mjs edit including agent-made edits. It only asks the agent to run a check and does not edit files, so no loop. | Read prompt; test asserts no destructive commands | Low | Open: accepted, noisy but safe |
 | AUD-014 | Specs | `scripts/ (missing)` | (A-01) No machine check of REQ id integrity existed. The old recipe in tasks.md was a manual grep. | tasks.md 'Verification of REQ ids' section | High | 10101a8 (spec:check, hook spec-integrity.kiro.hook, 16 tests), later extended in 32c9708, 44749c1, be41956, b08818d, 80b6802 |
 | AUD-015 | Specs | `ghost-narrator-ui/ui.md:485-521, projectionist-core/design.md:156` | (A-02) Decision id collision: ui.md defined its own decision ids that reused numbers from the umbrella design, so several ids meant different things in different files. | grep of 'D-0' across repo | High | 32c9708 (ui.md local ids now UD-NNN, D-008 added to umbrella table, spec:check fails on undefined D-NNN) |
 | AUD-016 | Specs | `tasks.md:102-108 (T-017)` | (A-03) T-017 (gate, Nov 13) verified with npm run test:props, a script created by PC-T13 (later), and did not depend on PC-T02. | new check 'verify script created by no dependency' | Medium | 44749c1 (T-017 depends on PC-T02, PC-T04, PC-T05, verifies with npm test -- core/test/properties.test.ts) |
@@ -65,7 +64,7 @@ Ids are renumbered AUD-nnn. The original id from the working notes is in parenth
 | AUD-030 | Steering | `.kiro/steering/aws.md` | (B-02) No S3 lifecycle, public access block, teardown or threshold label for the 25 and 50 USD alarms. | read of file; BRIEF aws rules | Medium | 372738a |
 | AUD-031 | Steering | `.kiro/steering/security.md` | (B-03) No rule for MCP servers, autoApprove or hooks reading video-derived repo text. | read of file | Medium | 372738a |
 | AUD-032 | Hooks and agents | `.kiro/settings/mcp.json:5` | (C-05) context7 launched with npx -y and no version, pulling latest on every start (supply chain). | npm view @upstash/context7-mcp version = 4.6.0 | Medium | 198a483 (pinned 4.6.0, test requires exact version) |
-| AUD-033 | Hooks and agents | `.kiro/agents/test-engineer.md, .kiro/crew.md` | (C-06) Agent said Advisory and read-only but also "writes real tests"; crew.md said it writes tests. Contradiction with "advisory agents write only under evidence/<agent>/". | read of files | Medium | d52479b |
+| AUD-033 | Hooks and agents | `.kiro/agents/test-engineer.md, .kiro/crew.md` | (C-06a) Agent said Advisory and read-only but also "writes real tests"; crew.md said it writes tests. Contradiction with "advisory agents write only under evidence/<agent>/". | read of files | Medium | d52479b |
 | AUD-034 | Hooks and agents | `.kiro/agents/security-reviewer.md` | (C-07) Output said findings JSON but artifact is a .md file. | read of file | Low | d52479b |
 | AUD-035 | Steering | `scripts/ (missing)` | (B-04) No test validated steering front matter, fileMatch patterns, referenced files, claim wording, agent shape or crew links. | new scripts/check-steering.test.ts, 41 tests; mutation: inclusion changed to fileMatchX made the suite fail | Medium | 5b71eb8 |
 | AUD-036 | Hooks and agents | `.kiro/hooks/*` | (C-08) Hook loop and destructive command review: all hooks are askAgent on fileEdited, none runs rm, git reset, push or force. style-check and link-check read only and ask for fixes to text, so they do not retrigger beyond a fix. Hooks cite only existing scripts (tests from FEAT-001). | scripts/check-hooks.test.ts | Low | None needed (checked, no defect) |
@@ -103,7 +102,7 @@ Ids are renumbered AUD-nnn. The original id from the working notes is in parenth
 
 ## Verified clean
 
-- Hooks: all 8 parse with the real Kiro shape, point at existing scripts and steering files, contain no destructive commands, and do not retrigger themselves. Two hooks are labeled Planned until PC-T04 and UC-T03.
+- Hooks: all 10 parse with the real Kiro shape, point at existing scripts and steering files, contain no destructive commands, and do not retrigger themselves. Two hooks are labeled Planned until PC-T04 and UC-T03.
 - `.kiro/settings/mcp.json`: no secrets, empty env values, unbuilt server disabled, context7 pinned.
 - Specs: 136 requirement ids across 18 areas, unique and defined; every id appears in `traceability.md`; no weasel words; task graph has no cycles; lifecycle table equals the state diagram; design types equal `core/src/index.ts`; ten properties identical in every place that lists them; decision ids D-001 to D-008 defined once.
 - Honest claim wording identical in README, ARCHITECTURE, ui.md, steering and specs. "Talks over the actors" appears only in `docs/strategy` as a refuted slogan.

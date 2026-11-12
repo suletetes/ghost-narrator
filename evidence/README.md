@@ -2,7 +2,7 @@
 
 Proof of how Kiro was used and how the tests were run. Everything here comes from real runs.
 
-Status: one entry so far, `runs/2026-11-12-price-retrieval/` (vendor price retrieval). No hook, property-test or Crew runs are recorded yet. Entries are added only after the corresponding run happens.
+Status: `runs/` holds vendor price retrieval, npm audit logs and script runs of the project checks. Script runs are not Kiro hook runs. No Kiro hook, property-test or Crew runs are recorded yet. Entries are added only after the corresponding run happens. How to record Kiro evidence: `HOW-TO-RECORD.md`.
 
 ## What goes here
 

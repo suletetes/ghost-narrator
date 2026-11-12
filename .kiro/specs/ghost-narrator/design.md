@@ -359,7 +359,7 @@ sequenceDiagram
 
 | Piece | Target | Notes |
 |---|---|---|
-| Booth | Vercel | Hobby is $0 but non-commercial only. Pro is $20 per month. Verified from vendor pages. |
+| Booth | Vercel | Hobby is $0 but non-commercial only. Pro is $20 per month. Verified, sources and date in `docs/COST.md`. |
 | Worker | AWS Lambda container image | 15 minute limit, so short clips only. |
 | Storage | S3 | Presigned URLs, lifecycle rule for old frames. |
 | Data | DynamoDB on-demand | Behind `ProjectRepository`. |
@@ -369,6 +369,8 @@ sequenceDiagram
 Deployment is not performed by this specification. The app must stay online and free to use until 2027-01-29 (REQ-CST-006).
 
 ## 12. Cost model (labeled)
+
+Sources and check dates for every Verified row are in `docs/COST.md`.
 
 | Item | Figure | Label |
 |---|---|---|

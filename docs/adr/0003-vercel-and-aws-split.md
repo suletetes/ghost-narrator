@@ -16,6 +16,6 @@ Host the Booth on Vercel. Run the worker, storage, data and model calls on AWS. 
 ## Consequences
 
 - Two platforms to monitor and two places to set environment variables (see `docs/RUNBOOK.md`).
-- Vercel Hobby is free but non-commercial only. Vercel Pro is $20 per month. Both figures are from the vendor pages.
+- Vercel Hobby is free but non-commercial only. Vercel Pro is $20 per month. Both figures are Verified with sources in `docs/COST.md`.
 - Cross-origin and header rules need checking on the deployed URL (task T-033).
 - Nothing is deployed yet.

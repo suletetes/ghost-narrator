@@ -22,7 +22,7 @@
 3. Generate S05 (the cue review workspace) early and treat it as the reference screen. Every other screen should look like it belongs to the same product.
 4. Fix problems with the **iteration prompts** (section 4), one change per prompt. Do not regenerate a whole screen to change one thing.
 5. Run the **QA checklist** (section 5) on every screen before exporting.
-6. Export each screen as a self-contained `code.html` plus a screenshot, into `ghost-narrator-ui/<screen-name>/` the same way `necromancer-ui` is organized. The exports are a visual reference. The real components are written in React and Tailwind against `tokens.css` (section 6). Never paste exported hex values into components.
+6. Export each screen as a self-contained `code.html` plus a screenshot, into `ghost-narrator-ui/<screen-name>/` one folder per screen (no sibling export folder exists in this repository). The exports are a visual reference. The real components are written in React and Tailwind against `tokens.css` (section 6). Never paste exported hex values into components.
 
 What the first Stitch round (the earlier Necromancer project) taught us, and what these prompts do about it:
 

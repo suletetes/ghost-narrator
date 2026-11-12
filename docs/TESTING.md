@@ -15,7 +15,7 @@
 | `npm run ui:contrast` | Computes WCAG contrast for every declared token pair in the dark and light themes. Text 4.5, boundaries, focus and graphics 3. Design tokens only, not the running page |
 | `npm run lint` | ESLint |
 | `npm run format:check` | Prettier check |
-| `npm run test:props` | Planned: the ten property tests (task PC-T01 to PC-T09) |
+| `npm run test:props` | Planned: the ten property tests (task PC-T13, with generators in PC-T02) |
 
 ## Layers
 

@@ -82,7 +82,7 @@ Components use Tailwind names from the `@theme inline` block (`bg-surface-2`, `t
 | `/about` | About | Method, limits, Planned list | AC-ABOUT-1 |
 | `/demo` | Demo | Pre-processed clip with real pipeline output, no sign-in | AC-DEMO-1, AC-DEMO-2 |
 | `/app` | Projects | Project list, upload, demo-clip picker | AC-LIST-1, AC-LIST-2 |
-| `/app/[projectId]` | Studio | Video, cue list, review panel, timeline, Listen mode | AC-STU-1 to AC-STU-6 |
+| `/app/[projectId]` | Studio | Video, cue list, review panel, timeline, Listen mode | AC-STU-1 to AC-STU-9 |
 | `/app/[projectId]/export` | Export | WebVTT, sidecar, optional audio mix | AC-EXP-1, AC-EXP-2 |
 | `/app/[projectId]/audit` | Audit log | Append-only decision history | AC-AUD-1 |
 

@@ -62,13 +62,13 @@ flowchart LR
 | Path | Contents | Status |
 |---|---|---|
 | `core/` | Types, scheduler, WebVTT codec, cue lifecycle | Built except the export builder; P4 fails for the greedy scheduler (T-020 partly done) |
-| `apps/booth/` | Next.js studio | Placeholder. Planned (T-022) |
+| `apps/booth/` | Next.js studio | App shell and a Studio review over a labelled fixture bundle. No upload, no live pipeline. Rest Planned (T-022) |
 | `apps/usher/` | CLI, Kiro hook and Kiro Power for videos without description tracks | Placeholder. Planned (T-023) |
 | `worker/` | Lambda container running ffmpeg | Placeholder. Planned (T-021) |
 | `mcp/projectionist/` | Local MCP server | Placeholder. Planned (T-024) |
 | `infra/` | AWS CDK | Placeholder. Planned (T-025) |
-| `published/` | Public-domain or CC0 described films | Empty. Planned (T-026) |
-| `evidence/` | Redacted logs, test seeds, Crew outputs | Empty. Planned (T-037) |
+| `published/` | Public-domain or CC0 described films | Empty. Print rights are an open owner decision. Planned (T-026) |
+| `evidence/` | Redacted logs, test seeds, Crew outputs | Script runs and one property run exist. No Kiro hook, agent or Crew run is recorded. Planned (T-037) |
 | `docs/` | Architecture, cost, runbook, ADRs, gate | See below |
 | `.kiro/` | Specs, steering, hooks, agents, Crew, MCP settings | Present |
 | `ghost-narrator-ui/` | UI specification, design tokens, audit prompt, [Stitch prompt pack](ghost-narrator-ui/STITCH_PROMPT.md) | Present. The app that uses it is Planned (T-022) |

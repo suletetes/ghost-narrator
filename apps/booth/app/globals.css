@@ -990,3 +990,48 @@
   border-bottom: 2px solid var(--gn-accent);
   font-size: var(--gn-text-sm);
 }
+
+input[type="range"] {
+  min-height: var(--gn-target-min);
+}
+
+/* Touch targets: 44 px on tablet and phone layouts and on coarse pointers (REQ-A11Y-002).
+   Desktop keeps the 24 px floor from --gn-target-min. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .gn-button,
+  .gn-button--sm,
+  .gn-button--lg,
+  .gn-nav a,
+  .gn-link,
+  .gn-brand-group,
+  .gn-input,
+  .gn-select,
+  .gn-cmd-item,
+  .gn-studio-tabs button,
+  .gn-menu-toggle {
+    min-height: var(--gn-target-comfortable);
+  }
+
+  .gn-button,
+  .gn-nav a,
+  .gn-link,
+  .gn-brand-group,
+  .gn-menu-toggle {
+    min-width: var(--gn-target-comfortable);
+  }
+
+  .gn-nav a,
+  .gn-link {
+    padding-inline: var(--gn-space-2);
+  }
+
+  input[type="range"] {
+    min-height: var(--gn-target-comfortable);
+  }
+
+  /* Inline styles set a 24 px floor on these rows; the row is the target. */
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    min-height: var(--gn-target-comfortable) !important;
+  }
+}

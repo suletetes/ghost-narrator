@@ -28,7 +28,11 @@ export default function ListenModePage() {
   const cues = listenCues(review);
   const duration = FIXTURE_BUNDLE.durationMs;
   const active = currentCue(cues, timeMs);
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  // Read after mount so the server and first client render agree (React hydration #418).
+  const [canSpeak, setCanSpeak] = useState(false);
+  useEffect(() => {
+    setCanSpeak("speechSynthesis" in window);
+  }, []);
 
   // The playhead is a simulated clock. There is no film audio in this build.
   useEffect(() => {

@@ -31,7 +31,7 @@ Source of truth: `kiroween.md` (official text, verbatim). Deadline: Friday 2026-
 
 ## Quality checks
 
-- [ ] `npm run typecheck`, `npm test`, `npm run style:check`, `npm run kiro:check` all pass on a fresh clone
+- [ ] `npm run typecheck`, `npm test`, `npm run style:check`, `npm run kiro:check`, `npm run spec:check` all pass on a fresh clone
 - [ ] README states pre-alpha status honestly until the product is ready
 - [ ] Honest claim appears verbatim and no stronger claim appears anywhere
 - [ ] No WCAG conformance claim anywhere

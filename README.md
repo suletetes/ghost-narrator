@@ -82,6 +82,7 @@ npm run typecheck
 npm test
 npm run style:check
 npm run kiro:check
+npm run spec:check
 ```
 
 There is no app to run yet. See [`CONTRIBUTING.md`](CONTRIBUTING.md).

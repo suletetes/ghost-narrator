@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "name": "Spec integrity check",
+  "description": "Run the requirement id integrity check when specs or docs that cite requirement ids change.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".kiro/specs/**/*.md",
+      "docs/**/*.md",
+      "ghost-narrator-ui/**/*.md",
+      "README.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run spec:check`. It fails on a duplicate or undefined REQ id, a requirement missing from .kiro/specs/ghost-narrator/traceability.md, a weasel word or a missing SHALL, SHOULD or MAY. Requirement ids are defined only in .kiro/specs/ghost-narrator/requirements.md. Fix the spec text, do not edit the checker to hide a finding."
+  },
+  "workspaceFolderName": "ghost-narrator"
+}

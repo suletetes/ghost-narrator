@@ -12,6 +12,7 @@ Link the task id (for example T-020) and REQ ids.
 - [ ] `npm test`
 - [ ] `npm run style:check`
 - [ ] `npm run kiro:check`
+- [ ] `npm run spec:check`
 - [ ] No secrets, keys or account ids added
 - [ ] Unfinished work is labeled Planned with an owner task id
 - [ ] No WCAG conformance claim added

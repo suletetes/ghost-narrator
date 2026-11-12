@@ -24,7 +24,18 @@ inclusion: always
 
 ## The ten core properties
 
-Defined in `.kiro/specs/projectionist-core/design.md`. They cover overlap, margin, order, monotonic gaps, idempotence, pause budgets, WebVTT round trip, shortening, draft exclusion and export equality.
+Definitions and fast-check plans: `.kiro/specs/ghost-narrator/design.md` section 7. Numbers P1 to P10 follow this order.
+
+1. No two scheduled blocks overlap. (REQ-SCH-002, REQ-PRD-004)
+2. Every standard cue lies fully inside a gap with at least the margin on both sides. (REQ-SCH-003, REQ-SCH-005)
+3. Cue order matches shot order. (REQ-SCH-004)
+4. Enlarging a gap never turns a placed cue into an unplaced one. (REQ-SCH-011)
+5. Scheduling twice gives the same result. (REQ-SCH-006)
+6. Total extended pause time stays under budget and each pause stays under its maximum. (REQ-SCH-008, REQ-SCH-009)
+7. WebVTT serialize then parse round-trips to millisecond precision. (REQ-EXP-001, REQ-EXP-002, REQ-EXP-008)
+8. Shortening a cue never makes a feasible schedule infeasible. (REQ-SCH-012)
+9. Rejected or draft cues never appear in the schedule or in any export. (REQ-SCH-010, REQ-EXP-004, REQ-PRD-003)
+10. Exports contain exactly the approved and extended cues. (REQ-EXP-001, REQ-EXP-003, REQ-REV-007)
 
 ## Style gate
 

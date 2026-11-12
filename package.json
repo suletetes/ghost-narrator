@@ -2,7 +2,7 @@
   "name": "ghost-narrator",
   "version": "0.1.0",
   "private": true,
-  "description": "A studio where AI drafts audio description, a human approves every line, and a scheduler places each approved line so it never collides with speech.",
+  "description": "A studio where AI drafts audio description from video frames, a human describer approves every line, and a scheduler places each approved line so it never collides with speech, other cues, or title cards read aloud.",
   "license": "MIT",
   "author": "suletetes",
   "engines": {

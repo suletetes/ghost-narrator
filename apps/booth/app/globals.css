@@ -5,10 +5,17 @@
  * Dark is the default. Light follows data-theme or prefers-color-scheme, and
  * reduced motion zeroes the motion tokens. All of that lives in tokens.css.
  *
- * Rules are scoped by gn- class names. Only the body reset is global.
+ * Rules are scoped by gn- class names. Only the body reset and box-sizing are global.
  * Weights in use: Plex Sans 400 and 600, Plex Mono 400, Newsreader 400 and 500.
  */
 @import "./tokens.css";
+
+/* Padding and borders count inside widths, so nothing overflows a narrow screen. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 /* Base Body and Layout */
 .gn-body {
@@ -699,4 +706,287 @@
   width: 100%;
   padding: var(--gn-space-6);
   box-shadow: none;
+}
+
+/* Reduced motion chosen in Settings */
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Command menu */
+.gn-cmd-list {
+  list-style: none;
+  margin: var(--gn-space-3) 0;
+  padding: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  border: var(--gn-hairline) solid var(--gn-border);
+  border-radius: var(--gn-radius-sm);
+}
+
+.gn-cmd-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gn-space-3);
+  min-height: var(--gn-target-min);
+  padding: var(--gn-space-2) var(--gn-space-3);
+  border-bottom: var(--gn-hairline) solid var(--gn-border);
+  cursor: pointer;
+  font-size: var(--gn-text-sm);
+}
+
+.gn-cmd-item:last-child {
+  border-bottom: 0;
+}
+
+.gn-cmd-item[data-active="true"] {
+  background: var(--gn-surface-3);
+  box-shadow: inset 3px 0 0 var(--gn-accent);
+}
+
+.gn-cmd-meta {
+  color: var(--gn-text-tertiary);
+  font-size: 12px;
+}
+
+/* Toast */
+.gn-toast {
+  position: fixed;
+  right: var(--gn-space-4);
+  bottom: var(--gn-space-4);
+  left: var(--gn-space-4);
+  max-width: 420px;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gn-space-3);
+  padding: var(--gn-space-2) var(--gn-space-3);
+  background: var(--gn-surface-4);
+  border: var(--gn-hairline) solid var(--gn-border-strong);
+  border-left: 3px solid var(--gn-accent);
+  border-radius: var(--gn-radius-sm);
+  font-size: var(--gn-text-sm);
+  z-index: var(--gn-z-toast, 60);
+}
+
+/* Header: menu toggle only on narrow screens */
+.gn-menu-toggle {
+  display: none;
+}
+
+/* Page building blocks used by the new routes */
+.gn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gn-space-4);
+}
+
+.gn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gn-space-3);
+}
+
+.gn-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gn-space-4);
+}
+
+.gn-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gn-space-4);
+}
+
+.gn-terminal {
+  margin: 0;
+  padding: var(--gn-space-4);
+  background: var(--gn-surface-0);
+  border: var(--gn-hairline) solid var(--gn-border);
+  border-radius: var(--gn-radius-sm);
+  font-family: var(--gn-font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+
+.gn-stage {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: var(--gn-space-3);
+  padding: var(--gn-space-3);
+  border-bottom: var(--gn-hairline) solid var(--gn-border);
+}
+
+.gn-stage[data-state="running"] {
+  background: var(--gn-surface-3);
+  box-shadow: inset 3px 0 0 var(--gn-accent);
+}
+
+.gn-skeleton {
+  height: 14px;
+  background: var(--gn-surface-3);
+  border-radius: var(--gn-radius-sm);
+}
+
+.gn-studio-tabs {
+  display: none;
+}
+
+.gn-drop {
+  border: 2px dashed var(--gn-border-strong);
+  border-radius: var(--gn-radius-md);
+  padding: var(--gn-space-8) var(--gn-space-4);
+  text-align: center;
+  background: var(--gn-surface-2);
+}
+
+.gn-drop[data-over="true"] {
+  border-color: var(--gn-accent);
+  background: var(--gn-surface-3);
+}
+
+/* Responsive: tablet */
+@media (max-width: 1024px) {
+  .gn-studio-tabs {
+    display: flex;
+    border-bottom: var(--gn-hairline) solid var(--gn-border);
+    background: var(--gn-surface-1);
+    position: sticky;
+    top: 0;
+    z-index: var(--gn-z-sticky, 20);
+  }
+
+  .gn-studio-tabs button {
+    flex: 1;
+    min-height: var(--gn-target-min);
+    background: transparent;
+    color: var(--gn-text-secondary);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .gn-studio-tabs button[aria-selected="true"] {
+    color: var(--gn-text-primary);
+    border-bottom-color: var(--gn-accent);
+  }
+
+  .gn-studio-pane,
+  .gn-studio-pane--left,
+  .gn-studio-pane--center,
+  .gn-studio-pane--right {
+    display: none;
+    width: 100%;
+    min-width: 0;
+    border-right: 0;
+    overflow: visible;
+  }
+
+  .gn-studio-pane[data-active="true"] {
+    display: flex;
+  }
+
+  .gn-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Responsive: phone */
+@media (max-width: 720px) {
+  .gn-header {
+    padding: 0 var(--gn-space-3);
+    gap: var(--gn-space-2);
+    position: relative;
+  }
+
+  .gn-header-left {
+    gap: var(--gn-space-3);
+    min-width: 0;
+  }
+
+  .gn-menu-toggle {
+    display: inline-flex;
+  }
+
+  .gn-hide-sm {
+    display: none !important;
+  }
+
+  .gn-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: var(--gn-surface-1);
+    border-bottom: var(--gn-hairline) solid var(--gn-border);
+    z-index: var(--gn-z-dropdown, 30);
+  }
+
+  .gn-nav[data-open="true"] {
+    display: flex;
+  }
+
+  .gn-nav a {
+    padding: 0 var(--gn-space-4);
+    border-bottom: var(--gn-hairline) solid var(--gn-border);
+  }
+
+  .gn-nav a[aria-current="page"] {
+    border-bottom: var(--gn-hairline) solid var(--gn-border);
+    box-shadow: inset 3px 0 0 var(--gn-accent);
+  }
+
+  .gn-main {
+    padding: var(--gn-space-5, 20px) var(--gn-space-3);
+  }
+
+  .gn-main--full {
+    padding: 0;
+  }
+
+  .gn-footer {
+    padding: var(--gn-space-3);
+  }
+
+  .gn-grid-2,
+  .gn-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gn-dialog {
+    padding: var(--gn-space-4);
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .gn-toast {
+    right: var(--gn-space-2);
+    left: var(--gn-space-2);
+    bottom: var(--gn-space-2);
+  }
+}
+
+.gn-offline {
+  padding: var(--gn-space-2) var(--gn-space-4);
+  background: var(--gn-surface-3);
+  border-bottom: 2px solid var(--gn-accent);
+  font-size: var(--gn-text-sm);
 }

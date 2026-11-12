@@ -6,6 +6,7 @@ import "@fontsource/newsreader/latin-400.css";
 import "@fontsource/newsreader/latin-500.css";
 import "./globals.css";
 import { LIVE_REGION_ID } from "../src/announce";
+import { SiteHeader } from "./components/shell";
 
 export const metadata: Metadata = {
   title: { default: "Ghost Narrator", template: "%s : Ghost Narrator" },
@@ -19,37 +20,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="gn-skip-link" href="#main-content">
           Skip to main content
         </a>
-        <header className="gn-header">
-          <div className="gn-header-left">
-            <a href="/" className="gn-brand-group">
-              <span className="gn-brand">Ghost Narrator</span>
-              <span className="gn-tag">Pre-alpha</span>
-            </a>
-            <nav aria-label="Primary" className="gn-nav">
-              <a href="/">Home</a>
-              <a href="/demo">Demo</a>
-              <a href="/projects">Projects</a>
-              <a href="/about">About</a>
-              <a href="/settings">Settings</a>
-            </nav>
-          </div>
-          <div className="gn-header-right">
-            <a href="/studio/listen" className="gn-button gn-button--ghost gn-button--sm">
-              Listen
-            </a>
-            <a href="/settings" className="gn-button gn-button--ghost gn-button--sm">
-              Settings
-            </a>
-            <span className="gn-kbd">Ctrl K</span>
-          </div>
-        </header>
+        <SiteHeader />
         <main id="main-content" tabIndex={-1} className="gn-main gn-main--full">
           {children}
         </main>
         <footer className="gn-footer">
           <div>
             <span>Ghost Narrator</span> · <span>Pre-alpha</span> · <span>MIT License</span> ·{" "}
-            <span className="gn-mono">Property tests: 1,000 runs</span>
+            <span>Property tests: see core/test/properties.test.ts</span>
           </div>
           <div>
             <span>WCAG 1.2.5 diagnostic workflow</span> ·{" "}

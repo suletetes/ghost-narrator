@@ -104,6 +104,14 @@ describe("mcp.json", () => {
     }
   });
 
+  it("pins every npx package to an exact version", () => {
+    for (const [name, s] of Object.entries(mcp.mcpServers)) {
+      if (s.command !== "npx") continue;
+      const pkgArg = (s.args as string[]).find((x) => !x.startsWith("-")) as string;
+      expect(pkgArg, name).toMatch(/^@?[\w./-]+@\d+\.\d+\.\d+$/);
+    }
+  });
+
   it("keeps unbuilt servers disabled", () => {
     const p = mcp.mcpServers["projectionist"];
     if (p && !existsSync(path.join(root, "mcp", "projectionist", "dist", "index.js"))) {

@@ -8,5 +8,6 @@ Aggressive audit and UI specification for Ghost Narrator. Docs only. No code is 
 | 01 | [`01-executive-summary.md`](01-executive-summary.md) | Health verdict, severity counts, top eight hackathon risks, strengths, demo readiness |
 | 02 | [`02-findings.md`](02-findings.md) | Gap findings register GAP-001 onward, ordered by severity, with hunt coverage and a state matrix |
 | 03 | [`03-cross-platform-consistency.md`](03-cross-platform-consistency.md) | Surface matrix for Booth, CLI, MCP, worker, infra and the absent mobile surface, terminology table, token drift table |
+| 04a | [`04a-ui-tokens.md`](04a-ui-tokens.md) | UI spec part A: logo and icon rules, color roles with computed contrast, type, spacing, motion, focus, density, grid, dark mode |
 
 Rows for the remaining parts are added in the commit that adds each file, so every link resolves at every commit.

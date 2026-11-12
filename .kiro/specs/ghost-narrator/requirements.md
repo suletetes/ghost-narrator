@@ -51,10 +51,10 @@ EARS patterns used:
 Only these facts may appear as statistics or dates in product copy. Anything else needs a citation added here first.
 
 - The World Health Organization states that at least 2.2 billion people have a vision impairment.
-- The ADA Title II web rule compliance date for public entities serving populations of 50,000 or more is 2027-04-26, after an extension announced in April 2026.
+- The ADA Title II web rule compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an interim final rule published in April 2026. The date for smaller entities is 2028-04-26.
 - The European Accessibility Act has applied since 2025-06-28.
 - WCAG 1.2.5 Audio Description (Prerecorded) is level AA. WCAG 1.2.7 Extended Audio Description (Prerecorded) is level AAA.
-- W3C technique H96 notes that browsers do not natively support `<track kind="descriptions">`.
+- W3C technique H96 (advisory, last reviewed September 2023) notes there is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist.
 
 ---
 

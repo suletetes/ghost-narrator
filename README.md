@@ -18,15 +18,15 @@ Audio description narrates what is on screen for people who cannot see it. Writi
 
 Audience: describers, video producers, educators and accessibility teams who need to produce audio description for short clips, and blind and low-vision viewers who use it.
 
-Sourced context:
+Sourced context (each checked on 2026-11-12 against the page linked):
 
 | Fact | Source |
 |---|---|
-| At least 2.2 billion people have a vision impairment | World Health Organization |
-| WCAG 1.2.5 (audio description, prerecorded) is level AA. 1.2.7 (extended audio description) is level AAA | W3C WCAG 2.2 |
-| Browsers do not natively support `<track kind="descriptions">` | W3C technique H96 |
-| The ADA Title II web rule compliance date for entities serving 50,000 or more people is 2027-04-26, after an extension announced in April 2026 | US Department of Justice |
-| The European Accessibility Act has applied since 2025-06-28 | European Commission |
+| At least 2.2 billion people have a near or distance vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment), dated 10 February 2026 |
+| WCAG 1.2.5 audio description (prerecorded) is level AA. 1.2.7 extended audio description (prerecorded) is level AAA | W3C Understanding [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html) and [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) |
+| There is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist | [W3C technique H96](https://www.w3.org/WAI/WCAG22/Techniques/html/H96), an advisory technique last reviewed September 2023 |
+| The ADA Title II web rule compliance date for state and local government entities with a population of 50,000 or more is 2027-04-26, after an interim final rule in April 2026 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) |
+| The European Accessibility Act applies from 2025-06-28 | [Directive (EU) 2019/882, Article 32](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) |
 
 ## How it works
 
@@ -71,7 +71,7 @@ flowchart LR
 | `evidence/` | Redacted logs, test seeds, Crew outputs | Empty. Planned (T-037) |
 | `docs/` | Architecture, cost, runbook, ADRs, gate | See below |
 | `.kiro/` | Specs, steering, hooks, agents, Crew, MCP settings | Present |
-| `ghost-narrator-ui/` | UI specification and audit prompt | Planned (T-019) |
+| `ghost-narrator-ui/` | UI specification, design tokens, audit prompt | Present. The app that uses it is Planned (T-022) |
 
 ## Quick start for contributors
 

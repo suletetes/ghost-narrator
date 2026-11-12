@@ -127,6 +127,21 @@
 | W-08 | Every number in the copy is real or labeled Sample, Assumption or Verified with a source | | | | | | |
 | W-09 | Terms match the fixed list at the top of ui.md, Pending, Accepted and Flagged not used | | | | | | |
 
+## Responsive, hydration, keyboard and zoom measurement
+
+Measured with Chromium (headless, Playwright) against the real Booth, by `scripts/measure-responsive.mjs` and `scripts/measure-focus.mjs`. Full matrix: `evidence/ui-responsive/results.md`, raw data in `results.json` and `focus-and-zoom.json`, screenshots in `evidence/ui-responsive/screenshots/` (a small set at 320, 768 and 1440 px for home, demo, projects, studio and the studio Inspector tab).
+
+| Check | Result |
+|---|---|
+| Coverage | 14 routes (13 pages plus not-found) at 320, 375, 768, 1024, 1280, 1440 and 1920 px, plus 8 studio states (reject dialog, approve-all dialog, command menu, keyboard map, Cues, Player and Inspector panes, mid-edit) at the same widths: 154 runs |
+| Horizontal scroll | document.scrollWidth equals innerWidth in all 154 runs (production build); no element overflows the viewport outside its own scroller; no clipped text |
+| Touch targets | Smallest interactive target is 44 px at every width up to 1024 px and at least 24 px above it, in all 154 runs. Before the fix, 91 runs had targets below the bar (for example Menu 28 px, studio tabs 28 px, nav links 24 px, listen range 18 px) |
+| Hydration error 418 | One real source found: `/studio/listen` read `window` during render to set `canSpeak`. Dev (non minified) run before the fix: 7 hydration errors, all on `/studio/listen`. After the fix: 0 hydration errors in 154 dev runs and 154 production runs |
+| Keyboard | Tab through 14 routes at 1280 px: 229 focus stops, every stop has a visible outline or box shadow and sits in the viewport. The Next.js dev overlay element is ignored in dev runs |
+| Reflow and zoom | 320 x 256 at device scale 4 (400 percent of 1280) and 320 x 400 at scale 2 (200 percent of 640): no horizontal scroll on any of the 14 routes |
+
+Not measured: real touch devices, Safari and Firefox, screen reader output, and browser zoom controls (zoom is emulated with viewport size and device scale factor). The overflow check ignores elements inside their own scroll containers, by design.
+
 ## Summary (fill in last)
 
 | Label | Count |

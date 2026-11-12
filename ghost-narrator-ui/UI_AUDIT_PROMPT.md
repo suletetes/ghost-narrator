@@ -106,7 +106,7 @@ Also compare the screen with the five tools it is meant to sit beside: a video e
 - Generation endpoints reject a missing invite code or an exceeded daily cap before any paid call (REQ-SEC-007).
 - Security headers come from server configuration (REQ-SEC-008).
 - File names, metadata, OCR text and model output are displayed as text and never executed or rendered as markup (REQ-SEC-003).
-- Every statistic, price and date in the copy is labeled Verified with a source, or Assumed (REQ-PRD-005).
+- Every statistic, price and date in the copy is labeled Verified with a source, or Assumption (REQ-PRD-005).
 - Copy states only behavior that exists. Planned items are labeled Planned. Do not call the product compliant, certified or complete.
 - The demo video script and the UI describe only shipped behavior (REQ-DEM-005).
 
@@ -130,7 +130,7 @@ Applies to everything a user can read or hear in the product, including toasts, 
 - Short sentences that say what happened and what to do next. No exclamation marks in errors.
 - No stock phrases (see the audit table above and `.kiro/steering/writing-style.md`).
 - No emoji, no decorative symbols used as bullets.
-- Every number in the copy is real or labeled Sample, Assumed or Verified with a source.
+- Every number in the copy is real or labeled Sample, Assumption or Verified with a source.
 - Terms match the fixed list at the top of `ui.md`. "Pending", "Accepted" and "Flagged" are not used.
 
 ## What not to do

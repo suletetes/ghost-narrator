@@ -374,13 +374,14 @@ Sources and check dates for every Verified row are in `docs/COST.md`.
 
 | Item | Figure | Label |
 |---|---|---|
-| Polly Standard | $4 per 1M characters | Verified |
-| Polly Neural | $16 per 1M characters | Verified |
-| Vercel Hobby | $0, non-commercial only | Verified |
-| Vercel Pro | $20 per month | Verified |
-| New AWS account credits | up to $200 | Verified |
-| Bedrock vision per-token price | Check the Bedrock pricing page | Not verified |
-| Total project spend | About $5 to $30 lean, under $150 comfortable | Assumed |
+| Polly Standard | $4 per 1M characters | Verified 2026-11-12 |
+| Polly Neural | $16 per 1M characters | Verified 2026-11-12 |
+| Vercel Hobby | $0, non-commercial only | Verified 2026-11-12 |
+| Vercel Pro | $20 per month | Verified 2026-11-12 |
+| New AWS account credits | up to $200 | Verified 2026-11-12 |
+| Bedrock per-token prices (Nova 2 Lite, Claude Haiku 4.5, Claude Sonnet 4.5) | Table in `docs/COST.md` | Verified 2026-11-12 |
+| Lambda, S3, DynamoDB, Fargate unit prices | Table in `docs/COST.md` | Verified 2026-11-12 |
+| Total project spend | Modeled in `docs/COST.md`: lean about $7, comfortable about $98 | Assumption |
 
 Controls: AWS Budgets alarms at $25 and $50, cache by image hash, cheap model in development, invite code or daily cap on public generation, pre-processed clips for judges (REQ-CST-001 to REQ-CST-006).
 

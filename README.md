@@ -130,7 +130,7 @@ How Kiro is used, with status per item: [`KIRO_USAGE.md`](KIRO_USAGE.md). Offici
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, pipeline, interfaces |
 | [`docs/GATE.md`](docs/GATE.md) | 2026-11-13 build or fall back scorecard |
-| [`docs/COST.md`](docs/COST.md) | Spend plan, Verified and Assumed |
+| [`docs/COST.md`](docs/COST.md) | Spend plan, Verified and Assumption |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Deploy, monitor, roll back, tear down (plan only) |
 | [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md) | Trust boundaries and threats |
 | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Commitments and test plan |
@@ -143,7 +143,7 @@ How Kiro is used, with status per item: [`KIRO_USAGE.md`](KIRO_USAGE.md). Offici
 
 ## Honesty rules
 
-Planned work is labeled Planned with an owner task id. Prices and statistics are labeled Verified or Assumed. Evidence in `evidence/` comes only from runs that happened.
+Planned work is labeled Planned with an owner task id. Prices and statistics are labeled Verified or Assumption. Evidence in `evidence/` comes only from runs that happened.
 
 ## Security and conduct
 

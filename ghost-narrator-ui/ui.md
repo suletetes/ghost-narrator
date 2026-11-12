@@ -360,7 +360,7 @@ Project names for pipeline parts (Projectionist, Usher, Booth) never appear alon
 
 ### Copy rules
 
-Sentence case. Short sentences. No em dashes, no en dashes as punctuation, no emoji, no filler. Numeric ranges use "to". Error messages say what happened and what to do. Product copy labels every statistic, price and date as Verified with a source, or Assumed (REQ-PRD-005).
+Sentence case. Short sentences. No em dashes, no en dashes as punctuation, no emoji, no filler. Numeric ranges use "to". Error messages say what happened and what to do. Product copy labels every statistic, price and date as Verified with a source, or Assumption (REQ-PRD-005).
 
 ## 8. Responsive behavior
 

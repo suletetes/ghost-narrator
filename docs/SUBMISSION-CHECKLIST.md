@@ -50,7 +50,7 @@ Each needs an item on the submission form. None is claimed yet.
 - [ ] README states pre-alpha status honestly until the product is ready
 - [ ] Honest claim appears verbatim and no stronger claim appears anywhere
 - [ ] No WCAG conformance claim anywhere
-- [ ] Every statistic and price is Verified or Assumed (`docs/COST.md`)
+- [ ] Every statistic and price is Verified or Assumption (`docs/COST.md`)
 - [ ] No secrets in the repository or its history
 - [ ] Evidence folders contain only real, redacted records (`evidence/README.md`)
 - [ ] Gate results filled in from real runs (`docs/GATE.md`)

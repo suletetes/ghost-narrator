@@ -17,7 +17,7 @@ You are implementing Ghost Narrator in this repository. Treat this prompt and th
 - **Browsers lack native description tracks (W3C H96).** Never write that `<track kind="descriptions">` plays by itself. Ship a fallback.
 - **Speech detection can miss quiet speech.** Keep the UI warning and the manual correction path.
 - **Planned hooks.** `validate-vtt` waits for PC-T04. `video-without-descriptions-lint` waits for UC-T03. Do not remove the word "Planned" from a hook until the script exists and runs.
-- **Bedrock prices are not verified.** Write "check the Bedrock pricing page". Never invent a per-token figure.
+- **Prices live in `docs/COST.md`.** Use only the Bedrock models and figures listed there, with their status. For any other model write "check the Bedrock pricing page". Never invent a per-token figure.
 - **The type file is the contract.** `core/src/index.ts` and `design.md` section 3 must agree. Planned additions go in separate small commits.
 
 ## Hard rules

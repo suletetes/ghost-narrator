@@ -198,7 +198,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** T-025
 - **REQ:** REQ-CST-001, REQ-CST-002, REQ-CST-003, REQ-CST-005, REQ-CST-006
 - **Files:** `docs/costs.md`
-- **Acceptance:** Table of numbers labeled Verified or Assumed. Measured cost per video minute from G6. Plan for keeping the app online until 2027-01-29.
+- **Acceptance:** Table of numbers labeled Verified or Assumption. Measured cost per video minute from G6. Plan for keeping the app online until 2027-01-29.
 - **Verify:** `npm run style:check`
 - **Target:** Nov 28
 

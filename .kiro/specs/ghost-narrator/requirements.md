@@ -68,7 +68,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-PRD-004** The system SHALL state the honest claim from section 0 wherever it describes scheduler guarantees, and SHALL NOT state a stronger guarantee.
 
-**REQ-PRD-005** The system SHALL label every statistic, price and date in product copy as Verified (with a source) or Assumed.
+**REQ-PRD-005** The system SHALL label every statistic, price and date in product copy as Verified (with a source) or Assumption.
 
 **REQ-PRD-006** WHERE a feature is not built, the documentation SHALL label it "Planned" with an owner task id, or "Decision pending" with a task id. Documentation SHALL NOT present planned work as shipped.
 
@@ -284,7 +284,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 ## 14. Cost and capacity (CST)
 
-**REQ-CST-001** The system SHALL document estimated spend, labeling each number Verified or Assumed, with an AWS Budgets alarm plan at 25 and 50 US dollars.
+**REQ-CST-001** The system SHALL document estimated spend, labeling each number Verified or Assumption, with an AWS Budgets alarm plan at 25 and 50 US dollars.
 
 **REQ-CST-002** The system SHALL record cost per processed video minute (see gate G6) and publish the measured figure only after measuring.
 

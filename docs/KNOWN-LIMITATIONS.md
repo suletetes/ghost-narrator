@@ -22,8 +22,10 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Cost
 
-- **Verified:** Polly Standard and Neural prices, the Polly free tier, the new-account AWS credit, Vercel Hobby and Pro. Sources and dates are in `docs/COST.md`.
-- **Not verified:** Bedrock vision token prices, Lambda, S3, DynamoDB, Fargate, Supabase. The totals that include them are assumptions.
+- **Verified 2026-11-12:** unit prices for Bedrock (Nova 2 Lite, Claude Haiku 4.5, Claude Sonnet 4.5 in `us-east-1`), Polly, Lambda, S3, DynamoDB, Fargate, Vercel Hobby and Pro, Supabase, and the new-account AWS credit. Sources and dates are in `docs/COST.md`. Only `us-east-1` was read.
+- **Assumption:** workload sizes (tokens per shot, narration length, worker size) and every total built on them. The lean total of about $7 and the comfortable total of about $98 are modeled, not measured.
+- **Not measured:** cost per video minute (gate G6).
+- **Account plan:** the AWS Free plan closes the account 6 months after opening. Keeping the app online until 2027-01-29 may need a Paid plan.
 - **Strategy notes** under `docs/strategy/` keep unverified estimates. They are labeled not to be quoted.
 
 ## Decisions pending

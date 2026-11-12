@@ -19,6 +19,7 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 - Project docs: architecture, cost, runbook, accessibility, security model, testing, demo script, submission checklist.
 - Architecture decision records 0001 to 0009.
 - Audit report (`docs/AUDIT.md`) and known limitations (`docs/KNOWN-LIMITATIONS.md`).
+- Stitch export audit in `ghost-narrator-ui/STITCH_AUDIT.md`: 57 findings, and the 15 Stitch screens made self-contained (no CDN, no remote fonts), token-driven, linked, and checked for overflow at 320 to 1440 px in Chromium.
 - Contrast gate (`npm run ui:contrast`) for the light and dark design tokens, with tests.
 - Strategy research under `docs/strategy/` and the official Kiroween rules in `kiroween.md`.
 - Issue templates, pull request template and code owners.

@@ -13,8 +13,12 @@ export default tseslint.config(
       globals: {
         process: "readonly",
         console: "readonly",
-        fetch: "readonly",
       },
     },
+  },
+  {
+    // Node 22 global fetch, needed only by the price retrieval script.
+    files: ["evidence/runs/2026-11-12-price-retrieval/extract.mjs"],
+    languageOptions: { globals: { fetch: "readonly" } },
   },
 );

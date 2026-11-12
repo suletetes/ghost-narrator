@@ -86,6 +86,27 @@ Components use Tailwind names from the `@theme inline` block (`bg-surface-2`, `t
 | `/app/[projectId]/export` | Export | WebVTT, sidecar, optional audio mix | AC-EXP-1, AC-EXP-2 |
 | `/app/[projectId]/audit` | Audit log | Append-only decision history | AC-AUD-1 |
 
+### Booth route map (current build)
+
+The Booth build uses flat routes over fixture data until the service exists (`apps/booth/src/routes.ts` is the source, and `routes.test.ts` fails when a route has no page or a link points nowhere).
+
+| Route | Stitch screens | Notes |
+|---|---|---|
+| `/` | S01 | Landing |
+| `/projects` | S02 | Fixture list, delete dialog |
+| `/projects/new` | S03 | Checks name, type and size in the browser. Upload is Planned |
+| `/projects/new/analysis` | S04 | Preview of the eight stages. No pipeline runs |
+| `/demo`, `/studio` | S05, S06, S07, S15 | Reject dialog with reason, edit, approve-all gate (Shift+A), pane tabs below 1024 px |
+| `/studio/listen` | S08 | Plays approved cues with the browser voice and a simulated clock |
+| `/studio/export` | S09 | Downloads WebVTT and sidecar JSON generated from the saved review |
+| `/studio/audit` | S10 | Shows this browser's real decisions, empty until you make one |
+| `/settings` | S11 | Saved in localStorage under the `gn:` prefix |
+| `/states` | S12 | Reference patterns. Loading, error, not-found and the offline banner are real route states |
+| `/about` | S13 | |
+| `/usher` | S14 | Output specification, Planned |
+
+Ctrl K (Cmd K) opens a command menu that lists every route above.
+
 Listen mode is a mode of the Studio and of `/demo`, selected with the `mode=listen` query parameter so it can be linked. It is not a separate route. Project settings (voice, speaking rate and theme) open as a dialog from the Studio header. See decisions UD-007 and UD-008.
 
 ### Global shell

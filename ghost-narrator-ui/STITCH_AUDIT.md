@@ -69,9 +69,9 @@ Severity: **High** blocks a requirement or misleads a user, **Medium** breaks a 
 | SA-047 | `ghost_narrator_design_system.md` | Shapes | `full: 9999px` contradicts "6px maximum". | Medium | Removed. | Fixed |
 | SA-048 | `ghost_narrator_design_system.md` | Components | Points to a `components/` folder that does not exist. | Low | Section rewritten to point at the screens and `tokens.css`. | Fixed |
 | SA-049 | All | `format:check` | The 15 `code.html` files failed Prettier at the start. | Low | Formatted. `assets/stitch.css` is generated and listed in `.prettierignore`. | Fixed |
-| SA-050 | s05, s06, s07, s11 | Dialogs | Static mock. No focus trap, no focus return. | Medium | Booth must implement the trap and return (`ui.md`, Settings dialog). | Open |
-| SA-051 | All | Command menu | "Command menu, Ctrl K" button does nothing. UD-029 says it has no owner task. | Medium | Left visible as in the spec. Needs an owner task or a Not planned mark. | Open |
-| SA-052 | s05 | Footer | "Property tests: not run yet" in `ui.md`. `evidence/pbt/` holds one counterexample record and no pass count. | Low | Left as is until a recorded run exists (UD-018). | Open |
+| SA-050 | s05, s06, s07, s11 | Dialogs | Static mock. No focus trap, no focus return. | Medium | Booth `Dialog` traps Tab, closes on Escape and returns focus to the opener. Tested in `focus-trap.test.ts` and in Chromium. | Fixed |
+| SA-051 | All | Command menu | "Command menu, Ctrl K" button does nothing. UD-029 says it has no owner task. | Medium | Booth opens a keyboard-operable command menu on Ctrl K or Cmd K that lists every route (`palette.ts`). | Fixed |
+| SA-052 | s05 | Footer | "Property tests: not run yet" in `ui.md`. `evidence/pbt/` holds one counterexample record and no pass count. | Low | The Booth footer no longer shows a count. It points to `core/test/properties.test.ts`. | Fixed |
 | SA-053 | s03 | Layout | Shows an empty drop zone, a chosen file and a filled form at once. | Low | Documented. It is a state sheet. The Booth shows one state at a time. | Documented |
 | SA-054 | s06 | Layout | Inline editor (state A) and reject dialog (state B) on one canvas. | Low | Documented. The Booth opens the dialog from "Reject with reason" only. | Documented |
 | SA-055 | s05, s08 | Timeline | Timeline blocks are not tab stops (UD-026). The cue list is the keyboard path. | Low | Documented. | Documented |
@@ -80,29 +80,29 @@ Severity: **High** blocks a requirement or misleads a user, **Medium** breaks a 
 
 ## Screen to Booth route mapping
 
-Booth routes live in `apps/booth/app`. "None" means the Booth has no route for it.
+Booth routes live in `apps/booth/app`. Every screen has a route.
 
 | ID | Stitch screen | Booth route | Notes |
 | --- | --- | --- | --- |
 | S01 | `s01_landing` | `/` | |
 | S02 | `s02_project_library` | `/projects` | Delete dialog is S16.3 in the Booth. |
-| S03 | `s03_new_project` | None | The Booth has `/demo` only. Upload is Planned. |
-| S04 | `s04_analysis_in_progress` | None | Needs the analysis pipeline (Planned). |
+| S03 | `s03_new_project` | `/projects/new` | Checks the file in the browser. Upload is Planned. |
+| S04 | `s04_analysis_in_progress` | `/projects/new/analysis` | Preview of the stages. The pipeline is Planned. |
 | S05 | `s05_cue_review_workspace` | `/studio` | Also `/demo` over the fixture bundle. |
 | S06 | `s06_cue_edit_and_reject_with_reason` | `/studio` | Edit panel and reject dialog inside the studio. |
-| S07 | `s07_approve_all_review_gate` | `/studio` | Dialog opened by Shift+A. |
+| S07 | `s07_approve_all_review_gate` | `/studio` | Dialog opened by Shift+A or the button. Names the cues that stay Draft. |
 | S08 | `s08_listen_mode` | `/studio/listen` | |
 | S09 | `s09_export` | `/studio/export` | |
 | S10 | `s10_audit_log` | `/studio/audit` | |
 | S11 | `s11_settings_dialog` | `/settings` | The Stitch version is a dialog, the Booth has a page. |
-| S12 | `s12_system_states` | `apps/booth/app/error.tsx`, `not-found.tsx` | Reference sheet, not a route. |
+| S12 | `s12_system_states` | `/states`, `error.tsx`, `not-found.tsx`, `loading.tsx` | Reference sheet plus the real route states and offline banner. |
 | S13 | `s13_about_and_kiro_evidence` | `/about` | |
-| S14 | `s14_usher_cli_output` | None | Terminal output of `apps/usher`, not a web page. |
-| S15 | `s15_mobile_review` | `/studio` below 1024 px | Same route, stacked layout. |
+| S14 | `s14_usher_cli_output` | `/usher` | Output specification of `apps/usher`, marked Planned. |
+| S15 | `s15_mobile_review` | `/studio` below 1024 px | Same route, with Cues, Player and Inspector tabs. |
 
 ## Totals
 
-57 findings. 49 Fixed, 5 Documented, 3 Open (SA-050, SA-051, SA-052).
+57 findings. 52 Fixed, 5 Documented, 0 Open.
 
 ## Rebuild and re-check
 

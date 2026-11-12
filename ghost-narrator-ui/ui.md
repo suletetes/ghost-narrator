@@ -527,47 +527,47 @@ The audio is the product. Mirroring every cue to a live region by default would 
 
 ### UD-011: Editing-suite identity replaces the Gothic workbench
 
-The first palette (neon lime on charcoal, Inter and JetBrains Mono, themed vocabulary) was copied in spirit from a different product and read as generated. The studio is used for hours on small text and timing, so it takes its look from editing and audio tools: warm near-black, ivory text, one tungsten amber accent, hairlines, Newsreader for display headings only, IBM Plex Sans and Plex Mono. Full reasoning is in `docs/adr/0009-visual-identity.md`. Reverses the color part of UD-003. Date: 2026-11-13.
+The first palette (neon lime on charcoal, Inter and JetBrains Mono, themed vocabulary) was copied in spirit from a different product and read as generated. The studio is used for hours on small text and timing, so it takes its look from editing and audio tools: warm near-black, ivory text, one tungsten amber accent, hairlines, Newsreader for display headings only, IBM Plex Sans and Plex Mono. Full reasoning is in `docs/adr/0009-visual-identity.md`. Reverses the color part of UD-003. Date: 2026-11-12.
 
 ### UD-012: Light theme is first-class
 
-The light theme is not an inversion. It has its own accent values and passes the same contrast checks (`npm run ui:contrast`). It follows the system setting unless the user picks one in settings or the command palette. Date: 2026-11-13.
+The light theme is not an inversion. It has its own accent values and passes the same contrast checks (`npm run ui:contrast`). It follows the system setting unless the user picks one in settings or the command palette. Date: 2026-11-12.
 
 ### UD-013: Serif is display-only
 
-Newsreader appears in the landing headline and in empty-state headings. It never appears in studio chrome, labels, buttons or cue text. Uppercase micro-labels exist in three places only: timeline lane names, audit table headers and the keyboard hint strip. Date: 2026-11-13.
+Newsreader appears in the landing headline and in empty-state headings. It never appears in studio chrome, labels, buttons or cue text. Uppercase micro-labels exist in three places only: timeline lane names, audit table headers and the keyboard hint strip. Date: 2026-11-12.
 
 ### UD-014: Command palette for keyboard-first work
 
-Ctrl or Cmd+K opens a palette that lists every command with its shortcut. It is the discoverable path to all actions, including theme, Listen mode and export. It is Planned and has no requirement of its own. It adds no capability, so the cue list stays fully operable without it. Date: 2026-11-13.
+Ctrl or Cmd+K opens a palette that lists every command with its shortcut. It is the discoverable path to all actions, including theme, Listen mode and export. It is Planned and has no requirement of its own. It adds no capability, so the cue list stays fully operable without it. Date: 2026-11-12.
 
 ### UD-015: Approve all in view goes through the review gate
 
-Shift+A opens a dialog that lists the Draft cues in the current filter and asks for confirmation. On confirm, the studio sends one `approve` transition per cue as the human actor, so each cue has its own decision record (REQ-REV-002, REQ-AUD-001). There is no bulk status write. A cue whose guard fails (for example an empty text) is skipped and listed in the result. Date: 2026-11-13.
+Shift+A opens a dialog that lists the Draft cues in the current filter and asks for confirmation. On confirm, the studio sends one `approve` transition per cue as the human actor, so each cue has its own decision record (REQ-REV-002, REQ-AUD-001). There is no bulk status write. A cue whose guard fails (for example an empty text) is skipped and listed in the result. Date: 2026-11-12.
 
 ### UD-016: Inline edit has local undo and redo
 
-Text in the cue editor keeps a local undo stack while the field is open. Saving sends the `edit` transition, which returns an Approved or Extended cue to Draft and re-measures it (REQ-REV-004). After the server confirms, a toast offers "Undo", which sends a second `edit` with the previous text. It does not rewrite history: both edits are in the audit log. Date: 2026-11-13.
+Text in the cue editor keeps a local undo stack while the field is open. Saving sends the `edit` transition, which returns an Approved or Extended cue to Draft and re-measures it (REQ-REV-004). After the server confirms, a toast offers "Undo", which sends a second `edit` with the previous text. It does not rewrite history: both edits are in the audit log. Date: 2026-11-12.
 
 ### UD-017: Drag to nudge is a preview until the spec allows it
 
-Dragging a cue inside its allowed window shows live fit feedback computed by `core.schedule` in the browser. Committing a manual start time is not a lifecycle action in `design.md` section 5 or in `DecisionAction`. So in the first release the drag is a preview, and releasing it restores the scheduled start. Making it permanent needs a requirement and a core change first. Status: open. Date: 2026-11-13.
+Dragging a cue inside its allowed window shows live fit feedback computed by `core.schedule` in the browser. Committing a manual start time is not a lifecycle action in `design.md` section 5 or in `DecisionAction`. So in the first release the drag is a preview, and releasing it restores the scheduled start. Making it permanent needs a requirement and a core change first. Status: open. Date: 2026-11-12.
 
 ### UD-018: Proof counter shows real runs or "not run yet"
 
-A small counter in the footer reads the property-test run count from a recorded run in `evidence/pbt/`. If no recorded run exists the counter reads "Property tests: not run yet". It never shows a number that was not produced by a run (REQ-PRD-005). Date: 2026-11-13.
+A small counter in the footer reads the property-test run count from a recorded run in `evidence/pbt/`. If no recorded run exists the counter reads "Property tests: not run yet". It never shows a number that was not produced by a run (REQ-PRD-005). Date: 2026-11-12.
 
 ### UD-019: Skeletons only above 200 ms
 
-A skeleton of the final layout appears only when an operation takes longer than 200 ms. Faster operations render the result directly, so the screen does not flicker. Date: 2026-11-13.
+A skeleton of the final layout appears only when an operation takes longer than 200 ms. Faster operations render the result directly, so the screen does not flicker. Date: 2026-11-12.
 
 ### UD-020: Onboarding is the pre-processed demo clip
 
-A new visitor lands in a project that already holds a pre-processed public-domain clip, so the first minute is spent reviewing real cues rather than reading a tour. Date: 2026-11-13.
+A new visitor lands in a project that already holds a pre-processed public-domain clip, so the first minute is spent reviewing real cues rather than reading a tour. Date: 2026-11-12.
 
 ### UD-021: Amber carries two related meanings
 
-The accent amber marks "act here" and the Extended state marks "this cue asks the video to pause". Both mean the viewer's or describer's attention is needed. Extended always carries the words "Extended" and the pause icon, and it is never a button fill, so the two do not collide. Date: 2026-11-13.
+The accent amber marks "act here" and the Extended state marks "this cue asks the video to pause". Both mean the viewer's or describer's attention is needed. Extended always carries the words "Extended" and the pause icon, and it is never a button fill, so the two do not collide. Date: 2026-11-12.
 
 ## 14. Page and action map
 

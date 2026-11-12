@@ -16,13 +16,15 @@ Applies to `apps/booth`. Hosted on Vercel. Visual and interaction design lives i
 
 ## Rules
 
-1. Tokens come from `ghost-narrator-ui/DESIGN.md` and `ghost-narrator-ui/tokens.css`, with behavior in `ghost-narrator-ui/ui.md`. Do not invent new colors or spacing in components.
+1. Tokens come from `ghost-narrator-ui/DESIGN.md` and `ghost-narrator-ui/tokens.css`, with behavior in `ghost-narrator-ui/ui.md`. Do not invent new colors or spacing in components. Run `npm run ui:contrast` after any token change.
 2. One component per file. Props typed. No `any`.
 3. Data access goes through typed functions that call the API. Components never talk to AWS directly.
 4. The scheduler and WebVTT logic are imported from `@ghost-narrator/core`. Never reimplemented in the UI.
 5. Loading, empty, error and partial states exist for every data view.
 6. Copy follows `writing-style.md`: sentence case, short, no em or en dashes, no emoji.
 7. Run `accessibility.md` checks before finishing a UI change.
+   Visual identity (ADR 0009): editing-suite look, warm near-black and paper-white themes, one amber accent, green only for Approved, red only for Rejected and errors, blue-grey for information. IBM Plex Sans for the interface, IBM Plex Mono with tabular numerals for timecodes, Newsreader for display headings only. Hairlines instead of shadows, radius 6px at most, 4px spacing grid. No gradients, glow, blur, emoji or decorative icons.
+   The cue list is the primary editor and is fully keyboard operable. The keyboard map is in `ui.md` section 16. Single-key shortcuts only work inside their regions and can be turned off.
 8. Vercel Hobby is non-commercial only. Note the plan in `docs/` if the project changes status.
 
 ## Performance

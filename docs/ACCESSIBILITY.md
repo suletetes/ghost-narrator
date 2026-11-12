@@ -32,6 +32,7 @@ W3C technique H96 (advisory, last reviewed September 2023) notes there is no nat
 
 | Check | Tool | Owner task | Status |
 |---|---|---|---|
+| Token contrast, both themes | `npm run ui:contrast` | ADR 0009 | Done (design tokens only, not computed styles in a running page) |
 | Automated rules | axe in Playwright | BS-T14 | Planned |
 | Keyboard-only pass | manual | T-032 | Planned |
 | Screen reader pass | tool and version recorded | T-032 | Planned |

@@ -12,6 +12,7 @@
 | `npm run kiro:check` | Fails if `.kiro` is missing or gitignored |
 | `npm run spec:check` | Fails on duplicate or undefined REQ ids, requirements missing from the traceability table, weasel words and missing SHALL, SHOULD or MAY |
 | `npm run links:check` | Fails on a relative Markdown link to a missing file or an anchor with no matching heading. External links are counted, not fetched |
+| `npm run ui:contrast` | Computes WCAG contrast for every declared token pair in the dark and light themes. Text 4.5, boundaries, focus and graphics 3. Design tokens only, not the running page |
 | `npm run lint` | ESLint |
 | `npm run format:check` | Prettier check |
 | `npm run test:props` | Planned: the ten property tests (task PC-T01 to PC-T09) |

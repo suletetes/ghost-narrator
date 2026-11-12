@@ -2,7 +2,7 @@
 
 **Status:** Not run. Result columns are blank on purpose. They are filled in only from real runs, with dates and evidence paths.
 **Owner:** suletetes
-**Related:** umbrella tasks T-014 to T-018 in `.kiro/specs/ghost-narrator/tasks.md`.
+**Related:** umbrella tasks T-014 to T-018 in `.kiro/specs/ghost-narrator/tasks.md`. Task packets that produce the evidence for each row: [`docs/GATE-TASKS.md`](GATE-TASKS.md) (Planned, none run).
 
 ## Purpose
 

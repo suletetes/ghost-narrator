@@ -8,6 +8,7 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 
 ### Fixed
 
+- Booth: audit CSV export neutralises cells that start with `=`, `+`, `-` or `@`. A stored review whose cue status disagrees with its decision log is discarded. Booth text is at least 12 px, inline hex colors use tokens, inputs show the 2 px focus ring. `npm run ui:measure` re-runs the responsive and keyboard checks on demand.
 - Booth: `/studio/listen` no longer reads `window` during render (React hydration error 418). Touch targets are 44 px on tablet, phone and coarse pointers.
 
 ### Added

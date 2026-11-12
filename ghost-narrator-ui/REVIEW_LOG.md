@@ -140,6 +140,10 @@ Measured with Chromium (headless, Playwright) against the real Booth, by `script
 | Keyboard | Tab through 14 routes at 1280 px: 229 focus stops, every stop has a visible outline or box shadow and sits in the viewport. The Next.js dev overlay element is ignored in dev runs |
 | Reflow and zoom | 320 x 256 at device scale 4 (400 percent of 1280) and 320 x 400 at scale 2 (200 percent of 640): no horizontal scroll on any of the 14 routes |
 
+Re-run after the review fixes (Booth text raised to the 12 px token, Booth hex colors replaced by tokens, input focus now uses the global 2 px ring): 154 runs, 0 failing, 0 hydration errors; 14 routes, 229 focus stops, 0 focus failures, 0 reflow failures. Re-run with `npm run ui:measure` against a server on port 3100 (on demand, not part of CI because it needs a browser and a running server); evidence is only valid for the commit that produced it.
+
+The SA-005 and SA-012 fixes cover the Stitch HTML. The Booth is covered by the tokens in `apps/booth/app/tokens.css` and the 12 px floor from the review fixes.
+
 Not measured: real touch devices, Safari and Firefox, screen reader output, and browser zoom controls (zoom is emulated with viewport size and device scale factor). The overflow check ignores elements inside their own scroll containers, by design.
 
 ## Summary (fill in last)

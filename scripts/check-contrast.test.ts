@@ -62,6 +62,16 @@ describe("tokens.css contrast", () => {
     expect(bgs).toEqual(["surface-0", "surface-1", "surface-2", "surface-3", "surface-4"]);
   });
 
+  it("checks meaning colors, accent text and the strong border on surfaces 3 and 4", () => {
+    const has = (fg: string, bg: string) =>
+      result.rows.some((r: { fg: string; bg: string }) => r.fg === fg && r.bg === bg);
+    for (const fg of ["success", "danger", "info", "extended", "accent-text"]) {
+      expect(has(fg, "surface-3"), `${fg} on surface-3`).toBe(true);
+      expect(has(fg, "surface-4"), `${fg} on surface-4`).toBe(true);
+    }
+    expect(has("border-strong", "surface-4")).toBe(true);
+  });
+
   it("keeps the light block and the prefers-color-scheme block identical", () => {
     expect(result.themes.raw.lightMedia).toEqual(result.themes.raw.light);
   });

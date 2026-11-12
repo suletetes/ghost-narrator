@@ -4,7 +4,7 @@
 **Status:** All tasks Not started. `apps/booth` contains a placeholder package only.
 **Parent plan:** `.kiro/specs/ghost-narrator/tasks.md` (umbrella task T-022 covers this list). REQ ids are defined in `.kiro/specs/ghost-narrator/requirements.md`.
 
-UI tasks read `ghost-narrator-ui/ui.md` first (Planned, owner T-019). Verification commands run from the repo root unless noted.
+UI tasks read `ghost-narrator-ui/ui.md` first (version 0.2, task T-019). Verification commands run from the repo root unless noted.
 
 ## BS-T01 App scaffold and tokens
 

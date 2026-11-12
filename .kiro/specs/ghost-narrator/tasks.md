@@ -1,7 +1,7 @@
 # Tasks: Ghost Narrator
 
 **Version:** 0.1
-**Status:** Planning. Task statuses are updated per task. T-010 and T-011 are committed (specs, `docs/GATE.md`, ADRs 0001 to 0009). Tasks without a Done note are Not started.
+**Status:** Planning. Task statuses are updated per task. T-010, T-011, T-012 and T-019 outputs are committed (specs, `docs/GATE.md`, ADRs 0001 to 0009). Tasks without a Done note are Not started.
 **Format:** Each task has a dependency list, REQ ids, files, acceptance criteria, a verification command and a target date. REQ ids are defined in `requirements.md`. Focused task lists (`PC-`, `BS-`, `UC-`, `PM-` prefixes) live in the sibling specs and are scheduled here through umbrella tasks T-020 to T-024.
 
 ## Foundation already in the repository
@@ -18,7 +18,7 @@ These items exist before the spec tasks start. They are facts about the repo, ve
 
 ## Schedule
 
-Today is 2026-11-11. The submission deadline is Friday 2026-12-04 at 2:00 PM PT. The plan targets submission on 2026-12-03 to leave a buffer day.
+The schedule below was written on 2026-11-11. The submission deadline is Friday 2026-12-04 at 2:00 PM PT. The plan targets submission on 2026-12-03 to leave a buffer day.
 
 | Window | Focus |
 |---|---|
@@ -56,6 +56,8 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-012 Strategy and fallback notes
 
+- **Done note:** Output exists: `docs/strategy/the-ferryman.md` and `docs/strategy/README.md`.
+
 - **Depends on:** T-010
 - **REQ:** REQ-PRD-006, REQ-PRD-009
 - **Files:** `docs/strategy/the-ferryman.md`, `docs/strategy/README.md`
@@ -67,7 +69,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** none
 - **REQ:** REQ-DRF-003, REQ-SEC-001, REQ-CST-001, REQ-CST-003, REQ-SEC-002, REQ-CST-007, REQ-SEC-011, REQ-SEC-012
-- **Files:** `docs/aws-setup.md`, `.env.example` (names only)
+- **Files:** `docs/aws-setup.md` (file does not exist yet), `.env.example` (names only)
 - **Acceptance:** Maintainer confirms Bedrock model access in the maintainer's own AWS account. Model id is set through `BEDROCK_MODEL_ID`. AWS Budgets alarms at 25 and 50 US dollars exist. Decision D-007 is recorded. No keys in the repo.
 - **Verify:** manual (maintainer), recorded in `docs/GATE.md` G5 row
 - **Target:** Nov 12
@@ -118,6 +120,8 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Target:** Nov 13
 
 ### T-019 UI specification and audit prompt
+
+- **Done note:** Output exists: `ghost-narrator-ui/ui.md` (version 0.2) and `UI_AUDIT_PROMPT.md`, added in a56bba0. This is a file existence note, not a review result.
 
 - **Depends on:** T-010
 - **REQ:** REQ-STU-008, REQ-A11Y-001, REQ-A11Y-002, REQ-STU-013
@@ -197,7 +201,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-025
 - **REQ:** REQ-CST-001, REQ-CST-002, REQ-CST-003, REQ-CST-005, REQ-CST-006, REQ-CST-007
-- **Files:** `docs/costs.md`
+- **Files:** `docs/COST.md`
 - **Acceptance:** Table of numbers labeled Verified or Assumption. Measured cost per video minute from G6. Plan for keeping the app online until 2027-01-29.
 - **Verify:** `npm run style:check`
 - **Target:** Nov 28
@@ -224,7 +228,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-025, T-030, T-031
 - **REQ:** REQ-CST-006, REQ-SEC-007, REQ-SEC-008
-- **Files:** `docs/deploy.md`
+- **Files:** `docs/deploy.md` (file does not exist yet)
 - **Acceptance:** Booth on Vercel, backend on AWS, using OIDC roles. Invite code or daily cap active. Headers verified on the deployed URL. Requires explicit maintainer approval before any deploy.
 - **Verify:** `curl -I <url>` output saved in `evidence/deploy/`
 - **Target:** Dec 1
@@ -233,7 +237,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-033
 - **REQ:** REQ-DEM-005, REQ-DEM-008
-- **Files:** `docs/demo-script.md`
+- **Files:** `docs/DEMO-SCRIPT.md`
 - **Acceptance:** Public YouTube video under 3 minutes, showing only behavior that exists. Script and shot list in the repo.
 - **Verify:** manual
 - **Target:** Dec 2
@@ -251,7 +255,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 - **Depends on:** T-033
 - **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006, REQ-PRD-008, REQ-PRD-009
-- **Files:** `README.md`, `docs/devpost.md`
+- **Files:** `README.md`, `docs/devpost.md` (file does not exist yet)
 - **Acceptance:** The category is the one chosen under ADR 0011 (due 2026-11-20). README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
 - **Verify:** `npm run style:check`, `npm run kiro:check`, `git check-ignore -v .kiro` prints nothing
 - **Target:** Dec 2

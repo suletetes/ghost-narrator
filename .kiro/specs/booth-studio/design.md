@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Status:** Pre-alpha. Design only.
-**Parent design:** `.kiro/specs/ghost-narrator/design.md`. UI design system: `ghost-narrator-ui/ui.md` (Planned, owner T-019).
+**Parent design:** `.kiro/specs/ghost-narrator/design.md`. UI design system: `ghost-narrator-ui/ui.md` (version 0.2, task T-019).
 
 ## 1. Stack
 

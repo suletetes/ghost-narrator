@@ -422,7 +422,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-STU-007** The studio SHALL work without JavaScript only for static pages (landing, about, docs). The review workflow MAY require JavaScript.
 
-**REQ-STU-008** The studio SHALL follow the design system in `ghost-narrator-ui/ui.md` once that document exists.
+**REQ-STU-008** The studio SHALL follow the design system in `ghost-narrator-ui/ui.md` (version 0.2 exists).
 
 **REQ-STU-009** The studio SHALL provide a Listen mode, selected with the `mode=listen` query parameter on the project page and on `/demo`, that plays the video with the scheduled descriptions and needs no pointer or sight to operate.
 

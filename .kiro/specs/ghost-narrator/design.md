@@ -63,6 +63,8 @@ flowchart LR
 
 ### 2.3 Pipeline stages
 
+This list is the single stage order. `docs/ARCHITECTURE.md`, REQ-STU-006 and `ghost-narrator-ui/ui.md` section 4 follow it. The studio shows stages 1 to 7 as Probe, Shots, Title cards, Speech map, Drafts, Critic and Measure, then Schedule (stage 9, first placement). Review (8) and Export (10) are separate screens.
+
 1. Ingest: upload, `ffprobe`, size and duration checks (REQ-ING-001 to REQ-ING-004).
 2. Shots: ffmpeg scene filter, merge close cuts, keyframes (REQ-SHT-001 to REQ-SHT-004).
 3. Title cards: `blackdetect` plus luma, OCR to read-aloud blocks (REQ-TIT-001 to REQ-TIT-004).

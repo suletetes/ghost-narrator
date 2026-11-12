@@ -102,7 +102,7 @@ Inside `/app/[projectId]` a secondary nav lists Studio, Export and Audit log. Th
 
 ### Analysis stages
 
-The seven stages from REQ-STU-006 appear as an ordered list with `aria-current="step"` on the running stage:
+The eight stages from REQ-STU-006 appear as an ordered list with `aria-current="step"` on the running stage, in the order of design section 2.3. Keyframe extraction belongs to Shots, and the title card OCR belongs to Title cards:
 
 1. Probe
 2. Shots
@@ -110,7 +110,8 @@ The seven stages from REQ-STU-006 appear as an ordered list with `aria-current="
 4. Speech map
 5. Drafts
 6. Critic
-7. Schedule
+7. Measure
+8. Schedule
 
 Each item shows its state in text: Waiting, Running, Done, Failed. A failed stage shows its error code in monospace and a plain sentence (see section 9). The list never marks a stage Done until the worker reports it.
 
@@ -259,7 +260,7 @@ Failure paths: `E_INGEST_TOO_LARGE` and `E_INGEST_UNSUPPORTED` show inline on th
 
 Route: `/app/[projectId]`.
 
-1. The stage list shows seven stages and their state.
+1. The stage list shows eight stages and their state.
 2. Each stage completion is announced politely ("Shots done, 14 shots").
 3. A failed stage shows the code and keeps earlier work. `E_VISION_INVALID` for one shot does not stop other shots (REQ-DRF-006).
 4. When Drafts and Schedule are Done, the cue list appears and the schedule summary is announced.

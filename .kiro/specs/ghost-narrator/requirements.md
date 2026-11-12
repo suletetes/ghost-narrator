@@ -402,7 +402,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-STU-005** The studio SHALL provide approve, reject, edit, extend and restore actions that call the lifecycle rules in REQ-REV-003.
 
-**REQ-STU-006** The studio SHALL show analysis progress per stage (probe, shots, title cards, speech map, drafts, critic, schedule) and per-stage errors from the error taxonomy.
+**REQ-STU-006** The studio SHALL show analysis progress per stage (probe, shots, title cards, speech map, drafts, critic, measure, schedule, in the order of design section 2.3) and per-stage errors from the error taxonomy.
 
 **REQ-STU-007** The studio SHALL work without JavaScript only for static pages (landing, about, docs). The review workflow MAY require JavaScript.
 

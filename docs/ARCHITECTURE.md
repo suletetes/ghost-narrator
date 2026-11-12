@@ -34,16 +34,17 @@ flowchart LR
 
 ## Pipeline
 
+The stage order is the one in `.kiro/specs/ghost-narrator/design.md` section 2.3, which is the single source. Title card OCR runs before drafting so the drafter receives the read-aloud blocks as context. The studio lists the analysis stages (everything up to the first schedule) in the order of REQ-STU-006.
+
 ```mermaid
 flowchart TD
   A[Upload or published clip] --> B[ffprobe]
   B --> C[Shot detection]
-  C --> D[Title card detection]
+  C --> D[Title card detection and OCR to read-aloud blocks]
   D --> E[Speech and silence map]
   E --> F[Keyframes per shot]
   F --> G[Vision draft per shot]
-  G --> H[OCR of title cards to read-aloud blocks]
-  H --> I[Critic pass]
+  G --> I[Critic pass]
   I --> J[Measure cue durations]
   J --> K[Human review gate]
   K --> L[Scheduler: approved and extended cues only]

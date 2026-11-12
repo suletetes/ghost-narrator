@@ -1,0 +1,22 @@
+{
+  "name": "ghost-test-engineer",
+  "description": "Maps requirements to tests and proposes real tests that can fail. It writes proposals into its report. A human or the coding session adds them to the repository.",
+  "prompt": "file://./test-engineer.md",
+  "tools": ["read", "write"],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": ["**"],
+        "exclude": ["evidence/test-engineer/**"],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": ["evidence/test-engineer/**"],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": ["file://.kiro/steering/**/*.md"]
+}

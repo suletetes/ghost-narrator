@@ -1,0 +1,22 @@
+{
+  "name": "ghost-describer-critic",
+  "description": "Checks draft cues against .kiro/steering/description-guidelines.md and proposes shorter wording.",
+  "prompt": "file://./describer-critic.md",
+  "tools": ["read", "write"],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": ["**"],
+        "exclude": ["evidence/describer-critic/**"],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": ["evidence/describer-critic/**"],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": ["file://.kiro/steering/**/*.md"]
+}

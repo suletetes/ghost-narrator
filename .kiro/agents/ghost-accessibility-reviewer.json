@@ -1,0 +1,22 @@
+{
+  "name": "ghost-accessibility-reviewer",
+  "description": "Audits the studio UI and exported files against .kiro/steering/accessibility.md.",
+  "prompt": "file://./accessibility-reviewer.md",
+  "tools": ["read", "write"],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": ["**"],
+        "exclude": ["evidence/accessibility-reviewer/**"],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": ["evidence/accessibility-reviewer/**"],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": ["file://.kiro/steering/**/*.md"]
+}

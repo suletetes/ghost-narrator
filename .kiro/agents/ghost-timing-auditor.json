@@ -1,0 +1,22 @@
+{
+  "name": "ghost-timing-auditor",
+  "description": "Reads a schedule and checks it against the ten properties in the projectionist-core design.",
+  "prompt": "file://./timing-auditor.md",
+  "tools": ["read", "write"],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": ["**"],
+        "exclude": ["evidence/timing-auditor/**"],
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": ["evidence/timing-auditor/**"],
+        "effect": "allow"
+      }
+    ]
+  },
+  "resources": ["file://.kiro/steering/**/*.md"]
+}

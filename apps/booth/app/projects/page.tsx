@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { announce } from "../../src/announce";
+import { notify } from "../../src/announce";
+import { Dialog } from "../components/dialog";
 
 interface ProjectItem {
   id: string;
@@ -53,7 +54,6 @@ const INITIAL_PROJECTS: ProjectItem[] = [
 
 export default function ProjectsPage() {
   const [projects, setProjects] = useState<ProjectItem[]>(INITIAL_PROJECTS);
-  const [showNewModal, setShowNewModal] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<ProjectItem | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -66,7 +66,7 @@ export default function ProjectsPage() {
     setProjects((prev) => prev.filter((p) => p.id !== project.id));
     setProjectToDelete(null);
     headingRef.current?.focus();
-    announce("Project deleted.");
+    notify(`Deleted ${project.name} from this fixture list.`);
   }
 
   return (
@@ -87,7 +87,7 @@ export default function ProjectsPage() {
             Projects
           </h1>
           <p style={{ margin: "4px 0 0", color: "var(--gn-text-secondary)", fontSize: "14px" }}>
-            Manage audio description projects and import video clips.
+            Manage audio description projects. This list is fixture data, not saved projects.
           </p>
         </div>
 
@@ -96,17 +96,14 @@ export default function ProjectsPage() {
             type="search"
             placeholder="Search projects..."
             className="gn-input"
-            style={{ width: "220px" }}
+            style={{ width: "100%", maxWidth: "220px" }}
+            aria-label="Search projects"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <button
-            type="button"
-            className="gn-button gn-button--primary"
-            onClick={() => setShowNewModal(true)}
-          >
+          <a href="/projects/new" className="gn-button gn-button--primary">
             New project
-          </button>
+          </a>
         </div>
       </div>
 
@@ -180,173 +177,68 @@ export default function ProjectsPage() {
 
       {/* Retention note footer line */}
       <p className="gn-hint" style={{ marginTop: "var(--gn-space-4)" }}>
-        Projects are stored on the service for 30 days. See the retention note.
+        Retention (30 days) applies once projects are stored on a service. That is Planned.
       </p>
-
-      {/* New Project Modal (S04) */}
-      {showNewModal && (
-        <div
-          className="gn-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-title"
-        >
-          <div className="gn-dialog">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "var(--gn-space-4)",
-              }}
-            >
-              <h2 id="modal-title" className="gn-headline" style={{ margin: 0 }}>
-                New project
-              </h2>
-              <button
-                type="button"
-                className="gn-button gn-button--ghost gn-button--sm"
-                onClick={() => setShowNewModal(false)}
-              >
-                Close
-              </button>
-            </div>
-
-            <div className="gn-field">
-              <label className="gn-label" htmlFor="proj-name">
-                Project name
-              </label>
-              <input
-                id="proj-name"
-                type="text"
-                className="gn-input"
-                defaultValue="Nosferatu, clip 2"
-              />
-            </div>
-
-            {/* Drop zone with visible limits */}
-            <div
-              style={{
-                border: "2px dashed var(--gn-border-strong)",
-                borderRadius: "var(--gn-radius-md)",
-                padding: "var(--gn-space-8)",
-                textAlign: "center",
-                background: "var(--gn-surface-2)",
-                marginBottom: "var(--gn-space-4)",
-              }}
-            >
-              <p
-                style={{
-                  margin: "0 0 var(--gn-space-2)",
-                  fontSize: "14px",
-                  color: "var(--gn-text-primary)",
-                }}
-              >
-                Drag and drop a video file here, or
-              </p>
-              <button type="button" className="gn-button">
-                Choose a video file
-              </button>
-              <p className="gn-hint" style={{ marginTop: "var(--gn-space-2)" }}>
-                Limits: Up to 300 seconds and 500 MB. MP4 or WebM format.
-              </p>
-            </div>
-
-            {/* Modal Footer */}
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--gn-space-3)" }}>
-              <button type="button" className="gn-button" onClick={() => setShowNewModal(false)}>
-                Cancel
-              </button>
-              <a
-                href="/studio"
-                className="gn-button gn-button--primary"
-                onClick={() => setShowNewModal(false)}
-              >
-                Start analysis
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* S16.3 Destructive Dialog: Delete project */}
       {projectToDelete && (
-        <div
-          className="gn-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-dialog-title"
+        <Dialog
+          title="Delete this project"
+          onClose={() => setProjectToDelete(null)}
+          initialFocus={cancelButtonRef}
         >
-          <div className="gn-dialog">
-            <h2
-              id="delete-dialog-title"
-              className="gn-headline"
-              style={{ margin: "0 0 var(--gn-space-3)" }}
+          <p
+            style={{
+              fontSize: "14px",
+              color: "var(--gn-text-secondary)",
+              lineHeight: "1.5",
+              margin: "0 0 var(--gn-space-3)",
+            }}
+          >
+            This will remove video, frames, cues and audit records for:
+          </p>
+          <p
+            className="gn-mono"
+            style={{
+              fontSize: "13px",
+              color: "var(--gn-text-primary)",
+              background: "var(--gn-surface-2)",
+              padding: "var(--gn-space-2) var(--gn-space-3)",
+              borderRadius: "var(--gn-radius-sm)",
+              margin: "0 0 var(--gn-space-3)",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {projectToDelete.name}
+          </p>
+          <p
+            style={{
+              fontSize: "13px",
+              color: "var(--gn-danger)",
+              fontWeight: 600,
+              margin: "0 0 var(--gn-space-6)",
+            }}
+          >
+            This cannot be undone. This list is a fixture, so nothing on a server is deleted.
+          </p>
+          <div className="gn-row" style={{ justifyContent: "flex-end" }}>
+            <button
+              ref={cancelButtonRef}
+              type="button"
+              className="gn-button"
+              onClick={() => setProjectToDelete(null)}
             >
-              Delete this project
-            </h2>
-            <p
-              style={{
-                fontSize: "14px",
-                color: "var(--gn-text-secondary)",
-                lineHeight: "1.5",
-                margin: "0 0 var(--gn-space-3)",
-              }}
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="gn-button gn-button--danger"
+              onClick={() => confirmDelete(projectToDelete)}
             >
-              This will remove video, frames, cues and audit records for:
-            </p>
-            <p
-              className="gn-mono"
-              style={{
-                fontSize: "13px",
-                color: "var(--gn-text-primary)",
-                background: "var(--gn-surface-2)",
-                padding: "var(--gn-space-2) var(--gn-space-3)",
-                borderRadius: "var(--gn-radius-sm)",
-                margin: "0 0 var(--gn-space-3)",
-              }}
-            >
-              {projectToDelete.name}
-            </p>
-            <p
-              style={{
-                fontSize: "13px",
-                color: "var(--gn-text-secondary)",
-                margin: "0 0 var(--gn-space-2)",
-              }}
-            >
-              Projects are stored on the service for 30 days.
-            </p>
-            <p
-              style={{
-                fontSize: "13px",
-                color: "var(--gn-danger)",
-                fontWeight: 600,
-                margin: "0 0 var(--gn-space-6)",
-              }}
-            >
-              This cannot be undone.
-            </p>
-
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--gn-space-3)" }}>
-              <button
-                ref={cancelButtonRef}
-                type="button"
-                className="gn-button"
-                onClick={() => setProjectToDelete(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="gn-button gn-button--danger"
-                onClick={() => confirmDelete(projectToDelete)}
-              >
-                Delete project and all its data
-              </button>
-            </div>
+              Delete project and all its data
+            </button>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

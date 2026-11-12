@@ -1,32 +1,39 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { announce } from "../../src/announce";
+import { useEffect, useRef, useState } from "react";
+import { notify } from "../../src/announce";
+import { RATES, VOICES, DEFAULT_SETTINGS, loadSettings, saveSettings } from "../../src/settings";
+import type { Settings } from "../../src/settings";
+import { browserStore, clearAppData } from "../../src/storage";
+import { Dialog } from "../components/dialog";
+import { applyDocumentSettings } from "../components/shell";
 
 export default function SettingsPage() {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [singleKeyShortcuts, setSingleKeyShortcuts] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [voice, setVoice] = useState("Joanna-Neural");
-  const [speakingRate, setSpeakingRate] = useState("1.0");
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [showClearModal, setShowClearModal] = useState(false);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
 
-  const clearButtonRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    setSettings(loadSettings(browserStore()));
+  }, []);
 
-  function toggleTheme(newTheme: "dark" | "light") {
-    setTheme(newTheme);
-    document.documentElement.setAttribute("data-theme", newTheme);
-    announce(`Theme changed to ${newTheme}.`);
+  function update(patch: Partial<Settings>, message: string) {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    applyDocumentSettings(next.theme, next.reducedMotion);
+    const saved = saveSettings(browserStore(), next);
+    notify(saved ? message : "Saved for this tab only. This browser blocks storage.");
   }
 
   function handleClearData() {
-    if (typeof localStorage !== "undefined") {
-      localStorage.clear();
-    }
+    const removed = clearAppData(browserStore());
+    setSettings(DEFAULT_SETTINGS);
+    applyDocumentSettings(DEFAULT_SETTINGS.theme, DEFAULT_SETTINGS.reducedMotion);
     setShowClearModal(false);
-    clearButtonRef.current?.focus();
-    announce("Local device data cleared.");
+    notify(`Device data cleared (${removed} saved items). Settings are back to defaults.`);
   }
+
+  const { theme, singleKeyShortcuts, reducedMotion, voice, speakingRate } = settings;
 
   return (
     <div className="gn-main" style={{ maxWidth: "720px" }}>
@@ -34,7 +41,10 @@ export default function SettingsPage() {
         <h1 className="gn-headline" style={{ margin: 0 }}>
           Settings
         </h1>
-        <p className="gn-lede">Preferences are saved on this device and apply immediately.</p>
+        <p className="gn-lede">
+          Preferences are saved in this browser and apply immediately. Voice choices are stored
+          only; this build does not synthesize speech.
+        </p>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--gn-space-8)" }}>
@@ -47,14 +57,14 @@ export default function SettingsPage() {
               <button
                 type="button"
                 className={`gn-button ${theme === "dark" ? "gn-button--primary" : ""}`}
-                onClick={() => toggleTheme("dark")}
+                onClick={() => update({ theme: "dark" }, "Theme changed to dark.")}
               >
                 Dark (Default)
               </button>
               <button
                 type="button"
                 className={`gn-button ${theme === "light" ? "gn-button--primary" : ""}`}
-                onClick={() => toggleTheme("light")}
+                onClick={() => update({ theme: "light" }, "Theme changed to light.")}
               >
                 Light
               </button>
@@ -77,7 +87,12 @@ export default function SettingsPage() {
               <input
                 type="checkbox"
                 checked={singleKeyShortcuts}
-                onChange={(e) => setSingleKeyShortcuts(e.target.checked)}
+                onChange={(e) =>
+                  update(
+                    { singleKeyShortcuts: e.target.checked },
+                    `Single-key shortcuts ${e.target.checked ? "on" : "off"}.`,
+                  )
+                }
                 style={{ marginTop: "4px" }}
               />
               <div>
@@ -102,7 +117,12 @@ export default function SettingsPage() {
               <input
                 type="checkbox"
                 checked={reducedMotion}
-                onChange={(e) => setReducedMotion(e.target.checked)}
+                onChange={(e) =>
+                  update(
+                    { reducedMotion: e.target.checked },
+                    `Reduced motion ${e.target.checked ? "on" : "off"}.`,
+                  )
+                }
                 style={{ marginTop: "4px" }}
               />
               <div>
@@ -119,20 +139,22 @@ export default function SettingsPage() {
 
         {/* Voice and Speech Synthesis */}
         <section className="gn-panel">
-          <h2 className="gn-subtitle">Voice synthesis preview</h2>
+          <h2 className="gn-subtitle">Default voice</h2>
           <div className="gn-field">
             <label className="gn-label" htmlFor="voice-select">
-              Default Polly voice
+              Default voice
             </label>
             <select
               id="voice-select"
               className="gn-select"
               value={voice}
-              onChange={(e) => setVoice(e.target.value)}
+              onChange={(e) => update({ voice: e.target.value }, "Default voice saved.")}
             >
-              <option value="Joanna-Neural">Joanna (Neural, US English)</option>
-              <option value="Matthew-Neural">Matthew (Neural, US English)</option>
-              <option value="Amy-Neural">Amy (Neural, British English)</option>
+              {VOICES.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -144,11 +166,13 @@ export default function SettingsPage() {
               id="rate-select"
               className="gn-select"
               value={speakingRate}
-              onChange={(e) => setSpeakingRate(e.target.value)}
+              onChange={(e) => update({ speakingRate: e.target.value }, "Speaking rate saved.")}
             >
-              <option value="0.9">0.9x (Deliberate)</option>
-              <option value="1.0">1.0x (Standard)</option>
-              <option value="1.1">1.1x (Brisk)</option>
+              {RATES.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.label}
+                </option>
+              ))}
             </select>
           </div>
         </section>
@@ -163,11 +187,10 @@ export default function SettingsPage() {
               margin: "0 0 var(--gn-space-4)",
             }}
           >
-            Ghost Narrator stores your settings and draft review state locally. Nothing is uploaded
-            to tracking servers.
+            Ghost Narrator stores your settings and your review session in this browser. Nothing is
+            uploaded and there is no tracking.
           </p>
           <button
-            ref={clearButtonRef}
             type="button"
             className="gn-button gn-button--danger"
             onClick={() => setShowClearModal(true)}
@@ -177,47 +200,37 @@ export default function SettingsPage() {
         </section>
       </div>
 
-      {/* Clear device data dialog */}
       {showClearModal && (
-        <div
-          className="gn-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="clear-dialog-title"
+        <Dialog
+          title="Clear device data"
+          onClose={() => setShowClearModal(false)}
+          initialFocus={cancelRef}
         >
-          <div className="gn-dialog">
-            <h2
-              id="clear-dialog-title"
-              className="gn-headline"
-              style={{ margin: "0 0 var(--gn-space-3)" }}
+          <p
+            style={{
+              fontSize: "14px",
+              color: "var(--gn-text-secondary)",
+              lineHeight: "1.5",
+              margin: "0 0 var(--gn-space-6)",
+            }}
+          >
+            This removes the settings and the saved review session that Ghost Narrator keeps in this
+            browser. Nothing else is touched. This cannot be undone.
+          </p>
+          <div className="gn-row" style={{ justifyContent: "flex-end" }}>
+            <button
+              ref={cancelRef}
+              type="button"
+              className="gn-button"
+              onClick={() => setShowClearModal(false)}
             >
-              Clear device data
-            </h2>
-            <p
-              style={{
-                fontSize: "14px",
-                color: "var(--gn-text-secondary)",
-                lineHeight: "1.5",
-                margin: "0 0 var(--gn-space-6)",
-              }}
-            >
-              This will remove all locally stored preferences, theme settings, and in-memory review
-              state from this browser. This cannot be undone.
-            </p>
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--gn-space-3)" }}>
-              <button type="button" className="gn-button" onClick={() => setShowClearModal(false)}>
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="gn-button gn-button--danger"
-                onClick={handleClearData}
-              >
-                Clear all data
-              </button>
-            </div>
+              Cancel
+            </button>
+            <button type="button" className="gn-button gn-button--danger" onClick={handleClearData}>
+              Clear all data
+            </button>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

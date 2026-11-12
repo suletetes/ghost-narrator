@@ -1,20 +1,31 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { formatTimestamp } from "@ghost-narrator/core";
+import { formatTimestamp, measureHash } from "@ghost-narrator/core";
 import type { CueStatus, DecisionAction } from "@ghost-narrator/core";
-import { announce } from "../../src/announce";
+import { announce, notify } from "../../src/announce";
 import type { StoredBundle } from "../../src/fixture-bundle";
 import {
+  REJECT_REASONS,
   applyDecision,
-  exportApprovedVtt,
+  approveAll,
+  approveAllPlan,
   initialReview,
   keyToAction,
   placementFor,
+  rejectNote,
+  remeasureEstimate,
   reviewSummary,
 } from "../../src/review";
+import { DEMO_SESSION_KEY, STUDIO_SESSION_KEY, loadSession, saveSession } from "../../src/session";
+import { loadSettings } from "../../src/settings";
+import { browserStore } from "../../src/storage";
+import { Dialog } from "../components/dialog";
 import type { Placement, ReviewState } from "../../src/review";
+
+type Pane = "cues" | "player" | "inspect";
+const PANE_LABEL: Record<Pane, string> = { cues: "Cues", player: "Player", inspect: "Inspector" };
 
 const STATUS_LABEL: Record<CueStatus, string> = {
   draft: "Draft",
@@ -59,6 +70,14 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
   const [selectedId, setSelectedId] = useState<string>(bundle.cues[0]?.id ?? "");
   const [filter, setFilter] = useState<string>("all");
   const [singleKeys, setSingleKeys] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
+  const [pane, setPane] = useState<Pane>("cues");
+  const [rejectOpen, setRejectOpen] = useState(false);
+  const [rejectCode, setRejectCode] = useState("");
+  const [rejectText, setRejectText] = useState("");
+  const [rejectError, setRejectError] = useState("");
+  const [approveAllOpen, setApproveAllOpen] = useState(false);
+  const sessionKey = isDemo ? DEMO_SESSION_KEY : STUDIO_SESSION_KEY;
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTimeMs, setCurrentTimeMs] = useState(36000); // 00:00:36:00
   const [error, setError] = useState("");
@@ -69,6 +88,20 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const lastDecisionTime = useRef<number>(0);
 
+  // Load saved settings and the saved review after the first render, so the server and
+  // browser render the same markup.
+  useEffect(() => {
+    const store = browserStore();
+    setSingleKeys(loadSettings(store).singleKeyShortcuts);
+    setReview(loadSession(store, sessionKey, bundle));
+    setHydrated(true);
+  }, [bundle, sessionKey]);
+
+  useEffect(() => {
+    if (hydrated) saveSession(browserStore(), sessionKey, review);
+  }, [review, hydrated, sessionKey]);
+
+  const dialogOpen = rejectOpen || approveAllOpen || showKeyboardMap;
   const summary = reviewSummary(review);
   const selected = review.cues.find((c) => c.id === selectedId);
 
@@ -82,21 +115,73 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
     return c.status === filter;
   });
 
-  function decide(action: DecisionAction, cueId: string) {
+  function decide(
+    action: DecisionAction,
+    cueId: string,
+    options: { note?: string; newText?: string } = {},
+  ): boolean {
     const now = Date.now();
-    if (now - lastDecisionTime.current < 400) return;
+    if (now - lastDecisionTime.current < 400) return false;
     lastDecisionTime.current = now;
 
-    const result = applyDecision(review, cueId, action, new Date().toISOString());
+    const result = applyDecision(review, cueId, action, new Date().toISOString(), options);
     if (!result.ok) {
       setError(result.error.message);
       announce(`Not done. ${result.error.message}`);
-      return;
+      return false;
     }
     setError("");
     setReview(result.value);
     const extra = action === "reject" ? " Restoring returns the cue to Draft." : "";
-    announce(`Cue ${cueId} ${DONE_VERB[action] ?? action}.${extra}`);
+    notify(`Cue ${cueId} ${DONE_VERB[action] ?? action}.${extra}`);
+    return true;
+  }
+
+  function startEdit() {
+    if (!selected) return;
+    setEditedText(selected.text);
+    setIsEditingText(true);
+    setPane("inspect");
+  }
+
+  function openReject() {
+    if (!selected || selected.status === "rejected") return;
+    setRejectCode("");
+    setRejectText("");
+    setRejectError("");
+    setRejectOpen(true);
+  }
+
+  function confirmReject() {
+    if (!selected) return;
+    const note = rejectNote(rejectCode, rejectText);
+    if (!note.ok) {
+      setRejectError(note.error.message);
+      return;
+    }
+    // The audit log keeps the reason, so a rejection is never silent.
+    lastDecisionTime.current = 0;
+    if (decide("reject", selected.id, { note: note.value })) setRejectOpen(false);
+  }
+
+  function runApproveAll() {
+    const next = approveAll(review, new Date().toISOString());
+    const n = next.decisions.length - review.decisions.length;
+    setReview(next);
+    setApproveAllOpen(false);
+    notify(`${n} ${n === 1 ? "cue" : "cues"} approved. Cues that need attention stayed Draft.`);
+  }
+
+  function estimateSelected() {
+    if (!selected) return;
+    const r = remeasureEstimate(review, selected.id);
+    if (!r.ok) {
+      setError(r.error.message);
+      return;
+    }
+    setError("");
+    setReview(r.value);
+    notify(`Cue ${selected.id} duration set to a word-count estimate. Not a voice measurement.`);
   }
 
   function move(delta: number) {
@@ -108,15 +193,31 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
-    if (isTextField(e.target)) return;
+    if (isTextField(e.target) || dialogOpen) return;
+    if (e.shiftKey && e.key === "A" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      setApproveAllOpen(true);
+      return;
+    }
+    if (
+      singleKeys &&
+      e.key.toLowerCase() === "e" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !e.repeat
+    ) {
+      e.preventDefault();
+      startEdit();
+      return;
+    }
 
     if (e.key === "?") {
       e.preventDefault();
-      setShowKeyboardMap((prev) => !prev);
+      setShowKeyboardMap(true);
       return;
     }
     if (e.key === "Escape") {
-      setShowKeyboardMap(false);
       setIsEditingText(false);
       return;
     }
@@ -157,7 +258,10 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
       },
       selected.status,
     );
-    if (action) {
+    if (action === "reject") {
+      e.preventDefault();
+      openReject();
+    } else if (action) {
       e.preventDefault();
       decide(action, selected.id);
     }
@@ -171,10 +275,12 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
       {/* Summary Bar 40px */}
       <div
         style={{
-          height: "40px",
+          minHeight: "40px",
+          flexWrap: "wrap",
+          gap: "var(--gn-space-2)",
           borderBottom: "var(--gn-hairline) solid var(--gn-border)",
           background: "var(--gn-surface-1)",
-          padding: "0 var(--gn-space-4)",
+          padding: "var(--gn-space-1) var(--gn-space-4)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -214,8 +320,19 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
         </div>
 
         <div style={{ display: "flex", gap: "var(--gn-space-2)", alignItems: "center" }}>
+          <button
+            type="button"
+            className="gn-button gn-button--sm"
+            onClick={() => setApproveAllOpen(true)}
+            disabled={summary.draft === 0}
+          >
+            Approve all (Shift A)
+          </button>
           <a href="/studio/export" className="gn-button gn-button--primary gn-button--sm">
-            Export WebVTT
+            Export
+          </a>
+          <a href="/studio/audit" className="gn-button gn-button--ghost gn-button--sm">
+            Audit log
           </a>
           <button
             type="button"
@@ -227,10 +344,37 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
         </div>
       </div>
 
+      <p
+        className="gn-hint"
+        style={{ margin: 0, padding: "var(--gn-space-1) var(--gn-space-4)" }}
+        role="note"
+      >
+        {bundle.label}. Decisions stay in this browser.
+      </p>
+
+      {/* Pane tabs, shown below 1024 px (S15) */}
+      <div className="gn-studio-tabs" role="tablist" aria-label="Studio panes">
+        {(Object.keys(PANE_LABEL) as Pane[]).map((p) => (
+          <button
+            key={p}
+            type="button"
+            role="tab"
+            aria-selected={pane === p}
+            onClick={() => setPane(p)}
+          >
+            {PANE_LABEL[p]}
+          </button>
+        ))}
+      </div>
+
       {/* Main 3-Pane Editing Suite */}
       <div className="gn-studio-layout">
         {/* LEFT PANE: Cue List */}
-        <aside className="gn-studio-pane gn-studio-pane--left" aria-label="Cue list">
+        <aside
+          className="gn-studio-pane gn-studio-pane--left"
+          aria-label="Cue list"
+          data-active={pane === "cues"}
+        >
           {/* Filter Toolbar */}
           <div
             style={{
@@ -297,6 +441,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                   onClick={() => {
                     setSelectedId(cue.id);
                     setIsEditingText(false);
+                    if (window.matchMedia("(max-width: 1024px)").matches) setPane("inspect");
                   }}
                 >
                   <span className="gn-cue-row-index">{idx + 1}</span>
@@ -351,7 +496,11 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
         </aside>
 
         {/* CENTER PANE: Player & Read-only Timeline */}
-        <section className="gn-studio-pane gn-studio-pane--center" aria-label="Player and timeline">
+        <section
+          className="gn-studio-pane gn-studio-pane--center"
+          aria-label="Player and timeline"
+          data-active={pane === "player"}
+        >
           {/* Video Mockup Frame */}
           <div
             style={{
@@ -637,7 +786,11 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
         </section>
 
         {/* RIGHT PANE: Cue Inspector */}
-        <aside className="gn-studio-pane gn-studio-pane--right" aria-label="Cue inspector">
+        <aside
+          className="gn-studio-pane gn-studio-pane--right"
+          aria-label="Cue inspector"
+          data-active={pane === "inspect"}
+        >
           {selected ? (
             <div
               style={{
@@ -687,14 +840,9 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                         type="button"
                         className="gn-button gn-button--primary gn-button--sm"
                         onClick={() => {
-                          const updated = review.cues.map((c) =>
-                            c.id === selected.id
-                              ? { ...c, text: editedText, status: "draft" as const }
-                              : c,
-                          );
-                          setReview({ ...review, cues: updated });
-                          setIsEditingText(false);
-                          announce(`Cue ${selected.id} text updated to Draft.`);
+                          if (decide("edit", selected.id, { newText: editedText })) {
+                            setIsEditingText(false);
+                          }
                         }}
                       >
                         Save edit
@@ -791,19 +939,31 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                     >
                       Extend cue with a pause
                     </button>
-                    <button
-                      type="button"
-                      className="gn-button gn-button--sm"
-                      onClick={() => {
-                        setEditedText(selected.text);
-                        setIsEditingText(true);
-                      }}
-                    >
+                    <button type="button" className="gn-button gn-button--sm" onClick={startEdit}>
                       Edit to shorten text
                     </button>
                   </div>
                 </div>
               )}
+
+              {selected.status === "draft" &&
+                selected.measuredHash !==
+                  measureHash(selected.text, bundle.voiceId, bundle.speakingRate) && (
+                  <div className="gn-panel" role="note" style={{ fontSize: "13px" }}>
+                    <strong>Duration is out of date.</strong> The text changed after the duration
+                    was measured, so this cue cannot be approved yet. This build has no voice, so it
+                    can only set a word-count estimate.
+                    <div style={{ marginTop: "var(--gn-space-2)" }}>
+                      <button
+                        type="button"
+                        className="gn-button gn-button--sm"
+                        onClick={estimateSelected}
+                      >
+                        Use word-count estimate
+                      </button>
+                    </div>
+                  </div>
+                )}
 
               {/* Action Buttons */}
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--gn-space-2)" }}>
@@ -828,20 +988,13 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                     type="button"
                     className="gn-button gn-button--danger"
                     disabled={selected.status === "rejected"}
-                    onClick={() => decide("reject", selected.id)}
+                    onClick={openReject}
                   >
                     <span>Reject</span>
                     <span className="gn-kbd">R</span>
                   </button>
 
-                  <button
-                    type="button"
-                    className="gn-button"
-                    onClick={() => {
-                      setEditedText(selected.text);
-                      setIsEditingText(true);
-                    }}
-                  >
+                  <button type="button" className="gn-button" onClick={startEdit}>
                     <span>Edit</span>
                     <span className="gn-kbd">E</span>
                   </button>
@@ -881,26 +1034,13 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
         </aside>
       </div>
 
-      {/* Keyboard Shortcuts Dialog */}
       {showKeyboardMap && (
-        <div
-          className="gn-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="kbd-map-title"
-        >
-          <div className="gn-dialog">
+        <Dialog title="Keyboard shortcuts" onClose={() => setShowKeyboardMap(false)}>
+          <div>
             <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: "var(--gn-space-4)",
-              }}
+              className="gn-row"
+              style={{ justifyContent: "flex-end", marginBottom: "var(--gn-space-3)" }}
             >
-              <h2 id="kbd-map-title" className="gn-headline" style={{ margin: 0 }}>
-                Keyboard shortcuts
-              </h2>
               <button
                 type="button"
                 className="gn-button gn-button--ghost gn-button--sm"
@@ -949,15 +1089,144 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                 </tr>
                 <tr>
                   <td>
+                    <span className="gn-kbd">Shift</span> + <span className="gn-kbd">A</span>
+                  </td>
+                  <td>Open the approve-all gate</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span className="gn-kbd">Ctrl</span> + <span className="gn-kbd">K</span>
+                  </td>
+                  <td>Go to any screen</td>
+                </tr>
+                <tr>
+                  <td>
                     <span className="gn-kbd">?</span>
                   </td>
-                  <td>Toggle this keyboard map</td>
+                  <td>Open this keyboard map</td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </div>
+        </Dialog>
+      )}
+
+      {rejectOpen && selected && (
+        <Dialog title={`Reject cue ${selected.id}`} onClose={() => setRejectOpen(false)}>
+          <p className="gn-mono" style={{ fontSize: "13px", margin: "0 0 var(--gn-space-3)" }}>
+            {selected.text}
+          </p>
+          <fieldset className="gn-field" style={{ border: 0, padding: 0, margin: 0 }}>
+            <legend className="gn-label">Reason (kept in the audit log)</legend>
+            {REJECT_REASONS.map((r) => (
+              <label
+                key={r.code}
+                style={{
+                  display: "flex",
+                  gap: "var(--gn-space-2)",
+                  minHeight: "var(--gn-target-min)",
+                  alignItems: "center",
+                }}
+              >
+                <input
+                  type="radio"
+                  name="reject-reason"
+                  value={r.code}
+                  checked={rejectCode === r.code}
+                  onChange={() => {
+                    setRejectCode(r.code);
+                    setRejectError("");
+                  }}
+                />
+                {r.label}
+              </label>
+            ))}
+          </fieldset>
+          <div className="gn-field">
+            <label className="gn-label" htmlFor="reject-note">
+              Note (optional, {280 - rejectText.length} characters left)
+            </label>
+            <textarea
+              id="reject-note"
+              className="gn-textarea"
+              maxLength={200}
+              value={rejectText}
+              onChange={(e) => setRejectText(e.target.value)}
+            />
+          </div>
+          {rejectError && (
+            <p role="alert" style={{ color: "var(--gn-danger)", margin: "0 0 var(--gn-space-3)" }}>
+              {rejectError}
+            </p>
+          )}
+          <div className="gn-row" style={{ justifyContent: "flex-end" }}>
+            <button type="button" className="gn-button" onClick={() => setRejectOpen(false)}>
+              Cancel
+            </button>
+            <button type="button" className="gn-button gn-button--danger" onClick={confirmReject}>
+              Reject cue
+            </button>
+          </div>
+        </Dialog>
+      )}
+
+      {approveAllOpen && (
+        <ApproveAllDialog
+          review={review}
+          onCancel={() => setApproveAllOpen(false)}
+          onConfirm={runApproveAll}
+        />
       )}
     </div>
+  );
+}
+
+function ApproveAllDialog({
+  review,
+  onCancel,
+  onConfirm,
+}: {
+  review: ReviewState;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  const plan = approveAllPlan(review, new Date().toISOString());
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  return (
+    <Dialog title="Approve all Draft cues" onClose={onCancel} initialFocus={cancelRef}>
+      <p style={{ margin: "0 0 var(--gn-space-3)" }}>
+        You are about to approve{" "}
+        <strong>
+          {plan.eligible.length} {plan.eligible.length === 1 ? "cue" : "cues"}
+        </strong>{" "}
+        without reading them one by one. Each approval is written to the audit log under your name.
+        Rejected cues are not touched.
+      </p>
+      {plan.blocked.length > 0 && (
+        <div className="gn-panel" style={{ marginBottom: "var(--gn-space-3)" }}>
+          <strong>{plan.blocked.length} stay Draft and need you:</strong>
+          <ul style={{ margin: "var(--gn-space-2) 0 0", paddingLeft: "var(--gn-space-4)" }}>
+            {plan.blocked.map((b) => (
+              <li key={b.cueId}>
+                <span className="gn-mono">{b.cueId}</span>: {b.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="gn-row" style={{ justifyContent: "flex-end" }}>
+        <button ref={cancelRef} type="button" className="gn-button" onClick={onCancel}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className="gn-button gn-button--primary"
+          disabled={plan.eligible.length === 0}
+          onClick={onConfirm}
+        >
+          Approve {plan.eligible.length} {plan.eligible.length === 1 ? "cue" : "cues"}
+        </button>
+      </div>
+    </Dialog>
   );
 }

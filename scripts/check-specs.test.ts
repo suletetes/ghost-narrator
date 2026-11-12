@@ -5,7 +5,14 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   checkDefinitions,
   checkEars,
+  CLAIM,
+  PITCH,
+  checkClaim,
+  checkContracts,
+  checkProperties,
+  checkLifecycle,
   checkRepo,
+  normalizeDecls,
   checkTaskGraph,
   checkTaskGraphDiagram,
   checkVerifyScripts,
@@ -164,6 +171,130 @@ describe("task graph", () => {
       /no Depends on/,
     );
     expect(checkTaskGraphDiagram("T002[b]\n", tasks).join()).toMatch(/missing edge T-001 -> T-002/);
+  });
+});
+
+describe("lifecycle table and diagram", () => {
+  const table = [
+    "| From | To | Trigger | Actor | Guard | Side effects |",
+    "|---|---|---|---|---|---|",
+    "| (none) | draft | create | system | ok | audit |",
+    "| draft | approved | approve | human | ok | record |",
+  ].join("\n");
+  const diagram =
+    "```mermaid\nstateDiagram-v2\n  [*] --> draft: system creates\n  draft --> approved: approve (human)\n```";
+  it("accepts matching sets", () => {
+    expect(checkLifecycle(`${table}\n${diagram}`)).toEqual([]);
+  });
+  it("reports an edge only in the diagram", () => {
+    const extra = diagram.replace("```\n", "") + "\n  approved --> draft: edit\n```";
+    expect(checkLifecycle(`${table}\n${extra}`).join()).toMatch(
+      /diagram has approved -> draft but the table does not/,
+    );
+  });
+  it("reports a row only in the table", () => {
+    const row = "\n| approved | rejected | reject | human | ok | record |";
+    expect(checkLifecycle(`${table}${row}\n${diagram}`).join()).toMatch(
+      /table has approved -> rejected but the diagram does not/,
+    );
+  });
+});
+
+describe("contracts", () => {
+  const core =
+    '/** doc */\nexport interface Gap {\n  start: number; // ms\n  end: number;\n}\nexport type Kind = "a" | "b";\n';
+  const design = (body: string) => "## 3. Data contracts\n\n```ts\n" + body + "\n```\n";
+  it("ignores comments, layout and export", () => {
+    expect(normalizeDecls(core).get("Gap")).toBe(
+      normalizeDecls("interface Gap { start: number; end: number }").get("Gap"),
+    );
+    expect(
+      checkContracts(
+        design('interface Gap { start: number; end: number }\ntype Kind = "a" | "b";'),
+        core,
+      ),
+    ).toEqual([]);
+  });
+  it("reports a changed field, a missing type and an extra type", () => {
+    const errors = checkContracts(
+      design("interface Gap { start: number; stop: number }\ntype Extra = string;"),
+      core,
+    ).join("\n");
+    expect(errors).toMatch(/type Gap differs/);
+    expect(errors).toMatch(/lacks type Kind/);
+    expect(errors).toMatch(/lists Extra/);
+  });
+});
+
+describe("claim and pitch", () => {
+  it("accepts the exact claim and pitch", () => {
+    const pkg = JSON.stringify({ description: PITCH });
+    expect(
+      checkClaim([
+        ["a.md", `> ${CLAIM}\n\n${PITCH}\n`],
+        ["package.json", pkg],
+      ]),
+    ).toEqual([]);
+  });
+  it("accepts the pitch with the Ghost Narrator is a prefix", () => {
+    expect(
+      checkClaim([["a.md", PITCH.replace("A studio", "Ghost Narrator is a studio") + " More.\n"]]),
+    ).toEqual([]);
+  });
+  it("rejects a drifted claim, pitch, package description and the silent-film slogan", () => {
+    expect(checkClaim([["a.md", `> ${CLAIM.replace("ever ", "")}\n`]]).join()).toMatch(
+      /honest claim differs/,
+    );
+    expect(checkClaim([["a.md", PITCH.replace("every line", "each line") + "\n"]]).join()).toMatch(
+      /pitch differs/,
+    );
+    expect(checkClaim([["package.json", JSON.stringify({ description: "short" })]]).join()).toMatch(
+      /not the pitch/,
+    );
+    expect(
+      checkClaim([["a.md", "The tests prove it never talks over the actors."]]).join(),
+    ).toMatch(/talks over/);
+  });
+});
+
+describe("properties", () => {
+  const row = (n: number, name: string, req = "REQ-SCH-002") =>
+    `| P${n} | ${name} | ${req} | plan |`;
+  const table = (name10 = "Ten.") =>
+    Array.from({ length: 10 }, (_, i) => row(i + 1, i === 9 ? name10 : `Name ${i + 1}.`)).join(
+      "\n",
+    );
+  const list = (name10 = "Ten.") =>
+    Array.from(
+      { length: 10 },
+      (_, i) => `${i + 1}. ${i === 9 ? name10 : `Name ${i + 1}.`} (REQ-SCH-002)`,
+    ).join("\n");
+  const designs = (second = table()) => [
+    ["a.md", table()],
+    ["b.md", second],
+  ];
+  it("accepts identical tables and lists", () => {
+    expect(checkProperties(designs(), [["t.md", list()]])).toEqual([]);
+  });
+  it("reports table drift, list drift and a missing REQ id", () => {
+    expect(checkProperties(designs(table("Other.")), []).join()).toMatch(
+      /b.md: property table differs/,
+    );
+    expect(checkProperties(designs(), [["t.md", list("Other.")]]).join()).toMatch(
+      /property 10 wording differs/,
+    );
+    expect(
+      checkProperties(designs(), [
+        ["t.md", list().replace("(REQ-SCH-002)", "(REQ-SCH-003)")],
+      ]).join(),
+    ).toMatch(/REQ ids differ/);
+    const bare = Array.from({ length: 10 }, (_, i) => row(i + 1, `N${i}`, "none")).join("\n");
+    expect(checkProperties([["a.md", bare]], []).join()).toMatch(/cites no REQ id/);
+  });
+  it("reports a list that is not numbered with REQ ids", () => {
+    expect(checkProperties(designs(), [["t.md", "1. No ids here.\n"]]).join()).toMatch(
+      /expected ten numbered/,
+    );
   });
 });
 

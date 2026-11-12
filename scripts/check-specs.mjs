@@ -293,6 +293,148 @@ export function checkTaskGraphDiagram(markdown, tasks) {
   return errors;
 }
 
+/** Map type name to a whitespace and comment free form of its declaration. */
+export function normalizeDecls(source) {
+  const text = source
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/[^\n]*/g, "")
+    .replace(/\bexport\s+/g, "");
+  const starts = [...text.matchAll(/\b(?:interface|type)\s+(\w+)/g)];
+  const out = new Map();
+  starts.forEach((m, i) => {
+    const end = i + 1 < starts.length ? starts[i + 1].index : text.length;
+    const body = text
+      .slice(m.index, end)
+      .replace(/\s+/g, "")
+      .replace(/[;,]+(?=[}\]])/g, "")
+      .replace(/;/g, ",")
+      .replace(/[;,]+$/, "");
+    out.set(m[1], body);
+  });
+  return out;
+}
+
+/** The TypeScript block in design.md section 3 must match core/src/index.ts. */
+export function checkContracts(designText, coreText) {
+  const errors = [];
+  const section = /## 3\. Data contracts[\s\S]*?```ts\n([\s\S]*?)```/.exec(designText);
+  if (!section) return ["design.md has no ts block in section 3"];
+  const design = normalizeDecls(section[1] ?? "");
+  const core = normalizeDecls(coreText);
+  for (const [name, body] of core) {
+    if (!design.has(name))
+      errors.push(`design.md section 3 lacks type ${name} from core/src/index.ts`);
+    else if (design.get(name) !== body)
+      errors.push(`type ${name} differs between design.md section 3 and core/src/index.ts`);
+  }
+  for (const name of design.keys())
+    if (!core.has(name))
+      errors.push(`design.md section 3 lists ${name}, which core/src/index.ts does not export`);
+  return errors;
+}
+
+export const CLAIM =
+  "No description is ever scheduled on top of speech, on top of another description, or on top of a title card being read aloud, and every approved line fits its window or becomes a labeled pause.";
+export const PITCH =
+  "A studio where AI drafts audio description from video frames, a human describer approves every line, and a scheduler places each approved line so it never collides with speech, other cues, or title cards read aloud.";
+
+/** The honest claim and the pitch sentence must be word for word identical wherever they appear. */
+export function checkClaim(files) {
+  const errors = [];
+  const norm = (t) => t.replace(/\s+/g, " ");
+  for (const [rel, text] of files) {
+    const flat = norm(text);
+    if (rel === "package.json") {
+      const d = JSON.parse(text).description;
+      if (d !== PITCH.replace(/^A studio/, "A studio"))
+        errors.push(`${rel}: description is not the pitch sentence`);
+      continue;
+    }
+    if (/^>\s*No description is\b/m.test(text) && !flat.includes("> " + CLAIM)) {
+      errors.push(`${rel}: honest claim differs from requirements.md section 0`);
+    }
+    const pitch = /(?:^|\s)(?:Ghost Narrator is a|A) studio where AI drafts[^\n]*/.exec(text);
+    if (pitch) {
+      const sentence = norm(pitch[0].trim()).replace(/^Ghost Narrator is a studio/, "A studio");
+      const first = sentence.split(/(?<=read aloud\.)/)[0];
+      if (first !== PITCH) errors.push(`${rel}: one-sentence pitch differs from README.md`);
+    }
+    if (/talks over the actors|never talks over/i.test(text) && !rel.startsWith("docs/strategy/")) {
+      errors.push(`${rel}: "talks over the actors" is a claim the silent-film demo cannot support`);
+    }
+  }
+  return errors;
+}
+
+/** Property rows must be identical in both designs, cite REQ ids, and match the plain lists elsewhere. */
+export function checkProperties(designs, lists) {
+  const errors = [];
+  const rows = (t) =>
+    t
+      .split(/\r?\n/)
+      .map((l) => /^\| (P\d+) \| ([^|]+) \| ([^|]+) \|/.exec(l))
+      .filter(Boolean)
+      .map((m) => ({
+        id: m[1],
+        name: m[2].trim(),
+        reqs: m[3].match(/REQ-[A-Z0-9]+-\d{3}/g) ?? [],
+      }));
+  const [first, ...rest] = designs.map(([rel, t]) => [rel, rows(t)]);
+  if (!first || first[1].length !== 10)
+    return [`${first?.[0] ?? "design"}: expected ten property rows`];
+  for (const r of first[1])
+    if (r.reqs.length === 0) errors.push(`${first[0]}: ${r.id} cites no REQ id`);
+  for (const [rel, rs] of rest) {
+    if (JSON.stringify(rs) !== JSON.stringify(first[1]))
+      errors.push(`${rel}: property table differs from ${first[0]}`);
+  }
+  for (const [rel, text] of lists) {
+    const items = [...text.matchAll(/^(\d+)\. (.+?) \((REQ-[^)]*)\)\s*$/gm)].map((m) => ({
+      n: Number(m[1]),
+      name: m[2],
+      reqs: m[3].match(/REQ-[A-Z0-9]+-\d{3}/g) ?? [],
+    }));
+    if (items.length !== 10) {
+      errors.push(`${rel}: expected ten numbered properties with REQ ids, found ${items.length}`);
+      continue;
+    }
+    items.forEach((it, i) => {
+      const want = first[1][i];
+      if (it.name !== want.name)
+        errors.push(`${rel}: property ${i + 1} wording differs from ${first[0]}`);
+      else if (it.reqs.join() !== want.reqs.join())
+        errors.push(`${rel}: property ${i + 1} REQ ids differ from ${first[0]}`);
+    });
+  }
+  return errors;
+}
+
+const STATES = ["draft", "approved", "rejected", "extended"];
+
+/** The lifecycle table and the state diagram in design.md must list the same transitions. */
+export function checkLifecycle(designText) {
+  const errors = [];
+  const table = new Set();
+  const diagram = new Set();
+  for (const line of designText.split(/\r?\n/)) {
+    const cells = line.split("|").map((c) => c.trim());
+    if (line.startsWith("|") && cells.length >= 8 && STATES.includes(cells[2] ?? "")) {
+      table.add(`${cells[1]}>${cells[2]}`);
+    }
+    const m = /^\s*(\[\*\]|\w+)\s*-->\s*(\w+)\s*(?::|$)/.exec(line);
+    if (m && STATES.includes(m[2] ?? ""))
+      diagram.add(`${m[1] === "[*]" ? "(none)" : m[1]}>${m[2]}`);
+  }
+  if (table.size === 0) errors.push("no lifecycle transitions found in design.md");
+  for (const t of table)
+    if (!diagram.has(t))
+      errors.push(`lifecycle table has ${t.replace(">", " -> ")} but the diagram does not`);
+  for (const t of diagram)
+    if (!table.has(t))
+      errors.push(`lifecycle diagram has ${t.replace(">", " -> ")} but the table does not`);
+  return errors;
+}
+
 /** Task ids cited in the traceability table must exist. */
 export function checkTraceTasks(traceText, taskIds) {
   const errors = [];
@@ -308,6 +450,7 @@ export function checkTraceTasks(traceText, taskIds) {
 export function checkRepo(root) {
   const errors = [];
   const reqPath = path.join(root, ".kiro/specs/ghost-narrator/requirements.md");
+  const designPath = path.join(root, ".kiro/specs/ghost-narrator/design.md");
   const tracePath = path.join(root, ".kiro/specs/ghost-narrator/traceability.md");
   if (!existsSync(reqPath)) return [`missing ${reqPath}`];
   const reqText = readFileSync(reqPath, "utf8");
@@ -339,6 +482,40 @@ export function checkRepo(root) {
     const text = readFileSync(path.join(root, umbrella[0]), "utf8");
     errors.push(...checkTaskGraphDiagram(text, umbrella[1]).map((e) => `${umbrella[0]}: ${e}`));
   }
+  const corePath = path.join(root, "core/src/index.ts");
+  if (existsSync(designPath) && existsSync(corePath)) {
+    errors.push(
+      ...checkContracts(readFileSync(designPath, "utf8"), readFileSync(corePath, "utf8")).map(
+        (e) => `design.md: ${e}`,
+      ),
+    );
+  }
+  const read = (rel) =>
+    existsSync(path.join(root, rel)) ? readFileSync(path.join(root, rel), "utf8") : null;
+  const claimFiles = [
+    "README.md",
+    "package.json",
+    "docs/ARCHITECTURE.md",
+    "ghost-narrator-ui/ui.md",
+    ".kiro/steering/product.md",
+    ".kiro/specs/ghost-narrator/requirements.md",
+    ".kiro/specs/ghost-narrator/design.md",
+  ]
+    .map((rel) => [rel, read(rel)])
+    .filter(([, t]) => t !== null);
+  if (claimFiles.length) errors.push(...checkClaim(claimFiles));
+  const designs = [
+    ".kiro/specs/ghost-narrator/design.md",
+    ".kiro/specs/projectionist-core/design.md",
+  ]
+    .map((rel) => [rel, read(rel)])
+    .filter(([, t]) => t !== null);
+  if (designs.length === 2) {
+    const lists = ["docs/TESTING.md", ".kiro/steering/testing.md"]
+      .map((rel) => [rel, read(rel)])
+      .filter(([, t]) => t !== null);
+    errors.push(...checkProperties(designs, lists));
+  }
   const pkgPath = path.join(root, "package.json");
   const rootPkg = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, "utf8")) : {};
   errors.push(...checkVerifyScripts(taskFiles, rootPkg.scripts ?? {}));
@@ -350,7 +527,9 @@ export function checkRepo(root) {
   }
 
   const defined = new Set(defs.map((d) => d.id));
-  const designPath = path.join(root, ".kiro/specs/ghost-narrator/design.md");
+  if (existsSync(designPath)) {
+    errors.push(...checkLifecycle(readFileSync(designPath, "utf8")).map((e) => `design.md: ${e}`));
+  }
   const decisions = existsSync(designPath)
     ? parseDecisions(readFileSync(designPath, "utf8"))
     : new Set();

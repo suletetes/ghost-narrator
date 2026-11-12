@@ -537,7 +537,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                   display: "flex",
                   justifyContent: "space-between",
                   fontSize: "var(--gn-text-xs)",
-                  background: "rgba(18,17,16,0.9)",
+                  background: "var(--gn-surface-1)",
                   color: "var(--gn-text-secondary)",
                 }}
                 className="gn-mono"
@@ -564,7 +564,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
               <div
                 style={{
                   padding: "8px 12px",
-                  background: "rgba(18,17,16,0.95)",
+                  background: "var(--gn-surface-1)",
                   borderTop: "var(--gn-hairline) solid var(--gn-border)",
                   display: "flex",
                   alignItems: "center",

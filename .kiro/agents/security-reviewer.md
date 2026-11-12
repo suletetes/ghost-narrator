@@ -22,7 +22,7 @@ changed files and scope list (prompts, parsers, worker, infra, headers)
 
 ## Output
 
-findings JSON with severity, CWE id for high and critical, and recommendation
+findings list (JSON block or table) with severity, CWE id for high and critical, and recommendation
 
 Every report states what was checked and what was not. If a check cannot be done reliably, it is marked inconclusive.
 

@@ -16,11 +16,12 @@ An accessibility product that is itself inaccessible fails its purpose. Apply th
 ## UI rules
 
 1. Every control works with the keyboard alone. Visible focus ring, at least 3:1 contrast against its background.
-2. Text contrast at least 4.5:1 (3:1 for large text and UI boundaries).
+2. Text contrast at least 4.5:1 (3:1 for large text and UI boundaries), in both the dark and the light theme. `npm run ui:contrast` checks every token pair. Tertiary text only on surfaces 0 to 2.
 3. Approve, reject and edit actions are real buttons with text labels. Color never carries meaning alone.
 4. The timeline has a text equivalent: a table of cues with start, end, status and reason.
 5. Live changes (draft arrived, cue moved) are announced through a polite live region. Errors use an assertive one.
-6. Respect `prefers-reduced-motion`. No autoplay with sound.
+6. Respect `prefers-reduced-motion`: every motion has a non-motion equivalent, and schedule changes are announced in text. No autoplay with sound.
+   Single-character shortcuts are active only inside their regions, inactive in text fields, and can be turned off.
 7. Target size at least 24 by 24 CSS pixels.
 8. Dialogs trap focus and return it on close.
 9. Forms: visible labels, errors tied to inputs with `aria-describedby`.

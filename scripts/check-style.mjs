@@ -18,10 +18,30 @@ export const CHECKED_EXTENSIONS = new Set([
   ".html",
   ".yml",
   ".yaml",
+  ".hook",
+  ".txt",
+  ".toml",
+  ".jsx",
+  ".cjs",
+  ".mts",
+  ".cts",
 ]);
 
 const EM_DASH = "\u2014";
 const SPACED_EN_DASH = " \u2013 ";
+// Look-alikes that would dodge the em dash rule: figure dash, horizontal bar,
+// two-em and three-em dash, small em dash, fullwidth hyphen-minus, and the
+// non-breaking hyphen.
+const LOOKALIKE_DASHES = [
+  ["\u2012", "figure dash (U+2012)"],
+  ["\u2015", "horizontal bar (U+2015)"],
+  ["\u2E3A", "two-em dash (U+2E3A)"],
+  ["\u2E3B", "three-em dash (U+2E3B)"],
+  ["\uFE58", "small em dash (U+FE58)"],
+  ["\uFF0D", "fullwidth hyphen-minus (U+FF0D)"],
+  ["\u2011", "non-breaking hyphen (U+2011)"],
+];
+const EMOJI = /\p{Extended_Pictographic}/u;
 
 export const BANNED_PHRASES = [
   "leverage",
@@ -69,6 +89,12 @@ export function scanText(text, file) {
     }
     if (content.includes(SPACED_EN_DASH)) {
       violations.push({ file, line, message: "en dash used as a dash (U+2013)" });
+    }
+    for (const [char, name] of LOOKALIKE_DASHES) {
+      if (content.includes(char)) violations.push({ file, line, message: name });
+    }
+    if (EMOJI.test(content)) {
+      violations.push({ file, line, message: "emoji or pictograph" });
     }
     for (const { phrase, regex } of BANNED_REGEXES) {
       if (regex.test(content)) {

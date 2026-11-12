@@ -23,7 +23,7 @@
 ## PM-T03 detect_shots
 
 - **Depends on:** PM-T02, PC-T09
-- **REQ:** REQ-SHT-001, REQ-SHT-002, REQ-SHT-003, REQ-SHT-005
+- **REQ:** REQ-SHT-001, REQ-SHT-002, REQ-SHT-003, REQ-SHT-005, REQ-SHT-006
 - **Files:** `mcp/projectionist/src/tools/detectShots.ts`, tests
 - **Acceptance:** AC-MCP-1, AC-MCP-2.
 - **Verify:** `npm test -- mcp/projectionist/test/detectShots.test.ts`
@@ -31,7 +31,7 @@
 ## PM-T04 detect_speech
 
 - **Depends on:** PM-T02, PC-T03
-- **REQ:** REQ-SPC-001, REQ-SPC-002, REQ-SPC-003
+- **REQ:** REQ-SPC-001, REQ-SPC-002, REQ-SPC-003, REQ-SPC-004
 - **Files:** `mcp/projectionist/src/tools/detectSpeech.ts`, tests
 - **Acceptance:** AC-MCP-3, AC-MCP-4.
 - **Verify:** `npm test -- mcp/projectionist/test/detectSpeech.test.ts`

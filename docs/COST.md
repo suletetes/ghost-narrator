@@ -4,17 +4,22 @@
 
 ## Figures
 
-| Item | Figure | Label | Source or note |
+Verified rows were read on the vendor page on 2026-11-12. Prices change, so re-check before submission.
+
+| Item | Figure | Label | Source |
 |---|---|---|---|
-| Amazon Polly Standard | $4 per 1M characters | Verified | AWS Polly pricing page, checked during research |
-| Amazon Polly Neural | $16 per 1M characters | Verified | AWS Polly pricing page, checked during research |
-| Vercel Hobby | $0, non-commercial use only | Verified | Vercel pricing page |
-| Vercel Pro | $20 per month | Verified | Vercel pricing page |
-| New AWS account credits | up to $200 | Verified | AWS Free Tier page. Depends on the account |
-| Bedrock vision per-token price | not stated here | Not verified | Check the Bedrock pricing page and record the page date |
-| Lambda, S3, DynamoDB on-demand | not stated here | Not verified | Check each AWS pricing page when the infra is sized |
-| Total project spend, lean | about $5 to $30 | Assumed | Maintainer estimate |
-| Total project spend, comfortable ceiling | under $150 | Assumed | Maintainer estimate |
+| Amazon Polly Standard voices | $4.00 per 1M characters (speech or speech marks) | Verified 2026-11-12 | [Polly pricing](https://aws.amazon.com/polly/pricing/) |
+| Amazon Polly Neural voices | $16.00 per 1M characters (speech or speech marks) | Verified 2026-11-12 | [Polly pricing](https://aws.amazon.com/polly/pricing/) |
+| Polly free tier | Standard: 5M characters per month. Neural: 1M characters per month for the first 12 months | Verified 2026-11-12 | [Polly pricing](https://aws.amazon.com/polly/pricing/) |
+| New AWS account credits | Up to $200 over 6 months for accounts opened since 2025-07-15 ($100 at sign-up, up to $100 more for using services) | Verified 2026-11-12 | [AWS Free Tier](https://aws.amazon.com/free/) and the Polly pricing page. Applies only to a new account |
+| Vercel Hobby | $0. Non-commercial, personal use only | Verified 2026-11-12 | [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) |
+| Vercel Pro | $20 per month, includes $20 of usage credit | Verified 2026-11-12 | [Vercel pricing](https://vercel.com/pricing) |
+| Bedrock vision per-token price | not stated here | Not verified | Check the [Bedrock pricing page](https://aws.amazon.com/bedrock/pricing/) and record the page date |
+| Lambda, S3, DynamoDB on-demand, Fargate | not stated here | Not verified | Check each AWS pricing page when the infra is sized |
+| Supabase | not stated here | Not verified | Not used (ADR 0002) |
+| Budgets alarm thresholds | $25 and $50 | Assumed | Maintainer choice, sized against the $200 credit |
+| Total project spend, lean | about $5 to $30 | Assumed | Maintainer estimate, no AWS usage measured yet |
+| Total project spend, comfortable ceiling | under $150 | Assumed | Maintainer estimate, no AWS usage measured yet |
 | Cost per video minute | blank | Not measured | Gate G6, `evidence/gate/g6/` |
 
 Vercel Hobby is non-commercial only. If the project becomes commercial, Pro applies.

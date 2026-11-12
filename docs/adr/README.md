@@ -14,5 +14,6 @@ Format: status, date, owner, related ids, context, decision, consequences. File 
 | 0006 | [Scheduler and WebVTT codec as pure functions](0006-scheduler-as-pure-functions.md) | Accepted |
 | 0007 | [Human approval is required for every description](0007-human-approval-required.md) | Accepted |
 | 0008 | [Keep the app online until 2027-01-29](0008-hosting-until-judging-ends.md) | Accepted |
+| 0009 | [Editing-suite visual identity](0009-visual-identity.md) | Accepted |
 
 Open decisions (D-004, D-005, D-006, D-007) are listed in `.kiro/specs/ghost-narrator/design.md` section 13. They get an ADR when settled.

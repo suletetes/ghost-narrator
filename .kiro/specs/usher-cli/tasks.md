@@ -7,7 +7,7 @@
 ## UC-T01 CLI scaffold
 
 - **Depends on:** none
-- **REQ:** REQ-USH-002, REQ-USH-004
+- **REQ:** REQ-USH-002, REQ-USH-004, REQ-USH-001
 - **Files:** `apps/usher/package.json` (bin), `apps/usher/src/cli.ts`, `apps/usher/test/cli.test.ts`
 - **Acceptance:** `usher lint` parses arguments, walks files, exits 2 on usage errors. No write path exists.
 - **Verify:** `npm run typecheck`, `npm test -- apps/usher`
@@ -15,7 +15,7 @@
 ## UC-T02 HTML and JSX parsers
 
 - **Depends on:** UC-T01
-- **REQ:** REQ-USH-001, REQ-SEC-003
+- **REQ:** REQ-USH-001, REQ-SEC-003, REQ-USH-002
 - **Files:** `apps/usher/src/parse/html.ts`, `apps/usher/src/parse/jsx.ts`, tests
 - **Acceptance:** Positions are correct (1-based line and column). Spread and non-literal props yield "unknown". No scanned code is executed.
 - **Verify:** `npm test -- apps/usher/test/parse.test.ts`

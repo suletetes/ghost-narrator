@@ -1,7 +1,7 @@
 # Tasks: Ghost Narrator
 
 **Version:** 0.1
-**Status:** Planning. All tasks below are Not started unless a row says otherwise.
+**Status:** Planning. Task statuses are updated per task. T-010 and T-011 are committed (specs, `docs/GATE.md`, ADRs 0001 to 0009). Tasks without a Done note are Not started.
 **Format:** Each task has a dependency list, REQ ids, files, acceptance criteria, a verification command and a target date. REQ ids are defined in `requirements.md`. Focused task lists (`PC-`, `BS-`, `UC-`, `PM-` prefixes) live in the sibling specs and are scheduled here through umbrella tasks T-020 to T-024.
 
 ## Foundation already in the repository
@@ -42,7 +42,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **REQ:** REQ-PRD-006
 - **Files:** `.kiro/specs/*`, `docs/GATE.md`
 - **Acceptance:** Umbrella and four focused specs exist. Every REQ id used anywhere exists in `requirements.md`. `docs/GATE.md` has G1 to G7 with blank results.
-- **Verify:** `npm run style:check`, REQ id check (section "Verification of REQ ids" below)
+- **Verify:** `npm run style:check`, `npm run spec:check`
 - **Target:** Nov 11
 
 ### T-011 Architecture decision records
@@ -66,7 +66,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-013 AWS account access and model selection
 
 - **Depends on:** none
-- **REQ:** REQ-DRF-003, REQ-SEC-001, REQ-CST-001
+- **REQ:** REQ-DRF-003, REQ-SEC-001, REQ-CST-001, REQ-CST-003, REQ-SEC-002
 - **Files:** `docs/aws-setup.md`, `.env.example` (names only)
 - **Acceptance:** Maintainer confirms Bedrock model access in the maintainer's own AWS account. Model id is set through `BEDROCK_MODEL_ID`. AWS Budgets alarms at 25 and 50 US dollars exist. Decision D-007 is recorded. No keys in the repo.
 - **Verify:** manual (maintainer), recorded in `docs/GATE.md` G5 row
@@ -75,7 +75,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-014 Gate spike: clip to WebVTT and quality rating
 
 - **Depends on:** T-013
-- **REQ:** REQ-PRD-001, REQ-DRF-001, REQ-EXP-001
+- **REQ:** REQ-PRD-001, REQ-DRF-001, REQ-EXP-001, REQ-PRD-007
 - **Files:** `evidence/gate/` (run log, ratings)
 - **Acceptance:** A 60 to 90 second clip goes from file to WebVTT in under 5 minutes of wall-clock time (G1). At least 20 cues are rated by a person as usable as written, needs edit, or wrong or misleading (G2). Raw ratings are saved.
 - **Verify:** counts recomputed from the saved ratings file
@@ -84,7 +84,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-015 Gate spike: title card OCR
 
 - **Depends on:** T-013
-- **REQ:** REQ-TIT-001, REQ-TIT-002
+- **REQ:** REQ-TIT-001, REQ-TIT-002, REQ-TIT-007
 - **Files:** `evidence/gate/ocr/`
 - **Acceptance:** At least 8 title cards are read. Word accuracy is computed against a hand transcription (G3).
 - **Verify:** accuracy recomputed from saved files
@@ -101,11 +101,11 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-017 Gate spike: property checks and cost per minute
 
-- **Depends on:** PC-T04, PC-T05
+- **Depends on:** PC-T02, PC-T04, PC-T05
 - **REQ:** REQ-CST-002, REQ-SCH-002, REQ-SCH-003, REQ-EXP-002
 - **Files:** `evidence/gate/props/`, `docs/GATE.md`
 - **Acceptance:** P1, P2 and P7 pass 10,000 runs and every approved cue is placed or labeled (G4). Cost per video minute is computed from real usage and written down (G6).
-- **Verify:** `npm run test:props`
+- **Verify:** `npm test -- core/test/properties.test.ts` (the `test:props` script is added later by PC-T13)
 - **Target:** Nov 13 (a minimal scheduler and codec are enough for the gate; they are finished in T-020)
 
 ### T-018 Gate review and decision
@@ -130,7 +130,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-020 Core library
 
-- **Depends on:** T-018
+- **Depends on:** T-018, PC-T13
 - **REQ:** REQ-SCH-001 to REQ-SCH-014 (see `projectionist-core` for the explicit list), REQ-REV-001, REQ-EXP-001
 - **Files:** tasks PC-T01 to PC-T09, PC-T13
 - **Acceptance:** All PC tasks in this range are complete. P1 to P10 pass.
@@ -140,7 +140,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-021 Worker pipeline and Bedrock drafter
 
 - **Depends on:** T-020
-- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004
+- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004, REQ-AUD-003, REQ-CRT-001, REQ-CRT-002, REQ-CRT-003, REQ-CRT-004, REQ-DRF-003, REQ-DRF-005, REQ-DRF-006, REQ-DRF-007, REQ-DRF-008, REQ-DRF-009, REQ-SCH-001, REQ-TIT-002, REQ-TIT-007
 - **Files:** tasks PC-T10 to PC-T12, `worker/`, `apps/booth/lib/drafter/`, `apps/booth/lib/measure/`
 - **Acceptance:** Worker image builds locally. `VisionDrafter` and `CueMeasurer` have fake and real implementations. Cache by image hash works.
 - **Verify:** `npm test`, `docker build worker` when Docker is available
@@ -149,7 +149,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-022 Booth studio
 
 - **Depends on:** T-020
-- **REQ:** REQ-STU-001 to REQ-STU-008 (see `booth-studio`), REQ-A11Y-001
+- **REQ:** REQ-STU-001 to REQ-STU-008 (see `booth-studio`), REQ-A11Y-001, REQ-PRD-001, REQ-PRD-007
 - **Files:** tasks BS-T01 to BS-T15
 - **Acceptance:** All BS tasks complete. Keyboard-only flow works.
 - **Verify:** `npm test`, `npx playwright test`
@@ -176,7 +176,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-025 Infrastructure scaffold
 
 - **Depends on:** T-013
-- **REQ:** REQ-SEC-001, REQ-SEC-006, REQ-SEC-010, REQ-CST-001
+- **REQ:** REQ-SEC-001, REQ-SEC-006, REQ-SEC-010, REQ-CST-001, REQ-SEC-002
 - **Files:** `infra/lib/*.ts`, `infra/README.md`
 - **Acceptance:** CDK stacks for S3, DynamoDB, Lambda container, Budgets and an OIDC role synthesize with `cdk synth`. Nothing is deployed by this task. No keys.
 - **Verify:** `npm run typecheck`, `npx cdk synth` in `infra/`
@@ -185,7 +185,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-026 Published clips and demo bundle
 
 - **Depends on:** T-021
-- **REQ:** REQ-ING-005, REQ-DEM-001, REQ-DEM-002, REQ-CST-004
+- **REQ:** REQ-ING-005, REQ-DEM-001, REQ-DEM-002, REQ-CST-004, REQ-DEM-003
 - **Files:** `published/*`, `published/CATALOG.json`, `apps/booth/demo-data/*`
 - **Acceptance:** At least one public-domain or CC0 clip with recorded provenance and license. Demo bundle comes from a real pipeline run and records date and commit.
 - **Verify:** provenance fields present, `npm test`
@@ -205,7 +205,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-031 Security review
 
 - **Depends on:** T-022, T-021
-- **REQ:** REQ-SEC-001 to REQ-SEC-010, REQ-AUD-004
+- **REQ:** REQ-SEC-001 to REQ-SEC-010, REQ-AUD-004, REQ-DRF-008, REQ-DRF-009, REQ-ING-006
 - **Files:** `evidence/security/`
 - **Acceptance:** Review by the security-reviewer agent and a human. Prompt-injection cases run against the drafter and critic (OCR text with instructions, file names with instructions). Findings and fixes recorded honestly.
 - **Verify:** tests listed in the review
@@ -250,7 +250,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-036 README and submission text
 
 - **Depends on:** T-033
-- **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005
+- **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006
 - **Files:** `README.md`, `docs/devpost.md`
 - **Acceptance:** README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
 - **Verify:** `npm run style:check`, `npm run kiro:check`, `git check-ignore -v .kiro` prints nothing
@@ -286,15 +286,24 @@ flowchart TD
   T016[T-016 outreach G7]
   PC4[PC-T04 WebVTT] --> T017[T-017 gate G4 G6]
   PC5[PC-T05 scheduler] --> T017
+  PC2[PC-T02 arbitraries] --> T017
+  PC13[PC-T13 property runs] --> T020
   T014 --> T018[T-018 gate review]
   T015 --> T018
   T016 --> T018
   T017 --> T018
   T018 --> T020[T-020 core]
   T020 --> T021[T-021 worker]
+  T010 --> T023[T-023 usher]
+  PC10[PC-T10 ffmpeg wrappers] --> T024[T-024 MCP]
+  T020 --> T037[T-037 evidence]
   T020 --> T022[T-022 booth]
   T021 --> T026[T-026 published]
   T013 --> T025[T-025 infra]
+  T025 --> T030[T-030 cost controls]
+  T021 --> T031
+  T030 --> T033
+  T010 --> T035
   T022 --> T031[T-031 security]
   T022 --> T032[T-032 a11y]
   T025 --> T033[T-033 deploy]
@@ -308,12 +317,6 @@ flowchart TD
 
 ## Verification of REQ ids
 
-Every `REQ-XXX-NNN` that appears in `design.md`, `tasks.md`, `traceability.md`, `IMPLEMENTATION_PROMPT.md`, `docs/GATE.md` and the four focused specs must be defined in `requirements.md`. Check:
-
-```bash
-grep -rhoE 'REQ-[A-Z0-9]+-[0-9]{3}' .kiro/specs docs/GATE.md | sort -u > /tmp/used.txt
-grep -hoE '^\*\*REQ-[A-Z0-9]+-[0-9]{3}\*\*' .kiro/specs/ghost-narrator/requirements.md | tr -d '*' | sort -u > /tmp/defined.txt
-comm -23 /tmp/used.txt /tmp/defined.txt   # must print nothing
-```
+`npm run spec:check` (`scripts/check-specs.mjs`) fails when a `REQ-XXX-NNN` or `D-NNN` cited anywhere in the repository is not defined, when a requirement is missing from `traceability.md`, when a task depends on an unknown task or forms a cycle, or when a task verifies with an npm script that no dependency creates. Requirement ids are defined only in `requirements.md`.
 
 Two umbrella rows above write ranges such as "REQ-SCH-001 to REQ-SCH-014". The check sees only the two endpoints, so the traceability file lists every id explicitly.

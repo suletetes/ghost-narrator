@@ -26,12 +26,13 @@ Describers include blind and low-vision professionals. A tool for audio descript
 
 ## Playback note
 
-W3C technique H96 notes that browsers do not natively support `<track kind="descriptions">`. The WebVTT export is valid for tools that read it. The studio provides its own playback so a describer can hear the result (REQ-EXP-007, task BS-T11).
+W3C technique H96 (advisory, last reviewed September 2023) notes there is no native browser support for `<track kind="descriptions">`. The WebVTT export is valid for tools that read it. The studio provides its own playback so a describer can hear the result (REQ-EXP-007, task BS-T11).
 
 ## Test plan
 
 | Check | Tool | Owner task | Status |
 |---|---|---|---|
+| Token contrast, both themes | `npm run ui:contrast` | ADR 0009 | Done (design tokens only, not computed styles in a running page) |
 | Automated rules | axe in Playwright | BS-T14 | Planned |
 | Keyboard-only pass | manual | T-032 | Planned |
 | Screen reader pass | tool and version recorded | T-032 | Planned |

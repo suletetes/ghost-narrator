@@ -59,7 +59,7 @@ flowchart LR
 - Web: Next.js 16 App Router, React 19, Tailwind v4 (CSS-first tokens), shadcn/ui with `@base-ui/react`, hosted on Vercel.
 - AWS: Bedrock (vision, model id from `BEDROCK_MODEL_ID`), Polly Neural, S3, Lambda container image, DynamoDB on-demand, CDK.
 - Tests: Vitest, fast-check, Testing Library, axe, Playwright (Planned, owner BS-T14).
-- Decision records live in `docs/adr/` (Planned, owner T-011): DynamoDB over Supabase, name retention, Vercel plus AWS split.
+- Decision records live in `docs/adr/` (Done, T-011, records 0001 to 0009): DynamoDB over Supabase, name retention, Vercel plus AWS split, visual identity.
 
 ### 2.3 Pipeline stages
 
@@ -70,8 +70,8 @@ flowchart LR
 5. Draft: one vision call per shot with previous cues and cast list (REQ-DRF-001, REQ-DRF-002).
 6. Critic: structured checks and optional shortening (REQ-CRT-001 to REQ-CRT-003).
 7. Measure: Polly speech marks or rendered audio length for each cue (REQ-SCH-001).
-8. Schedule: pure function (REQ-SCH-002 to REQ-SCH-014).
-9. Review gate: human approves, rejects, edits or extends (REQ-REV-001 to REQ-REV-009).
+8. Review gate: human approves, rejects, edits or extends (REQ-REV-001 to REQ-REV-009).
+9. Schedule: pure function over approved and extended cues only (REQ-SCH-002 to REQ-SCH-014). It runs again after every review decision, so a draft cue is never placed.
 10. Export: WebVTT and optional audio mix (REQ-EXP-001 to REQ-EXP-008).
 
 Measured numbers that shape the defaults (from the project brief, measured on test clips, not claims about every video): scene threshold 0.08 gave 163 false cuts in 120 s, 0.15 gave 28, 0.25 gave 17, 0.35 gave 12. Near-duplicate cuts cluster within 0.3 s, so cuts closer than about 1 s are merged. On a Nosferatu test clip, black spans of 2.3 s and 16.2 s were English title cards. A 35-word card takes about 13 s to read at 160 words per minute while the card is on screen about 16 s, which is why the scheduler must treat read-aloud blocks as occupied time.
@@ -123,6 +123,8 @@ Each addition is a separate, small type commit owned by the task shown. None cha
 | `UnplacedReason = "no-gap" \| "outside-tolerance" \| "order-conflict" \| "pause-budget"` and `Schedule.reasons` map | Machine-readable reason per unplaced cue | REQ-SCH-013 | PC-T05 |
 | `Decision.action` gains `"restore"` and `Decision.from`, `Decision.to` of type `CueStatus` | Audit needs previous and new status, and restore is allowed | REQ-AUD-001, REQ-REV-009 | PC-T07 |
 | `ErrorCode` union (section 8) and `Result<T>` type | Typed errors across core, worker and Booth | REQ-REV-003, REQ-SCH-014 | PC-T01 |
+| `SchedulerInput { durationMs; speech; readAloud; shots; cues; config }` | One argument type for `schedule` and `buildExport` | REQ-SCH-006 | PC-T01 |
+| `ExtendedSidecar { pauses: Pause[] }` | Sidecar record for extended cues, because standard players do not pause | REQ-EXP-005 | PC-T08 |
 
 ### 3.2 Service interfaces (Planned)
 
@@ -150,6 +152,8 @@ interface ProjectRepository {
 }
 ```
 
+`ImageRef` is an object storage key string and `DraftedCue` is a `Cue` with status `draft` and `source` `shot`. Both are defined by task T-021 with the Bedrock drafter.
+
 The model id is read from `BEDROCK_MODEL_ID` by the Bedrock implementation of `VisionDrafter` and nowhere else (REQ-DRF-003).
 
 ## 4. Gaps and blocks
@@ -169,18 +173,18 @@ States: `draft`, `approved`, `rejected`, `extended`. A machine creates cues only
 | From | To | Trigger | Actor | Guard | Side effects |
 |---|---|---|---|---|---|
 | (none) | draft | create from vision draft or critic shortening | system | schema valid | audit record `draft created` with model id (REQ-AUD-003) |
-| draft | draft | edit text | human | new text non-empty | re-measure duration |
+| draft | draft | edit text | human | new text non-empty | decision record, re-measure duration (REQ-AUD-001) |
 | draft | approved | approve | human | duration measured, text non-empty | decision record, schedule re-run |
 | draft | rejected | reject | human | none | decision record |
 | approved | draft | edit text | human | none | decision record, re-measure, schedule re-run (REQ-REV-004) |
 | approved | extended | extend | human | pause fits max and budget (REQ-SCH-009) | decision record, schedule re-run |
 | approved | rejected | reject | human | none | decision record, schedule re-run |
-| extended | approved | revert to standard | human | none | decision record, schedule re-run |
+| extended | approved | approve as standard (revert) | human | none | decision record with action `approve`, schedule re-run |
 | extended | draft | edit text | human | none | decision record, re-measure, schedule re-run |
 | extended | rejected | reject | human | none | decision record, schedule re-run |
 | rejected | draft | restore | human | none | decision record (REQ-REV-009) |
 
-Every other pair is illegal. An illegal transition returns `E_STATE_ILLEGAL_TRANSITION`, changes no state and triggers no side effect (REQ-REV-003). The system actor cannot produce `approved`, `extended` or `rejected`.
+Reverting an extended cue is the `approve` action applied to an `extended` cue, so the audit log needs no extra action name. Every other pair is illegal. An illegal transition returns `E_STATE_ILLEGAL_TRANSITION`, changes no state and triggers no side effect (REQ-REV-003). The system actor cannot produce `approved`, `extended` or `rejected`.
 
 ```mermaid
 stateDiagram-v2
@@ -191,7 +195,7 @@ stateDiagram-v2
   approved --> draft: edit (human)
   approved --> extended: extend (human)
   approved --> rejected: reject (human)
-  extended --> approved: revert (human)
+  extended --> approved: approve as standard (human)
   extended --> draft: edit (human)
   extended --> rejected: reject (human)
   rejected --> draft: restore (human)
@@ -246,7 +250,7 @@ Shared generators (planned in `core/test/arbitraries.ts`, task PC-T02):
 | P7 | WebVTT serialize then parse round-trips to millisecond precision. | REQ-EXP-001, REQ-EXP-002, REQ-EXP-008 | Generate cues with arbitrary text, including `&`, `<`, `-->` and newlines. Assert `parse(serialize(cues))` equals `cues` after `normalizeCueText`, with identical start and end. Runs: 10000 (gate G4). |
 | P8 | Shortening a cue never makes a feasible schedule infeasible. | REQ-SCH-012 | Keep problems whose `unplaced` is empty (use `fc.pre`), shorten one cue to a duration in `[1, old]`, assert `unplaced` is still empty. Runs: 1000. |
 | P9 | Rejected or draft cues never appear in the schedule or in any export. | REQ-SCH-010, REQ-EXP-004, REQ-PRD-003 | Assign random statuses. Assert no draft or rejected id appears in `placed`, `unplaced`, `pauses`, the WebVTT text, or the sidecar JSON. Runs: 1000. |
-| P10 | Exports contain exactly the approved cues. | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | For feasible schedules assert the set of cue ids in the export equals the set of cues with status `approved` or `extended`. For infeasible schedules assert export returns `E_EXPORT_BLOCKED`. Runs: 1000. |
+| P10 | Exports contain exactly the approved and extended cues. | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | For feasible schedules assert the set of cue ids in the export equals the set of cues with status `approved` or `extended`. For infeasible schedules assert export returns `E_EXPORT_BLOCKED`. Runs: 1000. |
 
 Gate G4 requires P1, P2 and P7 to pass 10,000 runs each, and every approved cue to be either placed or labeled (in `unplaced` with a reason or in `pauses`). See `docs/GATE.md`.
 
@@ -355,7 +359,7 @@ sequenceDiagram
 
 | Piece | Target | Notes |
 |---|---|---|
-| Booth | Vercel | Hobby is $0 but non-commercial only. Pro is $20 per month. Verified from vendor pages. |
+| Booth | Vercel | Hobby is $0 but non-commercial only. Pro is $20 per month. Verified, sources and date in `docs/COST.md`. |
 | Worker | AWS Lambda container image | 15 minute limit, so short clips only. |
 | Storage | S3 | Presigned URLs, lifecycle rule for old frames. |
 | Data | DynamoDB on-demand | Behind `ProjectRepository`. |
@@ -365,6 +369,8 @@ sequenceDiagram
 Deployment is not performed by this specification. The app must stay online and free to use until 2027-01-29 (REQ-CST-006).
 
 ## 12. Cost model (labeled)
+
+Sources and check dates for every Verified row are in `docs/COST.md`.
 
 | Item | Figure | Label |
 |---|---|---|
@@ -380,15 +386,18 @@ Controls: AWS Budgets alarms at $25 and $50, cache by image hash, cheap model in
 
 ## 13. Decisions
 
+Decision ids `D-NNN` are defined only in this table. Other documents cite them and never reuse the prefix. `ghost-narrator-ui/ui.md` keeps its own design decisions as `UD-NNN`.
+
 | Id | Decision | Status |
 |---|---|---|
-| D-001 | Keep the name "Ghost Narrator". A 2026 entry named "Ghost Captions" sits in the same theme. Rename stays possible. | Decided. ADR planned in T-011. |
-| D-002 | DynamoDB on-demand behind a repository interface. Supabase was the alternative. | Decided. ADR planned in T-011. |
+| D-001 | Keep the name "Ghost Narrator". A 2026 entry named "Ghost Captions" sits in the same theme. Rename stays possible. | Decided. ADR in `docs/adr/`, done in T-011. |
+| D-002 | DynamoDB on-demand behind a repository interface. Supabase was the alternative. | Decided. ADR in `docs/adr/`, done in T-011. |
 | D-003 | Vercel for the web app, AWS for backend. | Decided. |
 | D-004 | Standard-player behavior for `extended` cues (sidecar plus Booth player pause). | Decision pending, task BS-T10. |
 | D-005 | Scheduler algorithm: greedy earliest-fit or dynamic program. | Decision pending, task PC-T05, settled by P4 and P8 results. |
 | D-006 | Speech map beyond `silencedetect` (for example a model-based voice activity detector). | Decision pending, task PC-T12. |
 | D-007 | Which Bedrock vision model to use. | Decision pending, task T-013. |
+| D-008 | Whether the scheduler margin applies between two cues as well as at gap edges. Current design: yes. | Decision pending, task PC-T05. |
 
 ## 14. Testing strategy
 

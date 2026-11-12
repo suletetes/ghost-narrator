@@ -13,7 +13,7 @@
 | [Timing Auditor](agents/timing-auditor.md) | Schedule invariants | Checks schedule against the ten properties. Read-only. |
 | [Accessibility Reviewer](agents/accessibility-reviewer.md) | UI and export accessibility | Challenges the studio UI. Read-only. |
 | [Security Reviewer](agents/security-reviewer.md) | Threat modeling | Reviews injection defences, secrets, upload handling. Read-only. |
-| [Test Engineer](agents/test-engineer.md) | Tests and properties | Writes tests, never removes failing ones. |
+| [Test Engineer](agents/test-engineer.md) | Tests and properties | Proposes tests in its report and flags removed or weakened ones. Read-only. |
 
 ## Workflow
 

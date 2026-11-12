@@ -11,6 +11,8 @@ Read these files first:
 - `.kiro/steering/accessibility.md`, `frontend.md`, `writing-style.md`, `honesty.md`
 - `docs/ACCESSIBILITY.md`
 - `ghost-narrator-ui/ui.md`, `ghost-narrator-ui/DESIGN.md`, `ghost-narrator-ui/tokens.css`
+- `docs/adr/0009-visual-identity.md`
+- `ghost-narrator-ui/STITCH_PROMPT.md` (the prompts that generate the design reference; audit generated screens against its QA checklist)
 
 Then inspect the code and routes that exist today. Do not assume a planned route, component or endpoint exists. The stitch table in `ui.md` marks unbuilt items as Planned. If `apps/booth` has no code yet, say so and audit the specification instead, labeling each result Not verified for behavior.
 
@@ -47,15 +49,55 @@ Test these widths: 320, 375, 640, 768, 1024, 1280 CSS pixels. Test 200 percent z
 For every control, check default, hover, keyboard focus, active, disabled, loading and error states where they apply. Confirm:
 
 - No horizontal scroll of main content, overlapping controls, clipped text or off-screen primary action.
-- Focus is visible (2px ring, at least 3:1) and follows DOM order. Tab, Shift+Tab, Enter, Space and Escape work. Dialogs trap focus and return it.
+- Focus is visible (2px amber ring, at least 3:1 in both themes) and follows DOM order. Tab, Shift+Tab, Enter, Space and Escape work. Dialogs trap focus and return it.
 - Targets are at least 24 by 24 CSS pixels. Primary actions are about 44 pixels.
 - Inputs have visible labels. Icon-only controls have accessible names. No control relies on color or an icon alone.
 - Status and error updates are in live regions (polite for progress and schedule, assertive for blocking errors) and do not move focus.
 - `prefers-reduced-motion` removes transitions and animation. No autoplay with sound.
-- Contrast is measured from computed colors in the running page, not guessed from token names. Tertiary text appears only on surfaces 0 to 2.
+- Contrast is measured from computed colors in the running page, not guessed from token names. Tertiary text appears only on surfaces 0 to 2. Run `npm run ui:contrast` for the token pairs and record the result.
 - Headings are in order, with one `h1` per page. Landmarks and the skip link exist.
 - Forced colors mode keeps focus visible.
-- Timeline keyboard behavior: arrow keys between blocks, Enter selects the cue, `[` and `]` nudge the playhead.
+- Timeline keyboard behavior: arrow keys between blocks, Enter selects the cue, Left and Right on the time ruler move the playhead, `[` and `]` jump between shots.
+- Single-character shortcuts work only inside their regions, are inactive in text fields and can be turned off (`ui.md` section 16).
+
+## Interaction checks
+
+Test each with the keyboard first, then the pointer. Mark anything absent as Planned, not as a failure.
+
+- **Command palette.** Ctrl or Cmd+K opens it from every route. Focus lands in the search field, Escape closes it, focus returns to the opener. Every command shows its shortcut. Commands that are not allowed for the selected cue are absent.
+- **Keyboard map.** Every key in `ui.md` section 16 does what the table says. Keys are inactive inside text fields. Turning single-key shortcuts off leaves every command reachable from the palette. No shortcut deletes anything.
+- **Cue settles into its gap.** After a schedule change, the cue block moves in 280 ms or less, the changed timecode is highlighted, and a polite announcement names the cue and its new start. Under `prefers-reduced-motion` the block jumps, the highlight is static and the announcement is the same.
+- **Fit feedback.** While previewing a nudge the feedback reads Fits, Extends by [n] s or No room, each with an icon and words. Releasing restores the scheduled start (UD-017).
+- **Inline edit.** `E` opens a labeled field, Ctrl or Cmd+Enter saves, Escape cancels. Editing an Approved or Extended cue says first that it returns to Draft. The Undo toast restores the old text and both edits appear in the audit log.
+- **Approve all in view.** Shift+A opens the review gate dialog with the list of Draft cues. Confirming sends one decision per cue. A cue that cannot be approved is reported, not hidden.
+- **Optimistic rules.** A status change shows "Saving" and then the server result. It never shows Approved first. A failed save keeps the typed text.
+- **Proof counter.** It shows a run count only when a recorded run exists in `evidence/pbt/`. Otherwise it reads "Property tests: not run yet". A number with no record behind it is a P0.
+- **Skeletons.** None appear for operations under 200 ms. Longer ones match the final layout and set `aria-busy`.
+- **Empty states and onboarding.** Each empty state names the next action. A new visitor can review the pre-processed demo clip without uploading anything.
+- **Theme.** Dark, light and system all work, the choice persists, and every state in both themes keeps visible focus and readable text.
+
+## AI-look audit
+
+The interface must not look machine generated. Judge the running page or the Stitch export against this list. Report each hit with the screen, the element and a focused fix.
+
+| Check | A hit looks like | Expected |
+|---|---|---|
+| Generic hero | Centered headline, gradient blob or abstract art, two buttons, three feature icons below | Product-led: the real cue list or player is the first thing on screen |
+| Gradient, glow, glass | Any `linear-gradient`, `box-shadow` glow, `backdrop-filter`, blur | Flat surfaces and 1px hairlines |
+| Equal card grids | Three or four identical cards with an icon, a title and a sentence | Different content gets different layouts. Lists and tables where the data is a list |
+| Icon-in-circle cards | A small icon inside a tinted circle above a heading | No decorative icons. Icons only carry status, with words |
+| Uppercase label overuse | Small uppercase tracked labels over every section | Sentence case. Uppercase only for lane names, audit headers and the keyboard hint strip |
+| Filler metrics | "99.9% accuracy", "10x faster", fake counters, quota meters | Real values or an honest "not run yet" |
+| Pseudo-technical flourishes | Seals, certificates, hashes, Merkle trees, "verified" badges with no check behind them | Nothing the product does not do |
+| Stock phrases | "powerful", "unlock", "elevate", "revolutionize", "your all-in-one" | Plain statements of what the control does |
+| Inconsistent radii | Pills, 12px cards, 4px buttons, sharp tables on one screen | 2px, 4px and 6px only, applied by role |
+| Low-density dashboard | Large empty margins, one small chart, oversized type | Dense cue rows at 56px, steady type, tabular timecodes |
+| Fake screenshots | Mock UI inside the UI, device frames, invented avatars | Real screens or none |
+| Lorem and placeholders | Lorem ipsum, "John Doe", "Acme", round numbers everywhere | Sample content from `ui.md` section 17 labeled "Sample" |
+| Color drift | A second accent, neon green or purple, red used for decoration | One amber accent. Green, red and blue-grey only for their meanings |
+| Type drift | Inter, a second serif use, serif in buttons | Plex Sans for UI, Plex Mono for timecodes, Newsreader for display only |
+
+Also compare the screen with the five tools it is meant to sit beside: a video editor, an audio workstation, a code review queue, a spreadsheet, a terminal. If a professional would not mistake it for one of them in a quick glance at density and tone, say so.
 
 ## Security and truthfulness checks
 
@@ -78,6 +120,18 @@ The writing-style steering applies to UI copy, error messages, CLI output and th
 - Sentence case for headings and buttons.
 - No filler phrases from the list in `scripts/check-style.mjs`.
 - Run `npm run style:check` and record the result. Also search the rendered page text and the accessible names for the forbidden characters, because the script checks source files, not runtime strings.
+
+## Writing-style audit of the interface
+
+Applies to everything a user can read or hear in the product, including toasts, empty states, tooltips, ARIA labels, alt text, page titles, meta tags, CLI output and the exported files.
+
+- No em dash (U+2014) and no en dash used as a dash. Search the rendered text and the accessible names, not only the source.
+- Sentence case for headings, buttons and labels. Check there is no title case.
+- Short sentences that say what happened and what to do next. No exclamation marks in errors.
+- No stock phrases (see the audit table above and `.kiro/steering/writing-style.md`).
+- No emoji, no decorative symbols used as bullets.
+- Every number in the copy is real or labeled Sample, Assumed or Verified with a source.
+- Terms match the fixed list at the top of `ui.md`. "Pending", "Accepted" and "Flagged" are not used.
 
 ## What not to do
 

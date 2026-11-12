@@ -51,6 +51,8 @@ AWS access keys are not used. Vercel reaches AWS through an IAM role with OIDC f
 | Lambda error count | Weekly |
 | Daily cap value | After any spike |
 
+A Budgets alarm sends an email. It does not stop spend unless a budget action is configured, so a person must act on it.
+
 If credit runs low, lower `DAILY_GENERATION_CAP` first. Turn the site off last.
 
 ## Rollback
@@ -64,8 +66,10 @@ If credit runs low, lower `DAILY_GENERATION_CAP` first. Turn the site off last.
 
 ## Teardown (after 2027-01-29)
 
+The judging period ends 2027-01-29 at 1:00 PM PT. Tear down after that time. Winners are announced on or around 2027-02-03, so keep the repository public and the README honest about the app being offline.
+
 1. Export anything worth keeping to `evidence/`.
-2. `cdk destroy` all stacks. Empty the S3 bucket first.
+2. `cdk destroy` all stacks. Empty the S3 bucket first. Also delete the ECR repository images, CloudWatch log groups, the OIDC provider and role, and any Polly lexicons.
 3. Delete the Vercel project or revert it to a static notice page.
 4. Confirm in the AWS Billing console that no resources remain.
 5. Record the date here.

@@ -11,6 +11,8 @@ npm run typecheck
 npm test
 npm run style:check
 npm run kiro:check
+npm run spec:check
+npm run links:check
 ```
 
 ## Ground rules

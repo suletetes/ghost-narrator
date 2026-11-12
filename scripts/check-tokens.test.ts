@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 // @ts-expect-error plain ESM script without type declarations
-import { SOURCE, TARGET, checkTokens, syncTokens } from "./sync-tokens.mjs";
+import { SOURCE, TARGET, checkTokens, expectedCopy, syncTokens } from "./sync-tokens.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 let dir: string;
@@ -49,6 +49,15 @@ describe("tokens drift check", () => {
   it("fails when the source is missing", () => {
     put(TARGET, ":root {}\n");
     expect(checkTokens(dir)[0]).toContain(`${SOURCE} is missing`);
+  });
+
+  it("drops the Tailwind mapping from the copy", () => {
+    const src =
+      ":root { --gn-x: 1; }\n\n/*\n * Tailwind v4 theme mapping.\n */\n@theme inline {\n}\n";
+    expect(expectedCopy(src)).toBe(":root { --gn-x: 1; }\n");
+    put(SOURCE, src);
+    put(TARGET, ":root { --gn-x: 1; }\n");
+    expect(checkTokens(dir)).toEqual([]);
   });
 
   it("sync repairs a drifted copy", () => {

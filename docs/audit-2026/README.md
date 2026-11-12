@@ -11,5 +11,6 @@ Aggressive audit and UI specification for Ghost Narrator. Docs only. No code is 
 | 04a | [`04a-ui-tokens.md`](04a-ui-tokens.md) | UI spec part A: logo and icon rules, color roles with computed contrast, type, spacing, motion, focus, density, grid, dark mode |
 | 04b | [`04b-ui-components.md`](04b-ui-components.md) | UI spec part B: every component with anatomy, variants, all states, responsive behavior, ARIA and keyboard |
 | 04c | [`04c-ui-screens.md`](04c-ui-screens.md) | UI spec part C: information architecture, route table, launch screen, settings, every screen with six states, demo and judge path, responsive and mobile treatment |
+| 04d | [`04d-ui-journeys-and-acceptance.md`](04d-ui-journeys-and-acceptance.md) | UI spec part D: fourteen journeys step by step, copy rules and microcopy, WCAG 2.2 AA matrix, banned anti-patterns, screen by screen acceptance checklist |
 
 Rows for the remaining parts are added in the commit that adds each file, so every link resolves at every commit.

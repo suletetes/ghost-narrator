@@ -5,14 +5,14 @@ What is not done, not verified or deliberately limited today. Each item is also 
 ## Not built
 
 - **No product code.** `core`, `worker`, `mcp/projectionist`, `infra` and `apps/usher` are typed placeholders. `apps/booth` is one static page. The scheduler, WebVTT codec and review studio are specified, not implemented. Status per item is in `README.md` and `KIRO_USAGE.md`.
-- **No recorded runs.** `evidence/` is empty. There are no recorded hook runs, agent outputs or property-test runs. The "proof" counter in the UI shows "not run yet" until real data exists.
+- **No Kiro hook, Crew or property-test runs are recorded.** `evidence/runs/` holds vendor price retrieval, `npm audit` before and after logs and script runs of the project checks. Script runs are not Kiro hook runs. A Kiro hook run needs Kiro IDE and a Crew run needs Kiro Crew, and neither runs in the environment that built this repository. Property tests need the product code. The "proof" counter in the UI shows "not run yet" until real data exists. How to record real runs is in `evidence/HOW-TO-RECORD.md`.
 - **Two hooks depend on tools that do not exist.** `validate:vtt` (PC-T04) and `usher lint` (UC-T03) are labeled Planned.
-- **Booth is not wired to the design tokens.** `apps/booth/app/globals.css` does not import `ghost-narrator-ui/tokens.css`. The Stitch prompt pack and its route and component table are Planned (T-022).
+- **Booth pages are not built.** `apps/booth/app/globals.css` imports a synced copy of `ghost-narrator-ui/tokens.css`, and `npm run tokens:check` fails if the copy drifts. The studio screens and the route and component table are Planned (T-022). The Stitch screens have not been generated, and each one needs a review against `ghost-narrator-ui/UI_AUDIT_PROMPT.md` before anything is built from it.
 - **Drag to nudge is preview only.** Core has no manual placement action, so the cue list stays the only editor that changes a decision (UD-017).
 
 ## Kiro usage
 
-- **Agents are Markdown role cards**, not Kiro custom agent JSON. They are advisory and run through the Crew workflow described in `.kiro/crew.md`.
+- **Agents exist in two forms.** The Markdown role cards in `.kiro/agents/*.md` are advisory and run through the Crew workflow in `.kiro/crew.md`. Six `ghost-*.json` files beside them follow the [Kiro custom agent reference](https://kiro.dev/docs/custom-agents/configuration-reference/) and are checked by `scripts/check-agents.test.ts`. It is not verified that Kiro loads them, because Kiro cannot run here. The KiroCrew documentation folder was not read.
 - **Hooks are `askAgent` prompts.** They ask an agent to run a check. They do not run the check themselves.
 
 ## Specs
@@ -22,7 +22,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Cost
 
-- **Verified 2026-11-12:** unit prices for Bedrock (Nova 2 Lite, Claude Haiku 4.5, Claude Sonnet 4.5 in `us-east-1`), Polly, Lambda, S3, DynamoDB, Fargate, Vercel Hobby and Pro, Supabase, and the new-account AWS credit. Sources and dates are in `docs/COST.md`. Only `us-east-1` was read.
+- **Verified 2026-11-12:** unit prices for Bedrock (Nova 2 Lite, Claude Haiku 4.5, Claude Sonnet 4.5 in `us-east-1`), Polly, Lambda, S3, DynamoDB, Fargate, Vercel Hobby and Pro, Supabase, and the new-account AWS credit. Sources and dates are in `docs/COST.md`, and the retrieval log is in `evidence/runs/2026-11-12-price-retrieval/`. Only `us-east-1` was read. Prices for any other Bedrock model or region are not stated.
 - **Assumption:** workload sizes (tokens per shot, narration length, worker size) and every total built on them. The lean total of about $7 and the comfortable total of about $98 are modeled, not measured.
 - **Not measured:** cost per video minute (gate G6).
 - **Account plan:** the AWS Free plan closes the account 6 months after opening. Keeping the app online until 2027-01-29 may need a Paid plan.
@@ -42,9 +42,10 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Tooling
 
-- **`npm audit` reports vulnerabilities in the dev-only test chain** (vitest 2.x, vite, tinypool). The fix is a semver-major bump to Vitest. It does not touch shipped code and is planned after scope is stable.
+- **`npm audit` reports 0 vulnerabilities** as of 2026-11-12 (13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
 - **CI lives on a separate branch.** Workflows are on `chore/ci-workflow` (PR #1) until merged. Until then, the checks run locally only.
 - **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
 - **Booth has no tests yet.** Vitest does not include `apps/booth/app`.
 - **Markdown is gated by `style:check` and `links:check`, not Prettier.** Prettier covers code only.
-- **Stray file `.git/props.md`** sits inside `.git`. It is not in the tree and cannot be committed. The owner may delete it.
+- **Loose files inside `.git`:** `defined.txt`, `gc.sh`, `intrace.txt`, `tdef.txt`, `tused.txt` and `used.txt`. They are not in the tree and cannot be committed. Their contents were not reviewed, and the owner may delete them (AUD-006).
+- **Commit count is high.** `main` has 169 commits, above the 25 to 45 target. History is not rewritten without the maintainer's say (AUD-005).

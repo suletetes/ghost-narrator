@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: Review Gate Dialog</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body
+    class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased relative"
+  >
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6M12 7.5v.5" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+      >Skip to main content</a
+    >
+    <!-- Background Dimmed Studio View (S05 visible behind backdrop) -->
+    <div
+      class="absolute inset-0 opacity-20 pointer-events-none flex flex-col overflow-hidden"
+      aria-hidden="true"
+    >
+      <div class="h-12 border-b border-hairline bg-panel px-4 flex items-center justify-between">
+        <span class="font-headline font-semibold text-on-surface">Ghost Narrator</span>
+        <span class="font-mono text-tertiary">00:00:36:02</span>
+      </div>
+      <div class="flex-1 flex">
+        <div class="hidden sm:block w-80 border-r border-hairline bg-panel p-4 space-y-2">
+          <div class="h-8 bg-raised rounded-sm"></div>
+          <div class="h-8 bg-raised rounded-sm"></div>
+          <div class="h-8 bg-raised rounded-sm"></div>
+        </div>
+        <div class="flex-1 bg-surface p-8 flex items-center justify-center">
+          <div
+            class="w-full max-w-sm aspect-video bg-surface rounded-sm border border-hairline"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flat Dimmed Backdrop -->
+    <div class="absolute inset-0 gn-scrim z-40"></div>
+
+    <!-- Review Gate Dialog (560px wide, centered, role dialog, focus trapped) -->
+    <main id="main-content" class="relative z-50 flex-1 flex items-center justify-center p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="review-dialog-title"
+        class="w-full max-w-[560px] bg-dialog rounded-panel border border-strong p-6 space-y-6 shadow-none"
+      >
+        <!-- Dialog Header -->
+        <div class="space-y-2 border-b border-hairline pb-4">
+          <div class="flex items-center justify-between">
+            <h1
+              id="review-dialog-title"
+              class="font-headline text-headline-md font-semibold text-on-surface"
+            >
+              Approve 1 Draft cue in view
+            </h1>
+            <kbd
+              class="font-mono text-mono-sm text-tertiary bg-surface px-1.5 py-0.5 rounded-chip border border-hairline"
+              >Shift+A</kbd
+            >
+          </div>
+          <p class="font-body text-body-md text-secondary leading-relaxed">
+            You are the reviewer of record. Approving schedules this cue and makes it part of the
+            exported track. Nothing is published until you approve it.
+          </p>
+        </div>
+
+        <!-- Scrollable list of cues to be approved -->
+        <div class="space-y-2">
+          <div
+            class="flex justify-between font-mono text-[12px] text-tertiary uppercase tracking-wider"
+          >
+            <span>Candidate cues</span>
+            <span>Confidence</span>
+          </div>
+
+          <div
+            class="divide-y divide-hairline border border-hairline rounded-sm bg-surface max-h-56 overflow-y-auto"
+          >
+            <!-- Cue 3 -->
+            <div class="p-3 space-y-1">
+              <div class="flex items-center justify-between font-mono text-[12px]">
+                <span class="text-accent-text font-medium">Cue 3 · 00:00:34:06 to 00:00:36:18</span>
+                <span class="text-secondary">Medium, 0.74</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface leading-snug">
+                Villagers at the inn go still as Hutter says the Count&#39;s name.
+              </p>
+              <div
+                class="flex items-center gap-1.5 text-accent-text font-body text-[12px] pt-1 border-t border-hairline"
+              >
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-info" />
+                </svg>
+                <span
+                  >The critic flagged length: 2.5 s window, about 2.1 s of speech. Read it before
+                  approving.</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <p class="font-mono text-mono-sm text-tertiary text-[12px] pt-1">
+            Filter is Draft. Rejected, Extended and Approved cues are not affected.
+          </p>
+        </div>
+
+        <!-- Required control: Checkbox -->
+        <div class="p-3.5 bg-panel rounded-sm border border-hairline">
+          <label class="flex items-center gap-3 cursor-pointer">
+            <input
+              id="read-confirmation-checkbox"
+              type="checkbox"
+              class="w-4 h-4 rounded-chip text-accent-text bg-surface border-strong"
+            />
+            <span class="font-body text-body-sm text-on-surface font-medium">
+              I read this cue.
+            </span>
+          </label>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <span class="font-body text-body-sm text-tertiary"> Check the box to continue </span>
+
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              data-go="../s05_cue_review_workspace/code.html"
+              class="h-touch-min px-4 bg-transparent text-on-surface font-label text-label-md rounded-sm border border-strong hover:bg-surface transition-colors duration-instant"
+            >
+              Cancel
+            </button>
+            <!-- Disabled until checked -->
+            <button
+              id="approve-batch-button"
+              type="button"
+              disabled
+              class="h-touch-min px-4 bg-raised text-tertiary font-label text-label-md rounded-sm border border-hairline font-semibold cursor-not-allowed transition-all duration-instant"
+            >
+              Approve 1 cue
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Live checkbox validation state toggle
+      const checkbox = document.getElementById("read-confirmation-checkbox");
+      const button = document.getElementById("approve-batch-button");
+      checkbox.addEventListener("change", (e) => {
+        if (e.target.checked) {
+          button.disabled = false;
+          button.className =
+            "h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold hover:bg-accent-hover transition-all duration-instant cursor-pointer";
+        } else {
+          button.disabled = true;
+          button.removeAttribute("data-go");
+          button.className =
+            "h-touch-min px-4 bg-raised text-tertiary font-label text-label-md rounded-sm border border-hairline font-semibold cursor-not-allowed transition-all duration-instant";
+        }
+      });
+    </script>
+  </body>
+</html>

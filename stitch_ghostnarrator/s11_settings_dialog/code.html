@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: Settings</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body
+    class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased relative"
+  >
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+        <symbol id="gn-info" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v6M12 7.5v.5" />
+        </symbol>
+        <symbol id="gn-play" viewBox="0 0 24 24">
+          <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+      >Skip to main content</a
+    >
+    <!-- Background Dimmed Studio View -->
+    <div
+      class="absolute inset-0 opacity-20 pointer-events-none flex flex-col overflow-hidden"
+      aria-hidden="true"
+    >
+      <div class="h-12 border-b border-hairline bg-panel px-4 flex items-center justify-between">
+        <span class="font-headline font-semibold text-on-surface">Ghost Narrator</span>
+        <span class="font-mono text-tertiary">00:00:36:02</span>
+      </div>
+      <div class="flex-1 flex">
+        <div class="w-80 border-r border-hairline bg-panel p-4 space-y-2">
+          <div class="h-8 bg-raised rounded-sm"></div>
+          <div class="h-8 bg-raised rounded-sm"></div>
+        </div>
+        <div class="flex-1 bg-surface p-8 flex items-center justify-center">
+          <div
+            class="w-full max-w-sm aspect-video bg-surface rounded-sm border border-hairline"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flat Dimmed Backdrop -->
+    <div class="absolute inset-0 gn-scrim z-40"></div>
+
+    <!-- Settings Dialog (640px wide, role dialog, two panes: left 160px tab list, right form) -->
+    <main id="main-content" class="relative z-50 flex-1 flex items-center justify-center p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settings-dialog-title"
+        class="w-full max-w-[640px] bg-dialog rounded-panel border border-strong flex flex-col overflow-hidden shadow-none"
+      >
+        <!-- Dialog Header -->
+        <div class="p-4 border-b border-hairline flex items-center justify-between bg-dialog">
+          <h1
+            id="settings-dialog-title"
+            class="font-headline text-headline-sm font-semibold text-on-surface"
+          >
+            Settings
+          </h1>
+          <button
+            type="button"
+            data-go="../s05_cue_review_workspace/code.html"
+            aria-label="Close dialog"
+            class="p-1 text-secondary hover:text-on-surface rounded-sm"
+          >
+            <svg class="gn-icon w-[20px] h-[20px]" aria-hidden="true" focusable="false">
+              <use href="#gn-close" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Two Panes Body -->
+        <div class="flex flex-1">
+          <!-- Form panel: voice and speaking rate only (REQ-STU-012) -->
+          <div class="flex-1 p-6 space-y-5 overflow-y-auto">
+            <!-- Voice Select -->
+            <div class="space-y-1.5">
+              <label for="settings-voice" class="font-label text-label-md text-on-surface"
+                >Voice synthesizer</label
+              >
+              <div class="flex items-center gap-2">
+                <select
+                  id="settings-voice"
+                  class="flex-1 h-touch-min px-3 bg-surface text-on-surface rounded-sm border border-strong font-body text-body-md focus:border-accent"
+                >
+                  <option selected>Matthew (Neural)</option>
+                  <option>Joanna (Neural)</option>
+                </select>
+                <button
+                  type="button"
+                  class="h-touch-min px-3 bg-surface text-on-surface hover:bg-raised rounded-sm border border-hairline font-label text-label-sm inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <svg class="gn-icon w-[16px] h-[16px]" aria-hidden="true" focusable="false">
+                    <use href="#gn-play" />
+                  </svg>
+                  <span>Play sample</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Speaking Rate Slider -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="speaking-rate" class="font-label text-label-md text-on-surface"
+                  >Speaking rate</label
+                >
+                <span class="font-mono text-mono-sm text-accent-text font-medium">1.0x</span>
+              </div>
+              <input
+                id="speaking-rate"
+                type="range"
+                min="0.8"
+                max="1.4"
+                step="0.05"
+                value="1.0"
+                class="w-full accent-accent bg-surface h-6 rounded-chip appearance-none cursor-pointer border border-hairline"
+              />
+              <div class="flex justify-between font-mono text-[12px] text-tertiary">
+                <span>0.8x</span>
+                <span>1.0x (Default)</span>
+                <span>1.4x</span>
+              </div>
+              <p class="font-body text-body-sm text-secondary pt-1">
+                Changing the rate re-measures every cue and may change which cues fit.
+              </p>
+            </div>
+
+            <!-- Timing Notice Banner -->
+            <div class="p-3 bg-surface rounded-sm border border-hairline space-y-1">
+              <div
+                class="flex items-center gap-1.5 text-accent-text font-body text-body-sm font-medium"
+              >
+                <svg class="gn-icon w-[16px] h-[16px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-info" />
+                </svg>
+                <span>Automated speech detection notice</span>
+              </div>
+              <p class="font-body text-[12px] text-secondary">
+                Automatic speech detection can miss quiet speech, music or effects. You remain
+                responsible for checking placement.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dialog Footer -->
+        <div class="p-4 border-t border-hairline bg-panel flex items-center justify-between">
+          <span
+            class="font-mono text-mono-sm text-approved text-[12px] flex items-center gap-1.5"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="w-1.5 h-1.5 rounded-chip bg-approved"></span>
+            <span>Saved</span>
+          </span>
+
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              data-go="../s05_cue_review_workspace/code.html"
+              class="h-touch-min px-4 bg-transparent text-on-surface font-label text-label-md rounded-sm border border-strong hover:bg-surface transition-colors duration-instant"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              data-go="../s05_cue_review_workspace/code.html"
+              class="h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold hover:bg-accent-hover transition-all duration-instant"
+            >
+              Save settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

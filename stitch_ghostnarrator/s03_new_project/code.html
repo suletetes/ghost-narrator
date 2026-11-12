@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: New Project</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased">
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></symbol>
+      </defs>
+    </svg>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+      >Skip to main content</a
+    >
+    <!-- Header 56px -->
+    <header
+      class="min-h-header py-2 flex-wrap gap-y-2 border-b border-hairline bg-panel px-6 flex items-center justify-between shrink-0"
+    >
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-headline text-headline-sm font-semibold tracking-tight text-on-surface"
+            >Ghost Narrator</span
+          >
+          <span
+            class="font-mono text-[12px] text-tertiary px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Pre-alpha</span
+          >
+        </div>
+        <!-- Breadcrumb -->
+        <nav
+          aria-label="Breadcrumb"
+          class="flex flex-wrap items-center gap-2 font-body text-body-sm text-secondary"
+        >
+          <a href="../s02_project_library/code.html" class="hover:underline hover:text-on-surface"
+            >Projects</a
+          >
+          <span class="text-tertiary">/</span>
+          <span class="text-on-surface font-medium">New project</span>
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Theme Switch -->
+        <div
+          class="flex items-center rounded-sm border border-hairline bg-surface p-0.5"
+          role="group"
+          aria-label="Theme switch"
+        >
+          <button
+            type="button"
+            aria-pressed="true"
+            class="px-2 py-0.5 rounded-chip bg-raised text-on-surface font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Dark</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            class="px-2 py-0.5 rounded-chip text-tertiary hover:text-secondary font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Light</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="h-8 px-2.5 rounded-sm bg-raised text-secondary hover:text-on-surface border border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant"
+        >
+          <span>Command menu</span>
+          <kbd
+            class="font-mono text-mono-sm text-tertiary bg-surface px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Ctrl K</kbd
+          >
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 space-y-6">
+      <!-- Title -->
+      <div>
+        <h1 class="font-headline text-headline-lg font-semibold text-on-surface">New project</h1>
+        <p class="font-body text-body-md text-secondary mt-1">
+          Upload a video clip or begin reviewing with a pre-analyzed silent film demo.
+        </p>
+      </div>
+
+      <!-- Two columns separated by a hairline: Left 7 cols, Right 5 cols -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- LEFT 7 COLUMNS: Upload a video -->
+        <div class="lg:col-span-7 bg-panel p-6 rounded-panel border border-hairline space-y-6">
+          <h2 class="font-headline text-headline-md font-semibold text-on-surface">
+            Upload a video
+          </h2>
+
+          <!-- Dashed-outline drop area 220px tall -->
+          <div
+            class="h-[220px] rounded-sm border-2 border-dashed border-strong bg-surface flex flex-col items-center justify-center p-6 text-center space-y-3 hover:border-accent transition-colors duration-instant"
+          >
+            <div class="space-y-1">
+              <p class="font-body text-body-md text-on-surface font-medium">
+                Drop a video here or choose a file
+              </p>
+              <p class="font-body text-body-sm text-secondary">MP4, WebM or MOV</p>
+            </div>
+            <button
+              type="button"
+              class="h-touch-min px-4 bg-transparent text-on-surface font-label text-label-md rounded-sm border border-strong hover:bg-raised transition-colors duration-instant"
+            >
+              Choose a file
+            </button>
+          </div>
+
+          <!-- Limits table in mono -->
+          <div
+            class="p-3 bg-surface rounded-sm border border-hairline font-mono text-[12px] space-y-1.5"
+          >
+            <div class="flex justify-between text-secondary">
+              <span>Length:</span>
+              <span class="text-on-surface">up to 300 seconds (default)</span>
+            </div>
+            <div class="flex justify-between text-secondary">
+              <span>File size:</span>
+              <span class="text-on-surface">up to 500 MB (default)</span>
+            </div>
+            <div class="flex justify-between text-secondary">
+              <span>Formats:</span>
+              <span class="text-on-surface">any video the studio can decode</span>
+            </div>
+            <div class="pt-1.5 border-t border-hairline font-body text-[12px] text-tertiary">
+              Note: Target 60 to 180 seconds. Feature-length films are out of scope.
+            </div>
+          </div>
+
+          <!-- Selected file state (Show it as specified) -->
+          <div
+            class="p-3.5 bg-surface rounded-sm border border-strong flex items-center justify-between"
+          >
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-mono-sm text-on-surface font-medium"
+                  >nosferatu_reel_01.mp4</span
+                >
+                <span class="inline-flex items-center gap-1 text-approved font-body text-body-sm">
+                  <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                    <use href="#gn-check" />
+                  </svg>
+                  <span>Within limits</span>
+                </span>
+              </div>
+              <div class="font-mono text-[12px] text-tertiary">48.2 MB · 2 min 14 s</div>
+            </div>
+            <button type="button" class="text-rejected hover:underline font-body text-body-sm">
+              Remove
+            </button>
+          </div>
+
+          <!-- Form fields -->
+          <div class="space-y-4">
+            <div class="flex flex-col gap-1.5">
+              <label for="project-name" class="font-label text-label-md text-on-surface"
+                >Project name</label
+              >
+              <input
+                id="project-name"
+                type="text"
+                value="Nosferatu, opening reel"
+                class="h-touch-min px-3 bg-surface text-on-surface rounded-sm border border-strong font-body text-body-md focus:border-accent"
+              />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="voice-select" class="font-label text-label-md text-on-surface"
+                >Voice</label
+              >
+              <select
+                id="voice-select"
+                class="h-touch-min px-3 bg-surface text-on-surface rounded-sm border border-strong font-body text-body-md focus:border-accent"
+              >
+                <option selected>Matthew (Neural)</option>
+                <option>Joanna (Neural)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Action Button -->
+          <div class="pt-2 flex items-center gap-3">
+            <button
+              type="button"
+              data-go="../s04_analysis_in_progress/code.html"
+              class="h-touch-min px-5 bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold hover:bg-accent-hover transition-all duration-instant"
+            >
+              Create project
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT 5 COLUMNS: Or start from a demo clip -->
+        <div class="lg:col-span-5 bg-panel p-6 rounded-panel border border-hairline space-y-4">
+          <div>
+            <h2 class="font-headline text-headline-md font-semibold text-on-surface">
+              Or start from a demo clip
+            </h2>
+            <p class="font-body text-body-sm text-secondary mt-1">
+              Pre-analyzed public domain clips ready for immediate review.
+            </p>
+          </div>
+
+          <!-- Radio list of 3 rows -->
+          <div class="space-y-3" role="radiogroup" aria-label="Demo clips">
+            <!-- Radio 1: Selected -->
+            <label
+              class="p-3 bg-raised border border-accent rounded-sm flex items-start gap-3 cursor-pointer"
+            >
+              <input
+                type="radio"
+                name="demo_clip"
+                checked
+                class="mt-1 text-accent-text bg-surface border-strong"
+              />
+              <div
+                class="w-24 h-[54px] bg-surface rounded-sm border border-hairline shrink-0 flex items-center justify-center text-tertiary font-mono text-[12px]"
+              >
+                96×54
+              </div>
+              <div class="flex-1 min-w-0 space-y-0.5">
+                <span
+                  class="font-headline text-headline-sm font-medium text-on-surface text-[14px] block truncate"
+                  >Nosferatu, opening reel</span
+                >
+                <span class="font-mono text-mono-sm text-secondary text-[12px] block"
+                  >2 min 14 s</span
+                >
+                <span class="font-body text-body-sm text-tertiary text-[12px] block truncate"
+                  >Public domain print, license stated at source</span
+                >
+              </div>
+            </label>
+
+            <!-- Radio 2 -->
+            <label
+              class="p-3 bg-surface border border-hairline rounded-sm flex items-start gap-3 cursor-pointer hover:bg-raised transition-colors duration-instant"
+            >
+              <input
+                type="radio"
+                name="demo_clip"
+                class="mt-1 text-accent-text bg-surface border-strong"
+              />
+              <div
+                class="w-24 h-[54px] bg-panel rounded-sm border border-hairline shrink-0 flex items-center justify-center text-tertiary font-mono text-[12px]"
+              >
+                96×54
+              </div>
+              <div class="flex-1 min-w-0 space-y-0.5">
+                <span
+                  class="font-headline text-headline-sm font-medium text-on-surface text-[14px] block truncate"
+                  >Cabinet of Dr. Caligari, fair scene</span
+                >
+                <span class="font-mono text-mono-sm text-secondary text-[12px] block"
+                  >1 min 48 s</span
+                >
+                <span class="font-body text-body-sm text-tertiary text-[12px] block truncate"
+                  >Public domain print, license stated at source</span
+                >
+              </div>
+            </label>
+
+            <!-- Radio 3 -->
+            <label
+              class="p-3 bg-surface border border-hairline rounded-sm flex items-start gap-3 cursor-pointer hover:bg-raised transition-colors duration-instant"
+            >
+              <input
+                type="radio"
+                name="demo_clip"
+                class="mt-1 text-accent-text bg-surface border-strong"
+              />
+              <div
+                class="w-24 h-[54px] bg-panel rounded-sm border border-hairline shrink-0 flex items-center justify-center text-tertiary font-mono text-[12px]"
+              >
+                96×54
+              </div>
+              <div class="flex-1 min-w-0 space-y-0.5">
+                <span
+                  class="font-headline text-headline-sm font-medium text-on-surface text-[14px] block truncate"
+                  >Nosferatu, ship sequence</span
+                >
+                <span class="font-mono text-mono-sm text-secondary text-[12px] block"
+                  >1 min 02 s</span
+                >
+                <span class="font-body text-body-sm text-tertiary text-[12px] block truncate"
+                  >Public domain print, license stated at source</span
+                >
+              </div>
+            </label>
+          </div>
+
+          <div class="pt-2 space-y-3">
+            <p class="font-body text-body-sm text-secondary">
+              Demo clips are already analyzed. You will not wait.
+            </p>
+            <button
+              type="button"
+              data-go="../s05_cue_review_workspace/code.html"
+              class="w-full h-touch-min px-4 bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold hover:bg-accent-hover transition-all duration-instant"
+            >
+              Open this clip
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: Mobile Review</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body
+    class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased max-w-[390px] mx-auto border-x border-hairline justify-between"
+  >
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></symbol>
+        <symbol id="gn-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+        <symbol id="gn-dashed" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" stroke-dasharray="3 3" />
+        </symbol>
+        <symbol id="gn-more" viewBox="0 0 24 24">
+          <circle cx="5" cy="12" r="1.5" fill="currentColor" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+        </symbol>
+        <symbol id="gn-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+        <symbol id="gn-play" viewBox="0 0 24 24">
+          <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+        </symbol>
+        <symbol id="gn-warning" viewBox="0 0 24 24">
+          <path d="M12 3.5L22 20H2z" />
+          <path d="M12 10v5M12 17.5v.5" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+      >Skip to main content</a
+    >
+    <!-- Header 48px -->
+    <header
+      class="min-h-12 py-2 flex-wrap gap-y-2 border-b border-hairline bg-panel px-3 flex items-center justify-between shrink-0"
+    >
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <a
+          href="../s02_project_library/code.html"
+          class="p-1 text-secondary hover:text-on-surface"
+          aria-label="Back to projects"
+          ><span class="font-mono text-mono-sm px-1">Back</span></a
+        >
+        <span
+          class="font-headline text-headline-sm font-semibold text-on-surface truncate text-[14px]"
+        >
+          Nosferatu, opening reel
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1 shrink-0">
+        <a
+          href="../s08_listen_mode/code.html"
+          class="p-1.5 text-secondary hover:text-on-surface"
+          aria-label="Listen mode"
+          ><span class="font-mono text-mono-sm px-1">Listen</span></a
+        >
+        <button type="button" class="p-1.5 text-secondary hover:text-on-surface" aria-label="Menu">
+          <svg class="gn-icon w-[18px] h-[18px]" aria-hidden="true" focusable="false">
+            <use href="#gn-more" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable main area -->
+    <main id="main-content" class="flex-1 overflow-y-auto divide-y divide-hairline pb-20">
+      <!-- 16:9 Video Canvas -->
+      <div class="w-full aspect-video bg-panel relative flex flex-col justify-between p-2.5">
+        <div class="flex justify-between font-mono text-[12px] text-tertiary">
+          <span>Nosferatu (1922)</span>
+          <span>00:00:36:02 / 00:02:14:00</span>
+        </div>
+        <div class="flex items-center justify-center">
+          <button
+            type="button"
+            aria-label="Play video"
+            class="w-10 h-10 rounded-sm bg-accent text-on-accent flex items-center justify-center font-bold"
+          >
+            <svg class="gn-icon w-[24px] h-[24px]" aria-hidden="true" focusable="false">
+              <use href="#gn-play" />
+            </svg>
+          </button>
+        </div>
+        <div class="font-mono text-[12px] text-accent-text text-right">Cue 3 · Draft</div>
+      </div>
+
+      <!-- Summary Bar -->
+      <div class="p-3 bg-panel flex items-center justify-between text-[12px] font-body">
+        <div class="space-y-0.5">
+          <div class="font-medium text-on-surface">6 cues in clip</div>
+          <div class="flex gap-2 text-secondary text-[12px]">
+            <span>2 Placed</span>
+            <span>·</span>
+            <span class="text-accent-text">1 Ext</span>
+            <span>·</span>
+            <span class="text-rejected">1 Unplaced</span>
+          </div>
+        </div>
+        <span class="font-mono text-[12px] text-rejected font-medium">Export blocked</span>
+      </div>
+
+      <!-- Horizontal scrollable filter radio group -->
+      <div class="p-2.5 bg-panel flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button
+          type="button"
+          aria-pressed="true"
+          class="h-7 px-2.5 rounded-chip bg-raised text-on-surface border border-accent font-label text-[12px] shrink-0"
+        >
+          All (6)
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          class="h-7 px-2.5 rounded-chip bg-surface text-secondary border border-hairline font-label text-[12px] shrink-0"
+        >
+          Draft (1)
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          class="h-7 px-2.5 rounded-chip bg-surface text-secondary border border-hairline font-label text-[12px] shrink-0"
+        >
+          Approved (3)
+        </button>
+        <button
+          type="button"
+          aria-pressed="false"
+          class="h-7 px-2.5 rounded-chip bg-surface text-rejected border border-rejected font-label text-[12px] shrink-0"
+        >
+          Unplaced (1)
+        </button>
+      </div>
+
+      <!-- Cue rows with full text wrapping -->
+      <div class="divide-y divide-hairline bg-panel">
+        <!-- Cue 3: Selected -->
+        <div class="p-3 bg-raised relative space-y-2 border-l-2 border-accent">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-mono text-mono-sm text-tertiary">#3</span>
+            <span
+              class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip border border-dashed border-strong text-secondary font-label text-[12px]"
+            >
+              <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                <use href="#gn-dashed" />
+              </svg>
+              <span>Draft</span>
+            </span>
+          </div>
+          <p class="font-body text-[14px] text-on-surface leading-snug">
+            Villagers at the inn go still as Hutter says the Count&#39;s name.
+          </p>
+          <div class="flex items-center justify-between font-mono text-[12px] text-tertiary">
+            <span>00:00:34:06 to 00:00:36:18</span>
+            <span>2.5 s</span>
+          </div>
+        </div>
+
+        <!-- Cue 4 -->
+        <div class="p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-mono text-mono-sm text-tertiary">#4</span>
+            <span
+              class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-extended border border-accent text-accent-text font-label text-[12px]"
+            >
+              <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                <use href="#gn-pause" />
+              </svg>
+              <span>Extended</span>
+            </span>
+          </div>
+          <p class="font-body text-[14px] text-on-surface leading-snug">
+            A coach with a black team waits on the empty road. A hooded driver does not turn his
+            head.
+          </p>
+          <div class="flex items-center justify-between font-mono text-[12px] text-tertiary">
+            <span>00:00:41:14 to 00:00:45:02</span>
+            <span class="text-accent-text">Pause +1.2s</span>
+          </div>
+        </div>
+
+        <!-- Cue 5: Unplaced -->
+        <div class="p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-mono text-mono-sm text-tertiary">#5</span>
+            <span
+              class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-rejected border border-rejected text-rejected font-label text-[12px]"
+            >
+              <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                <use href="#gn-warning" />
+              </svg>
+              <span>Unplaced</span>
+            </span>
+          </div>
+          <p class="font-body text-[14px] text-on-surface leading-snug">
+            Orlok stands in the arched doorway, very tall, hands held in front of him.
+          </p>
+          <div class="flex items-center justify-between font-mono text-[12px] text-rejected">
+            <span>00:00:52:20 to 00:00:55:09</span>
+            <span>No gap fits</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Action Bar 56px -->
+    <div
+      class="fixed bottom-0 left-0 right-0 mx-auto h-14 bg-panel border-t border-hairline px-3 flex items-center justify-between gap-2 z-30"
+    >
+      <!-- Approve (Primary) -->
+      <button
+        type="button"
+        class="flex-1 h-touch-min bg-accent text-on-accent font-label text-label-md rounded-sm font-semibold flex items-center justify-center gap-1.5"
+      >
+        <svg class="gn-icon w-[18px] h-[18px]" aria-hidden="true" focusable="false">
+          <use href="#gn-check" />
+        </svg>
+        <span>Approve</span>
+      </button>
+
+      <!-- Reject -->
+      <button
+        type="button"
+        class="h-touch-min px-3 bg-transparent text-rejected font-label text-label-md rounded-sm border border-rejected flex items-center justify-center"
+        aria-label="Reject cue"
+      >
+        <svg class="gn-icon w-[18px] h-[18px]" aria-hidden="true" focusable="false">
+          <use href="#gn-close" />
+        </svg>
+      </button>
+
+      <!-- Edit -->
+      <button
+        type="button"
+        class="h-touch-min px-3 bg-transparent text-on-surface font-label text-label-md rounded-sm border border-strong flex items-center justify-center"
+        aria-label="Edit cue"
+      >
+        <span class="font-mono text-mono-sm px-1">Edit</span>
+      </button>
+
+      <!-- More -->
+      <button
+        type="button"
+        class="h-touch-min px-2.5 bg-raised text-secondary rounded-sm border border-hairline flex items-center justify-center"
+        aria-label="More options"
+      >
+        <svg class="gn-icon w-[18px] h-[18px]" aria-hidden="true" focusable="false">
+          <use href="#gn-more" />
+        </svg>
+      </button>
+    </div>
+  </body>
+</html>

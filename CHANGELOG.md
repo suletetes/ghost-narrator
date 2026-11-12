@@ -6,6 +6,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell and a fixture-backed Studio review page. No gate has run and no real pipeline run exists.
 
+### Fixed
+
+- Booth: audit CSV export neutralises cells that start with `=`, `+`, `-` or `@`. A stored review whose cue status disagrees with its decision log is discarded. Booth text is at least 12 px, inline hex colors use tokens, inputs show the 2 px focus ring. `npm run ui:measure` re-runs the responsive and keyboard checks on demand.
+- Booth: `/studio/listen` no longer reads `window` during render (React hydration error 418). Touch targets are 44 px on tablet, phone and coarse pointers.
+
 ### Added
 
 - MIT license, Node 22 pin, npm workspaces and strict TypeScript base config.
@@ -19,6 +24,11 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 - Project docs: architecture, cost, runbook, accessibility, security model, testing, demo script, submission checklist.
 - Architecture decision records 0001 to 0009.
 - Audit report (`docs/AUDIT.md`) and known limitations (`docs/KNOWN-LIMITATIONS.md`).
+- Booth routes for the remaining Stitch screens: `/projects/new` (S03), `/projects/new/analysis` (S04), `/states` (S12) and `/usher` (S14), plus `loading.tsx` and an offline banner. A route map test fails when a page is missing or a link points nowhere.
+- Booth interactivity: a focus-trapped `Dialog` (Escape, focus return), a Ctrl K command menu over every route, visible toasts with the live region, a reject dialog with a reason kept in the audit log, an approve-all gate (Shift+A) that names the cues it cannot approve, and Cues, Player and Inspector tabs below 1024 px.
+- Booth saved state: settings in localStorage (`gn:` keys only), and a review session that Export, Listen and the audit log read. Download WebVTT, sidecar JSON and audit CSV from fixture data.
+- On-demand responsive tooling: `scripts/measure-responsive.mjs` and `scripts/measure-focus.mjs` (need a browser, not part of `npm test`), with results and screenshots in `evidence/ui-responsive/`. 154 runs across every route and studio state at 320 to 1920 px show no horizontal overflow and no target under 44 px up to 1024 px.
+- Stitch export audit in `ghost-narrator-ui/STITCH_AUDIT.md`: 57 findings, and the 15 Stitch screens made self-contained (no CDN, no remote fonts), token-driven, linked, and checked for overflow at 320 to 1440 px in Chromium.
 - Contrast gate (`npm run ui:contrast`) for the light and dark design tokens, with tests.
 - Strategy research under `docs/strategy/` and the official Kiroween rules in `kiroween.md`.
 - Issue templates, pull request template and code owners.
@@ -42,6 +52,10 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 - Hook patterns narrowed, Usher usage text fixed, unused `S3_BUCKET` removed from `mcp.json` (59d34aa).
 - Stale counts, ids, file names, stage order, cross references and ADR numbering in specs, docs and steering (f418c1d, e37d95a, 789ded4, a1f31e6, c721dfe, 1d7c7c4, 96be411, aa832ba).
 - Unused surface list removed from the contrast gate (d039ea2).
+- Booth lint errors in `studio.tsx` and Prettier drift in the app routes.
+- Booth pages overflowed narrow screens because padding was added to 100% widths. Box sizing is now border-box and grids use `min()` tracks; no page scrolls sideways from 320 to 1440 px in Chromium.
+- Booth audit log showed invented entries, Listen mode treated Draft cues as approved and ran a fixed clock, Export ignored the review and used `alert()`. They now read the saved review or say there is nothing yet.
+- Booth footer no longer claims a property-test run count.
 
 ### Known issues
 

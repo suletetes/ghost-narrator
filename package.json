@@ -25,6 +25,7 @@
     "spec:check": "node scripts/check-specs.mjs",
     "links:check": "node scripts/check-links.mjs",
     "ui:contrast": "node scripts/check-contrast.mjs",
+    "ui:measure": "node scripts/measure-responsive.mjs && node scripts/measure-focus.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "tokens:sync": "node scripts/sync-tokens.mjs --write",

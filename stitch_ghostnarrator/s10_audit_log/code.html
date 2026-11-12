@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: Audit Log</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased">
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></symbol>
+        <symbol id="gn-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+        <symbol id="gn-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      </defs>
+    </svg>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+      >Skip to main content</a
+    >
+    <!-- Header 56px -->
+    <header
+      class="min-h-header py-2 flex-wrap gap-y-2 border-b border-hairline bg-panel px-6 flex items-center justify-between shrink-0"
+    >
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-headline text-headline-sm font-semibold tracking-tight text-on-surface"
+            >Ghost Narrator</span
+          >
+          <span
+            class="font-mono text-[12px] text-tertiary px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Pre-alpha</span
+          >
+        </div>
+        <!-- Breadcrumb -->
+        <nav
+          aria-label="Breadcrumb"
+          class="flex flex-wrap items-center gap-2 font-body text-body-sm text-secondary"
+        >
+          <a href="../s02_project_library/code.html" class="hover:underline hover:text-on-surface"
+            >Projects</a
+          >
+          <span class="text-tertiary">/</span>
+          <span class="text-on-surface font-medium truncate max-w-xs"
+            >Nosferatu, opening reel (Sample)</span
+          >
+        </nav>
+        <!-- Secondary nav -->
+        <nav
+          aria-label="Project tabs"
+          class="flex flex-wrap items-center gap-1 sm:ml-4 sm:border-l sm:border-hairline sm:pl-4"
+        >
+          <a
+            href="../s05_cue_review_workspace/code.html"
+            class="px-2.5 py-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised font-label text-label-sm transition-colors duration-instant"
+            >Studio</a
+          >
+          <a
+            href="../s09_export/code.html"
+            class="px-2.5 py-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised font-label text-label-sm transition-colors duration-instant"
+            >Export</a
+          >
+          <a
+            href="../s10_audit_log/code.html"
+            aria-current="page"
+            class="px-2.5 py-1 rounded-sm bg-raised text-on-surface font-label text-label-sm border border-hairline"
+            >Audit log</a
+          >
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Theme Switch -->
+        <div
+          class="flex items-center rounded-sm border border-hairline bg-surface p-0.5"
+          role="group"
+          aria-label="Theme switch"
+        >
+          <button
+            type="button"
+            aria-pressed="true"
+            class="px-2 py-0.5 rounded-chip bg-raised text-on-surface font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Dark</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            class="px-2 py-0.5 rounded-chip text-tertiary hover:text-secondary font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Light</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="h-8 px-2.5 rounded-sm bg-raised text-secondary hover:text-on-surface border border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant"
+        >
+          <span>Command menu</span>
+          <kbd
+            class="font-mono text-mono-sm text-tertiary bg-surface px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Ctrl K</kbd
+          >
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container with Detail Drawer split -->
+    <main
+      id="main-content"
+      class="flex-1 w-full max-w-7xl mx-auto px-6 py-8 flex flex-col lg:flex-row gap-6"
+    >
+      <!-- Table section -->
+      <div class="flex-1 space-y-6 min-w-0">
+        <div class="space-y-1">
+          <h1 class="font-headline text-headline-lg font-semibold text-on-surface">Audit log</h1>
+          <p class="font-body text-body-md text-secondary">
+            Records are append-only. Nothing here can be edited or deleted.
+          </p>
+        </div>
+
+        <!-- Region 2: Filter row -->
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 p-3 bg-panel rounded-sm border border-hairline"
+        >
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Actor select -->
+            <div class="flex items-center gap-2">
+              <label for="filter-actor" class="font-body text-body-sm text-secondary">Actor:</label>
+              <select
+                id="filter-actor"
+                class="h-9 px-2.5 bg-surface text-on-surface rounded-sm border border-hairline font-body text-body-sm focus:border-accent"
+              >
+                <option selected>All</option>
+                <option>You</option>
+                <option>System</option>
+              </select>
+            </div>
+
+            <!-- Action select -->
+            <div class="flex items-center gap-2">
+              <label for="filter-action" class="font-body text-body-sm text-secondary"
+                >Action:</label
+              >
+              <select
+                id="filter-action"
+                class="h-9 px-2.5 bg-surface text-on-surface rounded-sm border border-hairline font-body text-body-sm focus:border-accent"
+              >
+                <option selected>All</option>
+                <option>Approve</option>
+                <option>Reject</option>
+                <option>Edit</option>
+                <option>Extend</option>
+                <option>Restore</option>
+                <option>Gap correction</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="h-9 px-3 bg-surface text-on-surface hover:bg-raised rounded-sm border border-hairline font-label text-label-sm inline-flex items-center gap-2 transition-colors duration-instant"
+          >
+            <span>Export log as JSON</span>
+          </button>
+        </div>
+
+        <!-- Region 3: Dense table with sticky header (rows 40px) -->
+        <div class="bg-panel rounded-panel border border-hairline overflow-hidden">
+          <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse font-body text-body-sm">
+              <thead
+                class="sticky top-0 bg-surface border-b border-hairline text-secondary font-label text-label-sm"
+              >
+                <tr>
+                  <th scope="col" class="py-2.5 px-3 font-medium">Time</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium">Actor</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium">Action</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium">Cue</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium">From</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium">To</th>
+                  <th scope="col" class="py-2.5 px-3 font-medium">Detail</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline">
+                <!-- Row 1: Selected (drawer open) -->
+                <tr
+                  class="h-10 bg-raised hover:bg-raised cursor-pointer transition-colors duration-instant"
+                >
+                  <td class="py-2 px-3 font-mono text-[12px] text-on-surface">14:34:02</td>
+                  <td class="py-2 px-3 text-on-surface font-medium">You</td>
+                  <td class="py-2 px-3">
+                    <span
+                      class="inline-flex items-center gap-1 text-rejected font-medium text-[12px]"
+                    >
+                      <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                        <use href="#gn-close" />
+                      </svg>
+                      <span>Reject</span>
+                    </span>
+                  </td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-secondary">Cue 6</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-tertiary">Draft</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-rejected">Rejected</td>
+                  <td class="py-2 px-3 text-secondary truncate max-w-xs">
+                    Reason: guesses at what a character thinks
+                  </td>
+                </tr>
+
+                <!-- Row 2 -->
+                <tr class="h-10 hover:bg-raised cursor-pointer transition-colors duration-instant">
+                  <td class="py-2 px-3 font-mono text-[12px] text-on-surface">14:33:19</td>
+                  <td class="py-2 px-3 text-on-surface font-medium">You</td>
+                  <td class="py-2 px-3">
+                    <span
+                      class="inline-flex items-center gap-1 text-accent-text font-medium text-[12px]"
+                    >
+                      <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                        <use href="#gn-pause" />
+                      </svg>
+                      <span>Extend</span>
+                    </span>
+                  </td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-secondary">Cue 4</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-approved">Approved</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-accent-text">Extended</td>
+                  <td class="py-2 px-3 text-secondary truncate max-w-xs">
+                    Extended pause of 1.2 s
+                  </td>
+                </tr>
+
+                <!-- Row 3 -->
+                <tr class="h-10 hover:bg-raised cursor-pointer transition-colors duration-instant">
+                  <td class="py-2 px-3 font-mono text-[12px] text-on-surface">14:32:41</td>
+                  <td class="py-2 px-3 text-on-surface font-medium">You</td>
+                  <td class="py-2 px-3">
+                    <span
+                      class="inline-flex items-center gap-1 text-approved font-medium text-[12px]"
+                    >
+                      <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                        <use href="#gn-check" />
+                      </svg>
+                      <span>Approve</span>
+                    </span>
+                  </td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-secondary">Cue 2</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-tertiary">Draft</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-approved">Approved</td>
+                  <td class="py-2 px-3 text-secondary truncate max-w-xs">Approved by you</td>
+                </tr>
+
+                <!-- Row 4 -->
+                <tr class="h-10 hover:bg-raised cursor-pointer transition-colors duration-instant">
+                  <td class="py-2 px-3 font-mono text-[12px] text-on-surface">14:32:08</td>
+                  <td class="py-2 px-3 text-on-surface font-medium">You</td>
+                  <td class="py-2 px-3">
+                    <span
+                      class="inline-flex items-center gap-1 text-approved font-medium text-[12px]"
+                    >
+                      <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                        <use href="#gn-check" />
+                      </svg>
+                      <span>Approve</span>
+                    </span>
+                  </td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-secondary">Cue 1</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-tertiary">Draft</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-approved">Approved</td>
+                  <td class="py-2 px-3 text-secondary truncate max-w-xs">Approved by you</td>
+                </tr>
+
+                <!-- Row 5: System row -->
+                <tr
+                  class="h-10 hover:bg-raised cursor-pointer transition-colors duration-instant bg-surface"
+                >
+                  <td class="py-2 px-3 font-mono text-[12px] text-tertiary">14:30:11</td>
+                  <td class="py-2 px-3 text-info font-medium">System</td>
+                  <td class="py-2 px-3 text-info font-mono text-[12px]">Draft</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-secondary">Cue 3</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-tertiary">none</td>
+                  <td class="py-2 px-3 font-mono text-[12px] text-secondary">Draft</td>
+                  <td class="py-2 px-3 text-tertiary truncate max-w-xs">
+                    Model id and prompt version recorded
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Region 4: Row detail drawer on Enter (right side, 24rem, hairline) -->
+      <aside
+        class="w-full lg:w-96 shrink-0 bg-panel border border-hairline rounded-panel p-5 space-y-4 h-fit"
+      >
+        <div class="flex items-center justify-between border-b border-hairline pb-3">
+          <div class="space-y-0.5">
+            <span class="font-mono text-[12px] text-accent-text uppercase tracking-wider"
+              >Record details</span
+            >
+            <h2 class="font-headline text-headline-sm font-semibold text-on-surface">
+              Record 1 of 5
+            </h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close drawer"
+            class="p-1 text-secondary hover:text-on-surface rounded-sm"
+          >
+            <svg class="gn-icon w-[18px] h-[18px]" aria-hidden="true" focusable="false">
+              <use href="#gn-close" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="space-y-3 font-body text-body-sm">
+          <div class="flex justify-between font-mono text-[12px]">
+            <span class="text-secondary">Actor:</span>
+            <span class="text-on-surface font-medium">You (Reviewer of record)</span>
+          </div>
+          <div class="flex justify-between font-mono text-[12px]">
+            <span class="text-secondary">Timestamp:</span>
+            <span class="text-on-surface">Today, 14:34:02</span>
+          </div>
+          <div class="flex justify-between font-mono text-[12px]">
+            <span class="text-secondary">Action:</span>
+            <span class="text-rejected font-medium">Reject cue</span>
+          </div>
+          <div class="flex justify-between font-mono text-[12px]">
+            <span class="text-secondary">Target:</span>
+            <span class="text-on-surface font-medium">Cue 6 (00:01:03:01 to 00:01:05:16)</span>
+          </div>
+        </div>
+
+        <!-- Diff / Reason Details -->
+        <div class="p-3 bg-surface rounded-sm border border-hairline space-y-2 text-body-sm">
+          <span class="font-mono text-[12px] uppercase tracking-wider text-tertiary"
+            >Recorded Reason</span
+          >
+          <p class="font-medium text-on-surface">&#34;Guesses at what a character thinks&#34;</p>
+          <p class="text-secondary text-[12px]">
+            The describer rejected machine candidate: &#34;Ellen sits up in bed, eyes open, and
+            walks toward the balcony rail.&#34;
+          </p>
+        </div>
+
+        <div
+          class="pt-2 flex justify-between items-center text-mono-sm font-mono text-tertiary text-[12px]"
+        >
+          <span>Append-only. Nothing here can be edited or deleted.</span>
+          <button type="button" class="text-accent-text hover:underline">Restore to Draft</button>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>

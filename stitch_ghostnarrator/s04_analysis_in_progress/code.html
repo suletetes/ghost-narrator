@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: Analysis in Progress</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased">
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></symbol>
+        <symbol id="gn-dashed" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="8" stroke-dasharray="3 3" />
+        </symbol>
+        <symbol id="gn-play" viewBox="0 0 24 24">
+          <path d="M7 4.5v15l12-7.5z" fill="currentColor" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+      >Skip to main content</a
+    >
+    <!-- Header 56px -->
+    <header
+      class="min-h-header py-2 flex-wrap gap-y-2 border-b border-hairline bg-panel px-6 flex items-center justify-between shrink-0"
+    >
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-headline text-headline-sm font-semibold tracking-tight text-on-surface"
+            >Ghost Narrator</span
+          >
+          <span
+            class="font-mono text-[12px] text-tertiary px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Pre-alpha</span
+          >
+        </div>
+        <!-- Breadcrumb -->
+        <nav
+          aria-label="Breadcrumb"
+          class="flex flex-wrap items-center gap-2 font-body text-body-sm text-secondary"
+        >
+          <a href="../s02_project_library/code.html" class="hover:underline hover:text-on-surface"
+            >Projects</a
+          >
+          <span class="text-tertiary">/</span>
+          <span class="text-on-surface font-medium truncate max-w-xs"
+            >Cabinet of Dr. Caligari, fair scene (Sample)</span
+          >
+        </nav>
+        <!-- Secondary nav -->
+        <nav
+          aria-label="Project tabs"
+          class="flex flex-wrap items-center gap-1 sm:ml-4 sm:border-l sm:border-hairline sm:pl-4"
+        >
+          <a
+            href="../s05_cue_review_workspace/code.html"
+            aria-current="page"
+            class="px-2.5 py-1 rounded-sm bg-raised text-on-surface font-label text-label-sm border border-hairline"
+            >Studio</a
+          >
+          <a
+            href="../s09_export/code.html"
+            class="px-2.5 py-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised font-label text-label-sm transition-colors duration-instant"
+            >Export</a
+          >
+          <a
+            href="../s10_audit_log/code.html"
+            class="px-2.5 py-1 rounded-sm text-secondary hover:text-on-surface hover:bg-raised font-label text-label-sm transition-colors duration-instant"
+            >Audit log</a
+          >
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Theme Switch -->
+        <div
+          class="flex items-center rounded-sm border border-hairline bg-surface p-0.5"
+          role="group"
+          aria-label="Theme switch"
+        >
+          <button
+            type="button"
+            aria-pressed="true"
+            class="px-2 py-0.5 rounded-chip bg-raised text-on-surface font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Dark</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            class="px-2 py-0.5 rounded-chip text-tertiary hover:text-secondary font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Light</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="h-8 px-2.5 rounded-sm bg-raised text-secondary hover:text-on-surface border border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant"
+        >
+          <span>Command menu</span>
+          <kbd
+            class="font-mono text-mono-sm text-tertiary bg-surface px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Ctrl K</kbd
+          >
+        </button>
+      </div>
+    </header>
+
+    <!-- Live polite region -->
+    <div class="sr-only" aria-live="polite">Stage 3 of 8, Title cards, running for 14 s.</div>
+
+    <!-- Main Container -->
+    <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="font-headline text-headline-lg font-semibold text-on-surface">
+            Cabinet of Dr. Caligari, fair scene (Sample)
+          </h1>
+          <p class="font-body text-body-md text-secondary mt-1">
+            Analyzing clip audio, video cuts, intertitles, and speech gaps.
+          </p>
+        </div>
+        <button
+          type="button"
+          data-go="../s02_project_library/code.html"
+          class="h-touch-min px-4 bg-transparent text-secondary hover:text-rejected rounded-sm border border-hairline font-label text-label-md hover:bg-chip-rejected transition-colors duration-instant"
+        >
+          Cancel analysis
+        </button>
+      </div>
+
+      <!-- Two columns: Left 5 cols (stages), Right 7 cols (player & empty drafts) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- LEFT 5 COLUMNS: Analysis Panel -->
+        <div class="lg:col-span-5 bg-panel p-5 rounded-panel border border-hairline space-y-4">
+          <div>
+            <h2 class="font-headline text-headline-sm font-semibold text-on-surface">
+              Analysis pipeline
+            </h2>
+            <p class="font-mono text-mono-sm text-accent-text mt-1 text-[14px]">
+              Stage 3 of 8, Title cards, running for 14 s.
+            </p>
+          </div>
+
+          <!-- Ordered list of eight real stages (each row 48px) -->
+          <ol
+            class="divide-y divide-hairline border border-hairline rounded-sm bg-surface overflow-hidden"
+          >
+            <!-- Stage 1: Probe (Done) -->
+            <li class="h-12 px-3 flex items-center justify-between font-body text-body-sm">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-tertiary w-3">1</span>
+                <span class="font-medium text-on-surface">Probe</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-[12px]">
+                <span class="inline-flex items-center gap-1 text-approved">
+                  <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                    <use href="#gn-check" />
+                  </svg>
+                  <span>Done</span>
+                </span>
+                <span class="text-tertiary">2 s</span>
+              </div>
+            </li>
+
+            <!-- Stage 2: Shots (Done) -->
+            <li class="h-12 px-3 flex items-center justify-between font-body text-body-sm">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-tertiary w-3">2</span>
+                <span class="font-medium text-on-surface">Shots</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-[12px]">
+                <span class="inline-flex items-center gap-1 text-approved">
+                  <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                    <use href="#gn-check" />
+                  </svg>
+                  <span>Done</span>
+                </span>
+                <span class="text-tertiary">6 s</span>
+              </div>
+            </li>
+
+            <!-- Stage 3: Title cards (Running) -->
+            <li
+              aria-current="step"
+              class="h-12 px-3 bg-raised relative flex items-center justify-between font-body text-body-sm border-l-2 border-accent"
+            >
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-accent-text w-3">3</span>
+                <span class="font-medium text-on-surface">Title cards</span>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-[12px]">
+                <span class="inline-flex items-center gap-1.5 text-accent-text font-medium">
+                  <span class="w-1.5 h-1.5 rounded-chip bg-accent"></span>
+                  <span>Running</span>
+                </span>
+                <span class="text-secondary">14 s</span>
+              </div>
+            </li>
+
+            <!-- Stage 4: Speech map (Waiting) -->
+            <li
+              class="h-12 px-3 flex items-center justify-between font-body text-body-sm text-tertiary"
+            >
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-tertiary w-3">4</span>
+                <span>Speech map</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[12px]">
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-dashed" />
+                </svg>
+                <span>Waiting</span>
+              </div>
+            </li>
+
+            <!-- Stage 5: Drafts (Waiting) -->
+            <li
+              class="h-12 px-3 flex items-center justify-between font-body text-body-sm text-tertiary"
+            >
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-tertiary w-3">5</span>
+                <span>Drafts</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[12px]">
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-dashed" />
+                </svg>
+                <span>Waiting</span>
+              </div>
+            </li>
+
+            <!-- Stage 6: Critic (Waiting) -->
+            <li
+              class="h-12 px-3 flex items-center justify-between font-body text-body-sm text-tertiary"
+            >
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-tertiary w-3">6</span>
+                <span>Critic</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[12px]">
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-dashed" />
+                </svg>
+                <span>Waiting</span>
+              </div>
+            </li>
+
+            <!-- Stage 7: Measure (Waiting) -->
+            <li
+              class="h-12 px-3 flex items-center justify-between font-body text-body-sm text-tertiary"
+            >
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-tertiary w-3">7</span>
+                <span>Measure</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[12px]">
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-dashed" />
+                </svg>
+                <span>Waiting</span>
+              </div>
+            </li>
+
+            <!-- Stage 8: Schedule (Waiting) -->
+            <li
+              class="h-12 px-3 flex items-center justify-between font-body text-body-sm text-tertiary"
+            >
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-tertiary w-3">8</span>
+                <span>Schedule</span>
+              </div>
+              <div class="flex items-center gap-1.5 font-mono text-[12px]">
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-dashed" />
+                </svg>
+                <span>Waiting</span>
+              </div>
+            </li>
+          </ol>
+
+          <p class="font-body text-body-sm text-tertiary">
+            The pipeline worker executes discrete analytical stages. No artificial percentage
+            estimates are shown.
+          </p>
+        </div>
+
+        <!-- RIGHT 7 COLUMNS: Video Player & Drafts So Far -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Video Player Frame -->
+          <div
+            class="w-full aspect-video bg-panel rounded-sm border border-hairline relative flex flex-col justify-between p-4 overflow-hidden"
+          >
+            <div
+              class="flex items-center justify-between text-mono-sm font-mono text-tertiary text-[12px]"
+            >
+              <span>Clip preview</span>
+              <span>00:00:00:00 / 00:01:48:00</span>
+            </div>
+
+            <div class="flex items-center justify-center text-tertiary">
+              <button
+                type="button"
+                aria-label="Play video"
+                class="w-12 h-12 rounded-sm bg-accent text-on-accent flex items-center justify-center font-bold hover:bg-accent-hover"
+              >
+                <svg class="gn-icon w-[28px] h-[28px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-play" />
+                </svg>
+              </button>
+            </div>
+
+            <div
+              class="flex items-center justify-between font-mono text-mono-sm text-[12px] text-secondary"
+            >
+              <span>Cabinet of Dr. Caligari (1920)</span>
+              <span>24 fps</span>
+            </div>
+          </div>
+
+          <!-- Drafts so far panel (Empty state) -->
+          <div class="p-6 bg-panel rounded-panel border border-hairline space-y-2">
+            <h3 class="font-headline text-headline-sm font-semibold text-on-surface">
+              Drafts so far
+            </h3>
+            <div
+              class="p-6 bg-surface rounded-sm border border-dashed border-hairline text-center space-y-1"
+            >
+              <p class="font-body text-body-md text-secondary">
+                No drafts yet. Drafts start at stage 5.
+              </p>
+              <p class="font-mono text-mono-sm text-tertiary text-[12px]">
+                Cues will populate automatically as candidate sentences are generated.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

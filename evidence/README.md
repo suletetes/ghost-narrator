@@ -21,3 +21,7 @@ Remove or replace before committing:
 - Absolute local paths that include a personal name
 
 Mark each replacement as `[redacted]` so the log still reads correctly. Do not edit results, timings or error messages. If a log cannot be shared safely, leave it out and say so in the entry.
+
+## ui-responsive
+
+Real Chromium measurements of the Booth at 320 to 1920 px. Regenerate with `scripts/measure-responsive.mjs` and `scripts/measure-focus.mjs` (the headers explain the one-off Playwright install). Only a small set of PNG screenshots is kept to avoid bloating the repo.

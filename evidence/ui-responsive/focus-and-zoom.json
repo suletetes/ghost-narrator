@@ -1,0 +1,302 @@
+{
+  "base": "http://localhost:3100",
+  "generated": "2026-11-12T23:04:04.306Z",
+  "focus": [
+    {
+      "route": "/",
+      "stops": 11,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "stops": 13,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/demo",
+      "stops": 28,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/projects",
+      "stops": 20,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/projects/new",
+      "stops": 18,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/projects/new/analysis",
+      "stops": 13,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/settings",
+      "stops": 16,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/states",
+      "stops": 16,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/usher",
+      "stops": 14,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/studio",
+      "stops": 26,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/audit",
+      "stops": 11,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/export",
+      "stops": 13,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/studio/listen",
+      "stops": 17,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    },
+    {
+      "route": "/this-route-does-not-exist",
+      "stops": 13,
+      "noIndicator": [],
+      "offscreenOrHidden": [],
+      "pass": true
+    }
+  ],
+  "reflow": [
+    {
+      "route": "/",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/about",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/demo",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/demo",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/projects",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/projects",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/projects/new",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/projects/new",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/projects/new/analysis",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/projects/new/analysis",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/settings",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/settings",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/states",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/states",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/usher",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/usher",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/studio",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/studio",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/studio/audit",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/studio/audit",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/studio/export",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/studio/export",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/studio/listen",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/studio/listen",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/this-route-does-not-exist",
+      "zoom": "400pct-of-1280",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    },
+    {
+      "route": "/this-route-does-not-exist",
+      "zoom": "200pct-of-640",
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "pass": true
+    }
+  ]
+}

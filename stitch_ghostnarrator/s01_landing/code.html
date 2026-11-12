@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ghost Narrator: Landing</title>
+    <link rel="stylesheet" href="../../ghost-narrator-ui/tokens.css" />
+    <link rel="stylesheet" href="../assets/stitch.css" />
+    <script src="../assets/stitch.js" defer></script>
+  </head>
+  <body
+    class="bg-surface text-on-surface min-h-screen flex flex-col font-body antialiased selection:bg-accent selection:text-on-accent"
+  >
+    <svg class="gn-icon-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="gn-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" /></symbol>
+        <symbol id="gn-check-circle" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 12.5l3 3 5-6" />
+        </symbol>
+        <symbol id="gn-clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- Skip link -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-accent focus:text-on-accent focus:rounded-sm focus:font-label"
+    >
+      Skip to main content
+    </a>
+
+    <!-- Header 56px -->
+    <header
+      class="min-h-header py-2 flex-wrap gap-y-2 border-b border-hairline bg-panel px-6 flex items-center justify-between shrink-0"
+    >
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-headline text-headline-sm font-semibold tracking-tight text-on-surface"
+            >Ghost Narrator</span
+          >
+          <span
+            class="font-mono text-[12px] text-tertiary px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Pre-alpha</span
+          >
+        </div>
+        <nav
+          aria-label="Main navigation"
+          class="flex flex-wrap items-center gap-4 text-body-sm font-body text-secondary"
+        >
+          <a
+            href="../s01_landing/code.html"
+            aria-current="page"
+            class="text-on-surface font-medium hover:underline"
+            >Home</a
+          >
+          <a
+            href="../s05_cue_review_workspace/code.html"
+            class="hover:text-on-surface hover:underline transition-colors duration-instant"
+            >Demo</a
+          >
+          <a
+            href="../s02_project_library/code.html"
+            class="hover:text-on-surface hover:underline transition-colors duration-instant"
+            >Projects</a
+          >
+          <a
+            href="../s13_about_and_kiro_evidence/code.html"
+            class="hover:text-on-surface hover:underline transition-colors duration-instant"
+            >About</a
+          >
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Theme Switch -->
+        <div
+          class="flex items-center rounded-sm border border-hairline bg-surface p-0.5"
+          role="group"
+          aria-label="Theme switch"
+        >
+          <button
+            type="button"
+            aria-pressed="true"
+            class="px-2 py-0.5 rounded-chip bg-raised text-on-surface font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Dark</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed="false"
+            class="px-2 py-0.5 rounded-chip text-tertiary hover:text-secondary font-label text-[12px] flex items-center gap-1"
+          >
+            <span>Light</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="h-8 px-2.5 rounded-sm bg-raised text-secondary hover:text-on-surface border border-hairline font-body text-body-sm flex items-center gap-2 transition-colors duration-instant"
+        >
+          <span class="hidden sm:inline">Commands</span>
+          <kbd
+            class="font-mono text-mono-sm text-tertiary bg-surface px-1.5 py-0.5 rounded-chip border border-hairline"
+            >Ctrl K</kbd
+          >
+        </button>
+      </div>
+    </header>
+
+    <!-- Content column max 1120px, left aligned, 12-column grid -->
+    <main id="main-content" class="flex-1 w-full max-w-[1120px] mx-auto px-6 py-12 space-y-16">
+      <!-- Region 2: Intro (Two columns: Left 7 cols, Right 5 cols) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left 7 Columns -->
+        <div class="lg:col-span-7 space-y-6">
+          <h1
+            class="font-display text-display-lg text-on-surface font-semibold tracking-tight text-balance"
+          >
+            A person approves every line of audio description.
+          </h1>
+          <p class="font-body text-headline-sm text-secondary text-pretty leading-relaxed">
+            Ghost Narrator drafts descriptions from video frames. You review each one. A scheduler
+            places the approved lines so none lands on speech, on another description, or on a title
+            card being read aloud.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <!-- Primary Button -->
+            <a
+              href="../s05_cue_review_workspace/code.html"
+              class="h-touch-min px-5 bg-accent text-on-accent font-label text-label-md rounded-sm inline-flex items-center justify-center font-semibold transition-all duration-instant hover:bg-accent-hover active:bg-accent-active"
+            >
+              Open the demo clip
+            </a>
+            <!-- Secondary Button -->
+            <a
+              href="../s13_about_and_kiro_evidence/code.html"
+              class="h-touch-min px-4 bg-transparent text-on-surface font-label text-label-md rounded-sm border border-strong inline-flex items-center justify-center hover:bg-raised transition-colors duration-instant"
+            >
+              Read how it works
+            </a>
+          </div>
+
+          <p class="font-mono text-mono-sm text-tertiary pt-2">
+            Pre-alpha. The scheduler and the studio screens exist, on fixture data. The analysis
+            pipeline and server storage are not built yet.
+          </p>
+        </div>
+
+        <!-- Right 5 Columns -->
+        <div class="lg:col-span-5 space-y-3">
+          <!-- Framed 16:9 gray rectangle -->
+          <div
+            class="w-full aspect-video bg-panel rounded-sm border border-hairline flex flex-col justify-between p-3 relative overflow-hidden"
+          >
+            <div
+              class="flex items-center justify-between text-mono-sm font-mono text-tertiary text-[12px]"
+            >
+              <span>Frame placeholder, Nosferatu (1922), public domain</span>
+              <span>24 fps</span>
+            </div>
+            <div class="flex items-center justify-center text-tertiary py-8 opacity-40"></div>
+            <div class="font-mono text-mono-sm text-secondary text-right text-[12px]">
+              Timecode 00:00:12:10
+            </div>
+          </div>
+
+          <!-- Sample Cue Bordered Strip -->
+          <div class="p-3 bg-panel rounded-sm border border-hairline space-y-2">
+            <div class="flex items-center justify-between font-mono text-mono-sm text-[12px]">
+              <span class="text-accent-text">00:00:12:10 to 00:00:15:05</span>
+              <span class="text-tertiary uppercase tracking-wider">Sample</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface leading-snug">
+              Hutter, in a high-collared coat, bends over a trunk and folds a map across his knee.
+            </p>
+            <div class="flex items-center gap-2 pt-1">
+              <span
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-approved border border-approved text-approved font-label text-label-sm"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-check" />
+                </svg>
+                <span>Approved</span>
+              </span>
+              <span
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-chip bg-chip-approved border border-approved text-approved font-label text-label-sm"
+              >
+                <svg class="gn-icon w-[12px] h-[12px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-check-circle" />
+                </svg>
+                <span>Placed</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Region 3: Section "How a line gets on the track" -->
+      <section class="space-y-4 pt-6 border-t border-hairline">
+        <h2 class="font-headline text-headline-md text-on-surface font-semibold">
+          How a line gets on the track
+        </h2>
+        <!-- Horizontal hairline-separated row, not cards -->
+        <div
+          class="grid grid-cols-1 md:grid-cols-4 border border-hairline rounded-sm divide-y md:divide-y-0 md:divide-x divide-hairline bg-panel"
+        >
+          <div class="p-4 space-y-1">
+            <span class="font-mono text-mono-sm text-accent-text">1 Draft</span>
+            <p class="font-body text-body-md text-secondary">
+              The model writes a candidate from a frame.
+            </p>
+          </div>
+          <div class="p-4 space-y-1">
+            <span class="font-mono text-mono-sm text-accent-text">2 Review</span>
+            <p class="font-body text-body-md text-secondary">You approve, edit or reject.</p>
+          </div>
+          <div class="p-4 space-y-1">
+            <span class="font-mono text-mono-sm text-accent-text">3 Place</span>
+            <p class="font-body text-body-md text-secondary">The scheduler finds a gap.</p>
+          </div>
+          <div class="p-4 space-y-1">
+            <span class="font-mono text-mono-sm text-accent-text">4 Export</span>
+            <p class="font-body text-body-md text-secondary">
+              A WebVTT track and an optional audio mix.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Region 4: Section "What it promises" -->
+      <section class="p-6 bg-panel rounded-panel border border-strong space-y-3">
+        <h2 class="font-mono text-mono-sm text-accent-text uppercase tracking-wider text-[12px]">
+          Core guarantee
+        </h2>
+        <p class="font-headline text-headline-sm text-on-surface font-medium leading-relaxed">
+          No description is ever scheduled on top of speech, on top of another description, or on
+          top of a title card being read aloud, and every approved line fits its window or becomes a
+          labeled pause.
+        </p>
+        <p class="font-body text-body-md text-secondary">
+          Ghost Narrator supports a WCAG 1.2.5 workflow. It does not certify that a video conforms
+          to WCAG.
+        </p>
+      </section>
+
+      <!-- Region 5: Section "Status" -->
+      <section class="space-y-4 pt-6 border-t border-hairline">
+        <h2 class="font-headline text-headline-md text-on-surface font-semibold">Status</h2>
+        <div
+          class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-panel p-5 rounded-panel border border-hairline"
+        >
+          <!-- Done Column -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-chip bg-chip-approved border border-approved text-approved font-label text-label-sm"
+              >
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-check" />
+                </svg>
+                <span>Done</span>
+              </span>
+              <span class="font-body text-body-sm text-secondary">Completed foundations</span>
+            </div>
+            <ul class="font-body text-body-md text-on-surface space-y-1.5 list-disc list-inside">
+              <li>Specifications</li>
+              <li>Steering</li>
+              <li>Domain types</li>
+              <li>Scheduler, in core</li>
+              <li>Studio screens on fixture data</li>
+            </ul>
+          </div>
+
+          <!-- Planned Column -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-chip border border-dashed border-info text-info font-label text-label-sm"
+              >
+                <svg class="gn-icon w-[14px] h-[14px]" aria-hidden="true" focusable="false">
+                  <use href="#gn-clock" />
+                </svg>
+                <span>Planned</span>
+              </span>
+              <span class="font-body text-body-sm text-secondary">Upcoming components</span>
+            </div>
+            <ul class="font-body text-body-md text-on-surface space-y-1.5 list-disc list-inside">
+              <li>Analysis pipeline</li>
+              <li>Studio with a server</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Region 6: Footer -->
+    <footer
+      class="border-t border-hairline bg-panel px-6 py-6 mt-16 text-body-sm font-body text-secondary"
+    >
+      <div
+        class="max-w-[1120px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-3">
+          <span class="text-on-surface font-medium">Ghost Narrator</span>
+          <span>·</span>
+          <span>Pre-alpha</span>
+          <span>·</span>
+          <span>MIT license</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <a
+            href="https://github.com/suletetes/ghost-narrator"
+            rel="noopener noreferrer"
+            class="hover:text-on-surface hover:underline"
+            >Source</a
+          >
+          <a
+            href="../s13_about_and_kiro_evidence/code.html#limits"
+            class="hover:text-on-surface hover:underline"
+            >WCAG 1.2.5 Workflow</a
+          >
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

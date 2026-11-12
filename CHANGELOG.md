@@ -17,6 +17,7 @@ Pre-alpha. Documentation, specifications and scaffolding only.
 - Specifications: umbrella `ghost-narrator` plus `projectionist-core`, `booth-studio`, `usher-cli`, `projectionist-mcp`.
 - Gate scorecard in `docs/GATE.md`.
 - Project docs: architecture, cost, runbook, accessibility, security model, testing, demo script, submission checklist.
-- Architecture decision records 0001 to 0008.
+- Architecture decision records 0001 to 0009.
+- Contrast gate (`npm run ui:contrast`) for the light and dark design tokens, with tests.
 - Strategy research under `docs/strategy/` and the official Kiroween rules in `kiroween.md`.
 - Issue templates, pull request template and code owners.

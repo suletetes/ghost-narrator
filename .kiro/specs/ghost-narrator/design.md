@@ -59,7 +59,7 @@ flowchart LR
 - Web: Next.js 16 App Router, React 19, Tailwind v4 (CSS-first tokens), shadcn/ui with `@base-ui/react`, hosted on Vercel.
 - AWS: Bedrock (vision, model id from `BEDROCK_MODEL_ID`), Polly Neural, S3, Lambda container image, DynamoDB on-demand, CDK.
 - Tests: Vitest, fast-check, Testing Library, axe, Playwright (Planned, owner BS-T14).
-- Decision records live in `docs/adr/` (Done, T-011, records 0001 to 0008): DynamoDB over Supabase, name retention, Vercel plus AWS split.
+- Decision records live in `docs/adr/` (Done, T-011, records 0001 to 0009): DynamoDB over Supabase, name retention, Vercel plus AWS split, visual identity.
 
 ### 2.3 Pipeline stages
 

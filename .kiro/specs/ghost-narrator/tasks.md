@@ -1,7 +1,7 @@
 # Tasks: Ghost Narrator
 
 **Version:** 0.1
-**Status:** Planning. Task statuses are updated per task. T-010 and T-011 are committed (specs, `docs/GATE.md`, ADRs 0001 to 0008). Tasks without a Done note are Not started.
+**Status:** Planning. Task statuses are updated per task. T-010 and T-011 are committed (specs, `docs/GATE.md`, ADRs 0001 to 0009). Tasks without a Done note are Not started.
 **Format:** Each task has a dependency list, REQ ids, files, acceptance criteria, a verification command and a target date. REQ ids are defined in `requirements.md`. Focused task lists (`PC-`, `BS-`, `UC-`, `PM-` prefixes) live in the sibling specs and are scheduled here through umbrella tasks T-020 to T-024.
 
 ## Foundation already in the repository

@@ -23,6 +23,7 @@
     "style:check": "node scripts/check-style.mjs",
     "kiro:check": "node scripts/check-kiro-not-ignored.mjs",
     "spec:check": "node scripts/check-specs.mjs",
+    "links:check": "node scripts/check-links.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

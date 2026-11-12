@@ -24,6 +24,7 @@
     "kiro:check": "node scripts/check-kiro-not-ignored.mjs",
     "spec:check": "node scripts/check-specs.mjs",
     "links:check": "node scripts/check-links.mjs",
+    "ui:contrast": "node scripts/check-contrast.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

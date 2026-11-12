@@ -3,7 +3,7 @@
 **Version:** 0.2
 **Status:** Pre-alpha. Design only. Nothing in this file is shipped until its owner task lands.
 **Owner task:** T-019 (specification). Implementation owners are the BS-T tasks in `.kiro/specs/booth-studio/tasks.md`.
-**Related files:** `ghost-narrator-ui/tokens.css`, `ghost-narrator-ui/DESIGN.md`, `ghost-narrator-ui/UI_AUDIT_PROMPT.md`, `docs/adr/0009-visual-identity.md`, `.kiro/steering/{accessibility,frontend,writing-style}.md`, `docs/ACCESSIBILITY.md`.
+**Related files:** `ghost-narrator-ui/tokens.css`, `ghost-narrator-ui/DESIGN.md`, `ghost-narrator-ui/UI_AUDIT_PROMPT.md`, `ghost-narrator-ui/STITCH_PROMPT.md`, `docs/adr/0009-visual-identity.md`, `.kiro/steering/{accessibility,frontend,writing-style}.md`, `docs/ACCESSIBILITY.md`.
 
 Terminology is fixed across the repository:
 

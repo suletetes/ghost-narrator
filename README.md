@@ -71,7 +71,7 @@ flowchart LR
 | `evidence/` | Redacted logs, test seeds, Crew outputs | Empty. Planned (T-037) |
 | `docs/` | Architecture, cost, runbook, ADRs, gate | See below |
 | `.kiro/` | Specs, steering, hooks, agents, Crew, MCP settings | Present |
-| `ghost-narrator-ui/` | UI specification, design tokens, audit prompt | Present. The app that uses it is Planned (T-022) |
+| `ghost-narrator-ui/` | UI specification, design tokens, audit prompt, [Stitch prompt pack](ghost-narrator-ui/STITCH_PROMPT.md) | Present. The app that uses it is Planned (T-022) |
 
 ## Quick start for contributors
 

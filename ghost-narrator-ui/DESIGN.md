@@ -2,7 +2,7 @@
 
 **Status:** Pre-alpha. Design only. The studio (`apps/booth`) is Planned (task BS-T01).
 **Machine-readable source:** `ghost-narrator-ui/tokens.css`. This file explains the choices.
-**Behavior:** `ghost-narrator-ui/ui.md` holds layout, components, interaction and flows.
+**Behavior:** `ghost-narrator-ui/ui.md` holds layout, components, interaction and flows. `ghost-narrator-ui/STITCH_PROMPT.md` turns this file and `ui.md` into prompts for Google Stitch.
 **Decision:** `docs/adr/0009-visual-identity.md`.
 
 The identity is an editing suite after dark. Think of the quiet tools people use for hours with their eyes on timing and text: a colorist's grading panel, an audio workstation, a code review queue. The screen is warm near-black, the text is ivory, and a single tungsten amber marks the next action, the keyboard focus and the playhead. A first-class paper-white theme exists for daylight and for people who read better on light.

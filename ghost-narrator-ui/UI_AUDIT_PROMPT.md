@@ -12,6 +12,7 @@ Read these files first:
 - `docs/ACCESSIBILITY.md`
 - `ghost-narrator-ui/ui.md`, `ghost-narrator-ui/DESIGN.md`, `ghost-narrator-ui/tokens.css`
 - `docs/adr/0009-visual-identity.md`
+- `ghost-narrator-ui/STITCH_PROMPT.md` (the prompts that generate the design reference; audit generated screens against its QA checklist)
 
 Then inspect the code and routes that exist today. Do not assume a planned route, component or endpoint exists. The stitch table in `ui.md` marks unbuilt items as Planned. If `apps/booth` has no code yet, say so and audit the specification instead, labeling each result Not verified for behavior.
 

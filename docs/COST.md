@@ -61,6 +61,7 @@ Unit prices for AWS services are for US East (N. Virginia), `us-east-1`, USD, on
 | DynamoDB free storage | First 25 GB-months | Verified 2026-11-12 | [AmazonDynamoDB offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonDynamoDB/current/us-east-1/index.json) | 2026-11-12 |
 | AWS Free plan lifetime | The account closes 6 months after opening, or when credits run out, unless converted to a Paid plan | Verified 2026-11-12 | [AWS Free Tier](https://aws.amazon.com/free/) | 2026-11-12 |
 | Supabase Free limits | 500 MB database, 1 GB file storage, projects paused after 1 week of inactivity | Verified 2026-11-12 | [Supabase pricing](https://supabase.com/pricing) | 2026-11-12 |
+| Booth (web host) function time limit | Not checked. The analysis path does not depend on it, because the Booth only starts the Worker and reads state. Read the host's documented limit for the plan in use, and record it here as Verified with a source before any route is made longer than a short request | Assumption | Not checked | not applicable |
 
 Notes on the table:
 

@@ -27,6 +27,7 @@ Names only. These are in `.env.example`. Values live in `.env.local` (ignored), 
 | `DDB_TABLE` | DynamoDB table name |
 | `INVITE_CODE` | Gate for generation endpoints |
 | `DAILY_GENERATION_CAP` | Maximum generations per day |
+| `WORKER_FUNCTION_NAME` | Name of the Worker Lambda the Booth starts for an analysis run |
 
 AWS access keys are not used. Vercel reaches AWS through an IAM role with OIDC federation (REQ-SEC-001).
 

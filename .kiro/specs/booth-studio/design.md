@@ -24,7 +24,9 @@ apps/booth/
     api/
       projects/route.ts
       projects/[id]/upload-url/route.ts
-      projects/[id]/analyze/route.ts
+      projects/[id]/analyze/route.ts          starts or retries the Worker run, returns at once
+      projects/[id]/analyze/cancel/route.ts   sets Project.cancelRequested
+      projects/[id]/analysis/route.ts         returns StageRecords for polling
       projects/[id]/cues/[cueId]/transition/route.ts
       projects/[id]/schedule/route.ts
       projects/[id]/export/route.ts

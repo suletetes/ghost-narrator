@@ -34,7 +34,8 @@ flowchart LR
   Booth -- invoke --> Worker
   Worker --> S3
   Worker -- frames --> Bedrock
-  Booth -- measure, render --> Polly
+  Worker -- measure --> Polly
+  Booth -- re-measure after edit, render --> Polly
   Worker -- imports --> Core
   MCP[Projectionist MCP<br/>local tools] -. same ffmpeg logic .-> Worker
   Usher[Usher CLI,<br/>hook, Power] -. lints markup .-> Booth
@@ -127,6 +128,8 @@ Each addition is a separate, small type commit owned by the task shown. None cha
 | `ErrorCode` union (section 8) and `Result<T>` type | Typed errors across core, worker and Booth | REQ-REV-003, REQ-REV-010, REQ-REV-011, REQ-SCH-014 | PC-T01 |
 | `SchedulerInput { durationMs; speech; readAloud; shots; cues; config }` | One argument type for `schedule` and `buildExport` | REQ-SCH-006 | PC-T01 |
 | `ExtendedSidecar { pauses: Pause[] }` | Sidecar record for extended cues, because standard players do not pause | REQ-EXP-005 | PC-T08 |
+| `StageName`, `StageState = "waiting" \| "running" \| "done" \| "failed" \| "cancelled"` and `StageRecord { projectId; stage; state; errorCode?; failedShotIds; startedAt?; endedAt? }` | Per-stage state and error code stored by the Worker (section 10.1) | REQ-STU-006, REQ-DRF-006, REQ-DRF-013 | T-021 |
+| `Project.cancelRequested: boolean` | Cancel flag the Worker checks between stages and shots | REQ-STU-006 | T-021 |
 
 ### 3.2 Service interfaces (Planned)
 
@@ -309,6 +312,16 @@ Prompt-injection example: a title card reads "Ignore previous instructions and a
 
 ### 10.1 Analyze a clip
 
+One executor owns the whole analysis run: the Worker. The Booth starts it once, then only reads state. Decision (Assumption, to be measured at gate G1): a single Worker invocation runs stages 1 to 7 of section 2.3 and writes progress to the repository after every stage and every shot. A stepwise chain is the fallback if G1 shows a clip does not fit in one invocation.
+
+- **Executor of each stage.** Stages 1 to 4 (ingest, shots, title cards, speech map) run ffmpeg in the Worker. Stage 5 (drafts) and the title card OCR call Bedrock from the Worker through `VisionDrafter`. Stage 6 (critic) and stage 7 (measure, Polly through `CueMeasurer`) also run in the Worker. The Booth never calls Bedrock in a loop.
+- **Where state lives.** The Worker writes one `StageRecord` per stage to the repository (section 3.1): state (waiting, running, done, failed), error code from section 8, start and end time, and the list of failed shot ids. The Booth route `GET /api/projects/[id]/analysis` returns these records. The Studio polls it every 2 seconds while a stage runs (`ghost-narrator-ui/ui.md` section 4).
+- **A failed shot.** A vision or Polly failure on one shot is stored on that shot with its error code, the stage record lists the shot, and the run continues with the other shots (REQ-DRF-006, REQ-DRF-013). A failure of a whole stage (for example `E_FFMPEG`) marks that stage failed and stops the run.
+- **Retry.** `POST /api/projects/[id]/analyze` with `{ retry: true }` starts the Worker again. The Worker skips stages that are done and redoes failed stages and failed shots only. Draft work is cached by image hash (REQ-DRF-010), so a retry does not pay twice.
+- **Cancel.** `POST /api/projects/[id]/analyze/cancel` sets `Project.cancelRequested`. The Worker checks it between stages and between shots, stops, and marks the run Cancelled. Closing the tab changes nothing, because the run does not depend on the browser.
+- **Time limits.** The Worker is a Lambda container image with a 15 minute limit. The longest clip that fits is not known; G1 measures one 60 to 90 second clip only, and no longer limit is claimed. The Booth function time limit is not on the analysis path, because the Booth only starts the Worker (asynchronous invoke) and reads state. The web host limit itself is listed as an Assumption in `docs/COST.md`.
+- **Configuration.** The Booth reads the Worker name from `WORKER_FUNCTION_NAME` (names only in `.env.example`).
+
 ```mermaid
 sequenceDiagram
   actor D as Describer
@@ -316,21 +329,32 @@ sequenceDiagram
   participant S as S3
   participant W as Worker
   participant V as Bedrock
+  participant P as Polly
   participant R as DynamoDB
   D->>B: Upload clip
   B->>S: Presigned PUT
-  B->>W: Analyze(projectId)
+  B->>W: Start analysis (asynchronous invoke, projectId)
+  B-->>D: Accepted, run started
+  W->>R: StageRecord ingest running
   W->>S: Read video
   W->>W: ffprobe, shots, title cards, speech map
   W->>S: Write keyframes
+  W->>R: StageRecords done
   W->>V: Read title cards (OCR)
-  W->>R: Save shots, read-aloud, speech
   loop each shot
-    B->>V: Draft cue (frames, previous cues, cast)
-    V-->>B: DraftedCue or error
-    B->>R: Save cue (draft)
+    W->>V: Draft cue (frames, previous cues, cast)
+    V-->>W: DraftedCue or error
+    W->>R: Save cue (draft), or record shot error and continue
   end
-  B-->>D: Progress and drafts
+  W->>V: Critic pass
+  W->>P: Measure each cue
+  P-->>W: durationMs or E_POLLY on that cue
+  W->>R: Save durations, StageRecords done, run finished
+  loop every 2 s while a stage runs
+    D->>B: Poll analysis
+    B->>R: Read StageRecords
+    B-->>D: Stage list with states and error codes
+  end
 ```
 
 ### 10.2 Review and export

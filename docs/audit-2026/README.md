@@ -5,6 +5,7 @@ Aggressive audit and UI specification for Ghost Narrator. Docs only. No code is 
 | Part | File | Topic |
 |---|---|---|
 | 00 | [`00-confirmation-and-inventory.md`](00-confirmation-and-inventory.md) | Clone proof, skills actually read, spec-to-reality mapping, file inventory, baseline checks |
+| 01 | [`01-executive-summary.md`](01-executive-summary.md) | Health verdict, severity counts, top eight hackathon risks, strengths, demo readiness |
 | 02 | [`02-findings.md`](02-findings.md) | Gap findings register GAP-001 onward, ordered by severity, with hunt coverage and a state matrix |
 
 Rows for the remaining parts are added in the commit that adds each file, so every link resolves at every commit.

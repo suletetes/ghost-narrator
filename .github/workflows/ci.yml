@@ -46,6 +46,9 @@ jobs:
       - name: UI contrast check
         run: npm run ui:contrast
 
+      - name: Design token check
+        run: npm run tokens:check
+
       - name: Format check
         run: npm run format:check
 
@@ -57,3 +60,6 @@ jobs:
 
       - name: Test
         run: npm test
+
+      - name: Build booth
+        run: npm run build -w apps/booth

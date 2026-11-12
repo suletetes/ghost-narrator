@@ -1,4 +1,4 @@
-# ADR 0012: Competition category and deadline tasks
+# ADR 0011: Competition category and deadline tasks
 
 - **Status:** Proposed. Owner confirmation needed.
 - **Date:** 2026-11-12

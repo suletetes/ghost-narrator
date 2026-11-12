@@ -1,4 +1,4 @@
-# ADR 0011: Gate date and scope
+# ADR 0010: Gate date and scope
 
 - **Status:** Proposed. Owner confirmation needed.
 - **Date:** 2026-11-12
@@ -33,7 +33,7 @@ This record is written before any result is known. It fills no Result cell and c
 
 - If any of G1 to G5 is Not run or fails on 2026-11-13, rule 2 applies and the fallback in `docs/strategy/the-ferryman.md` is chosen, unless the owner moved the date first.
 - Nothing in this repository claims a gate result. The Result summary in `docs/GATE.md` stays blank.
-- ADR 0010 stays reserved for the decision that T-GATE-10 records after the gate.
+- The decision that T-GATE-10 records after the gate takes the next ADR number, 0012 at the time of writing.
 
 ## Owner confirmation needed
 

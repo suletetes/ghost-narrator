@@ -81,7 +81,7 @@ Run the packets in this order. Packets with no dependency may be done in any ord
 | 7 | T-GATE-05 title-card OCR on 8 or more cards | G3 | 2 | T-GATE-01, 02, 03 | [`T-GATE-05.md`](docs/kiro-prompts/T-GATE-05.md) |
 | 8 | T-GATE-07 end to end clip to WebVTT under 5 minutes | G1 | 2 | T-GATE-03, 04, 06 | [`T-GATE-07.md`](docs/kiro-prompts/T-GATE-07.md) |
 | 9 | T-GATE-08 cost per video minute | G6 | 1 | T-GATE-07 | [`T-GATE-08.md`](docs/kiro-prompts/T-GATE-08.md) |
-| 10 | T-GATE-10 scorecard, decision rule, ADR 0010 | all | 1 | T-GATE-04 to 09 | [`T-GATE-10.md`](docs/kiro-prompts/T-GATE-10.md) |
+| 10 | T-GATE-10 scorecard, decision rule, ADR 0012 | all | 1 | T-GATE-04 to 09 | [`T-GATE-10.md`](docs/kiro-prompts/T-GATE-10.md) |
 | 11 | T-GATE-11 review Stitch screens against the audit prompt | none | 2 | Stitch screens exist | [`T-GATE-11.md`](docs/kiro-prompts/T-GATE-11.md) |
 
 Each packet has a time box and a stop rule. When a stop rule triggers, save what exists, record the failure under `evidence/`, and report it. Do not continue past a blocked packet that a later packet depends on.
@@ -148,7 +148,7 @@ Report each result as it came out. If a command fails, fix the cause. Do not ski
 | D-007 | Which Bedrock vision model | T-GATE-01 |
 | Print choice | Which public-domain Nosferatu print, or Decision pending | T-GATE-02 |
 | D-005 | Scheduler algorithm (greedy or dynamic program) | PC-T05, after T-GATE-06 and the P4 and P8 runs |
-| Build or fall back | Gate decision | T-GATE-10, recorded as ADR 0010 |
+| Build or fall back | Gate decision | T-GATE-10, recorded as ADR 0012 |
 
 ## State the assumption before proceeding
 

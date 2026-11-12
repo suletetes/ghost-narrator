@@ -252,7 +252,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** T-033
 - **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006, REQ-PRD-008, REQ-PRD-009
 - **Files:** `README.md`, `docs/devpost.md`
-- **Acceptance:** The category is the one chosen under ADR 0012 (due 2026-11-20). README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
+- **Acceptance:** The category is the one chosen under ADR 0011 (due 2026-11-20). README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
 - **Verify:** `npm run style:check`, `npm run kiro:check`, `git check-ignore -v .kiro` prints nothing
 - **Target:** Dec 2
 
@@ -288,7 +288,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** none
 - **REQ:** REQ-DEM-006
 - **Files:** `docs/SUBMISSION-CHECKLIST.md`
-- **Acceptance:** Only if the maintainer confirms (ADR 0012). A separate public repository `night-projectionist` is created during the submission period with a description. If not confirmed, the checklist line is struck. Owner: suletetes.
+- **Acceptance:** Only if the maintainer confirms (ADR 0011). A separate public repository `night-projectionist` is created during the submission period with a description. If not confirmed, the checklist line is struck. Owner: suletetes.
 - **Verify:** manual
 - **Target:** Dec 1
 
@@ -297,7 +297,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** none
 - **REQ:** REQ-DEM-006
 - **Files:** `docs/SUBMISSION-CHECKLIST.md`
-- **Acceptance:** Only if the maintainer confirms (ADR 0012). A public post that starts with `#KiroweenHackathon26` is published during the submission period, and its URL is added to the form. Owner: suletetes.
+- **Acceptance:** Only if the maintainer confirms (ADR 0011). A public post that starts with `#KiroweenHackathon26` is published during the submission period, and its URL is added to the form. Owner: suletetes.
 - **Verify:** manual
 - **Target:** Dec 2
 
@@ -306,7 +306,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** none
 - **REQ:** REQ-DEM-006
 - **Files:** `docs/SUBMISSION-CHECKLIST.md`
-- **Acceptance:** Only if the maintainer confirms (ADR 0012). A public post on a third-party blog says it is written for the Kiroween 2026 hackathon, and its URL is added to the form. Owner: suletetes.
+- **Acceptance:** Only if the maintainer confirms (ADR 0011). A public post on a third-party blog says it is written for the Kiroween 2026 hackathon, and its URL is added to the form. Owner: suletetes.
 - **Verify:** manual
 - **Target:** Dec 2
 

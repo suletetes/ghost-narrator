@@ -17,6 +17,21 @@ export default tseslint.config(
     },
   },
   {
+    // core is pure: no Node I/O, React or AWS SDK (projectionist-core NFR, PC-T01).
+    files: ["core/src/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["node:*", "fs", "path", "child_process"], message: "core/src has no I/O." },
+            { group: ["react", "react-dom", "@aws-sdk/*"], message: "core/src is framework free." },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Node 22 global fetch, needed only by the price retrieval script.
     files: ["evidence/runs/2026-11-12-price-retrieval/extract.mjs"],
     languageOptions: { globals: { fetch: "readonly" } },

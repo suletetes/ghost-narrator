@@ -130,3 +130,4 @@ export interface Decision {
 
 export * from "./config";
 export * from "./result";
+export * from "./lifecycle";

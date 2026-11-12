@@ -12,6 +12,8 @@ import {
   checkProperties,
   checkLifecycle,
   checkRepo,
+  checkTaskReqs,
+  expandReqs,
   normalizeDecls,
   checkTaskGraph,
   checkTaskGraphDiagram,
@@ -171,6 +173,26 @@ describe("task graph", () => {
       /no Depends on/,
     );
     expect(checkTaskGraphDiagram("T002[b]\n", tasks).join()).toMatch(/missing edge T-001 -> T-002/);
+  });
+});
+
+describe("task REQ lines", () => {
+  const tasks = (req: string) => [
+    ["t.md", parseTasks(`## T-001 One\n- **Depends on:** none\n- **REQ:** ${req}\n`)],
+  ];
+  it("expands ranges", () => {
+    expect([...expandReqs("REQ-ABC-001 to REQ-ABC-003, REQ-XYZ-001")]).toEqual([
+      "REQ-XYZ-001",
+      "REQ-ABC-001",
+      "REQ-ABC-002",
+      "REQ-ABC-003",
+    ]);
+  });
+  it("accepts a task that lists what traceability maps to it", () => {
+    expect(checkTaskReqs(TRACE, tasks("REQ-ABC-001 to REQ-ABC-002"))).toEqual([]);
+  });
+  it("reports a requirement the task does not list", () => {
+    expect(checkTaskReqs(TRACE, tasks("REQ-ABC-001")).join()).toMatch(/T-001 has no REQ-ABC-002/);
   });
 });
 

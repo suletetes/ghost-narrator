@@ -166,6 +166,16 @@ export function findDecisionRefs(text) {
 
 const TASK_HEAD = /^#{2,3}\s+((?:PC|BS|UC|PM)-T\d+|T-\d+)\b/;
 
+/** Expand "REQ-X-001 to REQ-X-004" ranges and list literal ids. */
+export function expandReqs(text) {
+  const ids = new Set(text.match(/REQ-[A-Z0-9]+-\d{3}/g) ?? []);
+  for (const m of text.matchAll(/REQ-([A-Z0-9]+)-(\d{3}) to REQ-\1-(\d{3})/g)) {
+    for (let i = Number(m[2]); i <= Number(m[3]); i++)
+      ids.add(`REQ-${m[1]}-${String(i).padStart(3, "0")}`);
+  }
+  return ids;
+}
+
 /** Parse task headings and their Depends on lists from one tasks.md. */
 export function parseTasks(markdown) {
   const tasks = [];
@@ -177,6 +187,8 @@ export function parseTasks(markdown) {
       tasks.push(current);
       return;
     }
+    const r = /^- \*\*REQ:\*\*\s*(.*)$/.exec(line);
+    if (r && current) current.reqs = expandReqs(r[1] ?? "");
     const f = /^- \*\*Files:\*\*\s*(.*)$/.exec(line);
     if (f && current) current.files = f[1] ?? "";
     const v = /^- \*\*Verify:\*\*\s*(.*)$/.exec(line);
@@ -435,6 +447,25 @@ export function checkLifecycle(designText) {
   return errors;
 }
 
+/** A task named in a traceability row must list that requirement in its own REQ line. */
+export function checkTaskReqs(traceText, files) {
+  const errors = [];
+  const byId = new Map();
+  for (const [, tasks] of files) for (const t of tasks) byId.set(t.id, t);
+  for (const row of traceText.split(/\r?\n/).filter((l) => l.startsWith("|") && /REQ-/.test(l))) {
+    const cells = row.split("|").map((c) => c.trim());
+    const ids = cells[1]?.match(/REQ-[A-Z0-9]+-\d{3}/g) ?? [];
+    for (const task of cells[2]?.match(/(?:PC|BS|UC|PM)-T\d+|T-\d+/g) ?? []) {
+      const t = byId.get(task);
+      if (!t) continue;
+      for (const id of ids)
+        if (!t.reqs?.has(id))
+          errors.push(`${task} has no ${id} in its REQ line, but traceability maps it there`);
+    }
+  }
+  return errors;
+}
+
 /** Task ids cited in the traceability table must exist. */
 export function checkTraceTasks(traceText, taskIds) {
   const errors = [];
@@ -522,6 +553,9 @@ export function checkRepo(root) {
   if (existsSync(tracePath)) {
     const ids = new Set(taskFiles.flatMap(([, ts]) => ts.map((t) => t.id)));
     errors.push(
+      ...checkTaskReqs(readFileSync(tracePath, "utf8"), taskFiles).map(
+        (e) => `traceability.md: ${e}`,
+      ),
       ...checkTraceTasks(readFileSync(tracePath, "utf8"), ids).map((e) => `traceability.md: ${e}`),
     );
   }

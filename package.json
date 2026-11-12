@@ -26,7 +26,9 @@
     "links:check": "node scripts/check-links.mjs",
     "ui:contrast": "node scripts/check-contrast.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "tokens:sync": "node scripts/sync-tokens.mjs --write",
+    "tokens:check": "node scripts/sync-tokens.mjs --check"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

@@ -214,7 +214,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 ## 10. Export (EXP)
 
-**REQ-EXP-001** The system SHALL export a WebVTT file whose cues are exactly the scheduled approved cues, serialized with millisecond timestamps.
+**REQ-EXP-001** The system SHALL export a WebVTT file whose cues are exactly the scheduled cues with status `approved` or `extended`, serialized with millisecond timestamps.
 
 **REQ-EXP-002** The exported WebVTT SHALL parse back to the same cue starts, ends and texts at millisecond precision.
 

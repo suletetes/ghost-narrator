@@ -164,6 +164,147 @@ export function findDecisionRefs(text) {
   return refs;
 }
 
+const TASK_HEAD = /^#{2,3}\s+((?:PC|BS|UC|PM)-T\d+|T-\d+)\b/;
+
+/** Parse task headings and their Depends on lists from one tasks.md. */
+export function parseTasks(markdown) {
+  const tasks = [];
+  let current = null;
+  markdown.split(/\r?\n/).forEach((line, i) => {
+    const h = TASK_HEAD.exec(line);
+    if (h) {
+      current = { id: h[1], line: i + 1, deps: [] };
+      tasks.push(current);
+      return;
+    }
+    const f = /^- \*\*Files:\*\*\s*(.*)$/.exec(line);
+    if (f && current) current.files = f[1] ?? "";
+    const v = /^- \*\*Verify:\*\*\s*(.*)$/.exec(line);
+    if (v && current) current.verify = v[1] ?? "";
+    const d = /^- \*\*Depends on:\*\*\s*(.*)$/.exec(line);
+    if (d && current) {
+      current.deps = (d[1] ?? "").match(/(?:PC|BS|UC|PM)-T\d+|T-\d+/g) ?? [];
+      current.hasDepends = true;
+    }
+  });
+  return tasks;
+}
+
+/** Task ids unique, dependencies defined, same-file dependencies listed earlier, no cycles. */
+export function checkTaskGraph(files) {
+  const errors = [];
+  const where = new Map();
+  for (const [file, tasks] of files) {
+    for (const t of tasks) {
+      if (where.has(t.id))
+        errors.push(`${file}:${t.line}: task ${t.id} also defined in ${where.get(t.id).file}`);
+      else where.set(t.id, { file, line: t.line });
+      if (!t.hasDepends) errors.push(`${file}:${t.line}: task ${t.id} has no Depends on line`);
+    }
+  }
+  for (const [file, tasks] of files) {
+    for (const t of tasks) {
+      for (const dep of t.deps) {
+        const w = where.get(dep);
+        if (!w) errors.push(`${file}:${t.line}: ${t.id} depends on unknown task ${dep}`);
+        else if (dep === t.id) errors.push(`${file}:${t.line}: ${t.id} depends on itself`);
+        else if (w.file === file && w.line > t.line)
+          errors.push(`${file}:${t.line}: ${t.id} depends on ${dep}, which is listed later`);
+      }
+    }
+  }
+  const deps = new Map();
+  for (const [, tasks] of files) for (const t of tasks) deps.set(t.id, t.deps);
+  const state = new Map();
+  const visit = (id, stack) => {
+    if (state.get(id) === 2 || !deps.has(id)) return;
+    if (state.get(id) === 1) {
+      errors.push(`dependency cycle: ${[...stack, id].join(" -> ")}`);
+      return;
+    }
+    state.set(id, 1);
+    for (const d of deps.get(id)) visit(d, [...stack, id]);
+    state.set(id, 2);
+  };
+  for (const id of deps.keys()) visit(id, []);
+  return errors;
+}
+
+/**
+ * Every `npm run <script>` in a Verify line must exist in package.json, or be
+ * added by the Files line of a task that the verifying task depends on.
+ */
+export function checkVerifyScripts(files, pkgScripts) {
+  const errors = [];
+  const byId = new Map();
+  for (const [, tasks] of files) for (const t of tasks) byId.set(t.id, t);
+  const closure = (id, seen = new Set()) => {
+    for (const d of byId.get(id)?.deps ?? []) {
+      if (!seen.has(d)) {
+        seen.add(d);
+        closure(d, seen);
+      }
+    }
+    return seen;
+  };
+  for (const [file, tasks] of files) {
+    for (const t of tasks) {
+      if (t.verify === undefined) {
+        errors.push(`${file}:${t.line}: task ${t.id} has no Verify line`);
+        continue;
+      }
+      const used = [...t.verify.matchAll(/npm run ([a-z][\w:-]*)/g)].map((m) => m[1]);
+      if (used.length === 0) continue;
+      const owners = [t.id, ...closure(t.id)];
+      for (const name of used) {
+        if (name in pkgScripts) continue;
+        const made = owners.some((o) =>
+          new RegExp("script `" + name + "`").test(byId.get(o)?.files ?? ""),
+        );
+        if (!made)
+          errors.push(
+            `${file}:${t.line}: ${t.id} verifies with npm run ${name}, which no dependency creates`,
+          );
+      }
+    }
+  }
+  return errors;
+}
+
+/** The mermaid graph in the umbrella tasks.md must show exactly the Depends on edges. */
+export function checkTaskGraphDiagram(markdown, tasks) {
+  const errors = [];
+  const norm = (x) => {
+    let m = /^T(\d{3})$/.exec(x);
+    if (m) return "T-" + m[1];
+    m = /^(PC|BS|UC|PM)(\d+)$/.exec(x);
+    return m ? `${m[1]}-T${String(m[2]).padStart(2, "0")}` : x;
+  };
+  const got = new Set();
+  for (const m of markdown.matchAll(/^\s*(\w+)(?:\[[^\]]*\])?\s*-->\s*(\w+)/gm))
+    got.add(`${norm(m[1])}>${norm(m[2])}`);
+  const want = new Set();
+  for (const t of tasks) for (const d of t.deps) want.add(`${d}>${t.id}`);
+  for (const e of want)
+    if (!got.has(e)) errors.push(`task diagram is missing edge ${e.replace(">", " -> ")}`);
+  for (const e of got)
+    if (!want.has(e))
+      errors.push(`task diagram has edge ${e.replace(">", " -> ")} with no Depends on line`);
+  return errors;
+}
+
+/** Task ids cited in the traceability table must exist. */
+export function checkTraceTasks(traceText, taskIds) {
+  const errors = [];
+  for (const row of traceText.split(/\r?\n/).filter((l) => l.startsWith("|") && /REQ-/.test(l))) {
+    const cells = row.split("|").map((c) => c.trim());
+    for (const id of (cells[2] ?? "").match(/(?:PC|BS|UC|PM)-T\d+|T-\d+/g) ?? []) {
+      if (!taskIds.has(id)) errors.push(`traceability row cites unknown task ${id}`);
+    }
+  }
+  return errors;
+}
+
 export function checkRepo(root) {
   const errors = [];
   const reqPath = path.join(root, ".kiro/specs/ghost-narrator/requirements.md");
@@ -181,6 +322,32 @@ export function checkRepo(root) {
       ),
     );
   } else errors.push("traceability.md is missing");
+
+  const specsDir = path.join(root, ".kiro/specs");
+  const taskFiles = existsSync(specsDir)
+    ? readdirSync(specsDir)
+        .map((n) => path.join(specsDir, n, "tasks.md"))
+        .filter((f) => existsSync(f))
+        .map((f) => [
+          path.relative(root, f).split(path.sep).join("/"),
+          parseTasks(readFileSync(f, "utf8")),
+        ])
+    : [];
+  errors.push(...checkTaskGraph(taskFiles));
+  const umbrella = taskFiles.find(([f]) => f === ".kiro/specs/ghost-narrator/tasks.md");
+  if (umbrella) {
+    const text = readFileSync(path.join(root, umbrella[0]), "utf8");
+    errors.push(...checkTaskGraphDiagram(text, umbrella[1]).map((e) => `${umbrella[0]}: ${e}`));
+  }
+  const pkgPath = path.join(root, "package.json");
+  const rootPkg = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, "utf8")) : {};
+  errors.push(...checkVerifyScripts(taskFiles, rootPkg.scripts ?? {}));
+  if (existsSync(tracePath)) {
+    const ids = new Set(taskFiles.flatMap(([, ts]) => ts.map((t) => t.id)));
+    errors.push(
+      ...checkTraceTasks(readFileSync(tracePath, "utf8"), ids).map((e) => `traceability.md: ${e}`),
+    );
+  }
 
   const defined = new Set(defs.map((d) => d.id));
   const designPath = path.join(root, ".kiro/specs/ghost-narrator/design.md");

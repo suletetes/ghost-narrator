@@ -6,6 +6,10 @@ import {
   checkDefinitions,
   checkEars,
   checkRepo,
+  checkTaskGraph,
+  checkTaskGraphDiagram,
+  checkVerifyScripts,
+  parseTasks,
   checkTraceability,
   findDecisionRefs,
   findReferences,
@@ -111,6 +115,58 @@ describe("findReferences", () => {
   });
 });
 
+const TASKS = `
+## T-001 First
+- **Depends on:** none
+- **Files:** \`package.json\` (script \`check:x\`)
+- **Verify:** \`npm run check:x\`
+
+## T-002 Second
+- **Depends on:** T-001
+- **Files:** \`b.ts\`
+- **Verify:** \`npm run check:x\`
+`;
+
+describe("task graph", () => {
+  const graph = (md: string) => [["tasks.md", parseTasks(md)]];
+  it("accepts an ordered graph", () => {
+    expect(checkTaskGraph(graph(TASKS))).toEqual([]);
+  });
+  it("reports an unknown dependency", () => {
+    expect(
+      checkTaskGraph(
+        graph(TASKS.replace("T-001\n- **Files:** `b", "T-009\n- **Files:** `b")),
+      ).join(),
+    ).toMatch(/unknown task T-009/);
+  });
+  it("reports a dependency listed later in the same file", () => {
+    const md = TASKS.replace("Depends on:** none", "Depends on:** T-002");
+    expect(checkTaskGraph(graph(md)).join("\n")).toMatch(/listed later/);
+    expect(checkTaskGraph(graph(md)).join("\n")).toMatch(/cycle/);
+  });
+  it("reports a missing Depends on line", () => {
+    expect(checkTaskGraph(graph(TASKS + "\n## T-003 Third\n")).join()).toMatch(
+      /T-003 has no Depends on/,
+    );
+  });
+  it("requires a verify script to exist or be created by a dependency", () => {
+    expect(checkVerifyScripts(graph(TASKS), {})).toEqual([]);
+    expect(checkVerifyScripts(graph(TASKS), { "check:x": "node x" })).toEqual([]);
+    const orphan = TASKS.replace("(script `check:x`)", "");
+    expect(checkVerifyScripts(graph(orphan), {}).join("\n")).toMatch(
+      /T-001 verifies with npm run check:x/,
+    );
+  });
+  it("compares the diagram with Depends on lines", () => {
+    const tasks = parseTasks(TASKS);
+    expect(checkTaskGraphDiagram("T001[a] --> T002[b]\n", tasks)).toEqual([]);
+    expect(checkTaskGraphDiagram("T001 --> T002\nT002 --> T001\n", tasks).join()).toMatch(
+      /no Depends on/,
+    );
+    expect(checkTaskGraphDiagram("T002[b]\n", tasks).join()).toMatch(/missing edge T-001 -> T-002/);
+  });
+});
+
 describe("decision ids", () => {
   it("reads the table and finds citations", () => {
     const ids = parseDecisions(
@@ -132,6 +188,10 @@ describe("checkRepo", () => {
     mkdirSync(spec, { recursive: true });
     writeFileSync(path.join(spec, "requirements.md"), REQ);
     writeFileSync(path.join(spec, "traceability.md"), TRACE);
+    writeFileSync(
+      path.join(spec, "tasks.md"),
+      "## T-001 One\n- **Depends on:** none\n- **Verify:** manual\n\n## PC-T01 Two\n- **Depends on:** T-001\n- **Verify:** manual\n",
+    );
   });
   afterEach(() => {
     rmSync(dir, { recursive: true, force: true });
@@ -139,6 +199,11 @@ describe("checkRepo", () => {
 
   it("passes on a consistent tree", () => {
     expect(checkRepo(dir)).toEqual([]);
+  });
+  it("reports a traceability row that cites an unknown task", () => {
+    const spec = path.join(dir, ".kiro/specs/ghost-narrator");
+    writeFileSync(path.join(spec, "traceability.md"), TRACE.replace("PC-T01", "PC-T77"));
+    expect(checkRepo(dir).join("\n")).toMatch(/unknown task PC-T77/);
   });
   it("reports a reference to an undefined id in any file", () => {
     writeFileSync(path.join(dir, "README.md"), "Covers REQ-ABC-099.\n");

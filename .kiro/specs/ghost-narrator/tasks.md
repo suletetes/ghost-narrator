@@ -42,7 +42,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **REQ:** REQ-PRD-006
 - **Files:** `.kiro/specs/*`, `docs/GATE.md`
 - **Acceptance:** Umbrella and four focused specs exist. Every REQ id used anywhere exists in `requirements.md`. `docs/GATE.md` has G1 to G7 with blank results.
-- **Verify:** `npm run style:check`, REQ id check (section "Verification of REQ ids" below)
+- **Verify:** `npm run style:check`, `npm run spec:check`
 - **Target:** Nov 11
 
 ### T-011 Architecture decision records
@@ -101,11 +101,11 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-017 Gate spike: property checks and cost per minute
 
-- **Depends on:** PC-T04, PC-T05
+- **Depends on:** PC-T02, PC-T04, PC-T05
 - **REQ:** REQ-CST-002, REQ-SCH-002, REQ-SCH-003, REQ-EXP-002
 - **Files:** `evidence/gate/props/`, `docs/GATE.md`
 - **Acceptance:** P1, P2 and P7 pass 10,000 runs and every approved cue is placed or labeled (G4). Cost per video minute is computed from real usage and written down (G6).
-- **Verify:** `npm run test:props`
+- **Verify:** `npm test -- core/test/properties.test.ts` (the `test:props` script is added later by PC-T13)
 - **Target:** Nov 13 (a minimal scheduler and codec are enough for the gate; they are finished in T-020)
 
 ### T-018 Gate review and decision
@@ -130,7 +130,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-020 Core library
 
-- **Depends on:** T-018
+- **Depends on:** T-018, PC-T13
 - **REQ:** REQ-SCH-001 to REQ-SCH-014 (see `projectionist-core` for the explicit list), REQ-REV-001, REQ-EXP-001
 - **Files:** tasks PC-T01 to PC-T09, PC-T13
 - **Acceptance:** All PC tasks in this range are complete. P1 to P10 pass.
@@ -286,15 +286,24 @@ flowchart TD
   T016[T-016 outreach G7]
   PC4[PC-T04 WebVTT] --> T017[T-017 gate G4 G6]
   PC5[PC-T05 scheduler] --> T017
+  PC2[PC-T02 arbitraries] --> T017
+  PC13[PC-T13 property runs] --> T020
   T014 --> T018[T-018 gate review]
   T015 --> T018
   T016 --> T018
   T017 --> T018
   T018 --> T020[T-020 core]
   T020 --> T021[T-021 worker]
+  T010 --> T023[T-023 usher]
+  PC10[PC-T10 ffmpeg wrappers] --> T024[T-024 MCP]
+  T020 --> T037[T-037 evidence]
   T020 --> T022[T-022 booth]
   T021 --> T026[T-026 published]
   T013 --> T025[T-025 infra]
+  T025 --> T030[T-030 cost controls]
+  T021 --> T031
+  T030 --> T033
+  T010 --> T035
   T022 --> T031[T-031 security]
   T022 --> T032[T-032 a11y]
   T025 --> T033[T-033 deploy]
@@ -308,12 +317,6 @@ flowchart TD
 
 ## Verification of REQ ids
 
-Every `REQ-XXX-NNN` that appears in `design.md`, `tasks.md`, `traceability.md`, `IMPLEMENTATION_PROMPT.md`, `docs/GATE.md` and the four focused specs must be defined in `requirements.md`. Check:
-
-```bash
-grep -rhoE 'REQ-[A-Z0-9]+-[0-9]{3}' .kiro/specs docs/GATE.md | sort -u > /tmp/used.txt
-grep -hoE '^\*\*REQ-[A-Z0-9]+-[0-9]{3}\*\*' .kiro/specs/ghost-narrator/requirements.md | tr -d '*' | sort -u > /tmp/defined.txt
-comm -23 /tmp/used.txt /tmp/defined.txt   # must print nothing
-```
+`npm run spec:check` (`scripts/check-specs.mjs`) fails when a `REQ-XXX-NNN` or `D-NNN` cited anywhere in the repository is not defined, when a requirement is missing from `traceability.md`, when a task depends on an unknown task or forms a cycle, or when a task verifies with an npm script that no dependency creates. Requirement ids are defined only in `requirements.md`.
 
 Two umbrella rows above write ranges such as "REQ-SCH-001 to REQ-SCH-014". The check sees only the two endpoints, so the traceability file lists every id explicitly.

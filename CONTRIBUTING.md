@@ -13,6 +13,7 @@ npm run style:check
 npm run kiro:check
 npm run spec:check
 npm run links:check
+npm run ui:contrast
 ```
 
 ## Ground rules

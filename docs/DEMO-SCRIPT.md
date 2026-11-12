@@ -9,6 +9,20 @@
 | Clip A: silent film with title cards | Shows title cards read aloud and scheduled around | A public-domain film in `published/` with provenance. Decision pending, task T-026 |
 | Clip B: clip with real speech | Shows the speech guarantee. A silent film has no dialogue, so it cannot show this | CC0 or public-domain clip with speech. Decision pending, task T-026 |
 
+## What exists today
+
+Checked against the repository on 2026-11-12. This is a plan, not a recording, and the video claims only what is in the "Exists" column on the day of recording.
+
+| Segment | Exists | Note |
+|---|---|---|
+| Upload and live drafting | No | A real run takes minutes and no worker or Bedrock run has happened. The judge path uses pre-processed data (REQ-CST-004), so show a stored bundle and say it was prepared earlier, or cut the segment |
+| Review gate, keyboard only | Partial | Studio review over a labelled fixture bundle, not real pipeline output |
+| Clip B speech map | No | No clip with speech has been chosen (T-026) |
+| Gap drag | No | The control is specified in `ghost-narrator-ui/ui.md` (UD-022) and not built |
+| Export WebVTT | Partial | Approved-only export from the fixture bundle |
+| Listen mode and Extended pause | No | Not built. Not in the storyboard until they exist |
+| Kiro artifacts and property tests | Partial | Property tests exist and P4 fails for the greedy scheduler. No Kiro hook or agent run is recorded, so show files, not runs |
+
 ## Storyboard
 
 | Time | Screen | Narration | Must exist |
@@ -27,7 +41,7 @@
 
 - Use the honest claim exactly. Do not say the product makes a video WCAG compliant.
 - Say "supports a WCAG 1.2.5 workflow".
-- Quote no statistic that is not in `docs/COST.md` or sourced in the README.
+- Quote no statistic that is not in `docs/COST.md`, sourced in the README, or labeled Verified in `.kiro/steering/product.md` or requirements section 0.2. External facts were not re-verified in this audit (GAP-056).
 - Do not show or mention features marked Planned.
 - Do not show account ids, keys or console pages with them.
 

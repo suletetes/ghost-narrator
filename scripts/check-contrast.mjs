@@ -18,7 +18,6 @@ export const UI_MIN = 3;
 
 const SURFACES_ALL = ["surface-0", "surface-1", "surface-2", "surface-3", "surface-4"];
 const SURFACES_LOW = ["surface-0", "surface-1", "surface-2"];
-const SURFACES_FOUR = ["surface-0", "surface-1", "surface-2", "surface-3"];
 
 /** Pairs: fg token, bg tokens, minimum ratio, kind, note. Token names omit the --gn- prefix. */
 export const PAIRS = [

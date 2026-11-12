@@ -117,7 +117,7 @@ Full list: [`.kiro/specs/ghost-narrator/tasks.md`](.kiro/specs/ghost-narrator/ta
 
 ## Kiroween 2026
 
-Entry for [Kiroween 2026](https://kiroween.devpost.com). Category: Decision pending (T-036). The Kiro artifacts are in [`.kiro/`](.kiro/):
+Entry for [Kiroween 2026](https://kiroween.devpost.com). Category: Decision pending, due 2026-11-20 (ADR 0012, owner confirmation needed). The Kiro artifacts are in [`.kiro/`](.kiro/):
 
 - Specs: `ghost-narrator`, `projectionist-core`, `booth-studio`, `usher-cli`, `projectionist-mcp`
 - Steering, hooks, six custom agents, a Crew workflow and MCP settings

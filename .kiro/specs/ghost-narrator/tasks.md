@@ -252,7 +252,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** T-033
 - **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006, REQ-PRD-008, REQ-PRD-009
 - **Files:** `README.md`, `docs/devpost.md`
-- **Acceptance:** README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
+- **Acceptance:** The category is the one chosen under ADR 0012 (due 2026-11-20). README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
 - **Verify:** `npm run style:check`, `npm run kiro:check`, `git check-ignore -v .kiro` prints nothing
 - **Target:** Dec 2
 
@@ -273,6 +273,42 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Acceptance:** Devpost form submitted before Dec 4 2:00 PM PT. Deployed URL works logged out. Video is public. Submitted by the maintainer.
 - **Verify:** manual checklist
 - **Target:** Dec 3
+
+### T-039 Kiro credit request
+
+- **Depends on:** none
+- **REQ:** REQ-DEM-006
+- **Files:** `docs/SUBMISSION-CHECKLIST.md`
+- **Acceptance:** The maintainer submits the Kiro credit request by 2026-12-01 12:00 PM PT and ticks the checklist box only after doing so. Codes are redeemed by 2026-12-04. Owner: suletetes.
+- **Verify:** manual
+- **Target:** Nov 30 (the day before the deadline, which falls on the deploy and security review day)
+
+### T-040 Best Kiro Crew App repository (optional)
+
+- **Depends on:** none
+- **REQ:** REQ-DEM-006
+- **Files:** `docs/SUBMISSION-CHECKLIST.md`
+- **Acceptance:** Only if the maintainer confirms (ADR 0012). A separate public repository `night-projectionist` is created during the submission period with a description. If not confirmed, the checklist line is struck. Owner: suletetes.
+- **Verify:** manual
+- **Target:** Dec 1
+
+### T-041 Social Blitz post (optional)
+
+- **Depends on:** none
+- **REQ:** REQ-DEM-006
+- **Files:** `docs/SUBMISSION-CHECKLIST.md`
+- **Acceptance:** Only if the maintainer confirms (ADR 0012). A public post that starts with `#KiroweenHackathon26` is published during the submission period, and its URL is added to the form. Owner: suletetes.
+- **Verify:** manual
+- **Target:** Dec 2
+
+### T-042 Bonus Blog post (optional)
+
+- **Depends on:** none
+- **REQ:** REQ-DEM-006
+- **Files:** `docs/SUBMISSION-CHECKLIST.md`
+- **Acceptance:** Only if the maintainer confirms (ADR 0012). A public post on a third-party blog says it is written for the Kiroween 2026 hackathon, and its URL is added to the form. Owner: suletetes.
+- **Verify:** manual
+- **Target:** Dec 2
 
 ## Dependency overview
 

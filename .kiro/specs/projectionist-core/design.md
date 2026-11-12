@@ -149,6 +149,8 @@ Codes come from the umbrella error taxonomy. `core/` returns `E_VALIDATION`, `E_
 
 ## 9. Open decisions
 
+Defined in the umbrella design section 13. Listed here for the tasks that own them.
+
 | Id | Question | Task |
 |---|---|---|
 | D-005 | Greedy or dynamic program | PC-T05 |

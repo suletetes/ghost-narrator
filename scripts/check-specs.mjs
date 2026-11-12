@@ -146,6 +146,24 @@ function* walk(dir, root) {
   }
 }
 
+/** Decision ids D-NNN are defined only in the umbrella design decisions table. */
+export function parseDecisions(markdown) {
+  const ids = new Set();
+  for (const line of markdown.split(/\r?\n/)) {
+    const m = /^\|\s*(D-\d{3})\s*\|/.exec(line);
+    if (m) ids.add(m[1]);
+  }
+  return ids;
+}
+
+export function findDecisionRefs(text) {
+  const refs = [];
+  text.split(/\r?\n/).forEach((l, i) => {
+    for (const m of l.matchAll(/(?<![A-Za-z])D-\d{3}\b/g)) refs.push({ id: m[0], line: i + 1 });
+  });
+  return refs;
+}
+
 export function checkRepo(root) {
   const errors = [];
   const reqPath = path.join(root, ".kiro/specs/ghost-narrator/requirements.md");
@@ -165,6 +183,10 @@ export function checkRepo(root) {
   } else errors.push("traceability.md is missing");
 
   const defined = new Set(defs.map((d) => d.id));
+  const designPath = path.join(root, ".kiro/specs/ghost-narrator/design.md");
+  const decisions = existsSync(designPath)
+    ? parseDecisions(readFileSync(designPath, "utf8"))
+    : new Set();
   for (const file of walk(root, root)) {
     const rel = path.relative(root, file).split(path.sep).join("/");
     if (rel === "scripts/check-specs.test.ts" || rel === "scripts/check-specs.mjs") continue;
@@ -172,6 +194,12 @@ export function checkRepo(root) {
     for (const r of findReferences(text)) {
       if (!defined.has(r.id))
         errors.push(`${rel}:${r.line}: ${r.id} is not defined in requirements.md`);
+    }
+    if (rel.endsWith(".md") && !rel.startsWith("docs/strategy/") && rel !== "kiroween.md") {
+      for (const r of findDecisionRefs(text)) {
+        if (!decisions.has(r.id))
+          errors.push(`${rel}:${r.line}: ${r.id} is not in the design.md decisions table`);
+      }
     }
     // Focused specs must not define ids.
     if (rel.startsWith(".kiro/specs/") && rel !== ".kiro/specs/ghost-narrator/requirements.md") {

@@ -7,7 +7,9 @@ import {
   checkEars,
   checkRepo,
   checkTraceability,
+  findDecisionRefs,
   findReferences,
+  parseDecisions,
   parseAreas,
   parseDefinitions,
   // @ts-expect-error plain ESM script without type declarations
@@ -109,6 +111,19 @@ describe("findReferences", () => {
   });
 });
 
+describe("decision ids", () => {
+  it("reads the table and finds citations", () => {
+    const ids = parseDecisions(
+      "| Id | Decision |\n|---|---|\n| D-001 | Keep. |\n| D-002 | Move. |\n",
+    );
+    expect(ids).toEqual(new Set(["D-001", "D-002"]));
+    expect(findDecisionRefs("see D-001 and UD-004 and D-009")).toEqual([
+      { id: "D-001", line: 1 },
+      { id: "D-009", line: 1 },
+    ]);
+  });
+});
+
 describe("checkRepo", () => {
   let dir: string;
   beforeEach(() => {
@@ -128,6 +143,13 @@ describe("checkRepo", () => {
   it("reports a reference to an undefined id in any file", () => {
     writeFileSync(path.join(dir, "README.md"), "Covers REQ-ABC-099.\n");
     expect(checkRepo(dir).join("\n")).toMatch(/README.md:1: REQ-ABC-099 is not defined/);
+  });
+  it("reports a decision id that the design table does not define", () => {
+    writeFileSync(path.join(dir, ".kiro/specs/ghost-narrator/design.md"), "| D-001 | Keep. |\n");
+    writeFileSync(path.join(dir, "NOTES.md"), "Uses D-001 and D-008.\n");
+    const errors = checkRepo(dir).join("\n");
+    expect(errors).toMatch(/NOTES.md:1: D-008 is not in the design.md decisions table/);
+    expect(errors).not.toMatch(/D-001 is not/);
   });
   it("reports a focused spec that redefines an id", () => {
     const sub = path.join(dir, ".kiro/specs/other");

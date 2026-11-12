@@ -468,7 +468,7 @@ Each row ties a UI element to its endpoint and requirement. Status: Planned mean
 | Design system adoption | all | none | REQ-STU-008 | BS-T01 | Planned |
 | Keyboard and axe evidence | all | none | REQ-A11Y-001, REQ-A11Y-008 | BS-T14 | Planned |
 
-Every endpoint in this table is listed in `booth-studio/design.md` section 6.1 (decision D-008). The flag endpoint for Listen mode is `POST /api/projects/[id]/cues/[cueId]/flag` (REQ-STU-011).
+Every endpoint in this table is listed in `booth-studio/design.md` section 6.1 (decision UD-008). The flag endpoint for Listen mode is `POST /api/projects/[id]/cues/[cueId]/flag` (REQ-STU-011).
 
 ### HTTP status mapping
 
@@ -482,43 +482,43 @@ No sockets. Analysis progress uses polling of the project resource, every 2 seco
 
 Append new decisions. Do not rewrite old ones. If a decision is reversed, add a new entry that says so.
 
-### D-001: Cue list is the primary editor, timeline is read-only
+### UD-001: Cue list is the primary editor, timeline is read-only
 
 The timeline is hard to operate by keyboard and hard to use with a screen reader. The cue list is an ordered list with real buttons. The timeline shows the same data and helps sighted users see overlap. Date: 2026-11-12.
 
-### D-002: Borders, not shadows
+### UD-002: Borders, not shadows
 
 Depth comes from stepped surfaces and 1px borders. Shadows blur edges on dark backgrounds and fail in forced colors mode. Date: 2026-11-12.
 
-### D-003: One lime accent
+### UD-003: One lime accent
 
 Lime marks the primary action and focus. Status colors never use it, so lime always means "act here" or "focus is here". Date: 2026-11-12.
 
-### D-004: Extended cue playback is undecided
+### UD-004: Extended cue playback is undecided
 
 Whether the extended-pause player ships as a snippet or only inside the studio is Decision D-004 in `booth-studio/design.md`, owner BS-T10. This document does not decide it.
 
-### D-005: Status wording is Draft, Approved, Rejected, Extended
+### UD-005: Status wording is Draft, Approved, Rejected, Extended
 
 The words match the lifecycle in the umbrella design. "Pending" and "Accepted" are not used. Placed and Unplaced describe scheduling, not review. Date: 2026-11-12.
 
-### D-006: Themed names carry plain subtitles
+### UD-006: Themed names carry plain subtitles
 
 Booth, Projectionist and Usher are project names. A new user cannot tell what they do, so each has a plain subtitle (section 7). Date: 2026-11-12.
 
-### D-007: Listen mode has requirements
+### UD-007: Listen mode has requirements
 
 Listen mode is the hero interaction. It is now defined by REQ-STU-009, REQ-STU-010 and REQ-STU-011 in `requirements.md`, with rows in `traceability.md`. Status: closed. Date: 2026-11-12.
 
-### D-008: Settings dialog and extra endpoints are specified
+### UD-008: Settings dialog and extra endpoints are specified
 
 The settings dialog is REQ-STU-012. Project list, project delete, project settings, speech correction, per-cue audio URL, cue flag and audit read endpoints are listed in `booth-studio/design.md` section 6.1. Status: closed. Date: 2026-11-12.
 
-### D-009: No optimistic status changes
+### UD-009: No optimistic status changes
 
 The server owns the lifecycle and the scheduler. The UI shows "Saving" and applies the server result, so the screen never shows an Approved state that the server rejected. Date: 2026-11-12.
 
-### D-010: Listen mode announces text only on request
+### UD-010: Listen mode announces text only on request
 
 The audio is the product. Mirroring every cue to a live region by default would make a screen reader talk over the description. The user can turn it on. Date: 2026-11-12.
 
@@ -574,4 +574,4 @@ The audio is the product. Mirroring every cue to a live region by default would 
 
 ### Gaps against the current specs
 
-None open. Listen mode and settings are REQ-STU-009 to REQ-STU-012 (D-007, D-008), and the extra endpoints are in `booth-studio/design.md` section 6.1.
+None open. Listen mode and settings are REQ-STU-009 to REQ-STU-012 (UD-007, UD-008), and the extra endpoints are in `booth-studio/design.md` section 6.1.

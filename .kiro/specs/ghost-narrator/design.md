@@ -380,6 +380,8 @@ Controls: AWS Budgets alarms at $25 and $50, cache by image hash, cheap model in
 
 ## 13. Decisions
 
+Decision ids `D-NNN` are defined only in this table. Other documents cite them and never reuse the prefix. `ghost-narrator-ui/ui.md` keeps its own design decisions as `UD-NNN`.
+
 | Id | Decision | Status |
 |---|---|---|
 | D-001 | Keep the name "Ghost Narrator". A 2026 entry named "Ghost Captions" sits in the same theme. Rename stays possible. | Decided. ADR in `docs/adr/`, done in T-011. |
@@ -389,6 +391,7 @@ Controls: AWS Budgets alarms at $25 and $50, cache by image hash, cheap model in
 | D-005 | Scheduler algorithm: greedy earliest-fit or dynamic program. | Decision pending, task PC-T05, settled by P4 and P8 results. |
 | D-006 | Speech map beyond `silencedetect` (for example a model-based voice activity detector). | Decision pending, task PC-T12. |
 | D-007 | Which Bedrock vision model to use. | Decision pending, task T-013. |
+| D-008 | Whether the scheduler margin applies between two cues as well as at gap edges. Current design: yes. | Decision pending, task PC-T05. |
 
 ## 14. Testing strategy
 

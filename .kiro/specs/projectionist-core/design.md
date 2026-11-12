@@ -71,6 +71,7 @@ The scheduler follows umbrella section 6. This section records what a reviewer s
 5. Candidate algorithm 1 (greedy earliest-fit) places each cue at the earliest valid `s` in shot order.
 6. Candidate algorithm 2 (dynamic program) chooses, over cues in shot order, a set of starts that maximizes the number of placed cues, breaking ties by smallest total displacement from anchors, then by earliest starts. It is still deterministic.
 7. The decision between 1 and 2 is made by running P4 and P8 on algorithm 1. If either fails, ship 2. Decision D-005, task PC-T05.
+8. Monotonicity of algorithm 2 is not proven. Enlarging a gap keeps every earlier feasible set feasible, so the maximum count of placed cues cannot fall. That argument gives a count property, not P4 as written, because several sets can share the maximum count and the tie-breaks may pick a different set after a gap grows. Therefore, before algorithm 2 is built, the owner chooses between restating P4 and REQ-SCH-011 as a count property and adding a rule that keeps P4 as written. Until then algorithm 2 is not claimed to satisfy P4 (GAP-018, decision D-009, owner confirmation needed). A hand written regression case where a gap grows and the placed set changes is added when algorithm 2 is built, and not before, because an example that was not run would be an unverified claim.
 
 Complexity target: 200 cues and 400 gaps schedule in well under 100 ms in Node on a laptop-class machine. Nothing is claimed until measured (REQ-STU-003 needs a result within 2 seconds in the studio including network).
 

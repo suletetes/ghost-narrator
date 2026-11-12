@@ -24,11 +24,11 @@ Title cards: black spans plus luma. On one Nosferatu clip, black spans of 2.3 an
 
 ## Placement policy
 
-When a cue does not fit its gap, in this order:
+When a cue does not fit its gap, in this order. The pure scheduler does step 1 and returns the reason and the options. The studio does steps 2 and 3 with a human, because a pure function cannot ask a model:
 
-1. Shift within tolerance of its anchor.
-2. Ask the critic to shorten it, then measure again.
-3. Mark it `extended`: the video pauses (WCAG 1.2.7), counted against a pause budget.
+1. Shift within tolerance of its anchor (scheduler).
+2. Ask the critic to shorten it, then measure again (studio, as a new draft that replaces the cue).
+3. Mark it `extended`: the video pauses (WCAG 1.2.7), counted against a pause budget (human decision).
 4. Leave it unplaced for a human.
 
 ## Invariants (see design.md for the ten properties)

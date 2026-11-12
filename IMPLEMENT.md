@@ -20,7 +20,7 @@ Read all of these in full before touching any file. No exceptions.
 
 ```
 .kiro/specs/ghost-narrator/requirements.md   REQ ids
-.kiro/specs/ghost-narrator/design.md         architecture, properties P1 to P10, decisions D-001 to D-008
+.kiro/specs/ghost-narrator/design.md         architecture, properties P1 to P10, decisions D-001 to D-009
 .kiro/specs/ghost-narrator/tasks.md          umbrella tasks T-010 to T-038
 .kiro/specs/ghost-narrator/traceability.md   REQ to task to code to test, all rows Not started
 .kiro/specs/projectionist-core/tasks.md      PC-T01 to PC-T05 (used by T-GATE-06)

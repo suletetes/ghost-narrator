@@ -212,7 +212,7 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-SCH-006** The scheduler SHALL be a pure, deterministic function of its inputs. Given identical inputs it SHALL return identical output.
 
-**REQ-SCH-007** IF an approved cue does not fit any gap within tolerance, THEN the scheduler SHALL apply this policy in order: (1) shift within tolerance, (2) request a shorter version from the critic as a new draft, (3) mark the cue `extended` with a human decision so the video pauses, (4) otherwise leave it in `unplaced` for a human.
+**REQ-SCH-007** IF an approved cue does not fit any gap after shifting within tolerance, THEN the scheduler SHALL return it as `unplaced` with a reason and the remaining options (a shorter version, an extended pause, or leaving it) for the studio to offer to a human.
 
 **REQ-SCH-008** WHERE a cue is `extended`, the scheduler SHALL place it as a pause with an explicit duration.
 

@@ -250,7 +250,7 @@ Inputs: duration, speech spans, read-aloud blocks, cues, shots, `SchedulerConfig
 1. Keep cues with status `approved` or `extended`. Ignore the rest (REQ-SCH-010).
 2. Order cues by shot index, then by id for ties (REQ-SCH-004).
 3. For each `approved` cue, find the earliest start `s` such that: `s` is within tolerance of the anchor, `[s, s + duration)` lies inside one gap with the margin on both sides, and `s` is not before the end of the previously placed cue plus margin.
-4. If no `s` exists, record an `unplaced` entry with a reason. The studio then offers, in order: shift (already tried), ask the critic for a shorter draft (REQ-SCH-007), mark `extended`, or leave for a human.
+4. If no `s` exists, record an `unplaced` entry with a reason. The scheduler never calls a model (REQ-SCH-006, REQ-SCH-007). The studio then offers, in order: shift (already tried), ask the critic for a shorter draft (REQ-SCH-007), mark `extended`, or leave for a human.
 5. For each `extended` cue, create a pause at the anchor, clamped to a point outside speech and read-aloud blocks, with duration equal to the cue duration. Reject the pause with reason `pause-budget` if it exceeds the max or the project budget (REQ-SCH-008, REQ-SCH-009).
 6. Return placed cues sorted by start.
 
@@ -493,6 +493,7 @@ Decision ids `D-NNN` are defined only in this table. Other documents cite them a
 | D-006 | Speech map beyond `silencedetect` (for example a model-based voice activity detector). | Decision pending, task PC-T12. |
 | D-007 | Which Bedrock vision model to use. | Decision pending, task T-013. |
 | D-008 | Whether the scheduler margin applies between two cues as well as at gap edges. Current design: yes. | Decision pending, task PC-T05. |
+| D-009 | If the dynamic program (algorithm 2) ships, whether P4 and REQ-SCH-011 are restated as a count property or kept with an added rule. Owner confirmation needed. | Decision pending, task PC-T05. |
 
 ## 14. Testing strategy
 

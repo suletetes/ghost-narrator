@@ -19,7 +19,9 @@ Backend runs on AWS. The frontend runs on Vercel. Infrastructure is AWS CDK in T
 
 ## Cost guardrails
 
-- AWS Budgets alarms at 25 and 50 USD.
+- AWS Budgets alarms at 25 and 50 USD (Assumed thresholds, see `docs/COST.md`). Create them before the first deploy.
+- Expire uploads and frames with an S3 lifecycle rule. Block all public access on every bucket.
+- Tear down after 2027-01-29 following `docs/RUNBOOK.md`.
 - Cache frame descriptions by image hash.
 - Use a cheap model during development.
 - Judge path uses pre-processed clips.

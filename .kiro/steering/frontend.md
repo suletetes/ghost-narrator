@@ -16,12 +16,12 @@ Applies to `apps/booth`. Hosted on Vercel. Visual and interaction design lives i
 
 ## Rules
 
-1. Tokens come from `ghost-narrator-ui/ui.md`. Do not invent new colors or spacing in components.
+1. Tokens come from `ghost-narrator-ui/DESIGN.md` and `ghost-narrator-ui/tokens.css`, with behavior in `ghost-narrator-ui/ui.md`. Do not invent new colors or spacing in components.
 2. One component per file. Props typed. No `any`.
 3. Data access goes through typed functions that call the API. Components never talk to AWS directly.
 4. The scheduler and WebVTT logic are imported from `@ghost-narrator/core`. Never reimplemented in the UI.
 5. Loading, empty, error and partial states exist for every data view.
-6. Copy follows `writing-style.md`: sentence case, short, no dashes, no emoji.
+6. Copy follows `writing-style.md`: sentence case, short, no em or en dashes, no emoji.
 7. Run `accessibility.md` checks before finishing a UI change.
 8. Vercel Hobby is non-commercial only. Note the plan in `docs/` if the project changes status.
 

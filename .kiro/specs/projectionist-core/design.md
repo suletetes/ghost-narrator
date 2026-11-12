@@ -38,14 +38,7 @@ worker/
 ```ts
 deriveGaps(durationMs: Millis, speech: SpeechSpan[], readAloud: ReadAloud[]): Result<Gap[]>
 
-schedule(input: {
-  durationMs: Millis;
-  speech: SpeechSpan[];
-  readAloud: ReadAloud[];
-  shots: Shot[];
-  cues: Cue[];
-  config: SchedulerConfig;
-}): Result<Schedule>
+schedule(input: SchedulerInput): Result<Schedule>
 
 transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", newText?: string): Result<{ cue: Cue; decision: Decision }>
 
@@ -104,7 +97,7 @@ Shared generators (planned in `core/test/arbitraries.ts`, task PC-T02):
 | P7 | WebVTT serialize then parse round-trips to millisecond precision. | REQ-EXP-001, REQ-EXP-002, REQ-EXP-008 | Generate cues with arbitrary text, including `&`, `<`, `-->` and newlines. Assert `parse(serialize(cues))` equals `cues` after `normalizeCueText`, with identical start and end. Runs: 10000 (gate G4). |
 | P8 | Shortening a cue never makes a feasible schedule infeasible. | REQ-SCH-012 | Keep problems whose `unplaced` is empty (use `fc.pre`), shorten one cue to a duration in `[1, old]`, assert `unplaced` is still empty. Runs: 1000. |
 | P9 | Rejected or draft cues never appear in the schedule or in any export. | REQ-SCH-010, REQ-EXP-004, REQ-PRD-003 | Assign random statuses. Assert no draft or rejected id appears in `placed`, `unplaced`, `pauses`, the WebVTT text, or the sidecar JSON. Runs: 1000. |
-| P10 | Exports contain exactly the approved cues. | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | For feasible schedules assert the set of cue ids in the export equals the set of cues with status `approved` or `extended`. For infeasible schedules assert export returns `E_EXPORT_BLOCKED`. Runs: 1000. |
+| P10 | Exports contain exactly the approved and extended cues. | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | For feasible schedules assert the set of cue ids in the export equals the set of cues with status `approved` or `extended`. For infeasible schedules assert export returns `E_EXPORT_BLOCKED`. Runs: 1000. |
 
 Gate G4 requires P1, P2 and P7 to pass 10,000 runs each, and every approved cue to be either placed or labeled (in `unplaced` with a reason or in `pauses`). See `docs/GATE.md`.
 

@@ -13,7 +13,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 - **Depends on:** none
 - **REQ:** REQ-SCH-014, REQ-REV-001, REQ-TIT-005
 - **Files:** `core/src/config.ts`, `core/src/result.ts`, `core/src/index.ts` (additive exports), `eslint.config.mjs` (no-I/O rule for `core/src`)
-- **Acceptance:** `SchedulerConfig` with defaults 250, 2000, 8000, 60000. `Result<T>` and the `ErrorCode` union from umbrella design section 8. Optional `Cue.source`. Existing fields unchanged. Lint fails if `core/src` imports `node:*`, `react` or `@aws-sdk/*`.
+- **Acceptance:** `SchedulerConfig` with defaults 250, 2000, 8000, 60000. `SchedulerInput` as the single argument type of `schedule` and `buildExport`. `Result<T>` and the `ErrorCode` union from umbrella design section 8. Optional `Cue.source`. Existing fields unchanged. Lint fails if `core/src` imports `node:*`, `react` or `@aws-sdk/*`.
 - **Verify:** `npm run typecheck`, `npm run lint`
 
 ## PC-T02 Arbitraries and property harness

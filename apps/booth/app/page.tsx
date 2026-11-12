@@ -5,7 +5,13 @@ export default function Home() {
         Ghost Narrator
       </h1>
       <p className="gn-lede">
-        Pre-alpha. This is the Booth app shell. Drafting and review are not available here yet.
+        Pre-alpha. The Studio opens a built-in sample bundle and lets you review each line by
+        keyboard. It does not draft lines yet.
+      </p>
+      <p>
+        <a className="gn-link" href="/studio">
+          Open the Studio review
+        </a>
       </p>
     </section>
   );

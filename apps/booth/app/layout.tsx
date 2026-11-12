@@ -22,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <p className="gn-brand">Ghost Narrator</p>
           <nav aria-label="Primary" className="gn-nav">
             <a href="/">Home</a>
+            <a href="/studio">Studio</a>
           </nav>
         </header>
         <main id="main" tabIndex={-1} className="gn-main">

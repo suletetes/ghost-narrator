@@ -1,0 +1,152 @@
+import { err, ok, measureHash, schedule, serializeVtt, transition } from "@ghost-narrator/core";
+import type {
+  Cue,
+  CueStatus,
+  Decision,
+  DecisionAction,
+  Result,
+  Schedule,
+  UnplacedReason,
+} from "@ghost-narrator/core";
+import type { StoredBundle } from "./fixture-bundle";
+
+/** Review state over a stored bundle. Pure data: every function returns a new state. */
+export interface ReviewState {
+  bundle: StoredBundle;
+  cues: Cue[];
+  decisions: Decision[];
+}
+
+export function initialReview(bundle: StoredBundle): ReviewState {
+  return { bundle, cues: bundle.cues.map((c) => ({ ...c })), decisions: [] };
+}
+
+/**
+ * Apply one human decision with the core lifecycle. The Booth never writes a status itself.
+ * This slice is read-only over a stored bundle: nothing is sent to a server, so the audit
+ * actor is the local label "describer:local" and the decisions live only in this page.
+ */
+export function applyDecision(
+  state: ReviewState,
+  cueId: string,
+  action: DecisionAction,
+  at: string,
+): Result<ReviewState> {
+  const cue = state.cues.find((c) => c.id === cueId);
+  if (!cue) return err("E_VALIDATION", `Cue ${cueId} is not in this bundle.`);
+  const { voiceId, speakingRate } = state.bundle;
+  const result = transition(cue, action, "human", {
+    decisionId: `d${state.decisions.length + 1}`,
+    at,
+    currentMeasureHash: measureHash(cue.text, voiceId, speakingRate),
+    actorLabel: "describer:local",
+  });
+  if (!result.ok) return result;
+  return ok({
+    bundle: state.bundle,
+    cues: state.cues.map((c) => (c.id === cueId ? result.value.cue : c)),
+    decisions: [...state.decisions, result.value.decision],
+  });
+}
+
+function scheduleFor(state: ReviewState): Schedule | null {
+  const { bundle } = state;
+  const result = schedule({
+    durationMs: bundle.durationMs,
+    speech: bundle.speech,
+    readAloud: bundle.readAloud,
+    shots: bundle.shots,
+    cues: state.cues,
+    config: bundle.config,
+  });
+  return result.ok ? result.value : null;
+}
+
+export type Placement =
+  | { kind: "not-scheduled" }
+  | { kind: "placed"; start: number; end: number }
+  | { kind: "paused"; at: number; duration: number }
+  | { kind: "unplaced"; reason: UnplacedReason };
+
+/** Where the core scheduler puts one cue. Draft and rejected cues are not scheduled. */
+export function placementFor(state: ReviewState, cueId: string): Placement {
+  const s = scheduleFor(state);
+  if (!s) return { kind: "not-scheduled" };
+  const placed = s.placed.find((p) => p.cueId === cueId);
+  if (placed) return { kind: "placed", start: placed.start, end: placed.end };
+  const pause = s.pauses.find((p) => p.cueId === cueId);
+  if (pause) return { kind: "paused", at: pause.at, duration: pause.duration };
+  const reason = s.reasons[cueId];
+  if (reason && s.unplaced.includes(cueId)) return { kind: "unplaced", reason };
+  return { kind: "not-scheduled" };
+}
+
+export interface ReviewSummary {
+  total: number;
+  /** Approved, extended or rejected. */
+  reviewed: number;
+  draft: number;
+  approved: number;
+  rejected: number;
+  unplaced: number;
+  readyToExport: boolean;
+}
+
+export function reviewSummary(state: ReviewState): ReviewSummary {
+  const count = (status: CueStatus) => state.cues.filter((c) => c.status === status).length;
+  const draft = count("draft");
+  const unplaced = scheduleFor(state)?.unplaced.length ?? 0;
+  const total = state.cues.length;
+  return {
+    total,
+    reviewed: total - draft,
+    draft,
+    approved: count("approved"),
+    rejected: count("rejected"),
+    unplaced,
+    readyToExport: total > 0 && draft === 0 && unplaced === 0,
+  };
+}
+
+/**
+ * WebVTT holding approved, placed cues only, written by the core serializer. Draft, rejected,
+ * extended and unplaced cues never reach the file.
+ */
+export function exportApprovedVtt(state: ReviewState): { vtt: string; cueCount: number } {
+  const s = scheduleFor(state);
+  const approved = new Set(state.cues.filter((c) => c.status === "approved").map((c) => c.id));
+  const placed = (s?.placed ?? []).filter((p) => approved.has(p.cueId));
+  return { vtt: serializeVtt(placed, state.cues), cueCount: placed.length };
+}
+
+export interface KeyInput {
+  key: string;
+  repeat: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  altKey: boolean;
+  shiftKey: boolean;
+  inTextField: boolean;
+  inCueList: boolean;
+  singleKeyOn: boolean;
+}
+
+/**
+ * Review keys (ui.md section 16, GAP-031, GAP-052). A and R act only inside the cue list,
+ * never in a text field, never with a modifier, never on key repeat, and not at all when
+ * single-key shortcuts are off. A approves a Draft cue and restores a Rejected cue to Draft.
+ */
+export function keyToAction(input: KeyInput, status: CueStatus): DecisionAction | null {
+  if (!input.singleKeyOn || !input.inCueList || input.inTextField || input.repeat) return null;
+  if (input.ctrlKey || input.metaKey || input.altKey || input.shiftKey) return null;
+  const key = input.key.toLowerCase();
+  if (key === "a") {
+    if (status === "draft") return "approve";
+    if (status === "rejected") return "restore";
+    return null;
+  }
+  if (key === "r") {
+    return status === "draft" || status === "approved" || status === "extended" ? "reject" : null;
+  }
+  return null;
+}

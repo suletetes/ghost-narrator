@@ -1,6 +1,6 @@
 # Audit 2026, part 02: findings register
 
-Status: audit result, docs only. No code is changed by this file. Part 00 is [`00-confirmation-and-inventory.md`](00-confirmation-and-inventory.md). Findings use the id prefix GAP so they do not collide with the AUD ids in `docs/AUDIT.md`.
+Status: audit result, with a status line per finding added after the fix pass. This file is the register as written on 2026-11-12; the Status lines record what changed afterwards. Part 00 is [`00-confirmation-and-inventory.md`](00-confirmation-and-inventory.md). Findings use the id prefix GAP so they do not collide with the AUD ids in `docs/AUDIT.md`.
 
 ## 1. How to read this register
 
@@ -28,6 +28,25 @@ Nothing was run in a browser and no screen reader was used, because the studio d
 | Medium | 28 |
 | Low | 12 |
 | Total | 56 |
+
+## 3a. Status after the fix pass
+
+Each finding has a `Status` line. The counts below are tallied from those lines. Statuses follow the commits on this branch (`git log fe1884b..HEAD`) and what was run. Nothing here is a gate result, a browser test or a screen reader test.
+
+| Status | Meaning | Findings |
+|---|---|---|
+| Fixed | The change is committed and checked by the repository checks. Where only the spec or only the contracts changed, the line says so. | 19 |
+| Partially fixed | Some of the finding is fixed. The line states what remains. | 18 |
+| Open | Nothing fixed by this pass. The line states why. | 4 |
+| Owner decision needed | An agent cannot decide this. A proposal or lowest-risk choice may be recorded, and the owner must confirm. | 15 |
+| Total | | 56 |
+
+Ids by status:
+
+- Fixed: GAP-004, GAP-009, GAP-010, GAP-016, GAP-017, GAP-019, GAP-020, GAP-021, GAP-022, GAP-037, GAP-041, GAP-043, GAP-045, GAP-046, GAP-047, GAP-048, GAP-050, GAP-051, GAP-053
+- Partially fixed: GAP-001, GAP-002, GAP-005, GAP-006, GAP-014, GAP-015, GAP-018, GAP-029, GAP-030, GAP-031, GAP-034, GAP-038, GAP-039, GAP-040, GAP-042, GAP-049, GAP-052, GAP-056
+- Open: GAP-007, GAP-008, GAP-032, GAP-033
+- Owner decision needed: GAP-003, GAP-011, GAP-012, GAP-013, GAP-023, GAP-024, GAP-025, GAP-026, GAP-027, GAP-028, GAP-035, GAP-036, GAP-044, GAP-054, GAP-055
 
 ## 4. Index
 
@@ -128,6 +147,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-001: The 2026-11-13 gate has not run, and its prerequisites depend on each other in a loop
 
+- **Status:** Partially fixed. PC-T14 breaks the gate dependency loop (0662ce8) and ADR 0010 records the gate date options as Proposed (1ea1a62). The gate has not run and no Result cell is filled. Owner must confirm run as written or move the date.
 - **Severity:** Critical
 - **Area:** Demo risk
 - **Location:** `docs/GATE.md` lines 3, 15 to 23 (Result, Date and Pass cells blank), 29, 33 to 38 (decision rule). `.kiro/specs/ghost-narrator/tasks.md` lines 66 to 73 (T-013), 102 to 118 (T-017, T-018), 131 to 138 (T-020). `README.md` line 7.
@@ -138,6 +158,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-002: No requirement area has behavior code: the studio is one static page
 
+- **Status:** Partially fixed. Core contracts, lifecycle, authz, scheduler and WebVTT codec exist (f61297d, 9e06d79, 91c0907, 3f267d1, 3b07425), with a worker transition handler (b471b44) and a fixture-backed Studio review slice (6baa5b5). The export builder, Listen mode, analysis stages and upload are not built.
 - **Severity:** Critical
 - **Area:** Missing features
 - **Location:** `apps/booth/app/page.tsx` lines 1 to 11, `apps/booth/app/layout.tsx` lines 1 to 18; `core/src/index.ts` lines 1 to 95 (types only; the header comment lines 1 to 5 says the scheduler, codec and lifecycle are Planned); `apps/usher/src/index.ts`, `worker/src/index.ts`, `infra/src/index.ts` (one exported constant each); `mcp/projectionist/src/index.ts` lines 1 to 9 (tool names only); `docs/TESTING.md` line 3.
@@ -148,6 +169,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-003: The demo data path is empty and the film print rights are unresolved
 
+- **Status:** Owner decision needed. Print rights are recorded as an open owner decision with no rights claim (944321f). No cleared clip or real pipeline run exists.
 - **Severity:** Critical
 - **Area:** Demo risk
 - **Location:** `published/README.md` (the only file; `README.md` line 70 says Empty); `docs/DEMO-SCRIPT.md` lines 5 to 10 (both clips Decision pending, T-026); `ghost-narrator-ui/ui.md` line 737 (print Not decided); `.kiro/specs/ghost-narrator/tasks.md` lines 185 to 192 (T-026); `.kiro/specs/booth-studio/tasks.md` lines 105 to 111 (BS-T13); `.kiro/specs/booth-studio/design.md` line 90 (bundle only after a real run); `docs/SUBMISSION-CHECKLIST.md` line 20.
@@ -158,6 +180,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-004: Nothing owns the analysis run: no orchestrator, no progress writer, two conflicting diagrams
 
+- **Status:** Fixed. Fixed in spec: one analysis orchestration owned by the Worker (fc09876). Longest clip and web host limit stay unmeasured.
 - **Severity:** High
 - **Area:** API mismatch
 - **Location:** `.kiro/specs/ghost-narrator/design.md` lines 27 to 36 (Worker feeds Bedrock) against lines 322 to 340 (sequence 10.1: Booth calls Bedrock once per shot in a loop); `.kiro/specs/booth-studio/design.md` lines 24 to 30 (one analyze route); `ghost-narrator-ui/ui.md` lines 480 to 482 (polling every 2 seconds); `core/src/index.ts` line 75; `docs/RUNBOOK.md` lines 5 to 14, 33 to 43; `.env.example`.
@@ -168,6 +191,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-005: The approval gate is not enforceable: no identity or authorization model exists
 
+- **Status:** Partially fixed. Identity and authorization specified (cb046e7, 4fb79e1) and implemented in core and the worker handler (91c0907, b471b44). No HTTP route, session cookie or invite endpoint exists. Coarse invite level needs owner confirmation (ADR 0012).
 - **Severity:** High
 - **Area:** Role and permission
 - **Location:** `.kiro/specs/booth-studio/design.md` lines 28 (transition route), 68 (status mapping lists only `E_AUTH_INVITE` as an auth error), 77 ("current visitor"); `core/src/index.ts` line 93 (`actor` is a free string); `.kiro/specs/projectionist-core/design.md` line 43 (actor passed as "human" or "system"); `docs/SECURITY-MODEL.md` lines 5 to 12, 18 to 29; `docs/adr/0007-human-approval-required.md` line 21; `.kiro/steering/security.md` (no authentication or authorization section).
@@ -178,6 +202,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-006: No project ownership or visitor isolation: the project id is the only boundary
 
+- **Status:** Partially fixed. Ownership rules specified (4fb79e1) and enforced in core and the worker handler (91c0907, b471b44). No HTTP route, session or unguessable id generator exists.
 - **Severity:** High
 - **Area:** Role and permission
 - **Location:** `.kiro/specs/booth-studio/design.md` lines 77 and 79 (list "for the current visitor", delete), 86 (audio URL); `.kiro/specs/ghost-narrator/requirements.md` line 345 (REQ-SEC-010 says "project owner"); `core/src/index.ts` lines 77 to 84 (`Project` has no owner or session field); `docs/SECURITY-MODEL.md` lines 31 to 41 (no authorization threat listed).
@@ -188,6 +213,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-007: Model choice, AWS access and cost per minute are undecided or unmeasured
 
+- **Status:** Open. No model choice, AWS access or cost data exists. This needs a real AWS and Bedrock run by the owner.
 - **Severity:** High
 - **Area:** Demo risk
 - **Location:** `.kiro/specs/ghost-narrator/design.md` line 400 (D-007); `.kiro/specs/ghost-narrator/tasks.md` lines 66 to 73 (T-013); `docs/GATE.md` lines 21 to 22 (G5, G6); `docs/RUNBOOK.md` line 23; `.kiro/specs/ghost-narrator/design.md` section 12 (total spend is an Assumption).
@@ -198,6 +224,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-008: The schedule has no slack on the critical path
 
+- **Status:** Open. Schedule slack is not changed by any fix. Tasks T-039 to T-042 were added (891bbbe) and make the load visible, not smaller.
 - **Severity:** High
 - **Area:** Demo risk
 - **Location:** `.kiro/specs/ghost-narrator/tasks.md` lines 21 to 35 (schedule), 131 to 156, 223 to 239, 277 to 316 (dependency overview); `docs/SUBMISSION-CHECKLIST.md` line 3.
@@ -208,6 +235,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-009: The approve guard needs a measured duration, but the sequence measures after approval
 
+- **Status:** Fixed. Fixed in spec (4fb79e1) and in code (9e06d79): the approve guard compares measuredHash with the current measurement. Booth measuring and calling Polly are not built.
 - **Severity:** High
 - **Area:** Spec contradiction
 - **Location:** `.kiro/specs/ghost-narrator/design.md` line 177 (guard "duration measured"), line 179 (edit re-measures), lines 344 to 346 (sequence 10.2: transition, then Polly measure); `ghost-narrator-ui/ui.md` line 763; `.kiro/specs/projectionist-core/design.md` line 43 (transition takes no duration or hash).
@@ -218,6 +246,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-010: The domain contracts lack data that screens and audit records require
 
+- **Status:** Fixed. Fixed in spec (db24f89) and in core contracts (f61297d).
 - **Severity:** High
 - **Area:** API mismatch
 - **Location:** `core/src/index.ts` lines 35 to 95; `.kiro/specs/ghost-narrator/design.md` lines 119 to 150 and section 3.1 (planned additions); `ghost-narrator-ui/ui.md` lines 128 to 171, 326, 450 to 470; `ghost-narrator-ui/STITCH_PROMPT.md` lines 323, 457 to 459.
@@ -228,6 +257,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-011: The UI promises Undo and a reject reason that the lifecycle does not allow
 
+- **Status:** Owner decision needed. Implemented the lowest-risk choice: no un-approve, no Undo on approve toasts, reject note stored (cb046e7, 9e06d79). ADR 0012 asks the owner to confirm.
 - **Severity:** High
 - **Area:** UI contradiction
 - **Location:** `ghost-narrator-ui/STITCH_PROMPT.md` lines 301 (toast with Undo after A), 323 (reject reason dialog), 327 (A is approve or restore), 351 (approve-all toast restores to Draft); `ghost-narrator-ui/ui.md` lines 326, 752 to 770 (section 18); `.kiro/specs/ghost-narrator/design.md` section 5 (lines 175 to 185).
@@ -238,6 +268,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-012: The gap editor and the drag moment in the demo are undefined and have no keyboard path
 
+- **Status:** Owner decision needed. UD-022 proposed and reorder handle wording fixed (c2998e4). The control is not built. Owner confirmation needed.
 - **Severity:** High
 - **Area:** Navigation and keyboard
 - **Location:** `ghost-narrator-ui/ui.md` lines 147 (no drag handles) against 648 to 653 (handles and drag), 197 to 199 (gap editor, one paragraph), 552 to 554 (UD-017); `ghost-narrator-ui/DESIGN.md` section 2 (fit feedback while dragging); `docs/DEMO-SCRIPT.md` line 22.
@@ -248,6 +279,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-013: The competition category is undecided and its decision is scheduled too late
 
+- **Status:** Owner decision needed. ADR 0011 records the options as Proposed, due 2026-11-20 (1ea1a62). No category is chosen.
 - **Severity:** High
 - **Area:** Demo risk
 - **Location:** `docs/SUBMISSION-CHECKLIST.md` line 17; `README.md` ("Category: Decision pending (T-036)"); `.kiro/specs/ghost-narrator/tasks.md` lines 250 to 257 (T-036, target Dec 2).
@@ -258,6 +290,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-014: No recorded Kiro run exists, so the Kiro usage story is configuration only
 
+- **Status:** Partially fixed. KIRO_USAGE states that no hook, agent or Crew run is recorded (439d9f0). Stays open until a real run is saved.
 - **Severity:** High
 - **Area:** Demo risk
 - **Location:** `evidence/README.md` (status paragraph); `evidence/runs/` (14 files, all script runs); `KIRO_USAGE.md` lines 41, 62, 64, 124; `docs/AUDIT.md` AUD-067 (Open); `docs/DEMO-SCRIPT.md` line 24; `ghost-narrator-ui/ui.md` lines 556 to 560.
@@ -268,6 +301,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-015: The demo script is not feasible as written
 
+- **Status:** Partially fixed. DEMO-SCRIPT lists what exists today (488923d). The script is still unrecorded and parts are Planned.
 - **Severity:** High
 - **Area:** Demo risk
 - **Location:** `docs/DEMO-SCRIPT.md` lines 3 to 24, 30 to 31, 34 to 41; `ghost-narrator-ui/ui.md` lines 283 to 295 (Listen mode); `docs/GATE.md` line 17 (G1 allows up to 5 minutes).
@@ -278,6 +312,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-016: Replacing a cue with a shorter version has no defined data behavior
 
+- **Status:** Fixed. Fixed in spec (4fb79e1) and in code (9e06d79): replacesCueId and supersede() write two decisions.
 - **Severity:** High
 - **Area:** Undefined state
 - **Location:** `ghost-narrator-ui/ui.md` lines 277 to 281 (Flow 4); `.kiro/specs/ghost-narrator/requirements.md` lines 199 (REQ-CRT-006), REQ-REV-008, REQ-REV-012; `.kiro/specs/ghost-narrator/design.md` line 239 (`arbCues` is one per shot); `core/src/index.ts` line 37 (`Cue.shotId`).
@@ -288,6 +323,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-017: The scheduler is pure, yet its policy includes asking the critic
 
+- **Status:** Fixed. Fixed (fc2f2a2): REQ-SCH-007 reworded and the scheduler stays pure.
 - **Severity:** Medium
 - **Area:** Spec contradiction
 - **Location:** `.kiro/specs/ghost-narrator/requirements.md` lines 213 and 215 (REQ-SCH-006, REQ-SCH-007); `.kiro/specs/ghost-narrator/design.md` line 211; `.kiro/steering/timing.md` lines 27 to 32.
@@ -298,6 +334,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-018: The dynamic program option can break property P4
 
+- **Status:** Partially fixed. Risk and argument limit stated (fc2f2a2), decision D-009 added. Property P4 fails for the greedy scheduler: counterexample in evidence/pbt/2026-11-12-p4-greedy-counterexample.md, kept as an expected-fail test (3f267d1, 6b0e6ee). The dynamic program is not built. Owner decision pending.
 - **Severity:** Medium
 - **Area:** Spec contradiction
 - **Location:** `.kiro/specs/projectionist-core/design.md` lines 72 to 73 (algorithm 2 maximizes the number of placed cues), line 94 (P4), line 75 (complexity target).
@@ -308,6 +345,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-019: PC-T05 requires pause properties that PC-T06 builds later
 
+- **Status:** Fixed. Fixed in spec (0662ce8): P6 moved to PC-T06.
 - **Severity:** Medium
 - **Area:** Task graph
 - **Location:** `.kiro/specs/projectionist-core/tasks.md` lines 43 to 49 (PC-T05: P1 to P6 and P8), 51 to 57 (PC-T06: pause placement, P6, depends on PC-T05), 67 to 73 (PC-T08).
@@ -318,6 +356,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-020: Pipeline stage order differs across five documents, and the UI omits the measure stage
 
+- **Status:** Fixed. Fixed (c5edbf0): one stage order, eight studio stages including Measure, in all five documents.
 - **Severity:** Medium
 - **Area:** Spec contradiction
 - **Location:** `.kiro/specs/ghost-narrator/design.md` lines 64 to 76 (stages 1 to 10); `docs/ARCHITECTURE.md` lines 37 to 52 (OCR after drafting, then critic, then measure); `.kiro/specs/ghost-narrator/requirements.md` line 405 (REQ-STU-006: seven stages); `ghost-narrator-ui/ui.md` lines 103 to 115 (stage list).
@@ -328,6 +367,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-021: Frame rate is never captured, yet the UI is frame based
 
+- **Status:** Fixed. Fixed in spec (db24f89) and as contract fields (f61297d). No frame rate probe or settings UI exists.
 - **Severity:** Medium
 - **Area:** API mismatch
 - **Location:** `.kiro/specs/ghost-narrator/requirements.md` line 87 (REQ-ING-002); `ghost-narrator-ui/ui.md` lines 143, 723, 740; `core/src/index.ts` lines 77 to 84.
@@ -338,6 +378,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-022: The cast list that drafting needs has no entry point
 
+- **Status:** Fixed. Fixed in spec (db24f89) and as contract fields (f61297d). No cast entry UI exists.
 - **Severity:** Medium
 - **Area:** Missing feature
 - **Location:** `.kiro/specs/ghost-narrator/requirements.md` line 161 (REQ-DRF-002), REQ-DRF-009; `ghost-narrator-ui/ui.md` lines 205 to 211 (upload panel), 217 to 219 (settings), 736 (sample cast); `.kiro/specs/booth-studio/design.md` section 6.1; `core/src/index.ts` lines 77 to 84.
@@ -348,6 +389,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-023: Captions for the clip's own dialogue are not produced or required
 
+- **Status:** Owner decision needed. Noted in published/README.md (944321f). Whether captions for the clip's own dialogue are required is not decided.
 - **Severity:** Medium
 - **Area:** Accessibility
 - **Location:** `ghost-narrator-ui/ui.md` lines 189 to 191 (video player with captions track); `.kiro/specs/ghost-narrator/requirements.md` line 317 (REQ-A11Y-009); `.kiro/steering/accessibility.md` line 28; `published/README.md`.
@@ -358,6 +400,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-024: Listen mode letter shortcuts may collide with screen reader navigation keys, and this was not tested
 
+- **Status:** Owner decision needed. Proposed as UD-023 to UD-033 (c2998e4). Not tested with a screen reader.
 - **Severity:** Medium
 - **Area:** Accessibility
 - **Location:** `ghost-narrator-ui/ui.md` lines 283 to 295, 703 to 728 (section 16); `ghost-narrator-ui/STITCH_PROMPT.md` lines 380 to 381; `.kiro/steering/accessibility.md` line 24.
@@ -368,6 +411,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-025: Cue audio URLs expire in minutes, but Listen mode plays for the whole clip
 
+- **Status:** Owner decision needed. Proposed decision recorded (c2998e4). Not built; Studio has no Listen mode.
 - **Severity:** Medium
 - **Area:** Undefined state
 - **Location:** `.kiro/specs/booth-studio/design.md` lines 76 to 86 (audio route, "Audio URLs expire after a few minutes"), lines 92 to 98 (playback); `ghost-narrator-ui/ui.md` line 294.
@@ -378,6 +422,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-026: Extended pause playback is undecided, though Listen mode, export and the demo rely on it
 
+- **Status:** Owner decision needed. Proposed decision recorded (c2998e4). Not built.
 - **Severity:** Medium
 - **Area:** Missing feature
 - **Location:** `.kiro/specs/ghost-narrator/design.md` line 397 (D-004); `.kiro/specs/booth-studio/tasks.md` lines 81 to 87 (BS-T10), 89 to 95 (BS-T11); `ghost-narrator-ui/ui.md` line 457 (Decision pending).
@@ -388,6 +433,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-027: Timeline blocks for short cues cannot meet the 24 pixel target rule
 
+- **Status:** Owner decision needed. Proposed decision recorded (c2998e4). Not built.
 - **Severity:** Medium
 - **Area:** Accessibility
 - **Location:** `ghost-narrator-ui/ui.md` lines 173 to 183 (timeline), section 8 (line 365 onward, "Targets 24px or larger at every size"); `.kiro/specs/booth-studio/design.md` lines 52 to 58; `.kiro/specs/ghost-narrator/design.md` lines 239 to 240 (cue durations up to 9000 ms, clip durations up to 300000 ms).
@@ -398,6 +444,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-028: Failure, cancel and conflict states are missing from the screen specs
 
+- **Status:** Owner decision needed. Proposed decision recorded (c2998e4), including three proposed error codes without assigned names. Not built.
 - **Severity:** Medium
 - **Area:** Undefined state
 - **Location:** `ghost-narrator-ui/ui.md` lines 217 to 219 (settings dialog), 205 to 211 (upload), 246 to 265 (Flow 1), 341 to 343 (offline); `ghost-narrator-ui/STITCH_PROMPT.md` lines 241 (cancel analysis), 486 (offline); `.kiro/specs/booth-studio/design.md` line 49 (idempotency key only).
@@ -408,6 +455,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-029: Stitch prompts contradict ui.md on several interactions
 
+- **Status:** Partially fixed. STITCH usage line fixed (59d34aa) and decision proposed (c2998e4). The prompt files are not rewritten.
 - **Severity:** Medium
 - **Area:** UI contradiction
 - **Location:** `ghost-narrator-ui/STITCH_PROMPT.md` lines 194 (delete requires typing the project name, Rename action), 241 (Cancel analysis), 301 and 351 (toast 6 seconds), 323 (reject dialog), 350 (checkbox in the approve-all dialog), 380 ("Read the current cue aloud"), 486 (offline text); `ghost-narrator-ui/ui.md` lines 231, 292, 316, 326, 341 to 343, 544.
@@ -418,6 +466,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-030: Settings scope and voice type differ from the requirements and the cost basis
 
+- **Status:** Partially fixed. Decision proposed (c2998e4). The prompt files are not rewritten.
 - **Severity:** Medium
 - **Area:** UI contradiction
 - **Location:** `ghost-narrator-ui/STITCH_PROMPT.md` lines 214 and 403 (voice "Matthew (Standard)"), 457 to 459 (tolerance, pause budgets, keyboard and motion tabs); `.kiro/specs/ghost-narrator/requirements.md` lines 279 (REQ-EXP-006 Neural), 417 (REQ-STU-012); `.kiro/steering/aws.md` line 15; `.kiro/specs/ghost-narrator/design.md` section 12.
@@ -428,6 +477,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-031: Square bracket keys mean different things in the Booth design and in ui.md
 
+- **Status:** Partially fixed. Review keys A, R, Up and Down are built without brackets (6baa5b5) and the decision is proposed (c2998e4). Bracket keys, J, K, L, E, X are not built.
 - **Severity:** Medium
 - **Area:** Spec contradiction
 - **Location:** `.kiro/specs/booth-studio/design.md` line 56 (`[` and `]` nudge the playhead by 100 ms); `ghost-narrator-ui/ui.md` lines 175, 715 (`[` and `]` jump to the previous or next shot); `ghost-narrator-ui/STITCH_PROMPT.md` line 110.
@@ -438,6 +488,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-032: The endpoint inventory is incomplete and ui.md claims it is complete
 
+- **Status:** Open. Endpoint inventory is not completed. A decision was proposed in c2998e4; no owner task exists.
 - **Severity:** Medium
 - **Area:** API mismatch
 - **Location:** `ghost-narrator-ui/ui.md` lines 450 to 474 (stitch table and the sentence "Every endpoint in this table is listed in booth-studio/design.md section 6.1"); `.kiro/specs/booth-studio/design.md` lines 24 to 30 (routes) and 73 to 82 (table); `.kiro/specs/booth-studio/tasks.md` lines 65 to 79.
@@ -448,6 +499,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-033: Several designed UI features have no owner task
 
+- **Status:** Open. No owner tasks were added for the designed UI features.
 - **Severity:** Medium
 - **Area:** Missing feature
 - **Location:** `ghost-narrator-ui/ui.md` lines 540 to 542 (UD-014 command palette), 586 to 587 (P09 owner BS-T01, P10 owner BS-T02), 620 to 621 (actions A28, A29), 672 to 676 (proof counter), 345 to 347 (onboarding), 703 to 728 (keyboard map), action A33 (theme switch); `.kiro/specs/booth-studio/tasks.md` lines 9 to 23 (BS-T01 and BS-T02 file lists).
@@ -458,6 +510,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-034: The Booth shell has no skip link, landmarks, live region host, error pages or security headers
 
+- **Status:** Partially fixed. Skip link, landmarks, one live region, not-found and error pages, and security headers built (0b1e75f). Untested in a browser or screen reader.
 - **Severity:** Medium
 - **Area:** Accessibility
 - **Location:** `apps/booth/app/layout.tsx` lines 12 to 18; `apps/booth/app/page.tsx` lines 1 to 11; `apps/booth/next.config.ts` lines 1 to 5 (empty config object); `.kiro/specs/booth-studio/design.md` lines 13 to 42; `.kiro/specs/booth-studio/tasks.md` lines 9 to 23.
@@ -468,6 +521,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-035: Steering requires Tailwind, shadcn and base-ui, but none is installed and the token import instructions disagree
 
+- **Status:** Owner decision needed. ADR 0013 records the Tailwind, shadcn and base-ui question as Proposed and steering, DESIGN.md and tokens.css comment were reconciled (de4493d). Nothing is installed.
 - **Severity:** Medium
 - **Area:** Spec drift
 - **Location:** `.kiro/steering/frontend.md` lines 10 to 15; `ghost-narrator-ui/DESIGN.md` section 11; `ghost-narrator-ui/tokens.css` lines 255 to 262 (comment before the `@theme` block); `apps/booth/README.md` lines 14, 27, 37; `apps/booth/app/globals.css` lines 1 to 8; `apps/booth/package.json` (dependencies: next, react, react-dom, three Fontsource packages); `docs/ARCHITECTURE.md` lines 80 to 82.
@@ -478,6 +532,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-036: Workflow and Dependabot files are on main, against the steering rule and against docs/AUDIT.md
 
+- **Status:** Owner decision needed. Docs now say CI files are on main (d11e9f3, f418c1d), flagged for the owner. CI run result not verified.
 - **Severity:** Medium
 - **Area:** Spec drift
 - **Location:** `.kiro/steering/git-workflow.md` line 28; `.github/workflows/ci.yml` and `.github/dependabot.yml` (both tracked on main per `git ls-files`); `docs/AUDIT.md` lines 3, 28; `git ls-remote --heads origin`.
@@ -488,6 +543,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-037: Counts in docs/AUDIT.md and README.md are out of date
 
+- **Status:** Fixed. Fixed (f418c1d, d001899): counts carry dates.
 - **Severity:** Medium
 - **Area:** Spec drift
 - **Location:** `docs/AUDIT.md` line 13 (246 tests in 11 files, links 97 files and 187 external links); `docs/audit-2026/00-confirmation-and-inventory.md` section 5 (290 tests in 12 files, 112 files, 189 external links); `README.md` lines 70 to 71 (`published/` Empty, `evidence/` Empty).
@@ -498,6 +554,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-038: Measured scene filter numbers appear in three documents with no raw data
 
+- **Status:** Partially fixed. Numbers labeled Assumption or unverified (a1f31e6). No measurement was re-run and no raw data was added.
 - **Severity:** Medium
 - **Area:** Honesty
 - **Location:** `.kiro/specs/ghost-narrator/design.md` line 77; `.kiro/steering/timing.md` lines 19 to 23; `docs/ARCHITECTURE.md` lines 94 to 106; `evidence/` (no file holds the measurements).
@@ -508,6 +565,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-039: Security steering requires controls that no requirement or screen covers
 
+- **Status:** Partially fixed. Headers built (0b1e75f). The CSP keeps 'unsafe-inline' scripts until a nonce is added. Other controls have no requirement yet.
 - **Severity:** Medium
 - **Area:** Role and permission
 - **Location:** `.kiro/steering/security.md` lines 25 (flag instruction-like cues for the reviewer), 50 to 51 (Permissions-Policy, rate limit write routes); `.kiro/specs/ghost-narrator/requirements.md` line 341 (REQ-SEC-008 lists four headers); `.kiro/specs/booth-studio/design.md` line 71; `ghost-narrator-ui/ui.md` section 5 (no flag UI for instruction-like cues).
@@ -518,6 +576,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-040: The security model omits several threats and carries stale references
 
+- **Status:** Partially fixed. Security headers and stale references addressed in part (0b1e75f). The CSP nonce gap remains.
 - **Severity:** Medium
 - **Area:** Role and permission
 - **Location:** `docs/SECURITY-MODEL.md` lines 3 (REQ-SEC-001 to 010 and AUD-001 to 004), 31 to 41, 43 to 45; `.kiro/specs/ghost-narrator/requirements.md` REQ-SEC-011 to 016, REQ-AUD-005.
@@ -528,6 +587,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-041: Usher treats aria-describedby as a documented alternative, which will hide real gaps
 
+- **Status:** Fixed. Fixed (1725f94): apps/usher/src/alternative.ts with tests, data-usher-alt only. The Usher CLI itself is still a stub.
 - **Severity:** Medium
 - **Area:** Spec contradiction
 - **Location:** `.kiro/specs/usher-cli/requirements.md` line 27 (AC-USH-4); `.kiro/specs/usher-cli/design.md` lines 23, 30 (note severity), 49 (`npx usher lint`); `.kiro/specs/usher-cli/tasks.md` lines 47 to 53 (UC-T06).
@@ -538,6 +598,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-042: Hosting and abuse controls leave the free access promise to manual action
 
+- **Status:** Partially fixed. Headers set in the shell (0b1e75f). Abuse and cost controls for the free access promise are not built.
 - **Severity:** Medium
 - **Area:** Demo risk
 - **Location:** `docs/RUNBOOK.md` lines 20 to 31, 45 to 56, 58 to 65; `.kiro/specs/ghost-narrator/requirements.md` REQ-CST-005, REQ-CST-006, REQ-SEC-007; `.kiro/steering/frontend.md` line 28; `.env.example`.
@@ -548,6 +609,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-043: Submission deadlines and optional prizes are not tasks
 
+- **Status:** Fixed. Fixed (891bbbe): tasks T-039 to T-042 added.
 - **Severity:** Medium
 - **Area:** Demo risk
 - **Location:** `docs/SUBMISSION-CHECKLIST.md` lines 7 (credit request due 2026-12-01 12:00 PM PT), 41 to 45 (Crew repository, Social Blitz, Bonus Blog); `.kiro/specs/ghost-narrator/tasks.md` lines 223 to 275.
@@ -558,6 +620,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-044: There is no supported browser matrix, and mobile is limited to a responsive layout
 
+- **Status:** Owner decision needed. Browser list proposed as UD-031 (c2998e4). No browser was tested.
 - **Severity:** Medium
 - **Area:** Cross platform
 - **Location:** `ghost-narrator-ui/ui.md` section 8 (lines 365 to 375); `ghost-narrator-ui/STITCH_PROMPT.md` S15 (line 572); `.kiro/specs/booth-studio/design.md` lines 92 to 98 (timeupdate and a look-ahead timer); `docs/audit-2026/00-confirmation-and-inventory.md` section 3.
@@ -568,6 +631,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-045: The contrast gate omits pairs used on surfaces 3 and 4 and on dialogs
 
+- **Status:** Fixed. Fixed (0cee0e1, d039ea2): the gate covers 68 pairs and all pass.
 - **Severity:** Low
 - **Area:** Accessibility
 - **Location:** `ghost-narrator-ui/DESIGN.md` lines 32 to 33 (surface 3 for selected rows and inputs, surface 4 for dialogs) and 107 to 168 (the 58 recorded pairs).
@@ -578,6 +642,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-046: The Booth stylesheet uses global element selectors and loads only some font weights
 
+- **Status:** Fixed. Fixed (0b1e75f): global element selectors replaced by scoped classes and Plex Sans 600 loaded. Tailwind is deferred (GAP-035).
 - **Severity:** Low
 - **Area:** Code quality
 - **Location:** `apps/booth/app/globals.css` lines 20 to 22 (`main`), 24 to 30 (`h1`), 32 to 36 (`p` with a top border and padding); `apps/booth/app/layout.tsx` lines 2 to 4 (Plex Sans 400, Plex Mono 400, Newsreader 500); `ghost-narrator-ui/DESIGN.md` lines 172 to 180.
@@ -588,6 +653,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-047: In the token file the forced colors rule is overridden by the base focus rule
 
+- **Status:** Fixed. Fixed (794a2ca) with a test in scripts/check-contrast.test.ts.
 - **Severity:** Low
 - **Area:** Accessibility
 - **Location:** `ghost-narrator-ui/tokens.css` lines 243 to 248 (forced colors) before lines 250 to 254 (base `:focus-visible`); `ghost-narrator-ui/DESIGN.md` section 8.
@@ -598,6 +664,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-048: Stale wording and file names in the task and requirement documents
 
+- **Status:** Fixed. Fixed (e37d95a).
 - **Severity:** Low
 - **Area:** Spec drift
 - **Location:** `.kiro/specs/ghost-narrator/requirements.md` line 409 ("once that document exists"); `.kiro/specs/booth-studio/requirements.md` line 62; `.kiro/specs/booth-studio/design.md` line 5; `.kiro/specs/booth-studio/tasks.md` line 7; `.kiro/specs/ghost-narrator/tasks.md` lines 4, 21, 48 to 55, 70, 200, 227, 236, 254.
@@ -608,6 +675,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-049: Visual rules differ between steering, ADR, DESIGN, ui.md and the prompts
 
+- **Status:** Partially fixed. Steering wording aligned (aa832ba) and UD-033 recorded (c2998e4). ADR 0009 and the prompt pack are not edited.
 - **Severity:** Low
 - **Area:** UI contradiction
 - **Location:** `.kiro/steering/frontend.md` line 26 (green only for Approved, red only for Rejected and errors); `docs/adr/0009-visual-identity.md` lines 18, 21; `ghost-narrator-ui/DESIGN.md` lines 13, 190; `ghost-narrator-ui/ui.md` lines 536 to 538; `ghost-narrator-ui/STITCH_PROMPT.md` lines 90, 258, 369, 567.
@@ -618,6 +686,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-050: Accessibility steering differs from the requirement on the timeline equivalent and playback
 
+- **Status:** Fixed. Fixed (96be411).
 - **Severity:** Low
 - **Area:** Spec contradiction
 - **Location:** `.kiro/steering/accessibility.md` lines 21, 33; `.kiro/specs/ghost-narrator/requirements.md` line 309 (REQ-A11Y-005); `docs/ACCESSIBILITY.md` line 21; `.kiro/specs/booth-studio/design.md` line 55.
@@ -628,6 +697,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-051: Usher command wording and configuration drift between surfaces
 
+- **Status:** Fixed. Fixed (59d34aa): hook patterns narrowed, usage line fixed, S3_BUCKET removed from mcp.json.
 - **Severity:** Low
 - **Area:** Cross platform
 - **Location:** `ghost-narrator-ui/STITCH_PROMPT.md` line 552 (usage line `usher <path> [--json]`); `.kiro/specs/usher-cli/design.md` line 39 (`usher lint [paths...]`); `.kiro/hooks/video-without-descriptions-lint.kiro.hook` lines 8 to 13 (fires on every Markdown edit); `.kiro/settings/mcp.json` line 15 (`S3_BUCKET` for a local tool).
@@ -638,6 +708,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-052: Single key overload and key repeat rules are not defined for the review keys
 
+- **Status:** Partially fixed. Review keys ignore repeat, modifiers and text fields, and can be switched off (6baa5b5). Decision proposed (c2998e4). Shift+A, E, X are not built. Owner confirmation needed.
 - **Severity:** Low
 - **Area:** Navigation and keyboard
 - **Location:** `ghost-narrator-ui/ui.md` lines 703 to 728 (section 16), 752 to 770 (section 18); `ghost-narrator-ui/STITCH_PROMPT.md` line 327.
@@ -648,6 +719,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-053: Cross references to ids and ranges are wrong in several documents
 
+- **Status:** Fixed. Fixed (789ded4, a1f31e6).
 - **Severity:** Low
 - **Area:** Spec drift
 - **Location:** `ghost-narrator-ui/ui.md` lines 85 ("AC-STU-1 to AC-STU-6"), 294 ("see D-007"); `docs/ARCHITECTURE.md` lines 62, 110 (D-004 to D-007, D-008 exists); `docs/TESTING.md` line 18 (PC-T01 to PC-T09); `ghost-narrator-ui/STITCH_PROMPT.md` line 25 (`necromancer-ui`).
@@ -658,6 +730,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-054: Time display rules are undefined
 
+- **Status:** Owner decision needed. Proposed decision recorded (c2998e4). Not built.
 - **Severity:** Low
 - **Area:** Undefined state
 - **Location:** `ghost-narrator-ui/ui.md` lines 171, 763 ("Approved by you at 14:32"); `core/src/index.ts` line 94 (`at` is a string).
@@ -668,6 +741,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-055: Live region traffic is not budgeted
 
+- **Status:** Owner decision needed. Proposed decision recorded (c2998e4). Not built.
 - **Severity:** Low
 - **Area:** Accessibility
 - **Location:** `ghost-narrator-ui/ui.md` lines 193 to 195, 331 to 339, 480 to 482.
@@ -678,6 +752,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-056: External facts in copy were not re-verified here
 
+- **Status:** Partially fixed. product.md notes that external facts were not re-verified (06521ca). The facts were not re-checked.
 - **Severity:** Low
 - **Area:** Honesty
 - **Location:** `.kiro/steering/product.md` lines 35 to 43; `.kiro/specs/ghost-narrator/requirements.md` section 0.2; `ghost-narrator-ui/ui.md` line 737.

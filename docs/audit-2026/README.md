@@ -1,6 +1,6 @@
 # Audit 2026
 
-Aggressive audit and UI specification for Ghost Narrator. Docs only. No code is changed by these files. Date of the audit: 2026-11-12. Branch: `audit/aggressive-audit-and-ui-spec`.
+Aggressive audit and UI specification for Ghost Narrator. The audit files are documents. A later fix pass on this branch changed specs, code and tests; the status of every finding is in [`02-findings.md`](02-findings.md), section 3a. Date of the audit: 2026-11-12. Branch: `audit/aggressive-audit-and-ui-spec`.
 
 ## Files
 

@@ -1,6 +1,6 @@
 # Audit 2026, part 06: residual risk statement
 
-Status: audit result, docs only. This file states what stays risky after the plan in [`05-remediation-plan.md`](05-remediation-plan.md) is carried out, what the audit assumed, and what it did not verify. Finding ids come from [`02-findings.md`](02-findings.md). Date of the audit: 2026-11-12.
+Status: audit result, docs only. This file states what stays risky after the plan in [`05-remediation-plan.md`](05-remediation-plan.md) is carried out, what the audit assumed, and what it did not verify. Finding ids come from [`02-findings.md`](02-findings.md). Date of the audit: 2026-11-12. Section 1a was added after the fix pass; sections 3 and 4 describe the audit itself and are unchanged.
 
 ## 1. What remains risky after remediation
 
@@ -21,6 +21,22 @@ Even if every item in the plan is finished, these risks remain.
 | RR-11 | Facts quoted from outside the repo may be stale or wrong | GAP-038, GAP-056 | External facts were not re-fetched. Measured numbers have no raw data in the repo yet | Low |
 | RR-12 | Design drift returns when code and the UI spec diverge | GAP-029, GAP-049 | Prompts, ui.md, DESIGN and the audit UI spec are separate texts. Only tokens and contrast are machine checked | Low |
 | RR-13 | Naming overlap with a 2026 entry named "Ghost Captions" | none | Recorded in `.kiro/steering/honesty.md`. A rename stays possible and is not part of this plan | Low |
+
+## 1a. What an agent cannot fix
+
+The fix pass changed documents, code and tests. These items need a person, a real account or a real device, and remain open whatever the code state.
+
+| Item | Why an agent cannot do it | Related gaps |
+|---|---|---|
+| Film print rights and clip clearance | Needs a rights check on pages the owner opens, and a decision. No rights claim is made anywhere in the repo | GAP-003, GAP-023 |
+| Real AWS and Bedrock runs | Needs the owner's AWS account. No model, latency, quality or cost figure is measured | GAP-007, GAP-042 |
+| Real browser, keyboard-only and screen reader measurement | The Studio slice exists but was only unit tested in a node environment. No browser or screen reader was used | GAP-024, GAP-034, GAP-044 |
+| Demo video recording | Needs a recorded run of behavior that exists on the day, and the owner | GAP-015 |
+| Recorded Kiro hook, agent and Crew runs | Needs real Kiro sessions with saved output | GAP-014 |
+| Gate results | Results need real runs and are filled only from saved files. No Result cell is filled and P4 currently fails for greedy | GAP-001, GAP-018 |
+| Owner decisions | Gate date (ADR 0010), category (ADR 0011), un-approve and reject note (ADR 0012), Tailwind, shadcn and base-ui (ADR 0013), CI files on main, the proposed UI decisions UD-022 to UD-033, the P4 choice (D-009) | GAP-001, GAP-011, GAP-013, GAP-018, GAP-035, GAP-036 and the proposals in GAP-012, GAP-024 to GAP-033, GAP-044, GAP-052, GAP-054, GAP-055 |
+| Re-checking external facts and WCAG numbers | Needs fetching primary sources | GAP-056 |
+| Schedule slack | A calendar limit, not a code fix | GAP-008 |
 
 ## 2. Assumptions
 
@@ -61,7 +77,7 @@ Confidence is the audit's own judgment, not a measured quantity. The labels are 
 
 | Statement | Confidence | Basis |
 |---|---|---|
-| The repository has no behavior code and the studio is one static page | High | Direct reading of the files and the inventory in part 00 |
+| The repository had no behavior code and the studio was one static page on 2026-11-12 | High | Direct reading of the files and the inventory in part 00 |
 | The 56 findings exist as written in the register | High | Counts agree between parts 01 and 02 |
 | The gate cannot pass as written on 2026-11-13 | Medium | Based on the dependency loop in the documents. The maintainer may have information not in the repo |
 | Spec contradictions (stage order, Undo, pure scheduler) are real | High | Cited by file and line in the register |

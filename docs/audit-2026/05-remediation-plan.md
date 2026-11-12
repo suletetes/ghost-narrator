@@ -1,6 +1,6 @@
 # Audit 2026, part 05: remediation plan
 
-Status: plan, docs only. Nothing here has been done. Every item is advice for the maintainer (owner role: suletetes) and changes no file in the product. Finding ids come from [`02-findings.md`](02-findings.md). Dates come from [`docs/GATE.md`](../GATE.md), [`docs/SUBMISSION-CHECKLIST.md`](../SUBMISSION-CHECKLIST.md) and [`docs/GATE-TASKS.md`](../GATE-TASKS.md). The plan is dated 2026-11-12.
+Status: plan written on 2026-11-12. A partial fix pass has since been carried out on this branch; section 2a records the status of each item. The plan text in sections 1 to 9 is unchanged. Every item is advice for the maintainer (owner role: suletetes). Finding ids come from [`02-findings.md`](02-findings.md). Dates come from [`docs/GATE.md`](../GATE.md), [`docs/SUBMISSION-CHECKLIST.md`](../SUBMISSION-CHECKLIST.md) and [`docs/GATE-TASKS.md`](../GATE-TASKS.md). The plan is dated 2026-11-12.
 
 ## 1. Time frame and how the hours were set
 
@@ -37,6 +37,27 @@ Owner role is the maintainer for every item. A second person is not assumed. Def
 | R12 | Submission package | GAP-043 | 6 | R08 | Kiro usage write-up, public repository check, license check, video under 3 minutes with captions, and the checklist in `docs/SUBMISSION-CHECKLIST.md` verified by the maintainer. Boxes are ticked only by the maintainer. |
 
 Sum of hours: 93. GAP-043 appears in both R04 and R12 on purpose: R04 plans the tasks, R12 does the work.
+
+## 2a. Status of each item after the fix pass
+
+Statuses use the same words as [`02-findings.md`](02-findings.md). Hours were not tracked, so none is reported. Commit hashes exist on this branch.
+
+| Item | Status | What was done and what remains |
+|---|---|---|
+| R01 | Partially done | ADR 0010 records the gate date options as Proposed (1ea1a62) and PC-T14 breaks the loop (0662ce8). No dated owner decision, and no Result cell is filled. |
+| R02 | Not done | Needs real AWS access and a model choice by the owner. |
+| R03 | Not done | Print rights are recorded as an open owner decision (944321f). No clip is cleared. |
+| R04 | Partially done | Tasks T-039 to T-042 added (891bbbe) and ADR 0011 is Proposed with a due date of 2026-11-20 (1ea1a62). The category is not chosen. |
+| R05 | Mostly done | The spec fixes landed (0662ce8 to fc2f2a2). GAP-005 and GAP-006 are specified and implemented in core and the worker handler but have no HTTP route or session. GAP-018 stays partial: P4 fails for greedy. |
+| R06 | Not done | The gate packets were not run and no file was saved under `evidence/gate/`. |
+| R07 | Partially done | Core lifecycle, scheduler and codec exist (f61297d to 3b07425), plus a fixture-backed Studio review (6baa5b5). The export builder, Listen mode, gap editing and the extended pause playback are not built. |
+| R08 | Partially done | DEMO-SCRIPT lists what exists today (488923d) and KIRO_USAGE states no run is recorded (439d9f0). The script is not rewritten for a slice, no demo mode exists, no Kiro run is recorded. |
+| R09 | Mostly done | Forced colors rule fixed (794a2ca). Shell, error pages and headers built (0b1e75f). The CSP still allows inline scripts until a nonce is added. Nothing was tested in a browser. |
+| R10 | Partially done | Proposed decisions UD-022 to UD-033 recorded for owner confirmation (c2998e4). Review keys partly built (6baa5b5). Failure, cancel and conflict states and the bracket key rule are not built. GAP-011 is settled in ADR 0012, pending the owner. |
+| R11 | Mostly done | Fixed: GAP-037, 041, 045, 046, 048, 051, 053. Partial: GAP-036, 038, 044, 056 (labels and proposals only). |
+| R12 | Not done | No submission package work is recorded. Dates are unchanged. |
+
+GAP-008 (schedule slack) is not changed by any fix. GAP-035 is deferred as D2 and now has ADR 0013 (Proposed).
 
 ## 3. Item notes
 

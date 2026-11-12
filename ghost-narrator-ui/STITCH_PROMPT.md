@@ -549,7 +549,7 @@ src/components/Hero.tsx:18:5  error  video-description-track  This video has no 
 2 findings in 2 files. Exit code 1.
 2. Clean run: "No videos without a description track or documented alternative found." then "This checks markup, not description quality." and "Exit code 0."
 3. JSON output (--json): an array with file, line, column, rule, severity, hint for one finding.
-4. Usage error: "usage: usher <path> [--json]" and "Exit code 2."
+4. Usage error: "usage: usher lint [paths...] [--json]" and "Exit code 2."
 5. A legend table: Exit code 0 clean, 1 findings with severity error, 2 usage or I/O error. Color is optional and off when NO_COLOR is set or output is not a terminal; severity words always appear.
 Show the error word in red with the text "error" always present, the file path in primary text, and hints in blue-grey. Add a note: "Output never says compliant, conformant or passes WCAG. Usher never writes to scanned files."
 Do not add ASCII art banners, spinners, a fake prompt with a username, or emoji status marks.

@@ -11,8 +11,7 @@
       "command": "node",
       "args": ["mcp/projectionist/dist/index.js"],
       "env": {
-        "AWS_REGION": "",
-        "S3_BUCKET": ""
+        "AWS_REGION": ""
       },
       "disabled": true,
       "autoApprove": [],

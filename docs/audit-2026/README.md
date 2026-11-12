@@ -10,5 +10,6 @@ Aggressive audit and UI specification for Ghost Narrator. Docs only. No code is 
 | 03 | [`03-cross-platform-consistency.md`](03-cross-platform-consistency.md) | Surface matrix for Booth, CLI, MCP, worker, infra and the absent mobile surface, terminology table, token drift table |
 | 04a | [`04a-ui-tokens.md`](04a-ui-tokens.md) | UI spec part A: logo and icon rules, color roles with computed contrast, type, spacing, motion, focus, density, grid, dark mode |
 | 04b | [`04b-ui-components.md`](04b-ui-components.md) | UI spec part B: every component with anatomy, variants, all states, responsive behavior, ARIA and keyboard |
+| 04c | [`04c-ui-screens.md`](04c-ui-screens.md) | UI spec part C: information architecture, route table, launch screen, settings, every screen with six states, demo and judge path, responsive and mobile treatment |
 
 Rows for the remaining parts are added in the commit that adds each file, so every link resolves at every commit.

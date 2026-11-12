@@ -57,7 +57,7 @@ export default function HomePage() {
           <div
             style={{
               aspectRatio: "16/9",
-              background: "#0b0a09",
+              background: "var(--gn-surface-0)",
               border: "var(--gn-hairline) solid var(--gn-border)",
               borderRadius: "var(--gn-radius-sm)",
               padding: "var(--gn-space-3)",
@@ -70,7 +70,7 @@ export default function HomePage() {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                fontSize: "11px",
+                fontSize: "var(--gn-text-xs)",
                 color: "var(--gn-text-tertiary)",
               }}
               className="gn-mono"
@@ -90,7 +90,11 @@ export default function HomePage() {
               </div>
             </div>
             <div
-              style={{ textAlign: "right", fontSize: "11px", color: "var(--gn-text-secondary)" }}
+              style={{
+                textAlign: "right",
+                fontSize: "var(--gn-text-xs)",
+                color: "var(--gn-text-secondary)",
+              }}
               className="gn-mono"
             >
               Timecode 00:00:12:10
@@ -103,7 +107,11 @@ export default function HomePage() {
             style={{ display: "flex", flexDirection: "column", gap: "var(--gn-space-2)" }}
           >
             <div
-              style={{ display: "flex", justifyContent: "space-between", fontSize: "11px" }}
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontSize: "var(--gn-text-xs)",
+              }}
               className="gn-mono"
             >
               <span style={{ color: "var(--gn-accent)" }}>00:00:12:10 to 00:00:15:05</span>
@@ -238,7 +246,7 @@ export default function HomePage() {
         <h2
           className="gn-mono"
           style={{
-            fontSize: "11px",
+            fontSize: "var(--gn-text-xs)",
             color: "var(--gn-accent)",
             textTransform: "uppercase",
             letterSpacing: "0.06em",

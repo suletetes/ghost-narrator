@@ -6,7 +6,10 @@ import { notify } from "../../src/announce";
 function Frame({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section className="gn-card gn-stack" aria-label={label} style={{ gap: "var(--gn-space-3)" }}>
-      <span className="gn-mono" style={{ fontSize: "11px", color: "var(--gn-text-tertiary)" }}>
+      <span
+        className="gn-mono"
+        style={{ fontSize: "var(--gn-text-xs)", color: "var(--gn-text-tertiary)" }}
+      >
         {label.toUpperCase()}
       </span>
       {children}

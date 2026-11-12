@@ -140,7 +140,7 @@ export default function ProjectsPage() {
                 </td>
                 <td
                   className="gn-mono"
-                  style={{ fontSize: "11px", color: "var(--gn-text-tertiary)" }}
+                  style={{ fontSize: "var(--gn-text-xs)", color: "var(--gn-text-tertiary)" }}
                 >
                   {p.aspect}
                 </td>

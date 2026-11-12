@@ -386,7 +386,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
               style={{
                 display: "flex",
                 justifyContent: "space-between",
-                fontSize: "11px",
+                fontSize: "var(--gn-text-xs)",
                 color: "var(--gn-text-tertiary)",
                 textTransform: "uppercase",
                 marginBottom: "var(--gn-space-2)",
@@ -461,14 +461,17 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                       {STATUS_LABEL[cue.status]}
                     </span>
                     {placement.kind === "unplaced" && (
-                      <span className="gn-badge gn-badge--unplaced" style={{ fontSize: "10px" }}>
+                      <span
+                        className="gn-badge gn-badge--unplaced"
+                        style={{ fontSize: "var(--gn-text-xs)" }}
+                      >
                         Unplaced
                       </span>
                     )}
                     {placement.kind === "placed" && (
                       <span
                         className="gn-mono"
-                        style={{ fontSize: "10px", color: "var(--gn-success)" }}
+                        style={{ fontSize: "var(--gn-text-xs)", color: "var(--gn-success)" }}
                       >
                         Placed
                       </span>
@@ -484,7 +487,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
             style={{
               padding: "var(--gn-space-2) var(--gn-space-3)",
               borderTop: "var(--gn-hairline) solid var(--gn-border)",
-              fontSize: "11px",
+              fontSize: "var(--gn-text-xs)",
               color: "var(--gn-text-tertiary)",
               display: "flex",
               justifyContent: "space-between",
@@ -518,7 +521,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                 width: "100%",
                 maxWidth: "680px",
                 aspectRatio: "16/9",
-                background: "#000",
+                background: "var(--gn-surface-0)",
                 border: "var(--gn-hairline) solid var(--gn-border-strong)",
                 borderRadius: "var(--gn-radius-sm)",
                 display: "flex",
@@ -533,7 +536,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                   padding: "6px 10px",
                   display: "flex",
                   justifyContent: "space-between",
-                  fontSize: "11px",
+                  fontSize: "var(--gn-text-xs)",
                   background: "rgba(18,17,16,0.9)",
                   color: "var(--gn-text-secondary)",
                 }}
@@ -648,7 +651,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
               <button
                 type="button"
                 className="gn-link"
-                style={{ fontSize: "11px" }}
+                style={{ fontSize: "var(--gn-text-xs)" }}
                 onClick={() => setShowTimelineList((p) => !p)}
               >
                 {showTimelineList ? "Hide list" : "Show as list"}
@@ -744,7 +747,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
               <h3
                 className="gn-mono"
                 style={{
-                  fontSize: "11px",
+                  fontSize: "var(--gn-text-xs)",
                   textTransform: "uppercase",
                   margin: "0 0 var(--gn-space-2)",
                   color: "var(--gn-text-secondary)",
@@ -822,7 +825,7 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                   </label>
                   <span
                     className="gn-mono"
-                    style={{ fontSize: "11px", color: "var(--gn-text-tertiary)" }}
+                    style={{ fontSize: "var(--gn-text-xs)", color: "var(--gn-text-tertiary)" }}
                   >
                     {selected.text.split(/\s+/).length} words
                   </span>

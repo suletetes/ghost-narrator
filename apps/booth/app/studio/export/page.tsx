@@ -187,7 +187,7 @@ export default function ExportPage() {
         <h3
           className="gn-mono"
           style={{
-            fontSize: "11px",
+            fontSize: "var(--gn-text-xs)",
             textTransform: "uppercase",
             color: "var(--gn-text-secondary)",
             margin: "0 0 var(--gn-space-2)",
@@ -212,7 +212,7 @@ export default function ExportPage() {
         <h3
           className="gn-mono"
           style={{
-            fontSize: "11px",
+            fontSize: "var(--gn-text-xs)",
             textTransform: "uppercase",
             color: "var(--gn-text-secondary)",
             margin: "0 0 var(--gn-space-2)",

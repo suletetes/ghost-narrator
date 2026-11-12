@@ -51,7 +51,7 @@ export default function ErrorPage({
         <div>
           <span
             style={{
-              fontSize: "11px",
+              fontSize: "var(--gn-text-xs)",
               color: "var(--gn-text-tertiary)",
               textTransform: "uppercase",
               display: "block",

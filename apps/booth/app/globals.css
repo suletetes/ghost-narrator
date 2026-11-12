@@ -106,7 +106,7 @@
 
 .gn-tag {
   font-family: var(--gn-font-mono);
-  font-size: 11px;
+  font-size: var(--gn-text-xs);
   color: var(--gn-text-tertiary);
   padding: 2px 6px;
   border-radius: var(--gn-radius-sm);
@@ -401,15 +401,15 @@
   padding: var(--gn-space-2) var(--gn-space-3);
   font-family: inherit;
   font-size: var(--gn-text-sm);
-  outline: none;
   transition: border-color var(--gn-duration-fast);
 }
 
-.gn-input:focus,
-.gn-textarea:focus,
-.gn-select:focus {
+.gn-input:focus-visible,
+.gn-textarea:focus-visible,
+.gn-select:focus-visible {
+  outline: 2px solid var(--gn-focus-color);
+  outline-offset: 2px;
   border-color: var(--gn-accent);
-  box-shadow: 0 0 0 1px var(--gn-accent);
 }
 
 .gn-textarea {
@@ -440,7 +440,7 @@
 
 .gn-table th {
   padding: var(--gn-space-3) var(--gn-space-4);
-  font-size: 11px;
+  font-size: var(--gn-text-xs);
   font-weight: 600;
   color: var(--gn-text-secondary);
   text-transform: uppercase;
@@ -466,7 +466,7 @@
 /* Keyboard Shortcut Chip */
 .gn-kbd {
   font-family: var(--gn-font-mono);
-  font-size: 11px;
+  font-size: var(--gn-text-xs);
   background: var(--gn-surface-3);
   color: var(--gn-text-secondary);
   padding: 1px 5px;
@@ -590,7 +590,7 @@
 
 .gn-cue-row-meta {
   font-family: var(--gn-font-mono);
-  font-size: 11px;
+  font-size: var(--gn-text-xs);
   color: var(--gn-text-secondary);
   display: flex;
   gap: var(--gn-space-2);
@@ -621,7 +621,7 @@
   justify-content: space-between;
   padding: 0 var(--gn-space-4);
   font-family: var(--gn-font-mono);
-  font-size: 10px;
+  font-size: var(--gn-text-xs);
   color: var(--gn-text-tertiary);
 }
 
@@ -647,7 +647,7 @@
 
 .gn-timeline-lane-label {
   font-family: var(--gn-font-mono);
-  font-size: 10px;
+  font-size: var(--gn-text-xs);
   text-transform: uppercase;
   color: var(--gn-text-tertiary);
   width: 80px;
@@ -659,7 +659,7 @@
   height: 20px;
   border-radius: 2px;
   font-family: var(--gn-font-mono);
-  font-size: 10px;
+  font-size: var(--gn-text-xs);
   display: flex;
   align-items: center;
   padding: 0 4px;

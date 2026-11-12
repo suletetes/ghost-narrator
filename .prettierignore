@@ -5,3 +5,10 @@ cdk.out
 coverage
 package-lock.json
 kiroween.md
+
+# agent task state is local only
+.agents
+
+# Markdown is hand-wrapped and its tables are aligned by hand; style:check and
+# links:check gate prose instead.
+*.md

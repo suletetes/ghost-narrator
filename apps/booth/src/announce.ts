@@ -12,3 +12,13 @@ export function announce(message: string): void {
   host.textContent = "";
   host.textContent = message;
 }
+
+/** Event name the toast host listens for. */
+export const TOAST_EVENT = "gn:toast";
+
+/** Announce to screen readers and show a short visible toast. */
+export function notify(message: string): void {
+  announce(message);
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent<string>(TOAST_EVENT, { detail: message }));
+}

@@ -136,58 +136,58 @@ Depth key: Full read means every line was read. Partial read means the file was 
 | `.kiro/hooks/validate-vtt.kiro.hook` | 18 | Structural | Kiro hook definition |
 | `.kiro/hooks/video-without-descriptions-lint.kiro.hook` | 20 | Structural | Kiro hook definition |
 | `.kiro/settings/mcp.json` | 22 | Full read | context7 enabled, projectionist disabled (Planned) |
-| `.kiro/specs/booth-studio/design.md` | 112 | Structural | Route tree, API status mapping, test layers incl. Playwright e2e |
-| `.kiro/specs/booth-studio/requirements.md` | 62 | Partial read | 31 lines with REQ ids, 7 routes, acceptance criteria AC-LAND, ABOUT, DEMO, LIST, STU-1 to 9, EXP, AUD |
-| `.kiro/specs/booth-studio/tasks.md` | 127 | Structural | Spec document |
+| `.kiro/specs/booth-studio/design.md` | 112 | Full read | Route tree, API status mapping, test layers incl. Playwright e2e |
+| `.kiro/specs/booth-studio/requirements.md` | 62 | Full read | 31 lines with REQ ids, 7 routes, acceptance criteria AC-LAND, ABOUT, DEMO, LIST, STU-1 to 9, EXP, AUD |
+| `.kiro/specs/booth-studio/tasks.md` | 127 | Full read | Spec document |
 | `.kiro/specs/ghost-narrator/IMPLEMENTATION_PROMPT.md` | 54 | Structural | Spec document |
 | `.kiro/specs/ghost-narrator/compound-allowlist.json` | 9 | Structural | Spec document |
-| `.kiro/specs/ghost-narrator/design.md` | 420 | Structural | Spec document |
-| `.kiro/specs/ghost-narrator/requirements.md` | 493 | Structural | 192 distinct REQ ids counted by pattern |
-| `.kiro/specs/ghost-narrator/tasks.md` | 322 | Structural | 26 task headings counted |
+| `.kiro/specs/ghost-narrator/design.md` | 420 | Full read | Spec document |
+| `.kiro/specs/ghost-narrator/requirements.md` | 493 | Full read | 192 distinct REQ ids counted by pattern |
+| `.kiro/specs/ghost-narrator/tasks.md` | 322 | Full read | 26 task headings counted |
 | `.kiro/specs/ghost-narrator/traceability.md` | 115 | Structural | Spec document |
-| `.kiro/specs/projectionist-core/design.md` | 151 | Structural | Spec document |
-| `.kiro/specs/projectionist-core/requirements.md` | 75 | Structural | Spec document |
-| `.kiro/specs/projectionist-core/tasks.md` | 113 | Structural | Spec document |
-| `.kiro/specs/projectionist-mcp/design.md` | 85 | Structural | Spec document |
-| `.kiro/specs/projectionist-mcp/requirements.md` | 42 | Structural | Spec document |
-| `.kiro/specs/projectionist-mcp/tasks.md` | 69 | Structural | Spec document |
-| `.kiro/specs/usher-cli/design.md` | 68 | Structural | Spec document |
-| `.kiro/specs/usher-cli/requirements.md` | 40 | Structural | Spec document |
-| `.kiro/specs/usher-cli/tasks.md` | 69 | Structural | Spec document |
-| `.kiro/steering/accessibility.md` | 40 | Partial read | WCAG 2.2 AA target, 10 UI rules, output rules, H96 note |
-| `.kiro/steering/aws.md` | 37 | Structural | Steering rules, always or fileMatch |
-| `.kiro/steering/description-guidelines.md` | 41 | Structural | Steering rules, always or fileMatch |
-| `.kiro/steering/frontend.md` | 34 | Partial read | Stack, 8 rules, performance rules; Tailwind v4 and shadcn with base-ui required but not installed |
-| `.kiro/steering/git-workflow.md` | 33 | Partial read | Identity, commit rules; says workflows stay off main, yet ci.yml is on main |
-| `.kiro/steering/honesty.md` | 24 | Partial read | 10 honesty rules, naming risk (Ghost Captions) |
-| `.kiro/steering/product.md` | 49 | Partial read | Claim wording fixed, 5 non-negotiable rules, sourced facts list, no other statistics |
-| `.kiro/steering/security.md` | 56 | Structural | Steering rules, always or fileMatch |
-| `.kiro/steering/testing.md` | 46 | Structural | Steering rules, always or fileMatch |
-| `.kiro/steering/timing.md` | 43 | Structural | Steering rules, always or fileMatch |
-| `.kiro/steering/writing-style.md` | 48 | Structural | Steering rules, always or fileMatch |
-| `docs/ACCESSIBILITY.md` | 45 | Structural | Project document |
-| `docs/ARCHITECTURE.md` | 110 | Structural | Project document |
+| `.kiro/specs/projectionist-core/design.md` | 151 | Full read | Spec document |
+| `.kiro/specs/projectionist-core/requirements.md` | 75 | Full read | Spec document |
+| `.kiro/specs/projectionist-core/tasks.md` | 113 | Full read | Spec document |
+| `.kiro/specs/projectionist-mcp/design.md` | 85 | Full read | Spec document |
+| `.kiro/specs/projectionist-mcp/requirements.md` | 42 | Full read | Spec document |
+| `.kiro/specs/projectionist-mcp/tasks.md` | 69 | Full read | Spec document |
+| `.kiro/specs/usher-cli/design.md` | 68 | Full read | Spec document |
+| `.kiro/specs/usher-cli/requirements.md` | 40 | Full read | Spec document |
+| `.kiro/specs/usher-cli/tasks.md` | 69 | Full read | Spec document |
+| `.kiro/steering/accessibility.md` | 40 | Full read | WCAG 2.2 AA target, 10 UI rules, output rules, H96 note |
+| `.kiro/steering/aws.md` | 37 | Full read | Steering rules, always or fileMatch |
+| `.kiro/steering/description-guidelines.md` | 41 | Full read | Steering rules, always or fileMatch |
+| `.kiro/steering/frontend.md` | 34 | Full read | Stack, 8 rules, performance rules; Tailwind v4 and shadcn with base-ui required but not installed |
+| `.kiro/steering/git-workflow.md` | 33 | Full read | Identity, commit rules; says workflows stay off main, yet ci.yml is on main |
+| `.kiro/steering/honesty.md` | 24 | Full read | 10 honesty rules, naming risk (Ghost Captions) |
+| `.kiro/steering/product.md` | 49 | Full read | Claim wording fixed, 5 non-negotiable rules, sourced facts list, no other statistics |
+| `.kiro/steering/security.md` | 56 | Full read | Steering rules, always or fileMatch |
+| `.kiro/steering/testing.md` | 46 | Full read | Steering rules, always or fileMatch |
+| `.kiro/steering/timing.md` | 43 | Full read | Steering rules, always or fileMatch |
+| `.kiro/steering/writing-style.md` | 48 | Full read | Steering rules, always or fileMatch |
+| `docs/ACCESSIBILITY.md` | 45 | Full read | Project document |
+| `docs/ARCHITECTURE.md` | 110 | Full read | Project document |
 | `docs/AUDIT.md` | 120 | Partial read | Prior audit, AUD-001 to AUD-069 (68 table rows counted), 5 Open rows; head and tail read |
 | `docs/COST.md` | 211 | Structural | Project document |
-| `docs/DEMO-SCRIPT.md` | 41 | Structural | Project document |
+| `docs/DEMO-SCRIPT.md` | 41 | Full read | Project document |
 | `docs/DEPENDENCY-OVERRIDES.md` | 8 | Structural | Project document |
 | `docs/GATE-TASKS.md` | 164 | Structural | Project document |
-| `docs/GATE.md` | 55 | Structural | Project document |
+| `docs/GATE.md` | 55 | Full read | Project document |
 | `docs/KNOWN-LIMITATIONS.md` | 51 | Structural | Project document |
 | `docs/PROOF-MAP.md` | 34 | Structural | Project document |
-| `docs/RUNBOOK.md` | 77 | Structural | Project document |
-| `docs/SECURITY-MODEL.md` | 49 | Structural | Project document |
-| `docs/SUBMISSION-CHECKLIST.md` | 62 | Structural | Project document |
-| `docs/TESTING.md` | 52 | Structural | Project document |
+| `docs/RUNBOOK.md` | 77 | Full read | Project document |
+| `docs/SECURITY-MODEL.md` | 49 | Full read | Project document |
+| `docs/SUBMISSION-CHECKLIST.md` | 62 | Full read | Project document |
+| `docs/TESTING.md` | 52 | Full read | Project document |
 | `docs/adr/0001-keep-ghost-narrator-name.md` | 21 | Structural | Decision record |
 | `docs/adr/0002-dynamodb-over-supabase.md` | 22 | Structural | Decision record |
 | `docs/adr/0003-vercel-and-aws-split.md` | 21 | Structural | Decision record |
 | `docs/adr/0004-lambda-container-worker.md` | 21 | Structural | Decision record |
 | `docs/adr/0005-typescript-monorepo.md` | 21 | Structural | Decision record |
 | `docs/adr/0006-scheduler-as-pure-functions.md` | 21 | Structural | Decision record |
-| `docs/adr/0007-human-approval-required.md` | 21 | Structural | Decision record |
+| `docs/adr/0007-human-approval-required.md` | 21 | Full read | Decision record |
 | `docs/adr/0008-hosting-until-judging-ends.md` | 21 | Structural | Decision record |
-| `docs/adr/0009-visual-identity.md` | 31 | Structural | Visual identity decision: editing suite look, amber accent |
+| `docs/adr/0009-visual-identity.md` | 31 | Full read | Visual identity decision: editing suite look, amber accent |
 | `docs/adr/README.md` | 19 | Structural | Decision record |
 | `docs/kiro-prompts/T-GATE-01.md` | 118 | Structural | Task packet prompt for gate task T-GATE-01 |
 | `docs/kiro-prompts/T-GATE-02.md` | 113 | Structural | Task packet prompt for gate task T-GATE-02 |
@@ -204,12 +204,12 @@ Depth key: Full read means every line was read. Partial read means the file was 
 | `docs/strategy/KIROWEEN_2026_WINNING_TOPICS.md` | 655 | Structural | Hackathon topic research, not product requirements |
 | `docs/strategy/README.md` | 20 | Structural | Hackathon topic research, not product requirements |
 | `docs/strategy/the-ferryman.md` | 42 | Structural | Hackathon topic research, not product requirements |
-| `ghost-narrator-ui/DESIGN.md` | 255 | Partial read | 12 sections, tokens, contrast record, themes; sections 1 to 2 read, rest by headings |
+| `ghost-narrator-ui/DESIGN.md` | 255 | Full read | 12 sections, tokens, contrast record, themes; sections 1 to 2 read, rest by headings |
 | `ghost-narrator-ui/REVIEW_LOG.md` | 140 | Partial read | Blank template: 15 flow rows F-01 to F-15 and responsive rows R-01 onward; zero rows reviewed; first 60 lines read |
-| `ghost-narrator-ui/STITCH_PROMPT.md` | 666 | Structural | 15 screen prompts S01 to S15 (S15 is Mobile review view), master prompt, QA checklist, component mapping |
-| `ghost-narrator-ui/UI_AUDIT_PROMPT.md` | 153 | Structural | Audit method for built routes or Stitch screens |
-| `ghost-narrator-ui/tokens.css` | 304 | Structural | Source of truth for --gn-* tokens, dark default, light theme, reduced motion; copied to apps/booth/app/tokens.css; checked by tokens:check and ui:contrast (58 pairs) |
-| `ghost-narrator-ui/ui.md` | 773 | Partial read | 21 decisions UD-001 to UD-021, 9 flows, 7 routes, 4 responsive bands, 24 component specs; sections 1 to 8 read, rest by headings |
+| `ghost-narrator-ui/STITCH_PROMPT.md` | 666 | Full read | 15 screen prompts S01 to S15 (S15 is Mobile review view), master prompt, QA checklist, component mapping |
+| `ghost-narrator-ui/UI_AUDIT_PROMPT.md` | 153 | Full read | Audit method for built routes or Stitch screens |
+| `ghost-narrator-ui/tokens.css` | 304 | Full read | Source of truth for --gn-* tokens, dark default, light theme, reduced motion; copied to apps/booth/app/tokens.css; checked by tokens:check and ui:contrast (58 pairs) |
+| `ghost-narrator-ui/ui.md` | 773 | Full read | 21 decisions UD-001 to UD-021, 9 flows, 7 routes, 4 responsive bands, 24 component specs; sections 1 to 8 read, rest by headings |
 
 Counts extracted from the spec set: `.kiro/specs/ghost-narrator/requirements.md` holds 192 distinct REQ ids. Per-spec counts of lines that mention a REQ id: ghost-narrator 193, projectionist-core 29, booth-studio 31, projectionist-mcp 13, usher-cli 17.
 

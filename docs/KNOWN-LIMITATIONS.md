@@ -28,9 +28,13 @@ What is not done, not verified or deliberately limited today. Each item is also 
 - **Account plan:** the AWS Free plan closes the account 6 months after opening. Keeping the app online until 2027-01-29 may need a Paid plan.
 - **Strategy notes** under `docs/strategy/` keep unverified estimates. They are labeled not to be quoted.
 
+## Identity
+
+The hackathon build has no user accounts. A session cookie shows that a project belongs to one browser session, and the invite code makes a session a describer. The audit log names a session, not a person. This is the design in `.kiro/specs/ghost-narrator/design.md` section 9.1, and none of it is built yet.
+
 ## Decisions pending
 
-- **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided (T-036). The fallback is The Ferryman.
+- **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided, due 2026-11-20 (ADR 0011, owner confirmation needed). The fallback is The Ferryman.
 - **Bedrock model id.** Not chosen. It comes from `BEDROCK_MODEL_ID` at deploy time.
 - **Open design decisions** D-004 to D-007 in `.kiro/specs/ghost-narrator/design.md` section 13 have no ADR yet.
 

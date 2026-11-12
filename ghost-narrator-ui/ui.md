@@ -324,7 +324,7 @@ Visible labels above fields. Help text linked with `aria-describedby`. Errors ap
 
 ### Destructive actions
 
-Reject is reversible (Restore), so it needs no dialog and shows an Undo toast. Delete project is not reversible, so it uses a dialog that names the contents. Delete project is never bound to a key. `R` rejects one cue because Restore undoes it, and Approve all in view always opens the review gate dialog first.
+Reject is reversible (Restore to Draft), so `R` rejects at once with no dialog and shows a toast with a "Restore to Draft" button. Restore returns the cue to Draft, not to its earlier status, and the toast says so. A "Reject with reason" button in the review panel opens a dialog whose optional reason is stored as the `note` of the decision (ADR 0012). Approve has no Undo, because no transition returns an Approved cue to Draft directly; an accidental approve is fixed with Reject, then Restore to Draft, or with Edit. Delete project is not reversible, so it uses a dialog that names the contents. Delete project is never bound to a key. `R` rejects one cue because Restore undoes it, and Approve all in view always opens the review gate dialog first.
 
 ### Live regions
 
@@ -727,7 +727,7 @@ Single-character shortcuts apply only while focus is inside the cue list, the in
 | Escape | Dialog, palette, editor, Listen mode | Close, cancel, or leave Listen mode |
 | `?` | Everywhere | Show the keyboard map |
 
-Rules: no shortcut deletes anything. Keys that change a cue show their result in the live region and as a toast with Undo where an inverse exists (Restore for Reject, `edit` with the old text for an edit, Revert for Extend).
+Rules: no shortcut deletes anything. Keys that change a cue show their result in the live region and as a toast with an action where an inverse exists (Restore to Draft for Reject, `edit` with the old text for an edit, Revert for Extend). Approve and Approve all have no Undo action (ADR 0012).
 
 ## 17. Sample content for design and demos
 

@@ -69,9 +69,9 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T07 Cue lifecycle
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002, REQ-TIT-005, REQ-REV-010, REQ-REV-011, REQ-REV-013
+- **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002, REQ-TIT-005, REQ-REV-010, REQ-REV-011, REQ-REV-013, REQ-REV-014, REQ-REV-015, REQ-REV-016
 - **Files:** `core/src/lifecycle.ts`, `core/src/index.ts` (additive `Decision` fields and `restore`), `core/test/lifecycle.test.ts`
-- **Acceptance:** AC-LIFE-1 to AC-LIFE-3. An exhaustive table test covers all 4 by 4 status pairs for human and system actors. Illegal transitions leave the input object unchanged.
+- **Acceptance:** AC-LIFE-1 to AC-LIFE-3. Approve fails with `E_STATE_ILLEGAL_TRANSITION` when `measuredHash` differs from `currentMeasureHash` (REQ-REV-014). Supersession returns two decisions (REQ-REV-015). An exhaustive table test covers all 4 by 4 status pairs for human and system actors. Illegal transitions leave the input object unchanged.
 - **Verify:** `npm test -- core/test/lifecycle.test.ts`
 
 ## PC-T08 Export builder

@@ -264,6 +264,12 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 
 **REQ-REV-013** The system SHALL allow a human to restore a rejected cue to `draft`. (Split from REQ-REV-009.)
 
+**REQ-REV-014** A cue SHALL become `approved` only when a duration was measured for its current text, voice and speaking rate.
+
+**REQ-REV-016** WHILE approval is unavailable because the measurement is missing or stale, the studio SHALL show the reason as text.
+
+**REQ-REV-015** WHEN a human approves a draft cue that replaces another cue, the system SHALL reject the replaced cue in the same operation and record a decision for each, so at most one approved or extended cue exists per shot.
+
 ## 10. Export (EXP)
 
 **REQ-EXP-001** The system SHALL export a WebVTT file whose cues are exactly the scheduled cues with status `approved` or `extended`, serialized with millisecond timestamps.
@@ -355,6 +361,16 @@ Only these facts may appear as statistics or dates in product copy. Anything els
 **REQ-SEC-015** Every API route SHALL return safe error messages with a correlation id, never stack traces or raw model output. (Split from REQ-SEC-005.)
 
 **REQ-SEC-016** The project SHALL document retention. (Split from REQ-SEC-010.)
+
+**REQ-SEC-017** The server SHALL derive the actor of every decision from the session class (describer or system), ignoring any actor value sent by a client.
+
+**REQ-SEC-021** The transition, flag, settings and delete routes SHALL accept only a describer session.
+
+**REQ-SEC-018** The system SHALL store an owner session on every project and require an owner match on every route that takes a project id.
+
+**REQ-SEC-019** Published and demo projects SHALL be read-only and not deletable.
+
+**REQ-SEC-020** Project ids SHALL be unguessable random values.
 
 ## 14. Cost and capacity (CST)
 

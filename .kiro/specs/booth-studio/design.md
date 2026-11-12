@@ -76,7 +76,7 @@ Shows cue text (editable), measured duration, placement window, confidence, sour
 
 | Method and path | Purpose | REQ ids | Task |
 |---|---|---|---|
-| `GET /api/projects` | List projects for the current visitor with status and clip length | REQ-STU-001 | BS-T05 |
+| `GET /api/projects` | List projects owned by the current session, plus published projects, with status and clip length (design section 9.1) | REQ-STU-001 | BS-T05 |
 | `POST /api/projects` | Create a project from an upload or a demo-clip catalog id | REQ-ING-001, REQ-ING-007, REQ-ING-005 | BS-T05 |
 | `DELETE /api/projects/[id]` | Remove the project, its video, frames, audio, exports and records | REQ-SEC-010, REQ-SEC-016 | BS-T05 |
 | `PATCH /api/projects/[id]` | Save project settings: Polly voice and speaking rate. Triggers re-measure and reschedule | REQ-STU-012, REQ-STU-018, REQ-STU-019, REQ-SCH-001, REQ-SCH-015 | BS-T08 |

@@ -298,7 +298,7 @@ KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, k
 Single-key shortcuts work only while focus is in the cue list, the inspector buttons or the player. They are off in text fields.
 
 INTERACTIONS
-Pressing A on cue 3 changes the row to "Saving", then to Approved and Placed after the server answers, and the schedule summary updates in the live region: "Cue 3 moved to 00:00:34:06, fits." The cue block on the timeline slides into its gap in 280 ms. A toast with Undo appears bottom center for 6 seconds. Under reduced motion the block jumps and the timecode gets a static outline. The command palette (Ctrl or Cmd+K) is a dialog with a search field and a listbox of commands with their shortcuts.
+Pressing A on cue 3 changes the row to "Saving", then to Approved and Placed after the server answers, and the schedule summary updates in the live region: "Cue 3 moved to 00:00:34:06, fits." The cue block on the timeline slides into its gap in 280 ms. A toast reads "Cue 3 approved. Reject then Restore to Draft, or Edit, changes it." bottom center for 6 seconds and has no Undo button. Under reduced motion the block jumps and the timecode gets a static outline. The command palette (Ctrl or Cmd+K) is a dialog with a search field and a listbox of commands with their shortcuts.
 Do not add a stat dashboard, a chat panel, an "AI assistant" sparkle button, or a score.
 ```
 
@@ -320,7 +320,7 @@ The inspector shows a notice line above the field: "Saving returns this cue to D
 After saving, the row shows "Saving", then Draft, and a toast "Cue 4 saved as Draft" with an Undo button.
 
 STATE B, reject cue 3 with a reason
-Pressing R opens a small dialog (dialog surface, hairline, 6px radius, flat dimmed backdrop) titled "Reject cue 3". Body: the cue text in quotes and a labeled radio group "Reason (optional)": Not what is on screen, Too long for the gap, Guesses at what a character thinks, Duplicates another cue, Other. A labeled textarea "Note" appears under Other. Buttons: secondary "Cancel" (Esc), destructive-outline "Reject cue" (red text, hairline outline). Text: "The cue stays in the audit log and can be restored to Draft." Focus starts on the first radio and returns to the cue row on close.
+Pressing R rejects at once and shows a toast with a "Restore to Draft" button. The secondary panel button "Reject with reason" opens a small dialog (dialog surface, hairline, 6px radius, flat dimmed backdrop) titled "Reject cue 3". Body: the cue text in quotes and a labeled radio group "Reason (optional)": Not what is on screen, Too long for the gap, Guesses at what a character thinks, Duplicates another cue, Other. A labeled textarea "Note" appears under Other. Buttons: secondary "Cancel" (Esc), destructive-outline "Reject cue" (red text, hairline outline). Text: "The cue stays in the audit log and can be restored to Draft." Focus starts on the first radio and returns to the cue row on close.
 
 STATES
 Save failed: the field keeps the typed text, an inline error with mono code E_VALIDATION or E_STATE_ILLEGAL_TRANSITION, the plain message, and a Retry button. Status changes are never optimistic.
@@ -348,7 +348,7 @@ A scrollable list of the cues to be approved, each row with index, mono window, 
 7 | 00:01:12:00 to 00:01:14:20 | Ellen draws the curtain aside and looks out at the street. | Low, 0.58
 Rows with Low confidence show an info icon and the words "Read this one before approving." Filter note: "Filter is Draft. Rejected, Extended and Approved cues are not affected."
 Required control: a checkbox labeled "I read these 2 cues." The primary button "Approve 2 cues" stays disabled until it is checked, with the text "Check the box to continue" beside it. Secondary "Cancel" (Esc). Focus starts on the list heading, then the checkbox.
-After confirm: the dialog closes, the summary bar announces "2 cues approved by you at 14:32", and a toast with Undo (restores them to Draft) shows for 6 seconds.
+After confirm: the dialog closes, the summary bar announces "2 cues approved by you at 14:32", and a toast without an Undo button shows for 6 seconds. It says each cue can be rejected and restored to Draft one at a time.
 
 STATES
 Zero Draft cues in view: the command does not appear in the palette. Partial failure: the dialog stays open and says "1 of 2 cues was approved. Cue 7 failed with E_VALIDATION." with a Retry button and the failed row marked in red with icon and word.

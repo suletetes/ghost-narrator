@@ -44,6 +44,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-SCH-012 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P8) | Not started |
 | REQ-SCH-014 | PC-T01, PC-T03, PC-T05 | `core/src/result.ts`, `core/src/scheduler.ts` | `core/test/scheduler.test.ts` | Not started |
 | REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-010, REQ-REV-011 | PC-T07, BS-T08 | `core/src/lifecycle.ts` | `core/test/lifecycle.test.ts` | Not started |
+| REQ-REV-014, REQ-REV-015, REQ-REV-016 | PC-T07, BS-T08 | `core/src/lifecycle.ts` | `core/test/lifecycle.test.ts` | Not started |
 | REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-REV-013 | PC-T07, BS-T08 | `core/src/lifecycle.ts` | `core/test/lifecycle.test.ts` | Not started |
 | REQ-REV-006, REQ-REV-008, REQ-REV-012 | BS-T08 | `apps/booth/components/cues/ReviewPanel.tsx` | `apps/booth/test/cues.test.tsx` | Not started |
 | REQ-REV-007, REQ-EXP-003, REQ-EXP-009 | PC-T08, BS-T11 | `core/src/export.ts` | `core/test/export.test.ts` | Not started |
@@ -67,6 +68,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-SEC-007, REQ-CST-005 | BS-T04 | `apps/booth/lib/gate.ts` | `apps/booth/test/gate.test.ts` | Not started |
 | REQ-SEC-008 | BS-T02, T-033 | `apps/booth/next.config.ts` | `apps/booth/test/headers.test.ts` plus deployed `curl -I` | Not started |
 | REQ-SEC-009 | PC-T10, PM-T02 | `worker/src/ffmpeg/*.ts` | `worker/test/exec.test.ts` | Not started |
+| REQ-SEC-017, REQ-SEC-018, REQ-SEC-019, REQ-SEC-020, REQ-SEC-021 | BS-T03, BS-T05 | `apps/booth/lib/session.ts`, `apps/booth/lib/repository/*.ts` | `apps/booth/test/session.test.ts`, `apps/booth/test/projects.test.ts` | Not started |
 | REQ-SEC-010, REQ-SEC-016 | BS-T03 | `apps/booth/lib/repository/*.ts` | `apps/booth/test/repository.test.ts` | Not started |
 | REQ-CST-001, REQ-CST-003, REQ-CST-007 | T-013, T-030 | `docs/costs.md`, `infra/lib/budgets.ts` | `cdk synth` output review | Not started |
 | REQ-CST-002 | T-017, T-030 | `docs/costs.md` | recomputation from saved usage | Not started |

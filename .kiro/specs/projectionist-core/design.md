@@ -40,7 +40,7 @@ deriveGaps(durationMs: Millis, speech: SpeechSpan[], readAloud: ReadAloud[]): Re
 
 schedule(input: SchedulerInput): Result<Schedule>
 
-transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", newText?: string): Result<{ cue: Cue; decision: Decision }>
+transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", options?: { newText?: string; note?: string; currentMeasureHash?: string }): Result<{ cue: Cue; decision: Decision }>
 
 serializeVtt(placed: PlacedCue[], cues: Cue[]): string
 parseVtt(text: string): Result<Array<{ start: Millis; end: Millis; text: string }>>

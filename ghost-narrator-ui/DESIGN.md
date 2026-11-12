@@ -246,14 +246,9 @@ Dark is the default. The light theme applies with `data-theme="light"` on the ro
 
 ## 11. Tailwind v4 mapping
 
-`tokens.css` ends with an `@theme inline` block that maps the variables to Tailwind names such as `bg-surface-2`, `text-fg`, `text-fg-muted`, `border-border`, `bg-accent`, `text-on-accent`, `text-success`, `bg-danger-bg` and `font-display`. Components use these names. A hex value in a component is a defect.
+`tokens.css` ends with an `@theme inline` block that maps the variables to Tailwind names such as `bg-surface-2`, `text-fg`, `text-fg-muted`, `border-border`, `bg-accent`, `text-on-accent`, `text-success`, `bg-danger-bg` and `font-display`. Tailwind is not installed in Booth (ADR 0013, owner confirmation needed), so these utility names do not exist there yet. A hex value in a component is a defect either way.
 
-Import order in `apps/booth/app/globals.css`:
-
-```css
-@import "tailwindcss";
-@import "../../../ghost-narrator-ui/tokens.css";
-```
+Booth cannot import files outside its folder, because the Vercel build root is `apps/booth`. `npm run tokens:sync` writes a copy of the source without the `@theme` block to `apps/booth/app/tokens.css`, and `apps/booth/app/globals.css` imports that copy. If Tailwind is installed later, the sync switches to the full mapping in the same commit.
 
 ## 12. Changing a token
 

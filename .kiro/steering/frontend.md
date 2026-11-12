@@ -10,8 +10,8 @@ Applies to `apps/booth`. Hosted on Vercel. Visual and interaction design lives i
 ## Stack
 
 - Next.js 16 App Router, React 19, TypeScript strict.
-- Tailwind CSS v4 with CSS-first design tokens (`@theme` in the global stylesheet). No hardcoded hex in components.
-- shadcn/ui with `@base-ui/react` primitives.
+- Styling uses the `--gn-*` CSS variables from the synced token copy (`apps/booth/app/tokens.css`). No hardcoded hex in components.
+- Tailwind CSS v4, shadcn/ui and `@base-ui/react` are not installed. Their use is deferred and awaits owner confirmation (ADR 0013, GAP-035). Do not add them without a new ADR.
 - Server Components by default. Add `"use client"` only for interaction (player, timeline, review actions).
 
 ## Rules

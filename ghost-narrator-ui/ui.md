@@ -1,9 +1,9 @@
 # Ghost Narrator: UI and UX design system
 
-**Version:** 0.1
+**Version:** 0.2
 **Status:** Pre-alpha. Design only. Nothing in this file is shipped until its owner task lands.
 **Owner task:** T-019 (specification). Implementation owners are the BS-T tasks in `.kiro/specs/booth-studio/tasks.md`.
-**Related files:** `ghost-narrator-ui/tokens.css`, `ghost-narrator-ui/DESIGN.md`, `ghost-narrator-ui/UI_AUDIT_PROMPT.md`, `.kiro/steering/{accessibility,frontend,writing-style}.md`, `docs/ACCESSIBILITY.md`.
+**Related files:** `ghost-narrator-ui/tokens.css`, `ghost-narrator-ui/DESIGN.md`, `ghost-narrator-ui/UI_AUDIT_PROMPT.md`, `docs/adr/0009-visual-identity.md`, `.kiro/steering/{accessibility,frontend,writing-style}.md`, `docs/ACCESSIBILITY.md`.
 
 Terminology is fixed across the repository:
 
@@ -49,7 +49,7 @@ Short clips, target 60 to 180 seconds (REQ-PRD-007). Feature-length film process
 2. **Words before color.** Status, lane and result are always text, with an icon or pattern as support (REQ-A11Y-003).
 3. **The cue list is the editor.** It is keyboard operable and complete. The timeline is a secondary, read-only view of the same data.
 4. **Listening is the truth.** The people who depend on description hear it. Listen mode lets a describer close their eyes and judge the track as a viewer would.
-5. **Calm density.** Dark charcoal surfaces, warm ivory text, one lime accent, borders instead of shadows, small radius.
+5. **Calm density.** Warm near-black surfaces with a paper-white light theme, ivory text, one amber accent, hairlines instead of shadows, radius of 6px at most. The studio should feel like an editing suite, closer to a grading panel or an audio workstation than to a dashboard.
 6. **Honest states.** Loading, empty, error and partial states exist for every data view. Missing evidence is shown as missing, never as a pass.
 7. **Plain language.** Any themed word has a plain-language subtitle. No emoji. No dashes as punctuation (writing-style steering).
 
@@ -59,14 +59,15 @@ The full reference is `ghost-narrator-ui/DESIGN.md`. The source is `ghost-narrat
 
 | Group | Decision |
 |---|---|
-| Surfaces | Five steps from `#0c0c0e` to `#2a2a32`, separated by 1px borders |
-| Text | Warm ivory `#ece6d8`, secondary `#b3ad9f`, tertiary `#8a8478` on surfaces 0 to 2 only |
-| Accent | Lime `#b4f03c`, primary action and focus ring only |
-| Status | Draft amber, Approved green, Rejected rose, Extended blue. Each with word and icon |
-| Type | Inter for text, JetBrains Mono for timecodes and error codes |
-| Radius | 2px, 4px, 8px maximum |
-| Focus | 2px lime ring, 2px offset |
-| Motion | 100ms, 160ms, 240ms. Removed under `prefers-reduced-motion` |
+| Themes | Dark by default, light as a first-class theme. `data-theme` or `prefers-color-scheme` |
+| Surfaces | Five steps from `#121110` to `#2b2825` in dark, separated by 1px hairlines |
+| Text | Ivory `#ede6d6`, secondary `#b5ad9d`, tertiary `#948c7d` on surfaces 0 to 2 only |
+| Accent | Tungsten amber `#e0a458`, primary action, focus ring and playhead only |
+| Meaning | Green for Approved and fits, red for Rejected, error and Unplaced, blue-grey for information |
+| Type | Newsreader for display headings only, IBM Plex Sans for the interface, IBM Plex Mono with tabular numerals for timecodes and error codes |
+| Radius | 2px, 4px, 6px maximum |
+| Focus | 2px amber ring, 2px offset |
+| Motion | 60ms to 280ms. Removed under `prefers-reduced-motion` |
 | Target size | 24px minimum, 44px for primary actions |
 
 Components use Tailwind names from the `@theme inline` block (`bg-surface-2`, `text-fg`, `text-status-draft`). No hex values in components.
@@ -85,7 +86,7 @@ Components use Tailwind names from the `@theme inline` block (`bg-surface-2`, `t
 | `/app/[projectId]/export` | Export | WebVTT, sidecar, optional audio mix | AC-EXP-1, AC-EXP-2 |
 | `/app/[projectId]/audit` | Audit log | Append-only decision history | AC-AUD-1 |
 
-Listen mode is a mode of the Studio and of `/demo`, selected with the `mode=listen` query parameter so it can be linked. It is not a separate route. Project settings (voice and speaking rate) open as a dialog from the Studio header. See decisions D-007 and D-008.
+Listen mode is a mode of the Studio and of `/demo`, selected with the `mode=listen` query parameter so it can be linked. It is not a separate route. Project settings (voice, speaking rate and theme) open as a dialog from the Studio header. See decisions UD-007 and UD-008.
 
 ### Global shell
 
@@ -121,9 +122,9 @@ Components are one per file, typed, with no `any` (frontend steering). Primitive
 
 | Variant | Use | Look |
 |---|---|---|
-| Primary | One per view: Approve cue, Export WebVTT, Start analysis | Lime fill, `--gn-on-accent` text, 44px high |
+| Primary | One per view: Approve cue, Export WebVTT, Start analysis | Amber fill, `--gn-on-accent` text, 44px high |
 | Secondary | Edit, Extend, Restore, Preview | Surface 3, 1px strong border |
-| Destructive | Reject, Delete project | Rose text, rose border, never filled |
+| Destructive | Reject, Delete project | Red text, red border, never filled |
 | Ghost | Toolbar, Close | No border until hover |
 
 States: default, hover, focus-visible, active, disabled, loading. A disabled button keeps its label and has an adjacent text reason, linked with `aria-describedby`. A loading button keeps its label and adds "in progress" text, and sets `aria-busy`. Minimum target 24px, primary 44px.
@@ -139,7 +140,7 @@ The unit of the cue list. Shows, left to right on wide screens and stacked on na
 1. Index (shot order, read-only) and shot id.
 2. Cue text, up to three lines, "Show more" for longer text.
 3. Status badge and result badge.
-4. Measured duration (for example `3.2 s`) and placement window (`00:12.400 to 00:15.600`) in monospace.
+4. Measured duration (for example `3.2 s`) and placement window (`00:00:12:10 to 00:00:15:05`, `HH:MM:SS:FF`) in monospace with tabular numerals.
 5. For Unplaced, the reason sentence (see section 9).
 6. Confidence for Draft cues, as text ("Confidence 0.82").
 
@@ -171,7 +172,7 @@ The human approval state is always visible: the panel header shows the status ba
 
 ### Timeline (secondary, read-only)
 
-A single time axis with four lanes: Speech, Read-aloud block, Cue, Pause. Each block has a text label on hover and focus, and a pattern per lane (see DESIGN.md). Gaps appear as outlined empty spans labeled Gap on focus. Blocks are focusable in time order. Arrow keys move between blocks, Enter selects the matching cue in the list, `[` and `]` nudge the playhead by 100 ms, Shift multiplies by 10. The timeline never changes data. It is lazy loaded.
+A single time axis with four lanes: Speech, Read-aloud block, Cue, Pause. Each block has a text label on hover and focus, and a pattern per lane (see DESIGN.md). Gaps appear as outlined empty spans labeled Gap on focus. Blocks are focusable in time order. Arrow keys move between blocks and Enter selects the matching cue in the list. Scrubbing the time ruler with the pointer, or with Left and Right while the ruler has focus (1 frame, Shift for 1 second), moves the playhead. `[` and `]` jump to the previous and next shot (section 16). The timeline never changes data. It is lazy loaded.
 
 Placed, Extended and Unplaced cues are distinguished by icon plus text on the block and in the list, never by color alone:
 
@@ -286,9 +287,9 @@ Purpose: judge the track by ear, with eyes closed, the way a blind viewer would.
 1. Choose "Listen" in the Studio header or open `?mode=listen`. The layout reduces to the player, a large Play/Pause button, the current cue as large text, a transcript, and "Exit Listen mode".
 2. Playback uses the scheduled starts. Placed cues play their Polly audio at their start. Extended cues pause the video, play the cue, then resume (design section 8).
 3. Only Approved and Extended cues are heard. Draft and Rejected cues are never played in Listen mode.
-4. Keyboard: Space plays and pauses, `J` and `L` skip 5 seconds, `K` pauses, `,` and `.` jump to the previous or next cue, `N` opens a note on the current cue, Escape exits.
+4. Keyboard: Space plays and pauses, `J` and `L` skip back and forward 5 seconds, `K` pauses, Up and Down jump to the previous or next cue, `M` mutes the original audio, Escape exits (section 16).
 5. The current cue text is mirrored in a polite region only when the user has turned on "Announce cues as text". By default the audio is the output, so the region stays silent and does not compete with the user's screen reader.
-6. A "Mark for review" action (button and `M`) flags the current cue for a second look. The flag is an audit record, not a status change.
+6. A "Mark for review" action (button and `F`) flags the current cue for a second look. The flag is an audit record, not a status change.
 
 Backend: reads cues and schedule. Audio comes from `GET` presigned URLs for per-cue Polly audio (REQ-EXP-006). No write except the optional flag. Owner: BS-T09 and BS-T11. Listen mode is defined by REQ-STU-009 to REQ-STU-011 (see D-007).
 
@@ -322,7 +323,7 @@ Visible labels above fields. Help text linked with `aria-describedby`. Errors ap
 
 ### Destructive actions
 
-Reject is reversible (Restore), so it needs no dialog. Delete project is not reversible, so it uses a dialog that names the contents. No destructive action is bound to a single key.
+Reject is reversible (Restore), so it needs no dialog and shows an Undo toast. Delete project is not reversible, so it uses a dialog that names the contents. Delete project is never bound to a key. `R` rejects one cue because Restore undoes it, and Approve all in view always opens the review gate dialog first.
 
 ### Live regions
 
@@ -335,7 +336,7 @@ Announcements are short, state the change and its result, and never move focus.
 
 ### Idempotency and optimistic updates
 
-Mutations carry a client idempotency key. The UI does not apply status changes optimistically, because the server runs the lifecycle and the scheduler. It shows "Saving" in the row and applies the server result.
+Mutations carry a client idempotency key. The UI does not apply status changes optimistically, because the server runs the lifecycle and the scheduler. It shows "Saving" in the row and applies the server result. Text typed into the cue editor is the only local-first state (section 15.5).
 
 ### Offline and degraded behavior
 
@@ -432,6 +433,8 @@ Applies to every UI change. Reviewing against this list is a diagnostic aid, not
 - [ ] Listen mode works with a screen reader running and does not double speak.
 - [ ] Automated axe results and a manual keyboard pass are recorded in `evidence/` with date and scope. Screen reader passes are logged only if done.
 - [ ] Copy has no em dashes and no emoji.
+- [ ] Single-key shortcuts are active only inside their regions and can be turned off (section 16).
+- [ ] Light and dark themes both render every state (`npm run ui:contrast` passes).
 
 ## 12. Frontend and backend stitch table
 
@@ -490,9 +493,9 @@ The timeline is hard to operate by keyboard and hard to use with a screen reader
 
 Depth comes from stepped surfaces and 1px borders. Shadows blur edges on dark backgrounds and fail in forced colors mode. Date: 2026-11-12.
 
-### UD-003: One lime accent
+### UD-003: One accent marks "act here"
 
-Lime marks the primary action and focus. Status colors never use it, so lime always means "act here" or "focus is here". Date: 2026-11-12.
+One accent color marks the primary action and focus, so it always means "act here" or "focus is here". Superseded in color by UD-011 (lime became tungsten amber). The rule itself stands. Date: 2026-11-12.
 
 ### UD-004: Extended cue playback is undecided
 
@@ -521,6 +524,50 @@ The server owns the lifecycle and the scheduler. The UI shows "Saving" and appli
 ### UD-010: Listen mode announces text only on request
 
 The audio is the product. Mirroring every cue to a live region by default would make a screen reader talk over the description. The user can turn it on. Date: 2026-11-12.
+
+### UD-011: Editing-suite identity replaces the Gothic workbench
+
+The first palette (neon lime on charcoal, Inter and JetBrains Mono, themed vocabulary) was copied in spirit from a different product and read as generated. The studio is used for hours on small text and timing, so it takes its look from editing and audio tools: warm near-black, ivory text, one tungsten amber accent, hairlines, Newsreader for display headings only, IBM Plex Sans and Plex Mono. Full reasoning is in `docs/adr/0009-visual-identity.md`. Reverses the color part of UD-003. Date: 2026-11-13.
+
+### UD-012: Light theme is first-class
+
+The light theme is not an inversion. It has its own accent values and passes the same contrast checks (`npm run ui:contrast`). It follows the system setting unless the user picks one in settings or the command palette. Date: 2026-11-13.
+
+### UD-013: Serif is display-only
+
+Newsreader appears in the landing headline and in empty-state headings. It never appears in studio chrome, labels, buttons or cue text. Uppercase micro-labels exist in three places only: timeline lane names, audit table headers and the keyboard hint strip. Date: 2026-11-13.
+
+### UD-014: Command palette for keyboard-first work
+
+Ctrl or Cmd+K opens a palette that lists every command with its shortcut. It is the discoverable path to all actions, including theme, Listen mode and export. It is Planned and has no requirement of its own. It adds no capability, so the cue list stays fully operable without it. Date: 2026-11-13.
+
+### UD-015: Approve all in view goes through the review gate
+
+Shift+A opens a dialog that lists the Draft cues in the current filter and asks for confirmation. On confirm, the studio sends one `approve` transition per cue as the human actor, so each cue has its own decision record (REQ-REV-002, REQ-AUD-001). There is no bulk status write. A cue whose guard fails (for example an empty text) is skipped and listed in the result. Date: 2026-11-13.
+
+### UD-016: Inline edit has local undo and redo
+
+Text in the cue editor keeps a local undo stack while the field is open. Saving sends the `edit` transition, which returns an Approved or Extended cue to Draft and re-measures it (REQ-REV-004). After the server confirms, a toast offers "Undo", which sends a second `edit` with the previous text. It does not rewrite history: both edits are in the audit log. Date: 2026-11-13.
+
+### UD-017: Drag to nudge is a preview until the spec allows it
+
+Dragging a cue inside its allowed window shows live fit feedback computed by `core.schedule` in the browser. Committing a manual start time is not a lifecycle action in `design.md` section 5 or in `DecisionAction`. So in the first release the drag is a preview, and releasing it restores the scheduled start. Making it permanent needs a requirement and a core change first. Status: open. Date: 2026-11-13.
+
+### UD-018: Proof counter shows real runs or "not run yet"
+
+A small counter in the footer reads the property-test run count from a recorded run in `evidence/pbt/`. If no recorded run exists the counter reads "Property tests: not run yet". It never shows a number that was not produced by a run (REQ-PRD-005). Date: 2026-11-13.
+
+### UD-019: Skeletons only above 200 ms
+
+A skeleton of the final layout appears only when an operation takes longer than 200 ms. Faster operations render the result directly, so the screen does not flicker. Date: 2026-11-13.
+
+### UD-020: Onboarding is the pre-processed demo clip
+
+A new visitor lands in a project that already holds a pre-processed public-domain clip, so the first minute is spent reviewing real cues rather than reading a tour. Date: 2026-11-13.
+
+### UD-021: Amber carries two related meanings
+
+The accent amber marks "act here" and the Extended state marks "this cue asks the video to pause". Both mean the viewer's or describer's attention is needed. Extended always carries the words "Extended" and the pause icon, and it is never a button fill, so the two do not collide. Date: 2026-11-13.
 
 ## 14. Page and action map
 
@@ -558,7 +605,7 @@ The audio is the product. Mirroring every cue to a live region by default would 
 | A13 | Correct speech span | P05 | Gaps recomputed, audit record | REQ-SPC-005 |
 | A14 | Filter cues by status | P05 | List filtered, count announced | REQ-STU-004 |
 | A15 | Show timeline as list | P05 | Text equivalent visible | REQ-A11Y-005 |
-| A16 | Move playhead | P05 | Playhead nudged 100 ms or 1 s | REQ-A11Y-001 |
+| A16 | Move playhead | P05 | Playhead moved 1 frame or 1 s, or to the previous or next shot | REQ-A11Y-001 |
 | A17 | Open settings | P05 | Dialog opens | REQ-STU-012 |
 | A18 | Save voice and rate | P05 | Cues re-measured, schedule re-run | REQ-SCH-001 |
 | A19 | Enter Listen mode | P05, P03 | Listen layout | REQ-STU-009 |
@@ -571,7 +618,156 @@ The audio is the product. Mirroring every cue to a live region by default would 
 | A26 | Delete project | P04, P05 | All project data removed | REQ-SEC-010 |
 | A27 | Enter invite code | P05 | Generation allowed | REQ-SEC-007 |
 | A28 | Dismiss onboarding | P05 | Panel hidden, stored locally | none |
+| A29 | Open command palette | all | Palette lists commands, filtered as you type | none (UD-014) |
+| A30 | Approve all Draft cues in view | P05 | Review gate dialog, then one approve per cue | REQ-REV-002 (UD-015) |
+| A31 | Undo or redo last edit | P05 | Text restored locally, then saved as a new edit | REQ-REV-004 (UD-016) |
+| A32 | Mute original audio | P05, P06 | Video audio muted, descriptions keep playing | none |
+| A33 | Switch theme | all | Dark, light or system, stored locally | none (UD-011) |
 
 ### Gaps against the current specs
 
 None open. Listen mode and settings are REQ-STU-009 to REQ-STU-012 (UD-007, UD-008), and the extra endpoints are in `booth-studio/design.md` section 6.1.
+
+## 15. Interaction and engagement spec
+
+Status: Planned. Nothing here is built. Items marked "no requirement" are proposals that add no capability beyond the requirements in `booth-studio/requirements.md`. They need a requirement or an explicit decision before they are built (see UD-014 to UD-018).
+
+### 15.1 Command palette (Ctrl or Cmd+K)
+
+- Opens a dialog on surface 4 with a search field and a list of commands. Each row shows the command name in sentence case and its shortcut in monospace.
+- Typing filters by words, not by fuzzy letters, so "approve" finds "Approve cue" and "Approve all Draft cues in view".
+- Arrow keys move, Enter runs, Escape closes. Focus returns to where it was.
+- Commands: approve, reject, edit, extend, restore, approve all in view, next and previous cue, next and previous shot, play and pause, Listen mode, mute original audio, filter by status, open settings, switch theme, go to export, go to audit log, show keyboard map.
+- Disallowed commands for the selected cue are not listed, matching the rule that disallowed actions are not rendered.
+- The list is a `listbox` inside a `dialog`. The result count is announced politely.
+
+### 15.2 A cue settling into its gap
+
+When the scheduler returns a new placement for a cue, the cue block on the timeline moves from its old position to the new one in `--gn-duration-snap` with `--gn-ease-snap`. The cue row shows the new window and a short highlight on the changed timecode for 1 second. The same change is announced in the polite live region in words: "Cue 4 moved to 00:00:31:08, fits." Under reduced motion the block jumps, the highlight is a static outline, and the announcement is unchanged.
+
+### 15.3 Timing handles and nudging
+
+- Hovering or focusing a cue block on the timeline reveals two handles at its ends and a tooltip with start, end and measured duration.
+- Dragging the block inside its allowed window shows live fit feedback: green with the word "Fits", amber with "Extends by 1.2 s" or red with "No room", always with icon and words (section 2 of DESIGN.md).
+- In the first release the drag is a preview only (UD-017). Releasing restores the scheduled start. The cue list remains the way to change placement, by editing text, extending or asking for a shorter version.
+- The keyboard equivalent of the preview is Alt+Left and Alt+Right on a focused cue block: preview 1 frame earlier or later, with the same feedback and the same words.
+
+### 15.4 Inline edit
+
+- `E` on a selected cue turns the cue text into a labeled `textarea` in place. The word count and a live measured-duration estimate sit under it.
+- Ctrl or Cmd+Enter saves, Escape cancels. Ctrl or Cmd+Z and Shift+Z undo and redo inside the field.
+- If the cue is Approved or Extended, a line above the field says "Saving returns this cue to Draft and re-measures it." before the user commits (REQ-REV-004).
+- After the server confirms, a toast reads "Cue 4 saved as Draft" with an Undo button (UD-016).
+
+### 15.5 Optimistic UI rules
+
+| Case | Rule |
+|---|---|
+| Status change (approve, reject, extend, restore) | Never optimistic. Row shows "Saving", then the server result (UD-009) |
+| Text being typed | Local first. The field keeps its text if the network drops |
+| Filter, selection, panel layout | Local, immediate |
+| Schedule preview in the browser | Local, immediate, labeled "Preview" until the server result arrives. The server result wins |
+| Failed save | Row returns to its last server state, the field keeps the typed text, an inline error with code and Retry appears |
+
+### 15.6 Proof counter
+
+The footer of the Studio can show "Property tests: 1,000 runs, last recorded 2026-12-01" only when `evidence/pbt/` holds a recorded run, and the numbers are read from that record. Otherwise it reads "Property tests: not run yet". The counter links to the evidence file. It never animates and never rounds up (UD-018).
+
+### 15.7 Loading and waiting
+
+- Operations under 200 ms show no skeleton (UD-019).
+- Longer reads show a skeleton of the final layout with `aria-busy`.
+- Analysis shows the real stage list (section 4) with measured elapsed time per stage. There is no percentage bar, because the worker reports stages, not fractions. The wording is "Stage 3 of 7, Title cards, running for 14 s".
+- Upload shows bytes sent and total, which the browser knows.
+
+### 15.8 Empty states and onboarding
+
+- An empty project list says what a project is, offers the pre-processed demo clip as the primary action and the upload as the secondary one (UD-020).
+- An empty cue list during analysis says which stage is running. An empty list after a finished analysis says that no drafts were produced and shows the stage errors.
+- The first visit to the Studio shows a three-line dismissible panel (section 7). It is not a tour and it does not block the page.
+
+### 15.9 Progress that earns attention
+
+The schedule summary shows review progress as words and a plain bar: "7 of 12 cues reviewed. 5 are still Draft." When every cue is Approved, Extended or Rejected and none is Unplaced, the summary says "Ready to export" and the Export link becomes the primary action. This is the only celebratory moment, and it is a sentence.
+
+### 15.10 Reduced motion equivalents
+
+| Motion | Equivalent under reduced motion |
+|---|---|
+| Cue block settles into its gap | Block jumps, static outline on the changed timecode, same live announcement |
+| Row highlight fade | Static background change |
+| Dialog and palette open | Appear without transition |
+| Playhead during playback | Moves with the video clock, which is data, not decoration |
+| Toast slide | Appears in place |
+
+## 16. Keyboard map
+
+Single-character shortcuts apply only while focus is inside the cue list, the inspector buttons or the player region. They are inactive in text fields. A setting turns single-key shortcuts off, and the command palette reaches every command without them (WCAG 2.1.4 diagnostic).
+
+| Key | Where | Action |
+|---|---|---|
+| Ctrl or Cmd+K | Everywhere | Open the command palette |
+| Space | Cue list, player | Play or pause |
+| `J` | Cue list, player | Back 5 seconds |
+| `K` | Cue list, player | Pause |
+| `L` | Cue list, player | Forward 5 seconds |
+| Up, Down | Cue list | Previous or next cue |
+| `[`, `]` | Cue list, player, timeline | Previous or next shot |
+| `A` | Cue list | Approve the selected Draft cue, or revert an Extended cue to standard |
+| `R` | Cue list | Reject the selected cue |
+| `E` | Cue list | Edit the selected cue |
+| `X` | Cue list | Extend the selected Approved cue |
+| Shift+A | Cue list | Approve all Draft cues in view, after the review gate dialog |
+| `M` | Studio, Listen mode | Mute or unmute the original audio |
+| `F` | Listen mode | Mark the current cue for review |
+| Left, Right | Time ruler | Playhead by 1 frame. Shift for 1 second |
+| Alt+Left, Alt+Right | Focused cue block | Preview the cue 1 frame earlier or later |
+| Enter | Timeline block | Select the matching cue in the list |
+| Escape | Dialog, palette, editor, Listen mode | Close, cancel, or leave Listen mode |
+| `?` | Everywhere | Show the keyboard map |
+
+Rules: no shortcut deletes anything. Keys that change a cue show their result in the live region and as a toast with Undo where an inverse exists (Restore for Reject, `edit` with the old text for an edit, Revert for Extend).
+
+## 17. Sample content for design and demos
+
+Screens, prompts and tests use one public-domain silent horror film so the content is real and nothing is lorem ipsum.
+
+- **Film:** Nosferatu (German: Nosferatu, eine Symphonie des Grauens), 1922, directed by F. W. Murnau, screenplay by Henrik Galeen.
+- **Cast used in the cast list:** Max Schreck (Count Orlok), Gustav von Wangenheim (Thomas Hutter), Greta Schröder (Ellen), Alexander Granach (Knock).
+- **Public-domain status:** Wikipedia states the film entered the public domain worldwide in 2019 ([Nosferatu](https://en.wikipedia.org/wiki/Nosferatu)). A specific print, restoration or score can carry its own rights, so the clip used in the demo comes from a print with a stated license. Which print is Not decided.
+- **Title cards:** only the film title card "Nosferatu, a symphony of horror" is used verbatim. Other title-card text is Planned and must be transcribed from the chosen print. It is never invented.
+- **Cue text:** original sentences written for this project in present tense, describing what is seen. They are labeled "Sample".
+- **Timecodes:** `HH:MM:SS:FF` at 24 frames per second for the sample.
+- **Statuses and confidence:** Draft, Approved, Rejected, Extended, Unplaced. Confidence is a label (High, Medium, Low) next to the value, for example "High, 0.91". The values are sample data.
+
+Sample cue list for screens (all values are sample data, not measurements):
+
+| # | Start | End | Cue text | Status | Result |
+|---|---|---|---|---|---|
+| 1 | 00:00:12:10 | 00:00:15:05 | Hutter, in a high-collared coat, bends over a trunk and folds a map across his knee. | Approved | Placed |
+| 2 | 00:00:21:00 | 00:00:23:12 | Knock leans over his desk and reads a letter covered in strange symbols. | Approved | Placed |
+| 3 | 00:00:34:06 | 00:00:36:18 | Villagers at the inn go still as Hutter says the Count's name. | Draft | Not scheduled |
+| 4 | 00:00:41:14 | 00:00:45:02 | A coach with a black team waits on the empty road. A hooded driver does not turn his head. | Extended | Placed with pause |
+| 5 | 00:00:52:20 | 00:00:55:09 | Orlok stands in the arched doorway, very tall, hands held in front of him. | Approved | Unplaced, no-gap |
+| 6 | 00:01:03:01 | 00:01:05:16 | Ellen sits up in bed, eyes open, and walks toward the balcony rail. | Rejected | Not scheduled |
+
+State of the sample: 6 cues. 3 Approved (2 Placed, 1 Unplaced), 1 Extended, 1 Draft, 1 Rejected. Draft and Rejected cues are never scheduled. The Unplaced Approved cue blocks export.
+
+## 18. Cue state machine as the UI sees it
+
+This table mirrors `.kiro/specs/ghost-narrator/design.md` section 5 and the `CueStatus` and `DecisionAction` types in `core/src/index.ts`. If they change, this table changes in the same commit.
+
+| From | Action in the UI | Key | To | Panel wording |
+|---|---|---|---|---|
+| Draft | Save edit | `E`, then Ctrl+Enter | Draft | Saved as Draft |
+| Draft | Approve cue | `A` | Approved | Approved by you at [time] |
+| Draft | Reject | `R` | Rejected | Rejected |
+| Approved | Edit | `E` | Draft | Saving returns this cue to Draft |
+| Approved | Extend | `X` | Extended | Extended pause of [n] s |
+| Approved | Reject | `R` | Rejected | Rejected |
+| Extended | Revert to standard | `A` | Approved | Approved by you at [time] |
+| Extended | Edit | `E` | Draft | Saving returns this cue to Draft |
+| Extended | Reject | `R` | Rejected | Rejected |
+| Rejected | Restore to draft | `A` | Draft | Restored to Draft |
+
+Every other pair is illegal and returns `E_STATE_ILLEGAL_TRANSITION`. Placed, Unplaced and Gap are scheduler results, not lifecycle states, and no UI action sets them. The system actor never produces Approved, Extended or Rejected.

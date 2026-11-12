@@ -145,7 +145,7 @@ The unit of the cue list. Shows, left to right on wide screens and stacked on na
 5. For Unplaced, the reason sentence (see section 9).
 6. Confidence for Draft cues, as text ("Confidence 0.82").
 
-The row is a `li` in an ordered list. Selecting a row (Enter or click) opens the review panel. Cues cannot be reordered, so there are no drag handles (REQ-REV-008).
+The row is a `li` in an ordered list. Selecting a row (Enter or click) opens the review panel. Cues cannot be reordered, so there are no reorder handles (REQ-REV-008). The timeline preview drag is a separate control (UD-017).
 
 ### Cue list
 
@@ -569,6 +569,54 @@ A new visitor lands in a project that already holds a pre-processed public-domai
 ### UD-021: Amber carries two related meanings
 
 The accent amber marks "act here" and the Extended state marks "this cue asks the video to pause". Both mean the viewer's or describer's attention is needed. Extended always carries the words "Extended" and the pause icon, and it is never a button fill, so the two do not collide. Date: 2026-11-12.
+
+### UD-022: Gap editor is a form first, drag is optional
+
+The speech span editor is a form with start and end fields in timecode, add, remove and resize, plus arrow key nudges. Pointer drag is an optional enhancement and never the only path. Line 147 now says there are no reorder handles. Source: `docs/audit-2026/04-ui-design-spec.md` section 3.2 and `04b-ui-components.md` section 15 (GAP-012). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-023: Letter shortcuts are optional accelerators
+
+Every Listen mode and review action is also a labelled button. The letter keys can be turned off in settings. Square brackets jump to the previous or next shot, Left and Right on the ruler move one frame, and the 100 ms playhead nudge in `booth-studio/design.md` is dropped. Held keys do not repeat an action, a 400 ms lockout follows each review key, and selection never advances on its own. No screen reader pass has been run, so no claim about screen reader use is made (GAP-024, GAP-031, GAP-052). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-024: Playback pauses rather than skips a description
+
+The client prefetches the next three cue audio URLs, refreshes an expired URL before play, and shows and announces a text error for a cue whose audio is unavailable. Playback pauses instead of skipping (GAP-025). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-025: Extended pause delivery stays open
+
+The UI contract for an Extended cue is stated (the video pauses and the cue says so). Whether it ships as a player snippet or only in the Booth is D-004, owner BS-T10. This log does not decide it (GAP-026). Status: Open. Date: 2026-11-12.
+
+### UD-026: Timeline blocks are not tab stops
+
+A block of a short cue cannot meet the 24 pixel target rule on a long clip. The cue list is the keyboard path and the always-present text equivalent. Preview nudge is Alt plus arrows on a cue row (GAP-027). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-027: Failure, cancel and conflict states, with three proposed error codes
+
+Each screen needs empty, loading, error, partial, offline and conflict states (GAP-028). Three error codes are proposed and are not in the shared taxonomy yet: a version conflict (status 409), a session expired (status 401) and an audio unavailable (status 502). Names are to be chosen when they are added to the taxonomy. The wording is in `04d-ui-journeys-and-acceptance.md` section 16.5. Until then no screen shows a code for them. Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-028: This file wins over the Stitch prompts
+
+Where `STITCH_PROMPT.md` disagrees with this file, this file is the source of truth: no typed delete confirmation, toasts of 8 seconds or more, no reject dialog, offline actions disabled with no offline claim, and Neural voices in every sample. Settings are voice and rate (REQ-STU-012) unless a later requirement adds more (GAP-029, GAP-030). The prompt files are corrected in a later commit. Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-029: Endpoint inventory and owner tasks are incomplete
+
+The endpoint table in `booth-studio/design.md` section 6.1 does not list every route used here and has no request or response shapes. The command palette, keyboard map, theme switch, onboarding panel, proof counter, rename project and cancel analysis have no owner task (GAP-032, GAP-033). Status: Open. Each needs an owner task or a Not planned mark. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-030: Proposed non-color tokens
+
+Proposed additions, with no color change: `--gn-space-0-5` 2px, `--gn-space-20` 80px, `--gn-row-height-compact` 40px, `--gn-timeline-lane-height` 32px, `--gn-timeline-block-min` 24px, `--gn-duration-splash` 480ms, `--gn-ease-exit` (0.4, 0, 1, 1), `--gn-z-splash` 100 and `--gn-z-skip` 110. They are not in `tokens.css` yet. Adding them means editing the source file, running `npm run tokens:sync` and keeping `npm run tokens:check` green. Source: `docs/audit-2026/04-ui-design-spec.md` section 3.1. Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-031: Proposed browser list
+
+Current and previous major versions of Chrome, Edge, Firefox and Safari on desktop, Safari on iOS and Chrome on Android. Audio needs a press to start. The target for description start accuracy is within 250 ms of the scheduled time on supported browsers. No browser or device test has been run, so no support claim is made (GAP-044). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-032: Time and live region rules
+
+Times are stored in UTC and shown in local time with the zone name in the audit table. Frames are shown only when a frame rate is recorded, otherwise milliseconds. Announcements go through one polite region with one summary line per action, and errors use the assertive region (GAP-054, GAP-055). No screen reader test has been run. Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+
+### UD-033: Visual rule wording
+
+UD-013 and UD-021 are the wording for the serif, uppercase labels and amber. Green and red mark Approved, Rejected, errors, Placed and Unplaced, which is wider than the older sentence in `.kiro/steering/frontend.md`. The prompt files and the ADR are corrected to match in a later commit (GAP-049). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
 
 ## 14. Page and action map
 

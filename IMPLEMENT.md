@@ -98,7 +98,7 @@ Each packet has a time box and a stop rule. When a stop rule triggers, save what
 - Use `any` in TypeScript, `eval`, or a shell string built from a file name. Spawn processes with argument arrays.
 - Use `Math.random()` for ids or for test seeds that must be reproduced. fast-check seeds are printed and saved.
 - Put an em dash, a dash look-alike or an emoji in any file, prompt, comment or commit message.
-- Add a workflow file on `main`. They live on `chore/ci-workflow`.
+- Add a new workflow file or print the environment or a secret in any workflow step. `ci.yml` and `dependabot.yml` are already on `main` (owner confirmation needed, GAP-036).
 - Add a Co-authored-by trailer, edit git config, rewrite history, or push.
 
 **Always:**

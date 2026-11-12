@@ -47,7 +47,7 @@ The hackathon build has no user accounts. A session cookie shows that a project 
 ## Tooling
 
 - **`npm audit` reports 0 vulnerabilities** as of 2026-11-12 (13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
-- **CI lives on a separate branch.** Workflows are on `chore/ci-workflow` (PR #1) until merged. Until then, the checks run locally only.
+- **CI files are on `main`, and no CI run was verified here.** `.github/workflows/ci.yml` is tracked on `main`. The branch `chore/ci-workflow` was not found among the remote heads or local branches on 2026-11-12. This audit did not check a CI run result. Owner confirmation needed on the intended rule (GAP-036).
 - **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
 - **Booth has no tests yet.** Vitest does not include `apps/booth/app`.
 - **Markdown is gated by `style:check` and `links:check`, not Prettier.** Prettier covers code only.

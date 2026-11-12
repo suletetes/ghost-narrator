@@ -25,7 +25,8 @@ Pass identity per command (`git -c user.name=... -c user.email=...`) and set `GI
 ## Protected rules
 
 - `.kiro/` is part of the submission. It must never appear in `.gitignore`. Run `npm run kiro:check`.
-- `.github/workflows/**` and `.github/dependabot.yml` stay off `main`. They live on the local branch `chore/ci-workflow` until the owner chooses to publish them.
+- `.github/workflows/ci.yml` and `.github/dependabot.yml` are tracked on `main`. The earlier rule that kept them on a local branch `chore/ci-workflow` no longer matches the repository (GAP-036). Owner confirmation needed: either keep them on `main` and keep this text, or move them off and restore the old rule.
+- A workflow file must never print the environment, secrets or tokens (no `env`, `printenv`, `set` or `echo` of a secret).
 - Issue templates, the PR template and CODEOWNERS (`@suletetes`) are fine on `main`.
 
 ## Branches

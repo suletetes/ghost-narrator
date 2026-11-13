@@ -39,7 +39,7 @@ Steps, run from `infra/` by the maintainer:
 1. Set the required names, with values from the maintainer: `WORKER_IMAGE_URI`, `BUDGET_ALERT_EMAIL`, `GITHUB_REPOSITORY`. Pass the worker context with the synth command: `-c BEDROCK_MODEL_ID=<model id>` and `-c POLLY_VOICE_IDS=<comma separated voice ids>`. Synth fails and names the key when either one is missing. No default is used.
 2. Run `npx cdk synth` and read the templates in `infra/cdk.out/`. Synth needs no AWS credentials.
 3. Bootstrap the account once with `npx cdk bootstrap aws://<account>/<region>`. This creates CDK's own bootstrap resources.
-4. Build and push the worker image from `worker/Dockerfile` to the registry, then set `WORKER_IMAGE_URI` to that image URI.
+4. Build and push the worker image from `worker/Dockerfile` to the registry, then set `WORKER_IMAGE_URI` to that image URI. Before the build, check by hand that the `FFMPEG_IMAGE` build argument contains `@sha256:`. Docker builds do not enforce the digest pin, and no script checks it.
 5. Run `npx cdk diff` and check every change.
 6. Run `npx cdk deploy --all` only after the approval in the section above.
 7. Record the stack outputs and the budget alerts. Do not record account IDs in the repository.

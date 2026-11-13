@@ -3,7 +3,15 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/**", "**/.next/**", "**/dist/**", "**/cdk.out/**", "**/coverage/**"],
+    ignores: [
+      "**/node_modules/**",
+      "**/.next/**",
+      "**/dist/**",
+      "**/cdk.out/**",
+      "**/coverage/**",
+      // Usher fixtures include a deliberately broken file that the lint must report as unparseable.
+      "apps/usher/test/fixtures/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

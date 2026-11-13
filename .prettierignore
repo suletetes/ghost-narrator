@@ -3,6 +3,9 @@ node_modules
 dist
 cdk.out
 coverage
+
+# Usher fixtures include a deliberately broken file (broken.tsx). Prettier cannot parse it.
+apps/usher/test/fixtures
 package-lock.json
 kiroween.md
 

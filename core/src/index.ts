@@ -30,6 +30,10 @@ export interface ReadAloud {
   text: string;
   start: Millis;
   end: Millis;
+  /** Reading time is longer than the on-screen time (REQ-TIT-008). Does not block scheduling. */
+  flagged: boolean;
+  /** OCR returned no text or failed (REQ-TIT-009). Does not block scheduling. */
+  textNotRead: boolean;
 }
 
 /** A detected speech span. The scheduler never places a cue on top of it. */

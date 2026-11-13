@@ -37,7 +37,14 @@ function arbBlocks(durationMs: number) {
       const readAloud: ReadAloud[] = [];
       pairs.forEach((p, i) => {
         if (isSpeech[i]) speech.push(p);
-        else readAloud.push({ id: `ra${i}`, text: `Card ${i}`, ...p });
+        else
+          readAloud.push({
+            id: `ra${i}`,
+            text: `Card ${i}`,
+            ...p,
+            flagged: false,
+            textNotRead: false,
+          });
       });
       return { speech, readAloud };
     });

@@ -8,7 +8,11 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   retries: 0,
-  reporter: [["list"], ["json", { outputFile: "../../evidence/a11y/playwright-results.json" }]],
+  reporter: [
+    ["list"],
+    ["json", { outputFile: "../../evidence/a11y/playwright-results.json" }],
+    ["html", { outputFolder: "../../evidence/booth-e2e/html", open: "never" }],
+  ],
   use: {
     baseURL: "http://localhost:3100",
     trace: "off",

@@ -3,7 +3,7 @@ import type { Session } from "@ghost-narrator/core";
 import { ok } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
 import { describe, expect, it } from "vitest";
-import { acceptInvite } from "../lib/gate";
+import { acceptInvite, utcDay } from "../lib/gate";
 import { cueAudioKey, cueAudioUrl, exportProject, unavailableMixer } from "../lib/export";
 import type { AudioMixer } from "../lib/export";
 import { flagCue } from "../lib/flags";
@@ -111,6 +111,7 @@ function deps(
 }
 
 const fakeMixer: AudioMixer = {
+  configured: true,
   async mix(): Promise<Result<string>> {
     return ok("exports/mix.m4a");
   },
@@ -158,6 +159,7 @@ describe("export (REQ-EXP-001, REQ-EXP-003, REQ-SEC-007)", () => {
     const { repo, owner } = await world();
     let mixed = 0;
     const mixer: AudioMixer = {
+      configured: true,
       async mix() {
         mixed++;
         return ok("x");
@@ -168,6 +170,20 @@ describe("export (REQ-EXP-001, REQ-EXP-003, REQ-SEC-007)", () => {
     });
     expect(r).toMatchObject({ ok: false, error: { code: "E_CAP_EXCEEDED" } });
     expect(mixed).toBe(0);
+  });
+
+  it("does not use a generation slot when no mixer is configured", async () => {
+    const { repo, owner } = await world();
+    const r = await exportProject(
+      deps(repo, new FakeStorage(), unavailableMixer(), 1),
+      owner,
+      PROJECT,
+      {
+        includeMix: true,
+      },
+    );
+    expect(r).toMatchObject({ ok: false, error: { code: "E_FFMPEG" } });
+    expect(await repo.claimGenerationSlot(utcDay(NOW), 1)).toBe(true);
   });
 
   it("returns a mix link when a worker is configured, and a coded error when it is not", async () => {

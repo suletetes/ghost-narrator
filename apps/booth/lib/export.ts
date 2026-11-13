@@ -9,8 +9,12 @@ import type { ObjectStorage } from "./storage";
 /** Download links expire after 300 seconds (REQ-SEC-006, A-16). */
 export const DOWNLOAD_SECONDS = 300;
 
+const MIXER_UNAVAILABLE = "The audio mix is not available on this server.";
+
 /** The audio mix runs in the worker. The Booth asks for it and receives the object key. */
 export interface AudioMixer {
+  /** False when no worker runs the mix. Such a request is refused before a generation slot is used. */
+  readonly configured: boolean;
   /** Mix the approved cues of a project into the original audio. Returns the mixed object key. */
   mix(input: { projectId: string; cueIds: readonly string[] }): Promise<Result<string>>;
 }
@@ -18,8 +22,9 @@ export interface AudioMixer {
 /** Used when no worker is configured for the mix. It returns a coded error and starts nothing. */
 export function unavailableMixer(): AudioMixer {
   return {
+    configured: false,
     async mix() {
-      return err("E_FFMPEG", "The audio mix is not available on this server.");
+      return err("E_FFMPEG", MIXER_UNAVAILABLE);
     },
   };
 }
@@ -87,6 +92,8 @@ export async function exportProject(
 
   let mix: string | null = null;
   if (input.includeMix) {
+    // Checked before the gate, so a mix that cannot run does not use the day's generation slots.
+    if (!deps.mixer.configured) return err("E_FFMPEG", MIXER_UNAVAILABLE);
     const gate = await claimGeneration({ repo: deps.repo, session, now: deps.now, cap: deps.cap });
     if (!gate.ok) return gate;
     const approved = cues.filter((c) => c.status === "approved").map((c) => c.id);

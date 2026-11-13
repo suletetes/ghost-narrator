@@ -134,6 +134,37 @@ function bestEndingBy(frontier: readonly Frontier[], t: number): Choice {
   return (frontier[lo] as Frontier).choice;
 }
 
+/** Order of frontier entries: by end, then by `compareChoice`. Both lists are kept in this order. */
+function byEnd(a: Frontier, b: Frontier): number {
+  return a.end - b.end || compareChoice(a.choice, b.choice);
+}
+
+/** Merges two lists that are already sorted by `byEnd`, in linear time. */
+function mergeByEnd(a: readonly Frontier[], b: readonly Frontier[]): Frontier[] {
+  const out: Frontier[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (byEnd(a[i] as Frontier, b[j] as Frontier) <= 0) out.push(a[i++] as Frontier);
+    else out.push(b[j++] as Frontier);
+  }
+  while (i < a.length) out.push(a[i++] as Frontier);
+  while (j < b.length) out.push(b[j++] as Frontier);
+  return out;
+}
+
+/** Index of the first frontier entry whose end is at least `t`, or the frontier length. */
+function firstEndAtLeast(frontier: readonly Frontier[], t: number): number {
+  let lo = 0;
+  let hi = frontier.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((frontier[mid] as Frontier).end < t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
 interface DpCue {
   index: number;
   duration: Millis;
@@ -152,7 +183,7 @@ function placeExact(
   gaps: readonly Gap[],
   margin: Millis,
 ): Map<number, Millis> {
-  let frontier: Frontier[] = [{ end: Number.NEGATIVE_INFINITY, choice: EMPTY }];
+  const frontier: Frontier[] = [{ end: Number.NEGATIVE_INFINITY, choice: EMPTY }];
   for (const cue of cues) {
     const fresh: Frontier[] = [];
     for (const g of gaps) {
@@ -171,15 +202,16 @@ function placeExact(
       }
     }
     if (fresh.length === 0) continue;
-    const merged = [...frontier, ...fresh].sort(
-      (a, b) => a.end - b.end || compareChoice(a.choice, b.choice),
-    );
-    const kept: Frontier[] = [];
+    fresh.sort(byEnd);
+    // Frontier entries that end before the first new end sort before every new entry, and the
+    // filter keeps them unchanged. Only the tail from `from` is merged and filtered again.
+    const from = firstEndAtLeast(frontier, (fresh[0] as Frontier).end);
+    const merged = mergeByEnd(frontier.slice(from), fresh);
+    frontier.length = from;
     for (const f of merged) {
-      const last = kept[kept.length - 1];
-      if (last === undefined || compareChoice(f.choice, last.choice) < 0) kept.push(f);
+      const last = frontier[frontier.length - 1];
+      if (last === undefined || compareChoice(f.choice, last.choice) < 0) frontier.push(f);
     }
-    frontier = kept;
   }
   const best = (frontier[frontier.length - 1] as Frontier).choice;
   const starts = new Map<number, Millis>();

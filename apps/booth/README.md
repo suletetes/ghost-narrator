@@ -2,7 +2,7 @@
 
 The Booth: the studio where a describer reviews, edits and approves every description line.
 
-Status: pre-alpha. The shell and a review screen over a built-in sample bundle exist. The rest of the studio is Planned.
+Status: pre-alpha. The shell and a review screen over a built-in sample bundle exist. The rest of the studio is Planned. Prototype only: settings and audit decisions are kept in browser storage, which is not the server source of truth. BS-T17 moves them to the server. The flat routes (`/projects`, `/studio`, `/settings`) are a prototype until BS-T16 (decision D-016).
 
 ## What exists
 

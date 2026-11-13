@@ -1,0 +1,212 @@
+import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
+import type { Session } from "@ghost-narrator/core";
+import { authorizeProject, err, ok } from "@ghost-narrator/core";
+import type { Result } from "@ghost-narrator/core";
+import { STAGE_NAMES } from "@ghost-narrator/worker";
+import type { RetryRequest, StageName, StageRecord } from "@ghost-narrator/worker";
+import { claimGeneration } from "./gate";
+import { RUN_LIVENESS_MS } from "./limits";
+import type { BoothRepository, RunRecord } from "./repository/types";
+
+/** Ids sent with a retry are bounded (N-08): at most 500 ids, each at most 64 characters. */
+export const RETRY_IDS_MAX = 500;
+export const RETRY_ID_MAX_CHARS = 64;
+
+export interface AnalyzeInput {
+  retry?: boolean | undefined;
+  shotIds?: readonly string[] | undefined;
+  cardIds?: readonly string[] | undefined;
+}
+
+/** What the Booth tells the browser about the run. */
+export interface RunView {
+  active: boolean;
+  cancelRequested: boolean;
+  startedAt: string | null;
+  updatedAt: string | null;
+}
+
+/**
+ * Starts the Worker run. The Booth does not run the pipeline itself. It asks the Worker to start,
+ * and the Worker writes stage records while it works.
+ */
+export interface RunLauncher {
+  start(input: { projectId: string; retry?: RetryRequest | undefined }): Promise<Result<null>>;
+}
+
+export interface AnalysisDeps {
+  repo: BoothRepository;
+  launcher: RunLauncher;
+  now: Date;
+  /** Daily generation cap (A-15). Read from DAILY_GENERATION_CAP by the route. */
+  cap: number;
+}
+
+export function runView(run: RunRecord | null): RunView {
+  if (!run) return { active: false, cancelRequested: false, startedAt: null, updatedAt: null };
+  return {
+    active: run.active,
+    cancelRequested: run.cancelRequested,
+    startedAt: run.startedAt,
+    updatedAt: run.updatedAt,
+  };
+}
+
+/** Every stage of the pipeline, in order, with a `waiting` record for any the Worker has not written. */
+export function stageRecords(projectId: string, written: StageRecord[], nowIso: string): StageRecord[] {
+  return STAGE_NAMES.map((name: StageName) => {
+    const found = written.find((r) => r.stage === name);
+    return found ?? { projectId, stage: name, state: "waiting", failedShots: [], updatedAt: nowIso };
+  });
+}
+
+function allStagesDone(stages: StageRecord[]): boolean {
+  return STAGE_NAMES.every((name) => stages.some((s) => s.stage === name && s.state === "done"));
+}
+
+function validIds(ids: readonly string[] | undefined): boolean {
+  if (ids === undefined) return true;
+  return (
+    ids.length <= RETRY_IDS_MAX &&
+    ids.every((id) => id.length > 0 && [...id].length <= RETRY_ID_MAX_CHARS)
+  );
+}
+
+/**
+ * A run with no write for 900 seconds is over (N-11). Its running stage is marked failed with
+ * E_RUN_TIMEOUT and its saved shots stay. Returns the run as it is after this check.
+ */
+export async function settleStaleRun(
+  deps: Pick<AnalysisDeps, "repo" | "now">,
+  projectId: string,
+): Promise<RunRecord | null> {
+  const run = await deps.repo.getRun(projectId);
+  if (!run || !run.active) return run;
+  const stages = await deps.repo.getStages(projectId);
+  const newest = [run.updatedAt, ...stages.map((s) => s.updatedAt)].reduce((a, b) => (a > b ? a : b));
+  const nowIso = deps.now.toISOString();
+  if (deps.now.getTime() - Date.parse(newest) <= RUN_LIVENESS_MS) return run;
+  for (const stage of stages.filter((s) => s.state === "running")) {
+    await deps.repo.putStage({
+      ...stage,
+      state: "failed",
+      errorCode: "E_RUN_TIMEOUT",
+      endedAt: nowIso,
+      updatedAt: nowIso,
+    });
+  }
+  const ended: RunRecord = { ...run, active: false, updatedAt: nowIso };
+  await deps.repo.putRun(projectId, ended);
+  return ended;
+}
+
+/**
+ * `POST analyze`. Refused for a visitor, for a second project owner, and while a run is active
+ * (`E_STATE_ILLEGAL_TRANSITION`, nothing starts). A full run is refused when every stage is done
+ * (N-06). A retry resumes from the first stage that is failed or cancelled. The daily cap is
+ * checked before the Worker is started (REQ-SEC-007). A new run clears a cancel request (N-06).
+ */
+export async function startRun(
+  deps: AnalysisDeps,
+  session: Session,
+  projectId: string,
+  input: AnalyzeInput,
+): Promise<Result<{ run: RunView }>> {
+  const project = await deps.repo.getProject(projectId);
+  const auth = authorizeProject(session, project, "mutate");
+  if (!auth.ok) return auth;
+  if (!validIds(input.shotIds) || !validIds(input.cardIds)) {
+    return err("E_VALIDATION", "Retry ids are out of bounds.");
+  }
+
+  const current = await settleStaleRun(deps, projectId);
+  if (current?.active) {
+    return err("E_STATE_ILLEGAL_TRANSITION", "An analysis run is already active.");
+  }
+  const stages = await deps.repo.getStages(projectId);
+  if (!input.retry && allStagesDone(stages)) {
+    return err("E_STATE_ILLEGAL_TRANSITION", "Every stage is already done. Retry to redo failed work.");
+  }
+
+  const gate = await claimGeneration({ repo: deps.repo, session, now: deps.now, cap: deps.cap });
+  if (!gate.ok) return gate;
+
+  const nowIso = deps.now.toISOString();
+  const run: RunRecord = { active: true, cancelRequested: false, startedAt: nowIso, updatedAt: nowIso };
+  await deps.repo.putRun(projectId, run);
+  const launched = await deps.launcher.start({
+    projectId,
+    ...(input.retry === true ? { retry: { resume: true } } : {}),
+  });
+  if (!launched.ok) {
+    await deps.repo.putRun(projectId, { ...run, active: false, updatedAt: nowIso });
+    return launched;
+  }
+  return ok({ run: runView(run) });
+}
+
+/** `POST analyze/cancel`. Sets the cancel request on the active run. The Worker checks it between shots. */
+export async function cancelRun(
+  deps: Pick<AnalysisDeps, "repo" | "now">,
+  session: Session,
+  projectId: string,
+): Promise<Result<{ run: RunView }>> {
+  const project = await deps.repo.getProject(projectId);
+  const auth = authorizeProject(session, project, "mutate");
+  if (!auth.ok) return auth;
+  const current = await settleStaleRun(deps, projectId);
+  if (!current?.active) return err("E_STATE_ILLEGAL_TRANSITION", "No analysis run is active.");
+  const next: RunRecord = { ...current, cancelRequested: true, updatedAt: deps.now.toISOString() };
+  await deps.repo.putRun(projectId, next);
+  return ok({ run: runView(next) });
+}
+
+/** `GET analysis`. One record for each stage, in pipeline order (N-05 `failedShots` included). */
+export async function readStages(
+  deps: Pick<AnalysisDeps, "repo" | "now">,
+  session: Session,
+  projectId: string,
+): Promise<Result<{ stages: StageRecord[] }>> {
+  const project = await deps.repo.getProject(projectId);
+  const auth = authorizeProject(session, project, "read");
+  if (!auth.ok) return auth;
+  await settleStaleRun(deps, projectId);
+  const written = await deps.repo.getStages(projectId);
+  return ok({ stages: stageRecords(projectId, written, deps.now.toISOString()) });
+}
+
+/** A launcher that reports the worker as not configured. It is used when WORKER_FUNCTION_NAME is unset. */
+export function unconfiguredLauncher(): RunLauncher {
+  return {
+    async start() {
+      return err("E_VISION_UNAVAILABLE", "The analysis worker is not configured on this server.");
+    },
+  };
+}
+
+/** Starts the Worker Lambda asynchronously. The Worker runs for up to 900 seconds. */
+export function lambdaLauncher(client: LambdaClient, functionName: string): RunLauncher {
+  return {
+    async start(input) {
+      try {
+        await client.send(
+          new InvokeCommand({
+            FunctionName: functionName,
+            InvocationType: "Event",
+            Payload: new TextEncoder().encode(JSON.stringify({ kind: "analysis", ...input })),
+          }),
+        );
+        return ok(null);
+      } catch {
+        return err("E_VISION_UNAVAILABLE", "The analysis worker could not be started. Try again.");
+      }
+    },
+  };
+}
+
+/** The launcher for this server: Lambda when `WORKER_FUNCTION_NAME` is set, otherwise unconfigured. */
+export function launcherFromEnv(env: NodeJS.ProcessEnv = process.env): RunLauncher {
+  const name = env.WORKER_FUNCTION_NAME?.trim();
+  if (!name) return unconfiguredLauncher();
+  return lambdaLauncher(new LambdaClient(env.AWS_REGION ? { region: env.AWS_REGION } : {}), name);
+}

@@ -17,5 +17,16 @@ export const uploadUrlSchema = z
   })
   .strict();
 
+/** Body of `POST analyze` (booth design 6.2: 8 KB, shotIds at most 500 entries of 64 characters). */
+export const analyzeSchema = z
+  .object({
+    retry: z.boolean().optional(),
+    shotIds: z.array(z.string().min(1).max(64)).max(500).optional(),
+    cardIds: z.array(z.string().min(1).max(64)).max(500).optional(),
+  })
+  .strict();
+
+export const ANALYZE_MAX_BYTES = 8 * 1024;
+
 export const CREATE_PROJECT_MAX_BYTES = 4 * 1024;
 export const UPLOAD_URL_MAX_BYTES = 1024;

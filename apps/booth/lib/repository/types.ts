@@ -1,4 +1,16 @@
 import type { Cue, Decision, Project, SessionClass } from "@ghost-narrator/core";
+import type { StageRecord } from "@ghost-narrator/worker";
+
+/**
+ * The analysis run of one project. `active` is true from the start request until the run ends.
+ * `updatedAt` moves with each write. A run with no write for 900 seconds is ended (N-11).
+ */
+export interface RunRecord {
+  active: boolean;
+  cancelRequested: boolean;
+  startedAt: string;
+  updatedAt: string;
+}
 
 /** One server-side session. `idHash` is the SHA-256 of the session cookie token (never the raw token). */
 export interface SessionRecord {
@@ -39,6 +51,13 @@ export interface BoothRepository {
    * when the day already has `cap` slots taken or `cap` is 0 or less. It is atomic.
    */
   claimGenerationSlot(utcDay: string, cap: number): Promise<boolean>;
+
+  /** The current analysis run, or null when none was ever started. */
+  getRun(projectId: string): Promise<RunRecord | null>;
+  putRun(projectId: string, run: RunRecord): Promise<void>;
+  /** Stage records the Worker writes. One record per stage name; the newest write wins. */
+  getStages(projectId: string): Promise<StageRecord[]>;
+  putStage(record: StageRecord): Promise<void>;
 }
 
 /** Raised when a decision id is appended a second time. */

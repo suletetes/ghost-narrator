@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import type { Cue, Decision, Project } from "@ghost-narrator/core";
+import type { StageRecord } from "@ghost-narrator/worker";
 import { describe, expect, it } from "vitest";
 import { DynamoRepository } from "../lib/repository/dynamo";
 import { MemoryRepository } from "../lib/repository/memory";
@@ -117,6 +118,37 @@ describe.each(backends)("repository contract: %s", (_name, make) => {
   it("treats deleting a missing project as a no-op", async () => {
     const repo = make();
     await expect(repo.deleteProject("nothing")).resolves.toBeUndefined();
+  });
+
+  it("stores one run per project and one stage record per stage name", async () => {
+    const repo = make();
+    expect(await repo.getRun("p1")).toBeNull();
+    const run = { active: true, cancelRequested: false, startedAt: "t1", updatedAt: "t1" };
+    await repo.putRun("p1", run);
+    await repo.putRun("p1", { ...run, cancelRequested: true });
+    expect((await repo.getRun("p1"))?.cancelRequested).toBe(true);
+    const stage = (state: "running" | "done"): StageRecord => ({
+      projectId: "p1",
+      stage: "shots",
+      state,
+      failedShots: [],
+      updatedAt: "t2",
+    });
+    await repo.putStage(stage("running"));
+    await repo.putStage(stage("done"));
+    await repo.putStage({ ...stage("done"), stage: "probe" });
+    const stages = await repo.getStages("p1");
+    expect(stages.map((s) => `${s.stage}:${s.state}`).sort()).toEqual(["probe:done", "shots:done"]);
+    expect(await repo.getStages("p2")).toEqual([]);
+  });
+
+  it("removes runs and stage records with the project", async () => {
+    const repo = make();
+    await repo.putRun("p1", { active: false, cancelRequested: false, startedAt: "t", updatedAt: "t" });
+    await repo.putStage({ projectId: "p1", stage: "probe", state: "done", failedShots: [], updatedAt: "t" });
+    await repo.deleteProject("p1");
+    expect(await repo.getRun("p1")).toBeNull();
+    expect(await repo.getStages("p1")).toEqual([]);
   });
 
   it("stores and reads a session record by its hash", async () => {

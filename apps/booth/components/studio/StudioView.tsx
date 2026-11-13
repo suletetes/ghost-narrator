@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AnalysisProgress } from "../progress/AnalysisProgress";
 
 interface StudioProject {
   id: string;
@@ -94,9 +95,9 @@ export function StudioView({ projectId }: { projectId: string }) {
               <dd>{load.cueCount}</dd>
             </div>
           </dl>
+          <AnalysisProgress projectId={projectId} />
           <p className="gn-hint">
-            Planned, not built yet: analysis progress (BS-T06), the timeline (BS-T07) and the cue
-            review panel (BS-T08).
+            Planned, not built yet: the timeline (BS-T07) and the cue review panel (BS-T08).
           </p>
         </>
       )}

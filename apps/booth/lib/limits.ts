@@ -1,0 +1,17 @@
+/**
+ * Values the Booth uses for polling, liveness and the schedule. Each one is an owner assumption
+ * (A-39, planner decision for N-11). They are named here so the server and the browser share them.
+ */
+
+/** Browser polling interval for analysis progress (N-11, A-39). */
+export const POLL_INTERVAL_MS = 2_000;
+
+/** A run with no write for this long is ended and its running stage is marked E_RUN_TIMEOUT (N-11, A-39). */
+export const RUN_LIVENESS_MS = 900_000;
+
+/** Retry-after value sent with a 429 write-limit response (N-11, A-39). */
+export const RETRY_AFTER_SECONDS = 60;
+
+/** Schedule latency target and the largest cue count the scheduler runs for (REQ-STU-003, A-39). */
+export const SCHEDULE_LATENCY_MS = 2_000;
+export const SCHEDULE_MAX_CUES = 200;

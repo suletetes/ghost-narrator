@@ -9,8 +9,9 @@ import {
 } from "@aws-sdk/client-dynamodb";
 import type { AttributeValue } from "@aws-sdk/client-dynamodb";
 import type { Cue, Decision, Project } from "@ghost-narrator/core";
+import type { StageRecord } from "@ghost-narrator/worker";
 import { DuplicateDecisionError, compareDecisions } from "./types";
-import type { BoothRepository, SessionRecord } from "./types";
+import type { BoothRepository, RunRecord, SessionRecord } from "./types";
 
 /**
  * One DynamoDB table (`DDB_TABLE`) with a string partition key `pk` and sort key `sk`. Each item
@@ -19,6 +20,8 @@ import type { BoothRepository, SessionRecord } from "./types";
  *   PROJECTS           / <projectId>          project
  *   PROJECT#<projectId> / CUE#<cueId>         cue
  *   PROJECT#<projectId> / DEC#<decisionId>    decision (written once, never replaced)
+ *   PROJECT#<projectId> / RUN                 analysis run state
+ *   PROJECT#<projectId> / STAGE#<stage>       stage record written by the Worker
  *   SESSION#<idHash>   / META                 session
  */
 type Item = Record<string, AttributeValue>;
@@ -169,6 +172,36 @@ export class DynamoRepository implements BoothRepository {
       new PutItemCommand({
         TableName: this.table,
         Item: writeItem({ pk: `SESSION#${record.idHash}`, sk: "META" }, record),
+      }),
+    );
+  }
+
+  async getRun(projectId: string): Promise<RunRecord | null> {
+    const out = await this.client.send(
+      new GetItemCommand({ TableName: this.table, Key: toKey({ pk: projectPartition(projectId), sk: "RUN" }) }),
+    );
+    return readBody<RunRecord>(out.Item as Item | undefined);
+  }
+
+  async putRun(projectId: string, run: RunRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: projectPartition(projectId), sk: "RUN" }, run),
+      }),
+    );
+  }
+
+  async getStages(projectId: string): Promise<StageRecord[]> {
+    const items = await queryAll(this.client, this.table, projectPartition(projectId), "STAGE#");
+    return items.map((i) => readBody<StageRecord>(i)).filter((s): s is StageRecord => s !== null);
+  }
+
+  async putStage(record: StageRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: projectPartition(record.projectId), sk: `STAGE#${record.stage}` }, record),
       }),
     );
   }

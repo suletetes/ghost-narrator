@@ -1,6 +1,7 @@
 import type { Cue, Decision, Project } from "@ghost-narrator/core";
+import type { StageRecord } from "@ghost-narrator/worker";
 import { DuplicateDecisionError, compareDecisions } from "./types";
-import type { BoothRepository, SessionRecord } from "./types";
+import type { BoothRepository, RunRecord, SessionRecord } from "./types";
 
 /**
  * In-memory repository for tests and the demo bundle. Values are copied on the way in and out, so a
@@ -13,6 +14,8 @@ export class MemoryRepository implements BoothRepository {
   private readonly decisionIds = new Set<string>();
   private readonly sessions = new Map<string, SessionRecord>();
   private readonly generationSlots = new Map<string, number>();
+  private readonly runs = new Map<string, RunRecord>();
+  private readonly stages = new Map<string, Map<string, StageRecord>>();
 
   async putProject(project: Project): Promise<void> {
     this.projects.set(project.id, structuredClone(project));
@@ -32,6 +35,8 @@ export class MemoryRepository implements BoothRepository {
     this.cues.delete(id);
     for (const d of this.decisions.get(id) ?? []) this.decisionIds.delete(d.id);
     this.decisions.delete(id);
+    this.runs.delete(id);
+    this.stages.delete(id);
   }
 
   async putCue(projectId: string, cue: Cue): Promise<void> {
@@ -68,6 +73,28 @@ export class MemoryRepository implements BoothRepository {
 
   async putSession(record: SessionRecord): Promise<void> {
     this.sessions.set(record.idHash, { ...record });
+  }
+
+  async getRun(projectId: string): Promise<RunRecord | null> {
+    const found = this.runs.get(projectId);
+    return found ? { ...found } : null;
+  }
+
+  async putRun(projectId: string, run: RunRecord): Promise<void> {
+    this.runs.set(projectId, { ...run });
+  }
+
+  async getStages(projectId: string): Promise<StageRecord[]> {
+    return [...(this.stages.get(projectId)?.values() ?? [])].map((s) => structuredClone(s));
+  }
+
+  async putStage(record: StageRecord): Promise<void> {
+    let byName = this.stages.get(record.projectId);
+    if (!byName) {
+      byName = new Map<string, StageRecord>();
+      this.stages.set(record.projectId, byName);
+    }
+    byName.set(record.stage, structuredClone(record));
   }
 
   async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {

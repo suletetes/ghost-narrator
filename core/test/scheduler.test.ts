@@ -224,9 +224,10 @@ describe("schedule", () => {
     expect(s.pauses).toEqual([{ cueId: "a", at: 5000, duration: 3000 }]);
   });
 
-  it("labels an extended cue over the pause max or budget as pause-budget", () => {
+  it("labels an extended cue over the pause max as pause-max and over the budget as pause-budget", () => {
+    // 9000 ms is over the default pause maximum of 8000 ms (SA-024, N-14).
     const over = run(input({ cues: [cue("a", "s0", 0, 9000, "extended")] }));
-    expect(over.reasons).toEqual({ a: "pause-budget" });
+    expect(over.reasons).toEqual({ a: "pause-max" });
     const budget = run(
       input({
         cues: [cue("a", "s0", 0, 6000, "extended"), cue("b", "s1", 10000, 6000, "extended")],

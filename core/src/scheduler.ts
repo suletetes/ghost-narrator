@@ -12,7 +12,7 @@ import type {
 } from "./index";
 import type { SchedulerConfig } from "./config";
 import { deriveGaps, isMillis, validateSpeech, validateReadAloud } from "./gaps";
-import { mergeIntervals } from "./intervals";
+import { placePauses } from "./pauses";
 import type { Interval } from "./intervals";
 import { err, ok } from "./result";
 import type { Result } from "./result";
@@ -74,15 +74,6 @@ function earliestFit(
     if (lo <= hi) return lo;
   }
   return null;
-}
-
-/** Move `at` out of the inside of any block, to the nearer block edge (ties go to the start). */
-function clampOutsideBlocks(at: Millis, blocks: readonly Interval[], durationMs: Millis): Millis {
-  let t = Math.min(Math.max(at, 0), durationMs);
-  for (const b of blocks) {
-    if (b.start < t && t < b.end) t = t - b.start <= b.end - t ? b.start : b.end;
-  }
-  return t;
 }
 
 /**
@@ -213,7 +204,6 @@ export function schedule(input: SchedulerInput): Result<Schedule> {
   const gapsResult = deriveGaps(durationMs, speech, readAloud);
   if (!gapsResult.ok) return gapsResult;
   const gaps: Gap[] = gapsResult.value;
-  const blocks = mergeIntervals([...speech, ...readAloud]);
 
   const shotIndex = new Map(shots.map((s, i) => [s.id, i]));
   const active = cues
@@ -232,24 +222,9 @@ export function schedule(input: SchedulerInput): Result<Schedule> {
   // Shot order of every active cue, so unplaced entries keep the order of the cue list.
   const position = new Map(active.map((c, i) => [c.id, i]));
   const standard: Cue[] = [];
-  let pauseTotal = 0;
   for (const cue of active) {
-    // validate() requires a duration for every approved and extended cue.
-    const duration = cue.duration as Millis;
-    if (cue.status === "extended") {
-      if (duration > config.pauseMaxMs || pauseTotal + duration > config.pauseBudgetMs) {
-        unplaced.push(cue.id);
-        reasons[cue.id] = "pause-budget";
-        continue;
-      }
-      pauseTotal += duration;
-      pauses.push({
-        cueId: cue.id,
-        at: clampOutsideBlocks(cue.anchor, blocks, durationMs),
-        duration: duration,
-      });
-      continue;
-    }
+    // Extended cues are placed as pauses in pauses.ts, after the standard cues.
+    if (cue.status === "extended") continue;
     if (cue.source === "title-card") {
       // N-09: the cue sits at its read-aloud block, is never searched for a gap, and is one block.
       const block = readAloud.find((r) => r.id === cue.id) as ReadAloud;
@@ -285,6 +260,13 @@ export function schedule(input: SchedulerInput): Result<Schedule> {
       reasons[cue.id] = "no-gap";
     }
   });
+
+  const paused = placePauses({ durationMs, speech, readAloud, config }, placed, active);
+  pauses.push(...paused.pauses);
+  for (const entry of paused.unplaced) {
+    unplaced.push(entry.cueId);
+    reasons[entry.cueId] = entry.reason;
+  }
 
   placed.sort((a, b) => a.start - b.start || a.cueId.localeCompare(b.cueId));
   pauses.sort((a, b) => a.at - b.at || a.cueId.localeCompare(b.cueId));

@@ -93,7 +93,8 @@ export interface ExtendedSidecar {
 }
 
 /** Machine-readable reason a cue is unplaced (REQ-SCH-018). */
-export type UnplacedReason = "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget";
+export type UnplacedReason =
+  "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget" | "pause-max";
 
 export interface Schedule {
   placed: PlacedCue[];

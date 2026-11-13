@@ -15,7 +15,7 @@ Rules for the text of an audio description cue. Written for this project from ge
 5. Says nothing the viewer cannot see. No guesses about thoughts, motives or off-screen events.
 6. Does not repeat what the dialogue or sound already tells the listener.
 7. Describes on-screen text only through the read-aloud path, not as a paraphrase.
-8. Stays short. One idea per cue. Prefer 5 to 20 words for a standard cue. The critic limit is 20 words (REQ-CRT-001, Assumption A-07).
+8. Stays short. One idea per cue. A standard cue has at most 20 words (REQ-CRT-001, Assumption A-07).
 
 ## What a cue must not do
 

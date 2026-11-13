@@ -51,8 +51,6 @@ Notes on measurement:
 
 Waiver for this run, given in writing by the owner (suletetes) on 2026-11-13. G1, G2 and G3 are not yet measured and are not passed. The build continues. The final decision stays on 2026-11-13. This waiver fills no result cell, leaves the Decision row blank, and changes no threshold.
 
-The owner chose the recommended option for each open item on 2026-11-13. The manual items T-013, T-014, T-015, T-016 and T-018 are not done and remain with the owner. The waiver covers them only as the gate for this run. It does not record them as done. The build continues under the recommended option, and the final decision is still due 2026-11-13. If G1 to G5 do not all pass on that date, the decision rule in this file applies.
-
 ## Evidence rules
 
 - Save raw files, not only summaries.

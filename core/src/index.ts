@@ -15,7 +15,7 @@ export * from "./webvtt/index.ts";
 /** Milliseconds from the start of the video. */
 export type Millis = number;
 
-export type GapKind = "silence" | "no-speech" | "pause";
+export type GapKind = "silence" | "no-speech";
 
 /** A span of time where a description may be placed. */
 export interface Gap {

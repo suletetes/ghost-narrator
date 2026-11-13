@@ -8,7 +8,10 @@ export const SCENE_THRESHOLD = 0.25;
  * ffmpeg arguments that select frames whose scene score exceeds the threshold and log each one
  * with `showinfo`. Output goes to the null muxer, so no file is written.
  */
-export function sceneArgs(filePath: string): string[] {
+export function sceneArgs(filePath: string, threshold: number = SCENE_THRESHOLD): string[] {
+  if (!Number.isFinite(threshold) || threshold <= 0 || threshold >= 1) {
+    throw new RangeError("threshold must be a number above 0 and below 1.");
+  }
   return [
     "-hide_banner",
     "-nostdin",
@@ -16,7 +19,7 @@ export function sceneArgs(filePath: string): string[] {
     localPathArg(filePath),
     "-an",
     "-vf",
-    `select='gt(scene,${SCENE_THRESHOLD})',showinfo`,
+    `select='gt(scene,${threshold})',showinfo`,
     "-fps_mode",
     "passthrough",
     "-f",

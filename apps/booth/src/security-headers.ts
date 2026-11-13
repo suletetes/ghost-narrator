@@ -22,7 +22,7 @@ export function contentSecurityPolicy(isDev: boolean, nonce: string): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' https://*.amazonaws.com",
     "media-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

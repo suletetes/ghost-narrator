@@ -1,0 +1,198 @@
+import { randomBytes } from "node:crypto";
+import type { Cue, Project, Session } from "@ghost-narrator/core";
+import { authorizeProject, err, ok } from "@ghost-narrator/core";
+import type { Result } from "@ghost-narrator/core";
+import type { BoothRepository } from "./repository/types";
+import type { ObjectStorage } from "./storage";
+import { UPLOAD_URL_SECONDS } from "./storage";
+
+/** Largest upload accepted (REQ-ING-003, Assumption A-37): 500 MB. */
+export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
+
+export const UPLOAD_CONTENT_TYPES = ["video/mp4", "video/webm"] as const;
+
+/** Cast list bounds (REQ-STU-020, Assumption A-38). */
+export const CAST_MAX_NAMES = 20;
+export const CAST_NAME_MAX_CHARS = 60;
+
+/** Letters, digits, spaces, apostrophes, periods and hyphens (Assumption A-13). */
+const CAST_NAME_PATTERN = /^[\p{L}\p{N} '.-]+$/u;
+
+/** Page size for project lists (booth design 6.2). */
+export const PROJECT_PAGE_DEFAULT = 50;
+export const PROJECT_PAGE_MAX = 100;
+
+export interface ProjectDeps {
+  repo: BoothRepository;
+  storage: ObjectStorage;
+  now: Date;
+  newId(): string;
+}
+
+/** A project as the browser may see it. The owner's session id is never sent. */
+export type PublicProject = Omit<Project, "ownerSessionId">;
+
+export function publicProject(project: Project): PublicProject {
+  const copy: Partial<Project> = { ...project };
+  delete copy.ownerSessionId;
+  return copy as PublicProject;
+}
+
+/** The storage key of a project's source video. Every object of a project lives under its prefix. */
+export function projectPrefix(projectId: string): string {
+  return `projects/${projectId}/`;
+}
+
+export function sourceKey(projectId: string): string {
+  return `${projectPrefix(projectId)}source`;
+}
+
+/** A 128-bit random id as 32 lowercase hex characters (booth design 6.1: random, not counters). */
+export function newProjectId(): string {
+  return randomBytes(16).toString("hex");
+}
+
+export const PROJECT_ID_PATTERN = /^[0-9a-f]{32}$/;
+
+/**
+ * Validate and normalize the cast list (REQ-STU-020, A-13, A-38). Each name is trimmed. Empty
+ * names, names over 60 characters, characters outside the allowed set, and case-insensitive
+ * duplicates are refused.
+ */
+export function validateCast(names: readonly string[]): Result<string[]> {
+  if (names.length > CAST_MAX_NAMES) {
+    return err("E_VALIDATION", `A cast list holds at most ${CAST_MAX_NAMES} names.`);
+  }
+  const cleaned: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of names) {
+    const name = raw.trim();
+    if (name === "") return err("E_VALIDATION", "A cast name must not be empty.");
+    if ([...name].length > CAST_NAME_MAX_CHARS) {
+      return err("E_VALIDATION", `A cast name is longer than ${CAST_NAME_MAX_CHARS} characters.`);
+    }
+    if (!CAST_NAME_PATTERN.test(name)) {
+      return err("E_VALIDATION", "A cast name has a character that is not allowed.");
+    }
+    const key = name.toLocaleLowerCase("en-US");
+    if (seen.has(key)) return err("E_VALIDATION", "Cast names must be unique.");
+    seen.add(key);
+    cleaned.push(name);
+  }
+  return ok(cleaned);
+}
+
+/** Create a project for a describer session. Visitors get `E_AUTH_INVITE` (N-12). */
+export async function createProject(
+  deps: ProjectDeps,
+  session: Session,
+  input: { title: string; cast?: readonly string[] | undefined },
+): Promise<Result<PublicProject>> {
+  if (session.class !== "describer") {
+    return err("E_AUTH_INVITE", "Enter the invite code to make changes.");
+  }
+  const cast = input.cast === undefined ? ok<string[]>([]) : validateCast(input.cast);
+  if (!cast.ok) return cast;
+  const id = deps.newId();
+  const project: Project = {
+    id,
+    title: input.title.trim(),
+    videoKey: sourceKey(id),
+    durationMs: 0,
+    state: "created",
+    createdAt: deps.now.toISOString(),
+    ownerSessionId: session.id,
+    ...(cast.value.length > 0 ? { cast: cast.value } : {}),
+  };
+  await deps.repo.putProject(project);
+  return ok(publicProject(project));
+}
+
+export interface ProjectListItem {
+  id: string;
+  title: string;
+  state: Project["state"];
+  clipLengthMs: number;
+  owned: boolean;
+}
+
+/**
+ * Projects this session may read: its own, and published or demo projects (which have no owner).
+ * Newest first. The cursor is the offset of the next page.
+ */
+export async function listProjects(
+  deps: Pick<ProjectDeps, "repo">,
+  session: Session,
+  page: { cursor?: string | undefined; limit?: number | undefined },
+): Promise<Result<{ projects: ProjectListItem[]; nextCursor: string | null }>> {
+  const limit = page.limit ?? PROJECT_PAGE_DEFAULT;
+  const offset = page.cursor === undefined ? 0 : Number(page.cursor);
+  if (!Number.isInteger(offset) || offset < 0) {
+    return err("E_VALIDATION", "The cursor is not valid.");
+  }
+  const visible = (await deps.repo.listProjects())
+    .filter((p) => p.ownerSessionId === undefined || p.ownerSessionId === session.id)
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.id.localeCompare(b.id)));
+  const slice = visible.slice(offset, offset + limit);
+  const nextCursor = offset + limit < visible.length ? String(offset + limit) : null;
+  return ok({
+    projects: slice.map((p) => ({
+      id: p.id,
+      title: p.title,
+      state: p.state,
+      clipLengthMs: p.durationMs,
+      owned: p.ownerSessionId === session.id,
+    })),
+    nextCursor,
+  });
+}
+
+/** Read one project and its cues. Non-owners get `E_NOT_FOUND` (REQ-SEC-018). */
+export async function readProject(
+  deps: Pick<ProjectDeps, "repo">,
+  session: Session,
+  projectId: string,
+): Promise<Result<{ project: PublicProject; cues: Cue[] }>> {
+  const project = await deps.repo.getProject(projectId);
+  const auth = authorizeProject(session, project, "read");
+  if (!auth.ok) return auth;
+  const cues = await deps.repo.listCues(projectId);
+  return ok({ project: publicProject(auth.value), cues });
+}
+
+/** Presigned PUT for the source video of an owned project (REQ-SEC-006). */
+export async function requestUpload(
+  deps: Pick<ProjectDeps, "repo" | "storage">,
+  session: Session,
+  projectId: string,
+  input: { contentType: string; sizeBytes: number },
+): Promise<Result<{ url: string; key: string; expiresInSeconds: number }>> {
+  const project = await deps.repo.getProject(projectId);
+  const auth = authorizeProject(session, project, "mutate");
+  if (!auth.ok) return auth;
+  const key = sourceKey(projectId);
+  const url = await deps.storage.presignUpload({
+    key,
+    contentType: input.contentType,
+    sizeBytes: input.sizeBytes,
+    expiresInSeconds: UPLOAD_URL_SECONDS,
+  });
+  return ok({ url, key, expiresInSeconds: UPLOAD_URL_SECONDS });
+}
+
+/**
+ * Delete an owned project. Published and demo projects have no owner, so they answer `E_NOT_FOUND`.
+ * Storage goes first: if it fails, the project record stays and the delete can be repeated.
+ */
+export async function deleteProject(
+  deps: Pick<ProjectDeps, "repo" | "storage">,
+  session: Session,
+  projectId: string,
+): Promise<Result<null>> {
+  const project = await deps.repo.getProject(projectId);
+  const auth = authorizeProject(session, project, "mutate");
+  if (!auth.ok) return auth;
+  await deps.storage.deletePrefix(projectPrefix(projectId));
+  await deps.repo.deleteProject(projectId);
+  return ok(null);
+}

@@ -1,0 +1,21 @@
+import { z } from "zod";
+import { CAST_MAX_NAMES, MAX_UPLOAD_BYTES, UPLOAD_CONTENT_TYPES } from "./projects";
+
+/** Body of `POST /api/projects` (booth design 6.2: 4 KB, title 1 to 120 characters). */
+export const createProjectSchema = z
+  .object({
+    title: z.string().trim().min(1).max(120),
+    cast: z.array(z.string().max(200)).max(CAST_MAX_NAMES).optional(),
+  })
+  .strict();
+
+/** Body of `POST /api/projects/[id]/upload-url` (booth design 6.2: 1 KB). */
+export const uploadUrlSchema = z
+  .object({
+    contentType: z.enum(UPLOAD_CONTENT_TYPES),
+    sizeBytes: z.number().int().min(1).max(MAX_UPLOAD_BYTES),
+  })
+  .strict();
+
+export const CREATE_PROJECT_MAX_BYTES = 4 * 1024;
+export const UPLOAD_URL_MAX_BYTES = 1024;

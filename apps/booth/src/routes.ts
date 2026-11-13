@@ -14,6 +14,12 @@ export const ROUTES: BoothRoute[] = [
   { path: "/", label: "Home", screens: ["S01"], nav: true, hint: "Landing page" },
   { path: "/demo", label: "Demo", screens: ["S05"], nav: true, hint: "Review the fixture sample" },
   {
+    path: "/app",
+    label: "Projects",
+    screens: ["S02"],
+    hint: "Upload a clip and open your projects",
+  },
+  {
     path: "/projects",
     label: "Projects",
     screens: ["S02"],

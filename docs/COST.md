@@ -75,7 +75,7 @@ Notes on the table:
 | Control | REQ |
 |---|---|
 | AWS Budgets alarms at $25 and $50 | REQ-CST-001 |
-| Cache frame descriptions by image hash | REQ-CST-003, REQ-DRF-004 |
+| Cache frame descriptions by image hash | REQ-CST-007, REQ-DRF-004, REQ-DRF-011 |
 | Cheap model while developing (`BEDROCK_CHEAP_MODEL_ID`) | REQ-CST-003 |
 | Judge path uses pre-processed clips | REQ-CST-004 |
 | Public generation behind an invite code or daily cap | REQ-CST-005, REQ-SEC-007 |
@@ -176,6 +176,14 @@ Formula: one development month + hosting window.
 | Runaway | $349.66 + $23.11 + $60.00 | $432.76 | none |
 
 The older estimate of $5 to $30 lean and under $150 comfortable is consistent with these totals. The totals are still Assumption because the workload sizes are.
+
+### Workload at the current limits
+
+The clip limit is 180 seconds (REQ-ING-003, Assumption A-10). Model cost is modeled as linear in film minutes, so a 3 minute film costs 0.3 times a 10 minute film. That gives about $0.35 per job on Claude Sonnet 4.5 (0.3 x $1.1655) and about $0.07 on Nova 2 Lite (0.3 x $0.23). Five 3 minute demo films cost about $1.75 and $0.35 at those rates. The totals in the sections above use 10 minute films and do not apply at the current limit. Status: Assumption (linear scaling, not measured).
+
+### Plan decision
+
+The AWS Free plan closes an account 6 months after opening. The plan that keeps the app online until 2027-01-29 is decision D-012 (Decision pending, owner task T-030). REQ-CST-006 requires the app to stay online and free for judges until then.
 
 ### Abuse-cap guidance
 

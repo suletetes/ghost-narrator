@@ -5,6 +5,7 @@ import { AnalysisProgress } from "../progress/AnalysisProgress";
 import { CueList } from "../cues/CueList";
 import { ReviewPanel } from "../cues/ReviewPanel";
 import { SettingsForm } from "../settings/SettingsForm";
+import { SpeechMap } from "../speech/SpeechMap";
 import { Timeline } from "../timeline/Timeline";
 import { Button } from "../ui/Button";
 import { Player } from "../player/Player";
@@ -180,6 +181,10 @@ export function StudioView({ projectId }: { projectId: string }) {
               <p>The timeline appears after the clip is analyzed.</p>
             )}
           </section>
+
+          {load.project.durationMs > 0 && (
+            <SpeechMap projectId={projectId} data={load} onSaved={() => void reload()} />
+          )}
 
           <section aria-labelledby="cues-heading" className="gn-stack">
             <h2 id="cues-heading" className="gn-headline" style={{ margin: 0 }}>

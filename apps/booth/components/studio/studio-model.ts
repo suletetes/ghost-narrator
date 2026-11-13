@@ -1,7 +1,8 @@
+import type { Cue, ReadAloud, Shot } from "@ghost-narrator/core";
 import type { TimelineBlock, FrameRate } from "../timeline/model";
 import type { PlayableCue } from "../player/player-logic";
 
-/** What the studio reads from `GET /api/projects/[id]`. Only the fields the studio uses. */
+/** What the studio reads from `GET /api/projects/[id]`. The cue and timeline fields are the core shapes. */
 export interface StudioData {
   project: {
     title: string;
@@ -13,19 +14,12 @@ export interface StudioData {
     frameRateDenominator?: number | undefined;
     cast?: string[] | undefined;
   };
-  cues: Array<{
-    id: string;
-    shotId: string;
-    text: string;
-    status: "draft" | "approved" | "rejected" | "extended";
-    duration: number;
-    version: number;
-    measuredHash?: string | undefined;
-  }>;
+  cues: Array<Cue & { version: number }>;
   timeline: {
+    version: number;
     speech: Array<{ id: string; start: number; end: number }>;
-    readAloud: Array<{ id: string; text: string; start: number; end: number }>;
-    shots: Array<{ id: string; start: number; end: number }>;
+    readAloud: ReadAloud[];
+    shots: Shot[];
   };
   schedule: {
     placed: Array<{ cueId: string; start: number; end: number }>;

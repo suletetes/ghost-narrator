@@ -21,7 +21,7 @@ import {
 import { DEMO_SESSION_KEY, STUDIO_SESSION_KEY, loadSession, saveSession } from "../../src/session";
 import { loadSettings } from "../../src/settings";
 import { browserStore } from "../../src/storage";
-import { Dialog } from "../components/dialog";
+import { Dialog } from "../ui/Dialog";
 import type { Placement, ReviewState } from "../../src/review";
 
 type Pane = "cues" | "player" | "inspect";
@@ -328,12 +328,6 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
           >
             Approve all (Shift A)
           </button>
-          <a href="/studio/export" className="gn-button gn-button--primary gn-button--sm">
-            Export
-          </a>
-          <a href="/studio/audit" className="gn-button gn-button--ghost gn-button--sm">
-            Audit log
-          </a>
           <button
             type="button"
             className="gn-button gn-button--ghost gn-button--sm"

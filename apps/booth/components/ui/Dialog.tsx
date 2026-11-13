@@ -12,6 +12,8 @@ export interface DialogProps {
   initialFocus?: RefObject<HTMLElement | null>;
   /** Hide the visible title but keep it for assistive technology. */
   hideTitle?: boolean;
+  /** Wider panel for list-style dialogs such as the command menu. */
+  wide?: boolean;
 }
 
 /**
@@ -19,7 +21,7 @@ export interface DialogProps {
  * backdrop click close it, page scroll is locked while it is open, and focus returns to the
  * element that opened it.
  */
-export function Dialog({ title, onClose, children, initialFocus, hideTitle }: DialogProps) {
+export function Dialog({ title, onClose, children, initialFocus, hideTitle, wide }: DialogProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef(onClose);
@@ -72,6 +74,7 @@ export function Dialog({ title, onClose, children, initialFocus, hideTitle }: Di
       <div
         ref={panel}
         className="gn-dialog"
+        style={wide ? { maxWidth: "640px" } : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

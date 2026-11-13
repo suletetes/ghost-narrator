@@ -246,7 +246,7 @@ export default function AboutPage() {
             <a href="/states" className="gn-button">
               System states
             </a>
-            <a href="/studio/audit" className="gn-button">
+            <a href="/app" className="gn-button">
               Audit log
             </a>
             <a href="/demo" className="gn-button gn-button--primary">

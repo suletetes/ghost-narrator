@@ -16,48 +16,16 @@ export const ROUTES: BoothRoute[] = [
   {
     path: "/app",
     label: "Projects",
-    screens: ["S02"],
+    screens: ["S02", "S03"],
+    nav: true,
     hint: "Upload a clip and open your projects",
   },
   {
-    path: "/projects",
-    label: "Projects",
-    screens: ["S02"],
-    nav: true,
-    hint: "Project library (fixture)",
-  },
-  {
-    path: "/projects/new",
-    label: "New project",
-    screens: ["S03"],
-    hint: "Name a clip and choose a file",
-  },
-  {
-    path: "/projects/new/analysis",
-    label: "Analysis in progress",
-    screens: ["S04"],
-    hint: "The seven analysis stages",
-  },
-  {
-    path: "/studio",
+    path: "/app/[projectId]",
     label: "Studio",
-    screens: ["S05", "S06", "S07", "S15"],
+    // S09 (export) and S10 (audit) are mapped here until BS-T11 and BS-T12 add their pages.
+    screens: ["S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S15"],
     hint: "Review, edit, reject and approve cues",
-  },
-  {
-    path: "/studio/listen",
-    label: "Listen mode",
-    screens: ["S08"],
-    hint: "Hear the described track",
-  },
-  { path: "/studio/export", label: "Export", screens: ["S09"], hint: "Download WebVTT or JSON" },
-  { path: "/studio/audit", label: "Audit log", screens: ["S10"], hint: "Every decision, in order" },
-  {
-    path: "/settings",
-    label: "Settings",
-    screens: ["S11"],
-    nav: true,
-    hint: "Saved on this device",
   },
   {
     path: "/states",

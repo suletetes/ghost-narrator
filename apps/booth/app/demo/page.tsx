@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { announce } from "../../src/announce";
 import { FIXTURE_BUNDLE } from "../../src/fixture-bundle";
-import { Studio } from "../studio/studio";
+import { Studio } from "../../components/demo/PrototypeStudio";
 
 export default function DemoPage() {
   const [resetKey, setResetKey] = useState(0);
@@ -53,7 +53,7 @@ export default function DemoPage() {
           >
             Reset the demo
           </button>
-          <a href="/projects" className="gn-button gn-button--primary gn-button--sm">
+          <a href="/app" className="gn-button gn-button--primary gn-button--sm">
             Make your own project
           </a>
         </div>

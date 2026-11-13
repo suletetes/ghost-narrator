@@ -46,7 +46,7 @@ export default function StatesPage() {
             <a href="/demo" className="gn-button gn-button--primary gn-button--sm">
               Open the demo clip
             </a>
-            <a href="/projects/new" className="gn-button gn-button--sm">
+            <a href="/app" className="gn-button gn-button--sm">
               Upload a video
             </a>
           </div>
@@ -61,7 +61,7 @@ export default function StatesPage() {
         <Frame label="Analysis finished with no drafts">
           <strong>Analysis finished with no drafts</strong>
           <p style={{ margin: 0 }}>No suitable gaps or candidate cues were found in this clip.</p>
-          <a href="/projects/new" className="gn-button gn-button--sm">
+          <a href="/app" className="gn-button gn-button--sm">
             Try another clip
           </a>
         </Frame>
@@ -106,7 +106,7 @@ export default function StatesPage() {
             <button type="button" className="gn-button gn-button--sm" onClick={retry}>
               Retry shot 6
             </button>
-            <a href="/studio" className="gn-button gn-button--sm">
+            <a href="/app" className="gn-button gn-button--sm">
               Continue without it
             </a>
           </div>

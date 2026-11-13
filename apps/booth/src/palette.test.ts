@@ -9,7 +9,8 @@ describe("command menu", () => {
     expect(filterRoutes("")).toHaveLength(ROUTES.length);
   });
   it("finds a route by label, path or Stitch screen id", () => {
-    expect(filterRoutes("audit").map((r) => r.path)).toContain("/studio/audit");
+    expect(filterRoutes("studio").map((r) => r.path)).toContain("/app/[projectId]");
+    expect(filterRoutes("studio").map((r) => r.path)).not.toContain("/studio");
     expect(filterRoutes("/usher").map((r) => r.path)).toEqual(["/usher"]);
     expect(filterRoutes("s14").map((r) => r.path)).toEqual(["/usher"]);
   });

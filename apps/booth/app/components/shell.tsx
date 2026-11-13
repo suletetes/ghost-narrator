@@ -8,7 +8,7 @@ import { filterRoutes, isPaletteShortcut } from "../../src/palette";
 import { ROUTES } from "../../src/routes";
 import { loadSettings } from "../../src/settings";
 import { browserStore } from "../../src/storage";
-import { Dialog } from "./dialog";
+import { Dialog } from "../../components/ui/Dialog";
 
 export function applyDocumentSettings(theme: string, reducedMotion: boolean) {
   const root = document.documentElement;
@@ -193,9 +193,6 @@ export function SiteHeader() {
           </nav>
         </div>
         <div className="gn-header-right">
-          <a href="/studio/listen" className="gn-button gn-button--ghost gn-button--sm gn-hide-sm">
-            Listen
-          </a>
           <button
             type="button"
             className="gn-button gn-button--ghost gn-button--sm"

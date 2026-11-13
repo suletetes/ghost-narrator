@@ -245,7 +245,11 @@ export function ProjectLibrary() {
               <tbody>
                 {load.projects.map((p) => (
                   <tr key={p.id}>
-                    <td>{p.title}</td>
+                    <td>
+                      <a href={`/app/${p.id}`} className="gn-link">
+                        {p.title}
+                      </a>
+                    </td>
                     <td>{p.state}</td>
                     <td className="gn-mono">
                       {p.clipLengthMs > 0 ? `${Math.round(p.clipLengthMs / 1000)} s` : "Known after upload"}

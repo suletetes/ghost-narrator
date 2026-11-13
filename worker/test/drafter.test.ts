@@ -61,16 +61,17 @@ describe("BedrockDrafter.draft output validation (REQ-DRF-005, REQ-DRF-006, REQ-
     expect(calls[0]?.modelId).toBe("test-model-id");
   });
 
-  it("drops status and source sent by the model, because the system sets them (REQ-DRF-005)", async () => {
+  it("rejects status and source sent by the model, because the system sets them (REQ-DRF-005, REQ-DRF-006)", async () => {
     const reply = JSON.stringify({
       text: "A room.",
       confidence: 0.4,
       status: "approved",
       source: "x",
     });
-    const { client } = scripted([reply]);
+    const { client, calls } = scripted([reply, reply]);
     const r = await drafter(client).draft(input());
-    expect(r.ok && Object.keys(r.value).sort()).toEqual(["confidence", "text"]);
+    expect(r).toEqual(err("E_VISION_INVALID", "The model output did not match the schema."));
+    expect(calls).toHaveLength(2);
   });
 
   it("retries once after an invalid answer, then succeeds", async () => {

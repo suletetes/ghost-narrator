@@ -53,7 +53,8 @@ A project owner can delete a project, its video, frames, cues and audit records 
 |---|---|---|
 | Uploaded video | 30 days after upload, by S3 lifecycle rule | Assumption (A-17) |
 | Frames and keyframes | 30 days, by S3 lifecycle rule | Assumption (A-17) |
-| Exports and rendered cue audio | 30 days, by S3 lifecycle rule | Assumption (A-17) |
+| Exports | 30 days, by S3 lifecycle rule | Assumption (A-17) |
+| Rendered cue audio | Life of the project, deleted with it (REQ-SEC-010) | Assumption (A-17) |
 | Cues, decisions and audit records | Until the owner deletes the project (REQ-SEC-010) | Assumption (A-17) |
 | Published and demo projects | Kept, read-only (REQ-SEC-019) | Planned |
 

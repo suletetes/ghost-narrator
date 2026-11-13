@@ -69,6 +69,15 @@ describe("DescriptionPlayer (REQ-STU-014)", () => {
     expect(f.calls.at(-1)).toBe("video.play");
   });
 
+  it("does not pause the video for an extended cue before its pause time", () => {
+    const f = fakes();
+    const p = new DescriptionPlayer([extended], f.video, f.audio);
+    p.tick(5900);
+    expect(f.calls).toEqual([]);
+    p.tick(6000);
+    expect(f.calls).toEqual(["video.pause", "audio.play https://cdn.test/e1.mp3"]);
+  });
+
   it("does not resume the video when a normal cue's audio ends", () => {
     const f = fakes();
     const p = new DescriptionPlayer([normal], f.video, f.audio);

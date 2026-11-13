@@ -27,7 +27,10 @@ export interface AudioLike {
   pause(): void;
 }
 
-/** How far ahead of a start the player begins a cue, so the audio is ready on time. */
+/**
+ * How far ahead of a start the player begins a standard cue, so the audio is ready on time. Extended
+ * cues have no lead: the video pauses at their pause time.
+ */
 export const LOOK_AHEAD_MS = 250;
 
 export class DescriptionPlayer {
@@ -44,7 +47,8 @@ export class DescriptionPlayer {
   tick(timeMs: number): void {
     for (const cue of this.cues) {
       if (this.started.has(cue.id)) continue;
-      if (timeMs + LOOK_AHEAD_MS < cue.start) continue;
+      const lead = cue.extended ? 0 : LOOK_AHEAD_MS;
+      if (timeMs + lead < cue.start) continue;
       this.started.add(cue.id);
       this.start(cue);
     }

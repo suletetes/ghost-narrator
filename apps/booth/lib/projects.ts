@@ -1,10 +1,13 @@
 import { randomBytes } from "node:crypto";
-import type { Cue, Project, Session } from "@ghost-narrator/core";
+import type { Cue, Project, Result, Schedule, Session } from "@ghost-narrator/core";
+import { schedule } from "@ghost-narrator/core";
 import { authorizeProject, err, ok } from "@ghost-narrator/core";
-import type { Result } from "@ghost-narrator/core";
 import type { BoothRepository } from "./repository/types";
 import type { ObjectStorage } from "./storage";
 import { UPLOAD_URL_SECONDS } from "./storage";
+import { scheduleInput } from "./schedule";
+import { EMPTY_TIMELINE } from "./repository/types";
+import type { Timeline } from "./repository/types";
 
 /** Largest upload accepted (REQ-ING-003, Assumption A-37): 500 MB. */
 export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
@@ -149,17 +152,44 @@ export async function listProjects(
   });
 }
 
-/** Read one project and its cues. Non-owners get `E_NOT_FOUND` (REQ-SEC-018). */
+/**
+ * Read one project for the studio: its cues, its timeline, the schedule the core scheduler gives for
+ * them, and a short-lived link to the video when it is stored. Non-owners get E_NOT_FOUND (REQ-SEC-018).
+ * The schedule is null when the project has no duration yet (not analyzed).
+ */
 export async function readProject(
-  deps: Pick<ProjectDeps, "repo">,
+  deps: Pick<ProjectDeps, "repo"> & { storage?: ObjectStorage | undefined },
   session: Session,
   projectId: string,
-): Promise<Result<{ project: PublicProject; cues: Cue[] }>> {
+): Promise<
+  Result<{
+    project: PublicProject;
+    cues: Cue[];
+    timeline: Timeline;
+    schedule: Schedule | null;
+    videoUrl: string | null;
+  }>
+> {
   const project = await deps.repo.getProject(projectId);
   const auth = authorizeProject(session, project, "read");
   if (!auth.ok) return auth;
   const cues = await deps.repo.listCues(projectId);
-  return ok({ project: publicProject(auth.value), cues });
+  const timeline = (await deps.repo.getTimeline(projectId)) ?? EMPTY_TIMELINE;
+  const scheduled =
+    auth.value.durationMs > 0
+      ? schedule(scheduleInput(auth.value.durationMs, timeline, cues))
+      : null;
+  const videoUrl =
+    deps.storage && (await deps.storage.exists(auth.value.videoKey))
+      ? await deps.storage.presignDownload(auth.value.videoKey, UPLOAD_URL_SECONDS)
+      : null;
+  return ok({
+    project: publicProject(auth.value),
+    cues,
+    timeline,
+    schedule: scheduled && scheduled.ok ? scheduled.value : null,
+    videoUrl,
+  });
 }
 
 /** Presigned PUT for the source video of an owned project (REQ-SEC-006). */

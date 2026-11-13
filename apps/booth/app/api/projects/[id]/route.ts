@@ -21,11 +21,11 @@ export async function GET(request: Request, { params }: Params): Promise<Respons
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
-  const { correlationId, session, repo, finish } = ctx.value;
+  const { correlationId, session, repo, storage, finish } = ctx.value;
   const empty = await requireEmptyBody(request);
   if (!empty.ok) return finish(failureResponse(empty, correlationId));
   if (!PROJECT_ID_PATTERN.test(id)) return finish(notFound(correlationId));
-  const read = await readProject({ repo }, session, id);
+  const read = await readProject({ repo, storage }, session, id);
   if (!read.ok) return finish(failureResponse(read, correlationId));
   return finish(
     Response.json(

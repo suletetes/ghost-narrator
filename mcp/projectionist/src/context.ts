@@ -1,0 +1,14 @@
+import type { ProcessRunner } from "@ghost-narrator/worker";
+
+/** Timeout of one tool call (projectionist-mcp AC-MCP-12). */
+export const TOOL_TIMEOUT_MS = 60_000;
+
+/** Everything a tool needs. Tests build one with a fake runner. */
+export interface ToolContext {
+  /** Real, absolute path of the working directory. Every input path must stay inside it (AC-MCP-10). */
+  workdir: string;
+  /** Runs ffmpeg and ffprobe with argument arrays (REQ-SEC-009). */
+  runner: ProcessRunner;
+  /** Limit for one tool call, in milliseconds. */
+  toolTimeoutMs: number;
+}

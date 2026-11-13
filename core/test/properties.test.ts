@@ -1,9 +1,18 @@
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import type { Cue, PlacedCue } from "../src/index";
 import { deriveGaps } from "../src/gaps";
 import { schedule } from "../src/scheduler";
+import { normalizeCueText, parseVtt, serializeVtt, validateVtt } from "../src/webvtt";
 import type { SchedulerInput } from "../src/scheduler";
 import { arbProblem } from "./arbitraries";
+
+function cue(id: string, text: string): Cue {
+  return { id, shotId: "s", text, anchor: 0, duration: 1, status: "approved", confidence: 1 };
+}
 
 // Design: .kiro/specs/projectionist-core/design.md section 5 (same table as the umbrella design section 7).
 // A failing run is recorded under evidence/pbt/ with seed and shrunk case; the property is not weakened.
@@ -209,4 +218,83 @@ describe("scheduler properties", () => {
   it.todo(
     "P10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007), needs PC-T08",
   );
+});
+
+describe("P7 round trip", () => {
+  it("P7 WebVTT serialize then parse round-trips to millisecond precision", () => {
+    const arbText = fc
+      .array(
+        fc.oneof(
+          fc.string({ unit: "grapheme" }),
+          fc.constantFrom("&", "<", ">", "-->", "&amp;", "&lt;", "\n", "\r\n", "  ", "\n\n"),
+        ),
+        { minLength: 1, maxLength: 8 },
+      )
+      .map((parts) => parts.join(""))
+      .filter((t) => normalizeCueText(t) !== "");
+    const arbPlaced = fc.array(
+      fc.record({
+        gap: fc.integer({ min: 0, max: 5_000_000 }),
+        len: fc.integer({ min: 1, max: 20_000 }),
+        text: arbText,
+      }),
+      { maxLength: 12 },
+    );
+    fc.assert(
+      fc.property(arbPlaced, (rows) => {
+        let t = 0;
+        const cues: Cue[] = [];
+        const placed: PlacedCue[] = [];
+        rows.forEach((r, i) => {
+          const start = t + r.gap;
+          placed.push({ cueId: `c${i}`, start, end: start + r.len });
+          cues.push(cue(`c${i}`, r.text));
+          t = start + r.len;
+        });
+        const parsed = parseVtt(serializeVtt(placed, [], cues));
+        expect(parsed.ok).toBe(true);
+        if (!parsed.ok) return;
+        expect(parsed.value.map((c) => [c.start, c.end, c.text])).toEqual(
+          placed.map((p, i) => [p.start, p.end, normalizeCueText((cues[i] as Cue).text)]),
+        );
+        expect(validateVtt(serializeVtt(placed, [], cues)).ok).toBe(true);
+      }),
+      { numRuns: 10000 },
+    );
+  });
+});
+
+// N-18: the P1 to P10 table must match in ghost-narrator design section 7 and projectionist-core design
+// section 5. The only allowed difference is the cross reference in the P10 row, which names the document.
+const here = dirname(fileURLToPath(import.meta.url));
+function propertyRows(file: string, heading: string): string[] {
+  const text = readFileSync(resolve(here, file), "utf8");
+  const start = text.indexOf(heading);
+  const end = text.indexOf("\n## ", start + heading.length);
+  return text
+    .slice(start, end === -1 ? undefined : end)
+    .split("\n")
+    .filter((line) => line.startsWith("| P"))
+    .map((line) => line.replace("projectionist-core design section 6", "section 6"));
+}
+
+describe("P1 to P10 table is the same in both design copies (N-18)", () => {
+  const umbrella = propertyRows(
+    "../../.kiro/specs/ghost-narrator/design.md",
+    "## 7. Ten properties",
+  );
+  const core = propertyRows(
+    "../../.kiro/specs/projectionist-core/design.md",
+    "## 5. The ten properties",
+  );
+
+  it("has ten rows, P1 to P10, in order", () => {
+    expect(umbrella.map((r) => r.split("|")[1]?.trim())).toEqual(
+      Array.from({ length: 10 }, (_, i) => `P${i + 1}`),
+    );
+  });
+
+  it("has the same text in both copies", () => {
+    expect(core).toEqual(umbrella);
+  });
 });

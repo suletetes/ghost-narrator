@@ -50,6 +50,14 @@ function arbBlocks(durationMs: number) {
     });
 }
 
+/** Speech spans, disjoint from each other and from the read-aloud blocks of the same draw. */
+export const arbSpeech = (durationMs: number): fc.Arbitrary<SpeechSpan[]> =>
+  arbBlocks(durationMs).map((b) => b.speech);
+
+/** Read-aloud title-card blocks, disjoint from each other and from the speech of the same draw. */
+export const arbReadAloud = (durationMs: number): fc.Arbitrary<ReadAloud[]> =>
+  arbBlocks(durationMs).map((b) => b.readAloud);
+
 function arbShots(durationMs: number): fc.Arbitrary<Shot[]> {
   return fc
     .uniqueArray(fc.integer({ min: 1, max: durationMs - 1 }), { minLength: 0, maxLength: 39 })
@@ -69,7 +77,7 @@ function arbShots(durationMs: number): fc.Arbitrary<Shot[]> {
 }
 
 /** One cue per shot in shot order, duration 300 to 9000, anchor inside the shot, any status. */
-function arbCues(shots: Shot[]): fc.Arbitrary<Cue[]> {
+export function arbCues(shots: Shot[]): fc.Arbitrary<Cue[]> {
   return fc
     .tuple(
       ...shots.map(() =>

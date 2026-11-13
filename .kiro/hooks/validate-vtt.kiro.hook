@@ -1,7 +1,7 @@
 {
   "enabled": true,
   "name": "Validate WebVTT output",
-  "description": "Validate generated WebVTT files with the validate:vtt script (projectionist-core task PC-T04).",
+  "description": "Planned until PC-T04 lands. Validate generated WebVTT files with the validate:vtt script (projectionist-core task PC-T04).",
   "version": "1",
   "when": {
     "type": "fileEdited",

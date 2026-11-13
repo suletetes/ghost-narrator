@@ -17,14 +17,17 @@ Only the Booth player plays described audio. No standalone snippet ships in this
 `apps/booth/components/player/`. A standard cue starts 250 ms before its scheduled start, so its audio is
 ready on time. An extended cue has no lead. It starts on the first time update at or after its pause time,
 then pauses the video, plays the cue audio, and resumes the video when the audio ends (REQ-STU-014). The
-pause therefore never comes before the pause time. Browsers fire `timeupdate` about 4 to 66 times a second
+pause therefore never comes before the pause time. If the audio of an extended cue cannot play (for example
+after its link expires), the player resumes the video, so the video is not left paused. Browsers fire `timeupdate` about 4 to 66 times a second
 ([MDN, HTMLMediaElement: timeupdate event](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/timeupdate_event)),
 so the video can run up to about 250 ms past the pause time before it stops. Captions and a transcript are
 shown next to the video (REQ-A11Y-009).
 
 ## Consequences
 
-- REQ-EXP-007 is met by the player route. The export page (BS-T11) links to it as the fallback.
+- The Booth player is mounted in studio Listen mode (`apps/booth/components/studio/StudioView.tsx`). REQ-EXP-007
+  also needs the export page to explain the H96 limit and to mount or link the player. The export page does not do
+  that yet (BS-T11), so REQ-EXP-007 is not met in full.
 - A viewer needs the Booth to hear the descriptions in this build.
 - The player relies on `timeupdate` and a 250 ms look-ahead for standard cues. It has no native text track
   for descriptions, because browsers do not support `<track kind="descriptions">` (W3C H96). The player

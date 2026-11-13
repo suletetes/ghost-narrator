@@ -3,8 +3,8 @@
 This record follows REQ-A11Y-011. It is an automated run only. It makes no conformance claim (REQ-A11Y-008, REQ-A11Y-012).
 
 - Tool: Playwright 1.65.0 (`@playwright/test`), `@axe-core/playwright` 4.14.0, `axe-core` 4.14.0, Chromium headless shell 158.0.8127.18.
-- Date of run: 2026-11-13 (run start 21:40:20 UTC, `stats.startTime` in `playwright-results.json`).
-- Code under test: the tree at commit a58e713 (see git log). This record is committed after it.
+- Date of run: 2026-11-13 (run start 22:33:03 UTC, `stats.startTime` in `playwright-results.json`). Re-run for FEAT-005 step 5 after `npm --workspace @ghost-narrator/booth run build` exited 0.
+- Code under test: the tree at commit f31959e (see git log). This record is committed after it.
 - Reference tags: WCAG 2.2 AA (`wcag2a`, `wcag2aa`, `wcag22aa`). The reference is not a claim.
 - Routes covered by axe: `/`, `/about`, `/demo`, `/states`, `/usher` (public routes), and `/app`, `/app/[projectId]`, `/app/[projectId]/export` (primary routes, with the `/api` responses mocked by the test).
 - Violations by impact, counted per violated rule. The counts are the `axe` annotation of each axe test in `playwright-results.json`. The tests assert zero serious and zero critical violations. Violations with no impact value are not in these counts.

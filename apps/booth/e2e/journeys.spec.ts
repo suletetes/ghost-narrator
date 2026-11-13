@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { axeViolations } from "./axe";
 
 /**
@@ -184,6 +184,31 @@ test("schedule: the timeline shows the placed cue, and saving the voice and rate
   await expect(page.getByRole("button", { name: /Cue 1, Draft/ }).first()).toBeVisible();
   await expect(page.getByRole("group", { name: "Cues" })).toBeVisible();
   await page.getByRole("button", { name: "Save voice and rate" }).click();
+  await expect(page.locator("#gn-live")).toContainText("Settings saved. Cues were measured again.");
+});
+
+/** Moves focus with Tab until the target has focus. Fails after `limit` presses. */
+async function tabTo(page: Page, target: Locator, limit = 80) {
+  for (let i = 0; i < limit; i++) {
+    const focused = await target.evaluate((el) => el === document.activeElement);
+    if (focused) return;
+    await page.keyboard.press("Tab");
+  }
+  await expect(target).toBeFocused();
+}
+
+test("keyboard only: the cue is approved and the voice and rate are saved with Tab and Enter", async ({
+  page,
+}) => {
+  const mock = freshMock();
+  await mockApi(page, mock);
+  await page.goto(`/app/${PROJECT}`);
+  await expect(page.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
+  await tabTo(page, page.getByRole("button", { name: "Approve", exact: true }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Status: Approved")).toBeVisible();
+  await tabTo(page, page.getByRole("button", { name: "Save voice and rate" }));
+  await page.keyboard.press("Enter");
   await expect(page.locator("#gn-live")).toContainText("Settings saved. Cues were measured again.");
 });
 

@@ -1,4 +1,4 @@
-import { SynthesizeSpeechCommand, type PollyClient } from "@aws-sdk/client-polly";
+import { SynthesizeSpeechCommand, type PollyClient, type VoiceId } from "@aws-sdk/client-polly";
 import type { Millis } from "../../../core/src/index";
 import { err, ok, type Result } from "../../../core/src/result";
 import { normalizeCueText } from "../../../core/src/webvtt/parse";
@@ -36,7 +36,9 @@ export function synthesizeClientFrom(client: PollyClient): SynthesizeClient {
         new SynthesizeSpeechCommand({
           Engine: "neural",
           OutputFormat: "mp3",
-          VoiceId: request.voiceId as never,
+          // The SDK voice type is a closed union. The voice was checked against POLLY_VOICE_IDS
+          // before this call (validateMeasureInput), so this cast is the only boundary.
+          VoiceId: request.voiceId as VoiceId,
           TextType: "ssml",
           Text: request.ssml,
         }),

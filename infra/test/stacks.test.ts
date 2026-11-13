@@ -12,8 +12,11 @@ const config = {
   githubRepository: "owner/ghost-narrator",
 };
 
+/** Test values only. The real values come from the owner's deploy config, never from a default. */
+const CONTEXT = { BEDROCK_MODEL_ID: "test-model-id", POLLY_VOICE_IDS: "Joanna, Matthew" };
+
 function templates(): Record<string, Template> {
-  const app = buildApp(config);
+  const app = buildApp(config, CONTEXT);
   const names = [
     "GhostNarratorStorage",
     "GhostNarratorData",
@@ -25,6 +28,35 @@ function templates(): Record<string, Template> {
     names.map((name) => [name, Template.fromStack(app.node.findChild(name) as cdk.Stack)]),
   );
 }
+
+describe("worker context (BEDROCK_MODEL_ID, POLLY_VOICE_IDS; no defaults)", () => {
+  it("fails synth with the name of a missing key, and no default is used", () => {
+    expect(() => buildApp(config)).toThrow(/CDK context BEDROCK_MODEL_ID is not set/);
+    expect(() => buildApp(config, { BEDROCK_MODEL_ID: "m" })).toThrow(
+      /CDK context POLLY_VOICE_IDS is not set/,
+    );
+  });
+
+  it("refuses a voice list with no voice", () => {
+    expect(() => buildApp(config, { BEDROCK_MODEL_ID: "m", POLLY_VOICE_IDS: " , " })).toThrow(
+      /POLLY_VOICE_IDS lists no voice/,
+    );
+  });
+
+  it("passes both values to the worker function environment, trimmed", () => {
+    const worker = Template.fromStack(
+      buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
+    );
+    worker.hasResourceProperties("AWS::Lambda::Function", {
+      Environment: {
+        Variables: Match.objectLike({
+          BEDROCK_MODEL_ID: "test-model-id",
+          POLLY_VOICE_IDS: "Joanna,Matthew",
+        }),
+      },
+    });
+  });
+});
 
 describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
   const stacks = templates();

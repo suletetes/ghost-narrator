@@ -36,7 +36,7 @@ Before any command that calls AWS:
 
 Steps, run from `infra/` by the maintainer:
 
-1. Set the required names, with values from the maintainer: `WORKER_IMAGE_URI`, `BUDGET_ALERT_EMAIL`, `GITHUB_REPOSITORY`.
+1. Set the required names, with values from the maintainer: `WORKER_IMAGE_URI`, `BUDGET_ALERT_EMAIL`, `GITHUB_REPOSITORY`. Pass the worker context with the synth command: `-c BEDROCK_MODEL_ID=<model id>` and `-c POLLY_VOICE_IDS=<comma separated voice ids>`. Synth fails and names the key when either one is missing. No default is used.
 2. Run `npx cdk synth` and read the templates in `infra/cdk.out/`. Synth needs no AWS credentials.
 3. Bootstrap the account once with `npx cdk bootstrap aws://<account>/<region>`. This creates CDK's own bootstrap resources.
 4. Build and push the worker image from `worker/Dockerfile` to the registry, then set `WORKER_IMAGE_URI` to that image URI.

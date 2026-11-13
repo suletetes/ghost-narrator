@@ -16,6 +16,10 @@ export type WorkerStackProps = cdk.StackProps & {
   readonly table: dynamodb.Table;
   /** Image URI from WORKER_IMAGE_URI. The image is built and pushed outside CDK (planner decision 11). */
   readonly imageUri: string;
+  /** From the BEDROCK_MODEL_ID CDK context key. Passed to the Worker as an environment variable. */
+  readonly modelId: string;
+  /** From the POLLY_VOICE_IDS CDK context key. Passed to the Worker as a comma separated list. */
+  readonly voiceIds: readonly string[];
 };
 
 /** Container Lambda for the ffmpeg worker, with its own execution role. */
@@ -45,6 +49,8 @@ export class WorkerStack extends cdk.Stack {
         variables: {
           S3_BUCKET: props.bucket.bucketName,
           DDB_TABLE: props.table.tableName,
+          BEDROCK_MODEL_ID: props.modelId,
+          POLLY_VOICE_IDS: props.voiceIds.join(","),
         },
       },
     });

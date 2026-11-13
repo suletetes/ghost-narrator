@@ -20,9 +20,16 @@ Status: stacks are written and `cdk synth` works. Nothing is deployed, no AWS re
 | --- | --- |
 | `WORKER_IMAGE_URI` | Image URI for the worker Lambda. The image is built and pushed outside CDK. |
 | `BUDGET_ALERT_EMAIL` | Budget alert recipient. |
+
+CDK context keys (no defaults; pass with `-c` at synth time):
+
+| Key | Use |
+|---|---|
+| `BEDROCK_MODEL_ID` | Model id the worker calls. Set as `BEDROCK_MODEL_ID` on the worker function. |
+| `POLLY_VOICE_IDS` | Comma separated Neural voice ids. Set as `POLLY_VOICE_IDS` on the worker function. |
 | `GITHUB_REPOSITORY` | Repository allowed to assume the deploy role, as `owner/name`. |
 
-`buildApp` in `src/app.ts` reads these through `readConfig` in `src/config.ts`. A missing or malformed value stops the synth and names the variable, never its value.
+`buildApp` in `src/app.ts` reads these through `readConfig` in `src/config.ts`. A missing or malformed value stops the synth and names the variable, never its value. The worker context keys `BEDROCK_MODEL_ID` and `POLLY_VOICE_IDS` are read in the same way with `readWorkerContext`, and a missing key stops the synth and names the key.
 
 ## Commands
 

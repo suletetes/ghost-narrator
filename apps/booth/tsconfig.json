@@ -15,6 +15,11 @@
     "app/**/*.ts",
     "app/**/*.tsx",
     "src/**/*.ts",
+    "lib/**/*.ts",
+    "lib/**/*.tsx",
+    "components/**/*.tsx",
+    "test/**/*.ts",
+    "test/**/*.tsx",
     "next.config.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"

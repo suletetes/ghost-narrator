@@ -16,6 +16,7 @@ import type {
   IdempotencyRecord,
   RunRecord,
   SessionRecord,
+  FlagRecord,
   StoredCue,
   Timeline,
 } from "./types";
@@ -245,6 +246,20 @@ export class DynamoRepository implements BoothRepository {
       if (error instanceof ConditionalCheckFailedException) return false;
       throw error;
     }
+  }
+
+  async appendFlag(projectId: string, flag: FlagRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: projectPartition(projectId), sk: `FLAG#${flag.id}` }, flag),
+      }),
+    );
+  }
+
+  async listFlags(projectId: string): Promise<FlagRecord[]> {
+    const items = await queryAll(this.client, this.table, projectPartition(projectId), "FLAG#");
+    return items.map((i) => readBody<FlagRecord>(i)).filter((f): f is FlagRecord => f !== null);
   }
 
   async getTimeline(projectId: string): Promise<Timeline | null> {

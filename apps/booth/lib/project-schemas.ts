@@ -77,3 +77,9 @@ export const speechSchema = z
       .max(500),
   })
   .strict();
+
+/** Body of `POST export` (booth design 6.2: 1 KB). */
+export const exportSchema = z.object({ includeMix: z.boolean() }).strict();
+
+/** Body of `POST flag` (booth design 6.2: 1 KB). */
+export const flagSchema = z.object({ idempotencyKey: z.string().min(1).max(64) }).strict();

@@ -1,12 +1,14 @@
 import {
   DeleteObjectsCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-/** Presigned upload links expire after 300 seconds (REQ-SEC-006, Assumption A-16). */
+/** Presigned links expire after 300 seconds (REQ-SEC-006, Assumption A-16). */
 export const UPLOAD_URL_SECONDS = 300;
 
 /** Object storage for project media. The bucket is private. Browsers reach it only through URLs. */
@@ -17,6 +19,12 @@ export interface ObjectStorage {
     sizeBytes: number;
     expiresInSeconds: number;
   }): Promise<string>;
+  /** A short-lived GET link for one object (REQ-SEC-006). */
+  presignDownload(key: string, expiresInSeconds: number): Promise<string>;
+  /** Whether an object exists under this key. */
+  exists(key: string): Promise<boolean>;
+  /** Writes small text objects, such as exported WebVTT and sidecar files. */
+  putText(key: string, body: string, contentType: string): Promise<void>;
   /** Removes every object whose key starts with `prefix`. Used when a project is deleted. */
   deletePrefix(prefix: string): Promise<void>;
 }
@@ -34,6 +42,27 @@ export function s3Storage(client: S3Client, bucket: string): ObjectStorage {
           ContentLength: sizeBytes,
         }),
         { expiresIn: expiresInSeconds },
+      );
+    },
+    presignDownload(key, expiresInSeconds) {
+      return getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), {
+        expiresIn: expiresInSeconds,
+      });
+    },
+    async exists(key) {
+      try {
+        await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+        return true;
+      } catch (error) {
+        if (error instanceof Error && (error.name === "NotFound" || error.name === "NoSuchKey")) {
+          return false;
+        }
+        throw error;
+      }
+    },
+    async putText(key, body, contentType) {
+      await client.send(
+        new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: contentType }),
       );
     },
     async deletePrefix(prefix) {

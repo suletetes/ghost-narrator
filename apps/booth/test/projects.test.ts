@@ -40,6 +40,16 @@ class FakeStorage implements ObjectStorage {
     return `https://bucket.example.test/${input.key}?signature=fake`;
   }
 
+  async presignDownload(key: string): Promise<string> {
+    return `https://bucket.example.test/${key}?signature=fake`;
+  }
+
+  async exists(): Promise<boolean> {
+    return true;
+  }
+
+  async putText(): Promise<void> {}
+
   async deletePrefix(prefix: string): Promise<void> {
     this.deleted.push(prefix);
   }

@@ -11,6 +11,7 @@ export * from "./intervals";
 export * from "./gaps";
 export * from "./scheduler";
 export * from "./speech";
+export * from "./export";
 export * from "./webvtt/index.ts";
 
 /** Milliseconds from the start of the video. */

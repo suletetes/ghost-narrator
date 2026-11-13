@@ -23,9 +23,15 @@ export const ROUTES: BoothRoute[] = [
   {
     path: "/app/[projectId]",
     label: "Studio",
-    // S09 (export) and S10 (audit) are mapped here until BS-T11 and BS-T12 add their pages.
-    screens: ["S04", "S05", "S06", "S07", "S08", "S09", "S10", "S11", "S15"],
+    // S10 (audit) is mapped here until BS-T12 adds its page.
+    screens: ["S04", "S05", "S06", "S07", "S08", "S10", "S11", "S15"],
     hint: "Review, edit, reject and approve cues",
+  },
+  {
+    path: "/app/[projectId]/export",
+    label: "Export",
+    screens: ["S09"],
+    hint: "Download WebVTT, the sidecar and the audio mix",
   },
   {
     path: "/states",

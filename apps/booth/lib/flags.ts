@@ -1,0 +1,53 @@
+import { randomUUID } from "node:crypto";
+import type { Result, Session } from "@ghost-narrator/core";
+import { actorLabel, authorizeFlag, err, ok } from "@ghost-narrator/core";
+import type { BoothRepository, FlagRecord } from "./repository/types";
+import { WRITES_PER_MINUTE, IDEMPOTENCY_WINDOW_MS } from "./transition";
+
+/**
+ * Flag a cue for review (REQ-STU-011, REQ-STU-017, Assumption A-02). The rules are in core
+ * `authorizeFlag` (N-02): a visitor may flag an unowned published or demo project; a visitor on an
+ * owned project and any non-owner describer get E_NOT_FOUND. A flag changes no cue status. A repeated
+ * key returns the first flag.
+ */
+export async function flagCue(
+  deps: { repo: BoothRepository; now: Date; newId?: () => string },
+  session: Session,
+  projectId: string,
+  cueId: string,
+  idempotencyKey: string,
+): Promise<Result<{ decision: FlagRecord }>> {
+  const { repo } = deps;
+  const project = await repo.getProject(projectId);
+  const auth = authorizeFlag(session, project);
+  if (!auth.ok) return auth;
+  if (
+    !(await repo.claimCounter(
+      `WRITE#${session.id}#${deps.now.toISOString().slice(0, 16)}`,
+      WRITES_PER_MINUTE,
+    ))
+  ) {
+    return err("E_RATE_LIMITED", "Too many requests. Wait a minute.");
+  }
+  const scope = `${session.id}|${cueId}|flag|${idempotencyKey}`;
+  const stored = await repo.getIdempotency(scope);
+  if (stored && Date.parse(stored.expiresAt) > deps.now.getTime()) {
+    return ok(stored.response as { decision: FlagRecord });
+  }
+  const cue = (await repo.listCues(projectId)).find((c) => c.id === cueId);
+  if (!cue) return err("E_NOT_FOUND", "Cue not found.");
+  const flag: FlagRecord = {
+    id: (deps.newId ?? randomUUID)(),
+    cueId,
+    action: "flag",
+    actor: actorLabel(session),
+    at: deps.now.toISOString(),
+  };
+  await repo.appendFlag(projectId, flag);
+  const response = { decision: flag };
+  await repo.putIdempotency(scope, {
+    response,
+    expiresAt: new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString(),
+  });
+  return ok(response);
+}

@@ -42,6 +42,15 @@ export interface Timeline {
   corrections: SpeechCorrection[];
 }
 
+/** A flag on a cue (REQ-STU-011, REQ-AUD-001). It is a separate record: it never changes a cue status. */
+export interface FlagRecord {
+  id: string;
+  cueId: string;
+  action: "flag";
+  actor: string;
+  at: string;
+}
+
 export const EMPTY_TIMELINE: Timeline = {
   version: 0,
   speech: [],
@@ -97,6 +106,10 @@ export interface BoothRepository {
   claimCounter(key: string, limit: number): Promise<boolean>;
 
   getTimeline(projectId: string): Promise<Timeline | null>;
+
+  /** Flags in the order they were recorded. Append only. */
+  appendFlag(projectId: string, flag: FlagRecord): Promise<void>;
+  listFlags(projectId: string): Promise<FlagRecord[]>;
   putTimeline(projectId: string, timeline: Timeline): Promise<void>;
 
   getIdempotency(scope: string): Promise<IdempotencyRecord | null>;

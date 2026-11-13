@@ -93,10 +93,12 @@ describe("scheduler properties", () => {
   });
 
   // P4, REQ-SCH-011: enlarging a gap never turns a placed cue into an unplaced one. 1000 runs.
-  // Known risk (design section 7) came true: greedy earliest fit fails this. A cue that was unplaced
-  // becomes placeable in the enlarged gap, ends later, and pushes the cursor past a later cue's tolerance.
-  // The counterexample is in evidence/pbt/. The property is not weakened. `it.fails` keeps the suite honest:
-  // it turns red the day the scheduler satisfies P4, and REQ-SCH-011 stays unmet until then (decision D-005, GAP-018).
+  // Algorithm 2 (ADR 0014, exact dynamic program) fails this property. Measured on 2026-11-13: seeds 1, 2, 3
+  // and 20261113 each found a counterexample within 16 to 648 runs. Design 4 item 8 predicted it: the
+  // tie-break can pick a different set after a gap grows. The property is not weakened. The test is an
+  // expected failure with a fixed seed (1), so the failure is reproducible and the suite stays green. It
+  // turns red when the property holds for that seed. REQ-SCH-011 stays as written until the owner amends
+  // it to the count property (ADR 0014, spec amendment).
   it.fails("P4 enlarging a gap never unplaces a placed cue", () => {
     fc.assert(
       fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
@@ -109,6 +111,24 @@ describe("scheduler properties", () => {
           : { ...p, readAloud: removed as typeof p.readAloud };
         const after = placedIds(q);
         for (const id of before) expect(after.has(id)).toBe(true);
+      }),
+      { numRuns: 1000, seed: 1 },
+    );
+  });
+
+  // Count property proposed for REQ-SCH-011 (ADR 0014, option A). Algorithm 2 maximizes the count, and a
+  // larger gap only adds feasible sets, so the placed count must not fall. 1000 runs.
+  it("count property (ADR 0014 option A): enlarging a gap never lowers the number of placed cues", () => {
+    fc.assert(
+      fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
+        const before = placedIds(p).size;
+        const list = useSpeech ? p.speech : p.readAloud;
+        fc.pre(list.length > 0);
+        const removed = list.filter((_, i) => i !== pick % list.length);
+        const q: SchedulerInput = useSpeech
+          ? { ...p, speech: removed as typeof p.speech }
+          : { ...p, readAloud: removed as typeof p.readAloud };
+        expect(placedIds(q).size).toBeGreaterThanOrEqual(before);
       }),
       { numRuns: 1000 },
     );

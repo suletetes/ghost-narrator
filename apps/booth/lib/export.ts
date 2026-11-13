@@ -1,22 +1,32 @@
-import type { Result, Session } from "@ghost-narrator/core";
+import type { Result, Schedule, Session } from "@ghost-narrator/core";
 import { authorizeProject, buildExport, err, ok, schedule } from "@ghost-narrator/core";
 import { claimGeneration } from "./gate";
 import { scheduleInput } from "./schedule";
 import type { BoothRepository, StoredCue } from "./repository/types";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { ObjectStorage } from "./storage";
+import { workerFromEnv } from "./worker";
+import type { WorkerCaller } from "./worker";
 
 /** Download links expire after 300 seconds (REQ-SEC-006, A-16). */
 export const DOWNLOAD_SECONDS = 300;
 
 const MIXER_UNAVAILABLE = "The audio mix is not available on this server.";
 
+/** One approved cue in the mix: its scheduled window in the video and the key of its measured audio. */
+export interface MixCue {
+  cueId: string;
+  startMs: number;
+  endMs: number;
+  audioKey: string;
+}
+
 /** The audio mix runs in the worker. The Booth asks for it and receives the object key. */
 export interface AudioMixer {
   /** False when no worker runs the mix. Such a request is refused before a generation slot is used. */
   readonly configured: boolean;
   /** Mix the approved cues of a project into the original audio. Returns the mixed object key. */
-  mix(input: { projectId: string; cueIds: readonly string[] }): Promise<Result<string>>;
+  mix(input: { projectId: string; cues: readonly MixCue[] }): Promise<Result<string>>;
 }
 
 /** Used when no worker is configured for the mix. It returns a coded error and starts nothing. */
@@ -29,10 +39,39 @@ export function unavailableMixer(): AudioMixer {
   };
 }
 
+/**
+ * The mix through the Worker's synchronous `mix` event (REQ-EXP-006). The reply must name the
+ * project's mix key, because the Booth presigns only that key. Any other reply is refused.
+ */
+export function workerMixer(worker: WorkerCaller): AudioMixer {
+  return {
+    configured: true,
+    async mix(input) {
+      const reply = await worker.call({
+        kind: "mix",
+        projectId: input.projectId,
+        cues: input.cues,
+      });
+      if (!reply.ok) return reply;
+      const key = (reply.value as { key?: unknown } | null | undefined)?.key;
+      if (typeof key !== "string" || key !== exportKeys(input.projectId).mix) {
+        return err("E_FFMPEG", "The worker did not return the expected mix file.");
+      }
+      return ok(key);
+    },
+  };
+}
+
+/** The mixer for this server: the worker when WORKER_FUNCTION_NAME is set, otherwise unavailable. */
+export function mixerFromEnv(worker: WorkerCaller | null = workerFromEnv()): AudioMixer {
+  return worker ? workerMixer(worker) : unavailableMixer();
+}
+
 export function exportKeys(projectId: string) {
   return {
     vtt: `projects/${projectId}/exports/export.vtt`,
     sidecar: `projects/${projectId}/exports/export.sidecar.json`,
+    mix: `projects/${projectId}/exports/export.mix.m4a`,
   };
 }
 
@@ -94,10 +133,11 @@ export async function exportProject(
   if (input.includeMix) {
     // Checked before the gate, so a mix that cannot run does not use the day's generation slots.
     if (!deps.mixer.configured) return err("E_FFMPEG", MIXER_UNAVAILABLE);
+    const plan = mixCuesFor(projectId, cues, scheduled.value);
+    if (!plan.ok) return plan;
     const gate = await claimGeneration({ repo: deps.repo, session, now: deps.now, cap: deps.cap });
     if (!gate.ok) return gate;
-    const approved = cues.filter((c) => c.status === "approved").map((c) => c.id);
-    const mixed = await deps.mixer.mix({ projectId, cueIds: approved });
+    const mixed = await deps.mixer.mix({ projectId, cues: plan.value });
     if (!mixed.ok) return mixed;
     mix = await deps.storage.presignDownload(mixed.value, DOWNLOAD_SECONDS);
   }
@@ -107,6 +147,38 @@ export async function exportProject(
     sidecar: await deps.storage.presignDownload(keys.sidecar, DOWNLOAD_SECONDS),
     mix,
   });
+}
+
+/**
+ * The approved cues of the mix, each with its scheduled window and the key of its measured audio
+ * (REQ-EXP-006). Extended cues are left out (A-11). A cue with no window or no audio is refused, so
+ * the Worker never mixes a cue at a guessed position.
+ */
+export function mixCuesFor(
+  projectId: string,
+  cues: readonly StoredCue[],
+  scheduled: Schedule,
+): Result<MixCue[]> {
+  const windows = new Map(scheduled.placed.map((p) => [p.cueId, p]));
+  const out: MixCue[] = [];
+  for (const cue of cues) {
+    if (cue.status !== "approved") continue;
+    const window = windows.get(cue.id);
+    if (!window) {
+      return err("E_EXPORT_BLOCKED", "An approved cue is not placed, so the mix cannot be built.");
+    }
+    if (cue.measuredHash === undefined) {
+      return err("E_AUDIO_UNAVAILABLE", "This cue has no measured audio yet.");
+    }
+    out.push({
+      cueId: cue.id,
+      startMs: window.start,
+      endMs: window.end,
+      audioKey: cueAudioKey(projectId, cue.id, cue.measuredHash),
+    });
+  }
+  if (out.length === 0) return err("E_VALIDATION", "There are no approved cues to mix.");
+  return ok(out);
 }
 
 /**

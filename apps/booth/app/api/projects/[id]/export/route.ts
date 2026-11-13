@@ -1,5 +1,5 @@
 import { exportProject } from "../../../../../lib/export";
-import { unavailableMixer } from "../../../../../lib/export";
+import { mixerFromEnv } from "../../../../../lib/export";
 import { openRoute } from "../../../../../lib/api";
 import { dailyCapFrom } from "../../../../../lib/gate";
 import { failureResponse, errorResponse, parseBody } from "../../../../../lib/http";
@@ -26,7 +26,7 @@ export async function POST(
     {
       repo,
       storage,
-      mixer: unavailableMixer(),
+      mixer: mixerFromEnv(),
       cap: dailyCapFrom(process.env.DAILY_GENERATION_CAP),
       now,
     },

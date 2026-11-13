@@ -1,0 +1,1 @@
+{"metrics":{"latencyMs":522},"output":{"message":{"content":[{"text":"The image shows a red square with a white background."}],"role":"assistant"}},"stopReason":"end_turn","usage":{"inputTokens":538,"outputTokens":12,"serverToolUsage":{},"totalTokens":550}}

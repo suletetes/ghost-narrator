@@ -235,6 +235,69 @@ export default function AboutPage() {
           </div>
         </section>
 
+        <section className="gn-panel" aria-labelledby="about-facts">
+          <h2 id="about-facts" className="gn-subtitle">
+            Sourced facts (Assumption A-23)
+          </h2>
+          <p>
+            These are the only statistics and dates this site uses. Each is an assumption until its
+            source is fetched and its retrieval date is recorded (REQ-PRD-005). No retrieval date is
+            recorded yet.
+          </p>
+          <ul>
+            <li>
+              At least 2.2 billion people have a vision impairment.{" "}
+              <a
+                href="https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment"
+                className="gn-link"
+              >
+                World Health Organization fact sheet
+              </a>
+            </li>
+            <li>
+              WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio
+              description (prerecorded) is level AAA.{" "}
+              <a
+                href="https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html"
+                className="gn-link"
+              >
+                Understanding SC 1.2.5
+              </a>{" "}
+              and{" "}
+              <a
+                href="https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html"
+                className="gn-link"
+              >
+                Understanding SC 1.2.7
+              </a>
+            </li>
+            <li>
+              Browsers have no native support for the descriptions track kind. JavaScript polyfills
+              exist.{" "}
+              <a href="https://www.w3.org/WAI/WCAG22/Techniques/html/H96" className="gn-link">
+                W3C technique H96
+              </a>
+            </li>
+            <li>
+              The ADA Title II web rule compliance date for state and local government entities with
+              a total population of 50,000 or more is 2027-04-26. The date for smaller entities is
+              2028-04-26.{" "}
+              <a href="https://www.ada.gov/resources/web-rule-first-steps/" className="gn-link">
+                ADA.gov web rule first steps
+              </a>
+            </li>
+            <li>
+              The European Accessibility Act has applied since 2025-06-28.{" "}
+              <a
+                href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882"
+                className="gn-link"
+              >
+                Directive (EU) 2019/882, Article 32
+              </a>
+            </li>
+          </ul>
+        </section>
+
         <section aria-labelledby="about-more">
           <h2 id="about-more" className="gn-subtitle">
             More

@@ -30,3 +30,15 @@ export const ANALYZE_MAX_BYTES = 8 * 1024;
 
 export const CREATE_PROJECT_MAX_BYTES = 4 * 1024;
 export const UPLOAD_URL_MAX_BYTES = 1024;
+
+/** Body of the transition route (booth design 6.1 and 6.2: 4 KB). Unknown fields, including `actor`, are refused. */
+export const transitionSchema = z
+  .object({
+    action: z.enum(["approve", "reject", "edit", "extend", "restore"]),
+    version: z.number().int().min(0),
+    idempotencyKey: z.string().min(1).max(64),
+    text: z.string().min(1).max(500).optional(),
+    note: z.string().max(280).optional(),
+    currentMeasureHash: z.string().max(128).optional(),
+  })
+  .strict();

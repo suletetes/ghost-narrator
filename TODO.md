@@ -2,14 +2,14 @@
 
 This file lists what is still open for Ghost Narrator, and who needs to act on each item. Update it when an item closes.
 
-Current state: the build continues under a written waiver for this run (see `docs/GATE.md`, section "Waiver for this run"). The gate's final decision is still due on 2026-11-13.
+Current state: no gate waiver is recorded in `docs/GATE.md`. The owner has not recorded a build decision. The gate's final decision is due on 2026-11-13.
 
 ## Owner
 
-- **Spec drift (blocks `npm run spec:check`).** Three types in `core/src/index.ts` still differ from `design.md` section 3: ReadAloud (adds `flagged`, `textNotRead`), UnplacedReason (adds `pause-max`) and Decision (adds `idempotencyKey`). Reverting them breaks `npm run typecheck` at `titlecards.ts` line 17, `pauses.ts` line 73 and `lifecycle.ts` line 115. The owner decided: keep section 3 as the source of truth and do not amend it. Those three need a decision from the owner.
+- **Spec drift (blocks `npm run spec:check`).** Three types in `core/src/index.ts` still differ from `design.md` section 3: ReadAloud (adds `flagged`, `textNotRead`), UnplacedReason (adds `pause-max`) and Decision (adds `idempotencyKey`). Reverting them breaks `npm run typecheck` at `titlecards.ts` line 17, `pauses.ts` line 73 and `lifecycle.ts` line 115. Open: keep section 3 as the source of truth, or amend it. The owner has not decided. Those three need a decision from the owner.
 - **Spec amendment for option A (ADR 0014).** Add the new REQ id for the count property and restate REQ-SCH-011. Update P4 in both design files to match. Until then, REQ-SCH-011 is not met as written, and P4 is an expected failure in `core/test/properties.test.ts`.
 - **Wording in the P10 row.** The two design files differ by "projectionist-core design section 6" against "section 6". The N-18 test normalizes that phrase. The owner may align the wording.
-- **Format check on raw evidence.** Done: `evidence/gate/` is excluded in `.prettierignore` (owner decision). `npm run format:check` exits 0.
+- **Format check on raw evidence.** Done in code: `evidence/gate/` is excluded in `.prettierignore`. The workflow applied this, and the owner has not confirmed it. `npm run format:check` exits 0.
 - **Gate results in `docs/GATE.md`.** Still open:
   - G1: a 60 to 90 second clip goes from video file to WebVTT in under 5 minutes.
   - G2: at least 20 cues rated by a person. At least 60% usable as written, at most 15% wrong or misleading.

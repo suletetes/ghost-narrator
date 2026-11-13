@@ -107,29 +107,26 @@ describe("scheduler properties", () => {
   // expected failure with a fixed seed (1), so the failure is reproducible and the suite stays green. It
   // turns red when the property holds for that seed. REQ-SCH-011 stays as written until the owner amends
   // it to the count property (ADR 0014, spec amendment).
-  it.fails(
-    "superseded per-cue P4 (REQ-SCH-011): enlarging a gap never unplaces a placed cue",
-    () => {
-      fc.assert(
-        fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
-          const before = placedIds(p);
-          const list = useSpeech ? p.speech : p.readAloud;
-          fc.pre(list.length > 0);
-          const removed = list.filter((_, i) => i !== pick % list.length);
-          const q: SchedulerInput = useSpeech
-            ? { ...p, speech: removed as typeof p.speech }
-            : { ...p, readAloud: removed as typeof p.readAloud };
-          const after = placedIds(q);
-          for (const id of before) expect(after.has(id)).toBe(true);
-        }),
-        { numRuns: RUNS, seed: 1 },
-      );
-    },
-  );
+  it.fails("P4 enlarging a gap never unplaces a placed cue", () => {
+    fc.assert(
+      fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
+        const before = placedIds(p);
+        const list = useSpeech ? p.speech : p.readAloud;
+        fc.pre(list.length > 0);
+        const removed = list.filter((_, i) => i !== pick % list.length);
+        const q: SchedulerInput = useSpeech
+          ? { ...p, speech: removed as typeof p.speech }
+          : { ...p, readAloud: removed as typeof p.readAloud };
+        const after = placedIds(q);
+        for (const id of before) expect(after.has(id)).toBe(true);
+      }),
+      { numRuns: RUNS, seed: 1 },
+    );
+  });
 
   // Count property proposed for REQ-SCH-011 (ADR 0014, option A). Algorithm 2 maximizes the count, and a
   // larger gap only adds feasible sets, so the placed count must not fall. 1000 runs.
-  it("P4 enlarging a gap never reduces the number of placed cues (REQ-SCH-022)", () => {
+  it("count property (ADR 0014 option A): enlarging a gap never lowers the number of placed cues", () => {
     fc.assert(
       fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
         const before = placedIds(p).size;

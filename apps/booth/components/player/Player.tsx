@@ -1,16 +1,27 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { captionAt, DescriptionPlayer } from "./player-logic";
 import type { PlayableCue } from "./player-logic";
 
 /**
  * The Booth player for described video (REQ-EXP-007, decision D-004). It plays each cue at its
  * scheduled start, pauses the video for extended cues, and shows captions and a full transcript
- * (REQ-A11Y-009). The transcript is a list, so it can be read without the video.
+ * (REQ-A11Y-009). The transcript is a list, so it can be read without the video. A parent that
+ * needs the video element (Listen mode controls) passes `mediaRef`.
  */
-export function Player({ videoUrl, cues }: { videoUrl: string; cues: PlayableCue[] }) {
-  const video = useRef<HTMLVideoElement | null>(null);
+export function Player({
+  videoUrl,
+  cues,
+  mediaRef,
+}: {
+  videoUrl: string;
+  cues: PlayableCue[];
+  mediaRef?: RefObject<HTMLVideoElement | null>;
+}) {
+  const ownRef = useRef<HTMLVideoElement | null>(null);
+  const video = mediaRef ?? ownRef;
   const [timeMs, setTimeMs] = useState(0);
   const controller = useMemo(() => {
     if (typeof Audio === "undefined") return null;

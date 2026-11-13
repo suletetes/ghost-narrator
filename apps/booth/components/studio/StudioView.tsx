@@ -8,7 +8,7 @@ import { SettingsForm } from "../settings/SettingsForm";
 import { SpeechMap } from "../speech/SpeechMap";
 import { Timeline } from "../timeline/Timeline";
 import { Button } from "../ui/Button";
-import { Player } from "../player/Player";
+import { ListenMode } from "../listen/ListenMode";
 import type { PlayableCue } from "../player/player-logic";
 import { announce } from "../../src/announce";
 import { frameRateOf, playableCues, timelineBlocks } from "./studio-model";
@@ -208,28 +208,12 @@ export function StudioView({ projectId }: { projectId: string }) {
             {listen.status === "loading" && <p>Loading audio links.</p>}
             {listen.status === "error" && <p role="alert">{listen.message}</p>}
             {listen.status === "ready" && (
-              <>
-                {listen.missing.length > 0 && (
-                  <p role="alert">
-                    Audio is not in storage for {listen.missing.length} cue(s), so they are skipped.
-                  </p>
-                )}
-                {load.videoUrl ? (
-                  <Player videoUrl={load.videoUrl} cues={listen.cues} />
-                ) : (
-                  <p>No video is stored for this project yet.</p>
-                )}
-                <h3 className="gn-subtitle">Flag a cue for review</h3>
-                <ul>
-                  {listen.cues.map((c) => (
-                    <li key={c.id}>
-                      <Button size="sm" onClick={() => void flagCue(c.id)}>
-                        Flag {c.text}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              </>
+              <ListenMode
+                videoUrl={load.videoUrl}
+                cues={listen.cues}
+                missing={listen.missing.length}
+                onFlag={(cueId) => void flagCue(cueId)}
+              />
             )}
           </section>
 

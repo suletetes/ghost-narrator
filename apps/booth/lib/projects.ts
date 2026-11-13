@@ -194,6 +194,13 @@ export async function deleteProject(
   const project = await deps.repo.getProject(projectId);
   const auth = authorizeProject(session, project, "mutate");
   if (!auth.ok) return auth;
+  const run = await deps.repo.getRun(projectId);
+  if (run?.active) {
+    return err(
+      "E_STATE_ILLEGAL_TRANSITION",
+      "Cancel the analysis run before deleting this project.",
+    );
+  }
   await deps.storage.deletePrefix(projectPrefix(projectId));
   await deps.repo.deleteProject(projectId);
   return ok(null);

@@ -350,6 +350,27 @@ describe("delete project", () => {
     expect(await repo.getProject("d".repeat(32))).not.toBeNull();
   });
 
+  it("refuses to delete while an analysis run is active (409) and touches nothing", async () => {
+    const repo = new MemoryRepository();
+    const storage = new FakeStorage();
+    const owner = await sessionFor(repo, true);
+    const created = await createProject(deps(repo, storage), owner, { title: "Clip" });
+    if (!created.ok) throw new Error("setup failed");
+    const at = NOW.toISOString();
+    await repo.putRun(created.value.id, {
+      active: true,
+      cancelRequested: false,
+      startedAt: at,
+      updatedAt: at,
+    });
+    expect(await deleteProject({ repo, storage }, owner, created.value.id)).toMatchObject({
+      ok: false,
+      error: { code: "E_STATE_ILLEGAL_TRANSITION" },
+    });
+    expect(storage.deleted).toEqual([]);
+    expect(await repo.getProject(created.value.id)).not.toBeNull();
+  });
+
   it("answers E_NOT_FOUND on a repeated delete", async () => {
     const repo = new MemoryRepository();
     const storage = new FakeStorage();

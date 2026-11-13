@@ -42,6 +42,8 @@ export async function flagCue(
     action: "flag",
     actor: actorLabel(session),
     at: deps.now.toISOString(),
+    from: cue.status,
+    to: cue.status,
   };
   await repo.appendFlag(projectId, flag);
   const response = { decision: flag };

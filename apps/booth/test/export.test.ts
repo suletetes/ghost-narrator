@@ -265,6 +265,9 @@ describe("flag a cue (N-02, REQ-STU-011)", () => {
     );
     expect(again).toEqual(first);
     expect(await repo.listFlags(PROJECT)).toHaveLength(1);
+    expect(await repo.listFlags(PROJECT)).toEqual([
+      expect.objectContaining({ cueId: "c1", from: "approved", to: "approved" }),
+    ]);
     expect((await repo.listCues(PROJECT))[0]?.status).toBe("approved");
   });
 

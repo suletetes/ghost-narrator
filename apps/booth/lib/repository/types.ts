@@ -42,13 +42,18 @@ export interface Timeline {
   corrections: SpeechCorrection[];
 }
 
-/** A flag on a cue (REQ-STU-011, REQ-AUD-001). It is a separate record: it never changes a cue status. */
+/**
+ * A flag on a cue (REQ-STU-011, REQ-AUD-001). It is a separate record: it never changes a cue status,
+ * so `from` and `to` hold the same status.
+ */
 export interface FlagRecord {
   id: string;
   cueId: string;
   action: "flag";
   actor: string;
   at: string;
+  from: Cue["status"];
+  to: Cue["status"];
 }
 
 export const EMPTY_TIMELINE: Timeline = {

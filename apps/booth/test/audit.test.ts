@@ -50,6 +50,8 @@ async function world(published = false) {
     action: "flag",
     actor: "visitor:000000",
     at: "2026-11-13T10:03:00.000Z",
+    from: "approved",
+    to: "approved",
   });
   const other = await resolveSession(new Request("http://localhost/"), repo, NOW);
   if (!other.ok) throw new Error("setup");
@@ -65,7 +67,7 @@ describe("audit read (REQ-AUD-001, REQ-AUD-004, N-13)", () => {
     expect(r.value.decisions.map((e) => e.id)).toEqual(["d1", "d2", "f1"]);
     expect(r.value.decisions[0]?.note).toBe("Reason typed by the describer");
     expect(r.value.decisions[1]?.previousText).toBe("Old text");
-    expect(r.value.decisions[2]?.from).toBeUndefined();
+    expect(r.value.decisions[2]).toMatchObject({ action: "flag", from: "approved", to: "approved" });
   });
 
   it("redacts free text for a visitor on an owned project, whatever the format", async () => {

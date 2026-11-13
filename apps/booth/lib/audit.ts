@@ -44,7 +44,15 @@ function toEntry(d: Decision, redacted: boolean): AuditEntry {
 }
 
 function flagEntry(f: FlagRecord): AuditEntry {
-  return { id: f.id, cueId: f.cueId, action: f.action, actor: f.actor, at: f.at };
+  return {
+    id: f.id,
+    cueId: f.cueId,
+    action: f.action,
+    actor: f.actor,
+    at: f.at,
+    from: f.from,
+    to: f.to,
+  };
 }
 
 /**

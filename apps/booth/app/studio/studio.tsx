@@ -450,7 +450,11 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                     <div className="gn-cue-row-meta">
                       <span>{formatTimestamp(cue.anchor)}</span>
                       <span>·</span>
-                      <span>{formatTimestamp(cue.duration)}</span>
+                      <span>
+                        {cue.duration === undefined
+                          ? "Not measured"
+                          : formatTimestamp(cue.duration)}
+                      </span>
                       {isPlayingNow && (
                         <span style={{ color: "var(--gn-accent)", fontWeight: 600 }}>Now</span>
                       )}
@@ -898,7 +902,11 @@ export function Studio({ bundle, isDemo = false }: { bundle: StoredBundle; isDem
                   className="gn-mono"
                 >
                   <span style={{ color: "var(--gn-text-secondary)" }}>Duration:</span>
-                  <span>{formatTimestamp(selected.duration)}</span>
+                  <span>
+                    {selected.duration === undefined
+                      ? "Not measured"
+                      : formatTimestamp(selected.duration)}
+                  </span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span style={{ color: "var(--gn-text-secondary)" }}>Placement:</span>

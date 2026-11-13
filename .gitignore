@@ -27,4 +27,7 @@ npm-debug.log*
 /tmp-media/
 *.mp4.partial
 
+# local agent task folders (never commit)
+.agents/
+
 # NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.

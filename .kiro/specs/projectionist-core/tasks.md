@@ -53,7 +53,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T05 Scheduler
 
 - **Depends on:** PC-T02, PC-T03, PC-T14
-- **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002, REQ-SCH-015, REQ-SCH-016, REQ-SCH-018, REQ-SCH-019, REQ-SCH-022
+- **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002, REQ-SCH-015, REQ-SCH-016, REQ-SCH-018, REQ-SCH-019
 - **Files:** `core/src/scheduler.ts`, `core/test/scheduler.test.ts`
 - **Acceptance:** AC-SCH-1 to AC-SCH-4. P1, P2, P3, P5 and P8 pass. P4 is a stop condition: a P4 failure on algorithm 1 stops this task, and algorithm 2 waits for decision D-009 (Assumption A-01). P6 (pause budget) is owned by PC-T06, which builds pause placement; it cannot pass here. Record decision D-005 in `docs/adr/` with the P4 and P8 results that drove it. Any fast-check failure is recorded under `evidence/pbt/` with seed and shrunk case.
 - **Verify:** `npm test -- core/test/scheduler.test.ts core/test/properties.test.ts`

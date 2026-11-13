@@ -45,7 +45,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-SCH-008, REQ-SCH-017, REQ-SCH-009 | PC-T06 | `core/src/pauses.ts` | `core/test/properties.test.ts` (P6) | Not started |
 | REQ-SCH-020, REQ-SCH-021 | PC-T06 | `core/src/pauses.ts` | `core/test/pauses.test.ts` | Not started |
 | REQ-SCH-010 | PC-T05, PC-T08 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P9) | Not started |
-| REQ-SCH-011, REQ-SCH-022 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P4, count property). REQ-SCH-011 superseded by REQ-SCH-022 (decision D-009, ADR 0014) | Not started |
+| REQ-SCH-011 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P4). P4 fails for the greedy scheduler, see Assumption A-01 | Not started |
 | REQ-SCH-012 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P8) | Not started |
 | REQ-SCH-014 | PC-T01, PC-T03, PC-T05 | `core/src/result.ts`, `core/src/scheduler.ts` | `core/test/scheduler.test.ts` | Not started |
 | REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-010, REQ-REV-011 | PC-T07, BS-T08 | `core/src/lifecycle.ts` | `core/test/lifecycle.test.ts` | Not started |
@@ -130,7 +130,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | P1 | REQ-SCH-002, REQ-PRD-004 | `core/test/properties.test.ts` |
 | P2 | REQ-SCH-003, REQ-SCH-005 | `core/test/properties.test.ts` |
 | P3 | REQ-SCH-004 | `core/test/properties.test.ts` |
-| P4 | REQ-SCH-022 (restates REQ-SCH-011) | `core/test/properties.test.ts` |
+| P4 | REQ-SCH-011 | `core/test/properties.test.ts` |
 | P5 | REQ-SCH-006 | `core/test/properties.test.ts` |
 | P6 | REQ-SCH-008, REQ-SCH-009 | `core/test/properties.test.ts` |
 | P7 | REQ-EXP-001, REQ-EXP-002, REQ-EXP-008 | `core/test/properties.test.ts` |

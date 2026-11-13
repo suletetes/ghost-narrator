@@ -33,7 +33,7 @@
 1. No two scheduled blocks overlap. (REQ-SCH-002, REQ-PRD-004)
 2. Every standard cue lies fully inside a gap with at least the margin on both sides. (REQ-SCH-003, REQ-SCH-005)
 3. Cue order matches shot order. (REQ-SCH-004)
-4. Enlarging a gap never reduces the number of placed cues. (REQ-SCH-022)
+4. Enlarging a gap never turns a placed cue into an unplaced one. (REQ-SCH-011)
 5. Scheduling twice gives the same result. (REQ-SCH-006)
 6. Total extended pause time stays under budget and each pause stays under its maximum. (REQ-SCH-008, REQ-SCH-009)
 7. WebVTT serialize then parse round-trips to millisecond precision. (REQ-EXP-001, REQ-EXP-002, REQ-EXP-008)

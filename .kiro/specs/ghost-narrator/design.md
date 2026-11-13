@@ -109,7 +109,7 @@ interface Cue {
 
 interface PlacedCue { cueId: string; start: Millis; end: Millis }
 interface Pause { cueId: string; at: Millis; duration: Millis }
-type UnplacedReason = "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget" | "pause-max";
+type UnplacedReason = "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget";
 interface Schedule {
   placed: PlacedCue[];
   unplaced: string[];
@@ -157,7 +157,7 @@ Each addition is a separate, small type commit owned by the task shown. Rows mar
 |---|---|---|---|
 | `SchedulerConfig { marginMs; toleranceMs; pauseMaxMs; pauseBudgetMs }` with defaults 250, 2000, 8000, 60000 | Make the scheduler a pure function of explicit inputs | REQ-SCH-003, REQ-SCH-005, REQ-SCH-009 | PC-T01 |
 | `CueSource = "shot" \| "title-card"` and optional `Cue.source` | Title-card readings are cues | REQ-TIT-005 | PC-T01 |
-| `UnplacedReason = "no-gap" \| "outside-tolerance" \| "order-conflict" \| "pause-budget" \| "pause-max"` and `Schedule.reasons` map | Machine-readable reason per unplaced cue | REQ-SCH-013, REQ-SCH-018 | PC-T05 |
+| `UnplacedReason = "no-gap" \| "outside-tolerance" \| "order-conflict" \| "pause-budget"` and `Schedule.reasons` map | Machine-readable reason per unplaced cue | REQ-SCH-013, REQ-SCH-018 | PC-T05 |
 | `Decision.action` gains `"restore"` and `Decision.from`, `Decision.to` of type `CueStatus` | Audit needs previous and new status, and restore is allowed | REQ-AUD-001, REQ-REV-009, REQ-REV-013 | PC-T07 |
 | `ErrorCode` union (section 8) and `Result<T>` type | Typed errors across core, worker and Booth | REQ-REV-003, REQ-REV-010, REQ-REV-011, REQ-SCH-014 | PC-T01 |
 | `SchedulerInput { durationMs; speech; readAloud; shots; cues; config }` | One argument type for `schedule` and `buildExport` | REQ-SCH-006 | PC-T01 |
@@ -360,7 +360,7 @@ Shared generators (planned in `core/test/arbitraries.ts`, task PC-T02):
 | P1 | No two scheduled blocks overlap. | REQ-SCH-002, REQ-PRD-004 | For any `arbProblem`, collect speech, read-aloud and placed cues, sort by start, assert each `end <= next.start`. A title-card cue placed at its own read-aloud block (REQ-TIT-005, only if Assumption A-03 is confirmed) is one block and is counted once. Runs: 10000 (gate G4). |
 | P2 | Every standard cue lies fully inside a gap with at least the margin on both sides. | REQ-SCH-003, REQ-SCH-005 | For each placed cue assert there is a derived gap `g` with `g.start + margin <= start` and `end <= g.end - margin`. Also assert `abs(start - anchor) <= tolerance`. A title-card cue (REQ-TIT-005) is exempt from the gap check and is covered by P1 only. Runs: 10000 (gate G4). |
 | P3 | Cue order matches shot order. | REQ-SCH-004 | Map each placed cue to its shot index, sort by index, assert starts are non-decreasing. Runs: 1000. |
-| P4 | Enlarging a gap never reduces the number of placed cues. | REQ-SCH-022 | Schedule, then shrink or remove one speech span or read-aloud block (which enlarges adjacent gaps), schedule again, assert the number of placed cues after is at least the number before. Positions may change. Runs: 1000. |
+| P4 | Enlarging a gap never turns a placed cue into an unplaced one. | REQ-SCH-011 | Schedule, then shrink or remove one speech span or read-aloud block (which enlarges adjacent gaps), schedule again, assert `placedIds(before)` is a subset of `placedIds(after)`. Positions may change. Runs: 1000. |
 | P5 | Scheduling twice gives the same result. | REQ-SCH-006 | Assert `schedule(p)` deep-equals `schedule(p)`, and equals `schedule(p')` where `p'` has the cue array shuffled. Runs: 1000. |
 | P6 | Total extended pause time stays under budget and each pause stays under its maximum. | REQ-SCH-008, REQ-SCH-009 | Assert `sum(pause.duration) <= budget`, each `pause.duration <= pauseMax`, no pause `at` lies strictly inside a speech span or read-aloud block, and no pause `at` lies inside a placed cue or within its margin (REQ-SCH-020). Runs: 1000. |
 | P7 | WebVTT serialize then parse round-trips to millisecond precision. | REQ-EXP-001, REQ-EXP-002, REQ-EXP-008 | Generate cues with arbitrary text, including `&`, `<`, `-->` and newlines. Assert `parse(serialize(cues))` equals `cues` after `normalizeCueText`, with identical start and end. Runs: 10000 (gate G4). |
@@ -587,7 +587,7 @@ Decision ids `D-NNN` are defined only in this table. Other documents cite them a
 | D-006 | Speech map beyond `silencedetect` (for example a model-based voice activity detector). | Decision pending, task PC-T12. |
 | D-007 | Which Bedrock vision model to use. | Decision pending, task T-013. |
 | D-008 | Whether the scheduler margin applies between two placed cues as well as at gap edges. Decided: yes (REQ-SCH-019). | Decided. Implemented in PC-T05. |
-| D-009 | If the dynamic program (algorithm 2) ships, whether P4 and REQ-SCH-011 are restated as a count property or kept with an added rule. Decided 2026-11-13: restated as a count property (REQ-SCH-022, P4 in this file and projectionist-core design section 5, ADR 0014). | Decided. Assumption A-01 resolved. |
+| D-009 | If the dynamic program (algorithm 2) ships, whether P4 and REQ-SCH-011 are restated as a count property or kept with an added rule. REQ-SCH-011 and P4 stay as written until the owner decides (Assumption A-01). Owner decision needed. | Open assumption (A-01). Owner decision needed before PC-T05 ships algorithm 2. |
 | D-010 | Retention period for each object type (table in `docs/SECURITY-MODEL.md`, Assumption A-17). | Decision pending, owner task T-031. |
 | D-011 | Print of the public-domain film used for the demo. No rights record exists, so REQ-DEM-001 is Planned. | Decision pending, task T-026. |
 | D-012 | Hosting plan that keeps the app online until 2027-01-29 after the AWS Free plan window (`docs/COST.md`, hosting window). | Decision pending, owner task T-030. |

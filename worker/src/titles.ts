@@ -1,7 +1,7 @@
 import { err, ok, type Result } from "../../core/src/result";
 import { flagCard, readingTimeMs } from "../../core/src/titlecards";
 import { imageHash, type DescriptionCache } from "./cache";
-import type { CardRecord } from "./handler";
+import type { CardRecord } from "./artifacts";
 import type { ImageRef } from "./drafter/port";
 import type { ObjectStore } from "./store";
 
@@ -29,7 +29,7 @@ export interface TitleOcrDeps {
 /**
  * Checks a card retry request: 1 to 500 ids, each 1 to 64 characters, with no duplicates (N-08).
  */
-export function validateCardIds(cardIds: readonly string[]): Result<string[]> {
+export function validateRetryIds(cardIds: readonly string[]): Result<string[]> {
   if (cardIds.length === 0 || cardIds.length > MAX_RETRY_CARD_IDS) {
     return err("E_VALIDATION", `A retry takes from 1 to ${MAX_RETRY_CARD_IDS} card ids.`);
   }

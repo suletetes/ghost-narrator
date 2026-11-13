@@ -1,23 +1,42 @@
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
-import type { Millis, Project, ReadAloud, Shot, SpeechSpan } from "../../core/src/index";
+import { DEFAULT_SCHEDULER_CONFIG } from "../../core/src/config";
+import type { Cue, Millis, Project, Schedule, Shot } from "../../core/src/index";
 import type { Interval } from "../../core/src/intervals";
 import { err, ok, type ErrorCode, type Result } from "../../core/src/result";
+import { schedule } from "../../core/src/scheduler";
 import { buildShots, keyframeTimeMs, mergeCuts } from "../../core/src/shots";
+import { emptyArtifacts, type Artifacts, type CardRecord } from "./artifacts";
+import type { DescriptionCache } from "./cache";
+import type { CueRecord } from "./cues";
 import { titleCardCandidates } from "./ffmpeg/black";
 import type { MediaPort } from "./ffmpeg/media";
 import type { ProbeResult } from "./ffmpeg/probe";
 import { SILENCE_MIN_MS, SILENCE_NOISE_DB, speechSpansFromSilence } from "./ffmpeg/silence";
+import {
+  lengthFinding,
+  reviewCue,
+  shortenedCount,
+  shortenedDraft,
+  type CriticModel,
+} from "./drafter/critic";
+import type { VisionDrafter } from "./drafter/port";
+import { RATE_DEFAULT, type CueMeasurer } from "./measure/types";
 import type { ObjectStore } from "./store";
 import { STAGE_NAMES, type StageName, type StageRecord } from "./stages";
+import { readCardText, validateRetryIds, type TitleOcrDeps } from "./titles";
 
-/** Limits from the spec assumptions (A-10, A-37, A-04, A-32) and umbrella design 10.1. */
+/** Limits from the spec assumptions (A-10, A-37, A-04, A-32, A-06) and umbrella design 10.1. */
 export const MAX_DURATION_MS = 180_000;
 export const MAX_FILE_BYTES = 500 * 1024 * 1024;
 export const MERGE_WINDOW_MS = 1000;
 export const BLACK_MIN_MS = 1000;
 export const STAGE_TIMEOUT_MS = 600_000;
 export const INVOCATION_TIMEOUT_MS = 900_000;
+/** Drafting stops after this many consecutive E_VISION_UNAVAILABLE results (A-06, REQ-DRF-018). */
+export const CONSECUTIVE_UNAVAILABLE_LIMIT = 3;
+/** Version of the draft prompt, recorded with each draft call. */
+export const PROMPT_VERSION = "draft-v1";
 
 export interface AnalysisConfig {
   maxDurationMs: Millis;
@@ -39,33 +58,13 @@ export const DEFAULT_ANALYSIS_CONFIG: AnalysisConfig = {
   invocationTimeoutMs: INVOCATION_TIMEOUT_MS,
 };
 
-/** A title-card block with its frame and any OCR error (REQ-TIT-002, REQ-TIT-012). */
-export interface CardRecord {
-  readAloud: ReadAloud;
-  frameKey?: string;
-  errorCode?: ErrorCode;
-}
-
-/** Everything a run produces, saved after each stage so a stopped run keeps finished output. */
-export interface Artifacts {
-  probe: ProbeResult | null;
-  shots: Shot[];
-  cards: CardRecord[];
-  speech: SpeechSpan[];
-  /** Noise floor and minimum silence the speech map used (REQ-SPC-007). */
-  speechMap: { noiseDb: number; minSilenceMs: number } | null;
-}
-
-export function emptyArtifacts(): Artifacts {
-  return { probe: null, shots: [], cards: [], speech: [], speechMap: null };
-}
-
 /** Storage for projects, run records and artifacts. The DynamoDB adapter implements it in production. */
 export interface AnalysisRepository {
   getProject(projectId: string): Promise<Project | null>;
   putProject(project: Project): Promise<void>;
   getArtifacts(projectId: string): Promise<Artifacts>;
   putArtifacts(projectId: string, artifacts: Artifacts): Promise<void>;
+  getStages(projectId: string): Promise<StageRecord[]>;
   putStage(record: StageRecord): Promise<void>;
   isCancelRequested(projectId: string): Promise<boolean>;
   clearCancelRequested(projectId: string): Promise<void>;
@@ -75,6 +74,15 @@ export interface AnalysisDeps {
   repo: AnalysisRepository;
   store: ObjectStore;
   media: MediaPort;
+  drafter: VisionDrafter & CriticModel;
+  measurer: CueMeasurer;
+  cache: DescriptionCache;
+  /** Model id from BEDROCK_MODEL_ID. It is part of the description cache key. */
+  modelId: string;
+  /** Voice ids from POLLY_VOICE_IDS. The first one is used when the project has no voice. */
+  voiceIds: readonly string[];
+  /** Makes ids for cues. */
+  newId: () => string;
   /** Absolute local directory for this run's files. */
   workDir: string;
   now: () => Date;
@@ -82,12 +90,26 @@ export interface AnalysisDeps {
   monotonicMs: () => number;
 }
 
+/**
+ * What a run does. Without it, the run starts at stage 1 and needs no earlier run to be unfinished.
+ * `resume` continues from the first stage that is not done (REQ-DRF-013, design 10.1). `cardIds`
+ * and `shotIds` redo only the listed cards or shots (N-08, REQ-DRF-013).
+ */
+export interface RetryRequest {
+  resume?: boolean;
+  cardIds?: readonly string[];
+  shotIds?: readonly string[];
+}
+
 export type RunOutcome = "done" | "failed" | "cancelled";
 
 export interface AnalysisResult {
   outcome: RunOutcome;
+  /** One record for each stage, in design order. */
   stages: StageRecord[];
   artifacts: Artifacts;
+  /** Result of the schedule stage, or null when it did not run. */
+  schedule: Schedule | null;
 }
 
 /** A stage stopped with an error code. The code goes into the stage record. */
@@ -126,6 +148,14 @@ function unwrap<T>(result: Result<T>): T {
   return result.value;
 }
 
+function keyframeKey(projectId: string, shotId: string): string {
+  return `keyframes/${projectId}/${shotId}.jpg`;
+}
+
+function frameKey(projectId: string, cardId: string): string {
+  return `frames/${projectId}/${cardId}.jpg`;
+}
+
 interface StageContext {
   record: StageRecord;
   /** Stops the stage when the run is cancelled or the stage budget ran out. Writes `updatedAt`. */
@@ -134,53 +164,155 @@ interface StageContext {
   failShot(shotId: string, errorCode: ErrorCode): void;
 }
 
+type StageWork = (ctx: StageContext) => Promise<void>;
+
 interface RunState {
   project: Project;
   artifacts: Artifacts;
+  /** Local copy of the uploaded video, fetched once per invocation. */
   source: string;
+  sourceReady: boolean;
+  schedule: Schedule | null;
+}
+
+function snapshot(record: StageRecord): StageRecord {
+  return { ...record, failedShots: record.failedShots.map((f) => ({ ...f })) };
+}
+
+function freshRecord(projectId: string, stage: StageName, now: string): StageRecord {
+  return { projectId, stage, state: "waiting", failedShots: [], updatedAt: now };
+}
+
+function requireProbe(state: RunState): ProbeResult {
+  if (!state.artifacts.probe) throw new Error("The probe stage has not produced a result.");
+  return state.artifacts.probe;
 }
 
 /**
- * Runs analysis stages in order (design 2.3). Each stage writes its record before and after it runs.
- * A stage that fails stops the run, keeps the saved output and leaves the project state unchanged.
- * A stage that exceeds its budget, or the invocation budget, fails with `E_RUN_TIMEOUT`.
+ * Runs the analysis pipeline (design 2.3 and 10.1). Each stage writes its record before and after
+ * it runs, and each shot or card writes a checkpoint. A stage that fails stops the run, keeps the
+ * saved output and leaves the project state where it was. A stage that exceeds its budget, or the
+ * invocation budget, fails with `E_RUN_TIMEOUT`.
+ *
+ * Returns `E_NOT_FOUND` for an unknown project. Returns `E_STATE_ILLEGAL_TRANSITION` for a full run
+ * when every stage is already done (N-06), and `E_VALIDATION` or `E_NOT_FOUND` for a bad retry.
  */
 export async function runAnalysis(
   deps: AnalysisDeps,
   config: AnalysisConfig,
   projectId: string,
+  retry?: RetryRequest,
 ): Promise<Result<AnalysisResult>> {
   const loaded = await deps.repo.getProject(projectId);
   if (!loaded) return err("E_NOT_FOUND", "Project not found.");
 
+  const nowIso = () => deps.now().toISOString();
+  const previous = await deps.repo.getStages(projectId);
+  const previousOf = (stage: StageName) => previous.find((r) => r.stage === stage);
+  const isDone = (stage: StageName) => previousOf(stage)?.state === "done";
+
+  const modes = [
+    retry?.resume === true,
+    retry?.cardIds !== undefined,
+    retry?.shotIds !== undefined,
+  ];
+  if (modes.filter(Boolean).length > 1) {
+    return err("E_VALIDATION", "A retry takes one of resume, cardIds or shotIds.");
+  }
+
+  let plan: Array<[StageName, StageWork]>;
+  let artifacts: Artifacts;
+
+  if (retry === undefined) {
+    if (STAGE_NAMES.every(isDone)) {
+      return err(
+        "E_STATE_ILLEGAL_TRANSITION",
+        "Every stage is done. Retry a failed card or shot, or resume.",
+      );
+    }
+    plan = fullPlan();
+    artifacts = emptyArtifacts();
+  } else if (retry.resume === true) {
+    artifacts = await deps.repo.getArtifacts(projectId);
+    const first = STAGE_NAMES.findIndex((stage) => !isDone(stage));
+    if (first === -1) {
+      return err("E_STATE_ILLEGAL_TRANSITION", "Every stage is done. Nothing to resume.");
+    }
+    plan = fullPlan().slice(first);
+  } else if (retry.cardIds !== undefined) {
+    const ids = validateRetryIds(retry.cardIds);
+    if (!ids.ok) return ids;
+    artifacts = await deps.repo.getArtifacts(projectId);
+    const known = new Set(artifacts.cards.map((c) => c.readAloud.id));
+    if (!ids.value.every((id) => known.has(id))) {
+      return err("E_NOT_FOUND", "A card id does not exist in this project.");
+    }
+    plan = [["title-cards", cardsRetryStage(new Set(ids.value))]];
+  } else {
+    const ids = validateRetryIds(retry.shotIds ?? []);
+    if (!ids.ok) return ids;
+    artifacts = await deps.repo.getArtifacts(projectId);
+    const known = new Set(artifacts.shots.map((s) => s.id));
+    if (!ids.value.every((id) => known.has(id))) {
+      return err("E_NOT_FOUND", "A shot id does not exist in this project.");
+    }
+    const only = new Set(ids.value);
+    const missingKeyframe = artifacts.shots.some(
+      (s) => only.has(s.id) && s.keyframeKeys.length === 0,
+    );
+    plan = [];
+    if (missingKeyframe) plan.push(["shots", keyframeRetryStage(only)]);
+    plan.push(
+      ["drafts", draftStage(only)],
+      ["critic", criticStage(only)],
+      ["measure", measureStage(only)],
+      ["schedule", scheduleStage],
+    );
+  }
+
+  // Stage records start from the saved ones. Stages in the plan are reset to waiting first.
+  const records = new Map<StageName, StageRecord>();
+  for (const stage of STAGE_NAMES) {
+    const saved = retry === undefined ? undefined : previousOf(stage);
+    records.set(
+      stage,
+      saved
+        ? { ...saved, failedShots: [...saved.failedShots] }
+        : freshRecord(projectId, stage, nowIso()),
+    );
+  }
+  for (const [name] of plan) {
+    const reset = freshRecord(projectId, name, nowIso());
+    records.set(name, reset);
+    await deps.repo.putStage(snapshot(reset));
+  }
+
   // A cancel from an earlier run does not stop this one (N-06).
   await deps.repo.clearCancelRequested(projectId);
 
-  const nowIso = () => deps.now().toISOString();
   const deadline = deps.monotonicMs() + config.invocationTimeoutMs;
-  const records = new Map<StageName, StageRecord>();
-  for (const stage of STAGE_NAMES) {
-    const record: StageRecord = {
-      projectId,
-      stage,
-      state: "waiting",
-      failedShots: [],
-      updatedAt: nowIso(),
-    };
-    records.set(stage, record);
-    await deps.repo.putStage({ ...record, failedShots: [] });
-  }
-
   const state: RunState = {
     project: loaded,
-    artifacts: emptyArtifacts(),
+    artifacts,
     source: join(deps.workDir, "source.bin"),
+    sourceReady: false,
+    schedule: null,
   };
+  const titles = (): TitleOcrDeps => ({
+    projectId,
+    reader: deps.drafter,
+    cache: deps.cache,
+    store: deps.store,
+    modelId: deps.modelId,
+  });
 
-  async function executeStage(
-    name: StageName,
-    work: (ctx: StageContext) => Promise<void>,
-  ): Promise<RunOutcome> {
+  async function ensureSource(): Promise<void> {
+    if (state.sourceReady) return;
+    await deps.store.download(state.project.videoKey, state.source);
+    state.sourceReady = true;
+  }
+
+  async function executeStage(name: StageName, work: StageWork): Promise<RunOutcome> {
     const record = records.get(name);
     if (!record) throw new Error(`Unknown stage ${name}.`);
 
@@ -247,9 +379,22 @@ export async function runAnalysis(
     return outcome;
   }
 
+  function fullPlan(): Array<[StageName, StageWork]> {
+    return [
+      ["probe", probeStage],
+      ["shots", shotsStage],
+      ["title-cards", cardsStage],
+      ["speech-map", speechStage],
+      ["drafts", draftStage(null)],
+      ["critic", criticStage(null)],
+      ["measure", measureStage(null)],
+      ["schedule", scheduleStage],
+    ];
+  }
+
   async function probeStage(ctx: StageContext): Promise<void> {
     await ctx.checkpoint();
-    await deps.store.download(state.project.videoKey, state.source);
+    await ensureSource();
     const { size } = await stat(state.source);
     if (size > config.maxFileBytes) {
       throw new StageError("E_INGEST_TOO_LARGE", "The file is larger than the configured limit.");
@@ -269,13 +414,7 @@ export async function runAnalysis(
     await deps.repo.putProject(state.project);
   }
 
-  async function shotsStage(ctx: StageContext): Promise<void> {
-    const probe = requireProbe(state);
-    await ctx.checkpoint();
-    const cuts = unwrap(await deps.media.sceneCuts(state.source));
-    const shots = buildShots(mergeCuts(cuts, config.mergeWindowMs), probe.durationMs);
-    // Shots are saved before the keyframes, so a stopped stage keeps the shot list (REQ-STU-025).
-    state.artifacts.shots = shots;
+  async function extractKeyframes(ctx: StageContext, shots: Shot[]): Promise<void> {
     for (const shot of shots) {
       await ctx.checkpoint();
       const outPath = join(deps.workDir, `${shot.id}.jpg`);
@@ -284,15 +423,38 @@ export async function runAnalysis(
         ctx.failShot(shot.id, frame.error.code);
         continue;
       }
-      const key = `keyframes/${projectId}/${shot.id}.jpg`;
+      const key = keyframeKey(projectId, shot.id);
       await deps.store.upload(key, outPath, "image/jpeg");
       shot.keyframeKeys = [key];
     }
   }
 
+  async function shotsStage(ctx: StageContext): Promise<void> {
+    const probe = requireProbe(state);
+    await ctx.checkpoint();
+    await ensureSource();
+    const cuts = unwrap(await deps.media.sceneCuts(state.source));
+    const shots = buildShots(mergeCuts(cuts, config.mergeWindowMs), probe.durationMs);
+    // Shots are saved before the keyframes, so a stopped stage keeps the shot list (REQ-STU-025).
+    state.artifacts.shots = shots;
+    await extractKeyframes(ctx, shots);
+  }
+
+  function keyframeRetryStage(only: Set<string>): StageWork {
+    return async (ctx) => {
+      await ctx.checkpoint();
+      await ensureSource();
+      const targets = state.artifacts.shots.filter(
+        (s) => only.has(s.id) && s.keyframeKeys.length === 0,
+      );
+      await extractKeyframes(ctx, targets);
+    };
+  }
+
   async function cardsStage(ctx: StageContext): Promise<void> {
     const probe = requireProbe(state);
     await ctx.checkpoint();
+    await ensureSource();
     const black = unwrap(
       await deps.media.blackSpans(state.source, config.blackMinMs, probe.durationMs),
     );
@@ -324,10 +486,33 @@ export async function runAnalysis(
         card.errorCode = frame.error.code;
         continue;
       }
-      const key = `frames/${projectId}/${id}.jpg`;
+      const key = frameKey(projectId, id);
       await deps.store.upload(key, outPath, "image/jpeg");
       card.frameKey = key;
     }
+    // Each card is read once. A failed read does not stop the stage (REQ-TIT-012).
+    const read: CardRecord[] = [];
+    for (const card of state.artifacts.cards) {
+      await ctx.checkpoint();
+      read.push(await readCardText(titles(), card));
+    }
+    state.artifacts.cards = read;
+  }
+
+  function cardsRetryStage(ids: Set<string>): StageWork {
+    return async (ctx) => {
+      await ctx.checkpoint();
+      const next: CardRecord[] = [];
+      for (const card of state.artifacts.cards) {
+        if (!ids.has(card.readAloud.id)) {
+          next.push(card);
+          continue;
+        }
+        await ctx.checkpoint();
+        next.push(await readCardText(titles(), card));
+      }
+      state.artifacts.cards = next;
+    };
   }
 
   async function speechStage(ctx: StageContext): Promise<void> {
@@ -337,6 +522,7 @@ export async function runAnalysis(
     if (probe.audioCodec === null) {
       state.artifacts.speech = [];
     } else {
+      await ensureSource();
       const silences: Interval[] = unwrap(
         await deps.media.silenceSpans(state.source, probe.durationMs),
       );
@@ -345,12 +531,152 @@ export async function runAnalysis(
     state.artifacts.speechMap = { noiseDb: SILENCE_NOISE_DB, minSilenceMs: SILENCE_MIN_MS };
   }
 
-  const plan: Array<[StageName, (ctx: StageContext) => Promise<void>]> = [
-    ["probe", probeStage],
-    ["shots", shotsStage],
-    ["title-cards", cardsStage],
-    ["speech-map", speechStage],
-  ];
+  /**
+   * Stage 5. One draft call per shot, with the previous cues and the read-aloud blocks. Three
+   * E_VISION_UNAVAILABLE results in a row stop the stage (N-03). E_VISION_INVALID neither counts
+   * nor resets the count. A shot with no keyframe is listed as failed.
+   */
+  function draftStage(only: Set<string> | null): StageWork {
+    return async (ctx) => {
+      const targets = state.artifacts.shots.filter((shot) =>
+        only === null ? !state.artifacts.cues.some((c) => c.shotId === shot.id) : only.has(shot.id),
+      );
+      if (only !== null) {
+        state.artifacts.cues = state.artifacts.cues.filter((c) => !only.has(c.shotId));
+      }
+      let unavailableInRow = 0;
+      for (const [index, shot] of targets.entries()) {
+        await ctx.checkpoint();
+        const frame = shot.keyframeKeys[0];
+        if (frame === undefined) {
+          ctx.failShot(shot.id, "E_FFMPEG");
+          continue;
+        }
+        const drafted = await deps.drafter.draft({
+          keyframes: [frame],
+          previousCues: state.artifacts.cues.map((c) => ({ id: c.id, text: c.text })),
+          cast: state.project.cast ?? [],
+          readAloud: state.artifacts.cards.map((c) => c.readAloud),
+          promptVersion: PROMPT_VERSION,
+        });
+        if (drafted.ok) {
+          unavailableInRow = 0;
+          state.artifacts.cues.push({
+            id: deps.newId(),
+            shotId: shot.id,
+            text: drafted.value.text,
+            anchor: shot.start,
+            status: "draft",
+            confidence: drafted.value.confidence,
+            source: "shot",
+          });
+          continue;
+        }
+        ctx.failShot(shot.id, drafted.error.code);
+        if (drafted.error.code === "E_VISION_UNAVAILABLE") {
+          unavailableInRow += 1;
+          if (unavailableInRow >= CONSECUTIVE_UNAVAILABLE_LIMIT) {
+            for (const rest of targets.slice(index + 1)) {
+              ctx.failShot(rest.id, "E_VISION_UNAVAILABLE");
+            }
+            throw new StageError(
+              "E_VISION_UNAVAILABLE",
+              "Drafting stopped after three consecutive vision failures.",
+            );
+          }
+        }
+      }
+    };
+  }
+
+  /**
+   * Stage 6. One critic pass per draft cue. The length and duplication checks run in code, and the
+   * model adds its own findings. A shortened draft is made only for a cue over the word limit, and
+   * at most two per cue (A-08). The cue status does not change (REQ-CRT-005).
+   */
+  function criticStage(only: Set<string> | null): StageWork {
+    return async (ctx) => {
+      const targets = state.artifacts.cues.filter(
+        (c) =>
+          c.status === "draft" &&
+          c.replacesCueId === undefined &&
+          (only === null || only.has(c.shotId)),
+      );
+      for (const cue of targets) {
+        await ctx.checkpoint();
+        const neighbors = state.artifacts.cues.filter((c) => c.id !== cue.id).map((c) => c.text);
+        const review = await reviewCue(deps.drafter, cue.text, neighbors);
+        if (!review.ok) {
+          ctx.failShot(cue.shotId, review.error.code);
+          continue;
+        }
+        cue.criticFindings = review.value.findings;
+        if (lengthFinding(cue.text).result === "shorten" && review.value.shortened !== null) {
+          const made = shortenedDraft(
+            cue,
+            review.value.shortened,
+            shortenedCount(state.artifacts.cues, cue.id),
+            deps.newId(),
+          );
+          if (made.ok) state.artifacts.cues.push(made.value);
+        }
+      }
+    };
+  }
+
+  /** Stage 7. Each draft cue is rendered and measured. The duration is set only after the audio is stored. */
+  function measureStage(only: Set<string> | null): StageWork {
+    return async (ctx) => {
+      const voiceId = state.project.voiceId ?? deps.voiceIds[0] ?? "";
+      const rate = state.project.speakingRate ?? RATE_DEFAULT;
+      const targets = state.artifacts.cues.filter(
+        (c) =>
+          c.status === "draft" &&
+          c.measuredHash === undefined &&
+          (only === null || only.has(c.shotId)),
+      );
+      for (const cue of targets) {
+        await ctx.checkpoint();
+        const measured = await deps.measurer.measureAndRender({
+          projectId,
+          cueId: cue.id,
+          text: cue.text,
+          voiceId,
+          rate,
+        });
+        if (!measured.ok) {
+          ctx.failShot(cue.shotId, measured.error.code);
+          continue;
+        }
+        cue.duration = measured.value.durationMs;
+        cue.measuredHash = measured.value.measuredHash;
+      }
+    };
+  }
+
+  /**
+   * Stage 8. The scheduler runs over approved and extended cues that have a measured duration. A
+   * draft is never placed. The result is returned to the caller.
+   */
+  async function scheduleStage(ctx: StageContext): Promise<void> {
+    const probe = requireProbe(state);
+    await ctx.checkpoint();
+    const placeable = state.artifacts.cues.filter(
+      (c): c is CueRecord & { duration: Millis } =>
+        (c.status === "approved" || c.status === "extended") && c.duration !== undefined,
+    );
+    const cues: Cue[] = placeable;
+    const result = schedule({
+      durationMs: probe.durationMs,
+      speech: state.artifacts.speech,
+      readAloud: state.artifacts.cards.map((c) => c.readAloud),
+      shots: state.artifacts.shots,
+      cues,
+      config: DEFAULT_SCHEDULER_CONFIG,
+    });
+    if (!result.ok) throw new StageError(result.error.code, result.error.message);
+    state.schedule = result.value;
+  }
 
   let outcome: RunOutcome = "done";
   for (const [name, work] of plan) {
@@ -361,29 +687,25 @@ export async function runAnalysis(
     }
   }
 
-  // Project state moves to analyzed when stages 1 to 4 are done (design 5.1).
-  if (outcome === "done" && state.project.state === "created") {
-    await deps.repo.putProject({ ...state.project, state: "analyzed" });
+  const planNames = new Set(plan.map(([name]) => name));
+  if (outcome === "done") {
+    // Project state moves on when stages 1 to 4 and then 5 to 7 are done (design 5.1).
+    if (planNames.has("speech-map") && state.project.state === "created") {
+      state.project = { ...state.project, state: "analyzed" };
+      await deps.repo.putProject(state.project);
+    }
+    if (planNames.has("measure") && state.project.state === "analyzed") {
+      state.project = { ...state.project, state: "drafted" };
+      await deps.repo.putProject(state.project);
+    }
   }
 
   return ok({
     outcome,
-    stages: STAGE_NAMES.map((stage) => snapshot(requireRecord(records, stage))),
+    stages: STAGE_NAMES.map((stage) =>
+      snapshot(records.get(stage) ?? freshRecord(projectId, stage, nowIso())),
+    ),
     artifacts: state.artifacts,
+    schedule: state.schedule,
   });
-}
-
-function snapshot(record: StageRecord): StageRecord {
-  return { ...record, failedShots: record.failedShots.map((f) => ({ ...f })) };
-}
-
-function requireRecord(records: Map<StageName, StageRecord>, stage: StageName): StageRecord {
-  const record = records.get(stage);
-  if (!record) throw new Error(`Missing record for ${stage}.`);
-  return record;
-}
-
-function requireProbe(state: RunState): ProbeResult {
-  if (!state.artifacts.probe) throw new Error("The probe stage has not produced a result.");
-  return state.artifacts.probe;
 }

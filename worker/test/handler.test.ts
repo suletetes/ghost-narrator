@@ -1,14 +1,26 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Project } from "../../core/src/index";
-import { err, ok } from "../../core/src/result";
-import { DEFAULT_ANALYSIS_CONFIG, runAnalysis, type AnalysisDeps } from "../src/handler";
-import { STAGE_NAMES } from "../src/stages";
+import { err, ok, type ErrorCode, type Result } from "../../core/src/result";
+import type { Artifacts } from "../src/artifacts";
+import { objectDescriptionCache } from "../src/cache";
+import { FakeDrafter, type FakeDrafterOptions } from "../src/drafter/fake";
+import {
+  DEFAULT_ANALYSIS_CONFIG,
+  runAnalysis,
+  type AnalysisDeps,
+  type RetryRequest,
+} from "../src/handler";
+import { FakeMeasurer } from "../src/measure/fake";
+import { audioKey, type MeasureInput, type MeasureOutput } from "../src/measure/types";
+import { STAGE_NAMES, type StageRecord } from "../src/stages";
 import { fakeMedia, memoryRepository, memoryStore } from "./support/memory";
 
-// REQ-ING-002 to REQ-ING-008, REQ-SHT-001 to REQ-SHT-007, REQ-STU-025, N-05, N-06, N-07, N-10.
+// REQ-ING-002 to REQ-ING-008, REQ-SHT-001 to REQ-SHT-007, REQ-DRF-001 to REQ-DRF-018,
+// REQ-CRT-001 to REQ-CRT-007, REQ-TIT-001 to REQ-TIT-012, REQ-SCH-001, REQ-SPC-007,
+// REQ-STU-025, N-03 to N-08, A-06, A-07, A-08.
 
 const PROJECT: Project = {
   id: "p1",
@@ -20,6 +32,12 @@ const PROJECT: Project = {
 };
 
 const NOW = new Date("2026-01-01T00:00:00.000Z");
+const VOICES = ["Joanna", "Matthew"];
+/** Four cuts make five shots of one second, then one more second at the end. */
+const FIVE_SHOT_CUTS = [1000, 2000, 3000, 4000];
+/** One cut makes two shots: [0, 2000) and [2000, 6000). No cut makes one shot. */
+const NO_CUTS: number[] = [];
+const TWENTY_ONE_WORDS = Array.from({ length: 21 }, (_, i) => `w${i}`).join(" ");
 
 let workDir = "";
 
@@ -31,254 +49,264 @@ afterEach(async () => {
   await rm(workDir, { recursive: true, force: true });
 });
 
-function setup(
-  options: Parameters<typeof fakeMedia>[0] = {},
-  repoOptions: { project?: Project | null; cancel?: boolean } = {},
-) {
-  const repo = memoryRepository(
-    repoOptions.project === undefined ? PROJECT : repoOptions.project,
-    repoOptions.cancel ?? false,
-  );
-  const storeFixture = memoryStore({ [PROJECT.videoKey]: new Uint8Array([1, 2, 3]) });
-  const media = fakeMedia(options);
+interface SetupOptions {
+  media?: Parameters<typeof fakeMedia>[0];
+  drafter?: FakeDrafterOptions;
+  measureAndRender?: (input: MeasureInput) => Promise<Result<MeasureOutput>>;
+  project?: Project | null;
+  cancel?: boolean;
+  cast?: string[];
+}
+
+function setup(options: SetupOptions = {}) {
+  const base = options.project === undefined ? PROJECT : options.project;
+  const project =
+    base === null ? null : { ...base, ...(options.cast ? { cast: options.cast } : {}) };
+  const repo = memoryRepository(project, options.cancel ?? false);
+  const store = memoryStore({ [PROJECT.videoKey]: new Uint8Array([1, 2, 3]) });
+  const media = fakeMedia(options.media);
+  const drafter = new FakeDrafter(options.drafter);
+  const fake = new FakeMeasurer(store.store, VOICES);
+  let counter = 0;
   const deps: AnalysisDeps = {
     repo: repo.repo,
-    store: storeFixture.store,
+    store: store.store,
     media: media.port,
+    drafter,
+    measurer: options.measureAndRender ? { measureAndRender: options.measureAndRender } : fake,
+    cache: objectDescriptionCache(store.store),
+    modelId: "model-a",
+    voiceIds: VOICES,
+    newId: () => `id-${++counter}`,
     workDir,
     now: () => NOW,
     monotonicMs: () => performance.now(),
   };
-  return { deps, repo, store: storeFixture, media };
+  return { deps, repo, store, media, drafter };
 }
 
-describe("runAnalysis stages 1 to 4 (PC-T11)", () => {
-  it("writes one record for each stage, in design order, and finishes stages 1 to 4", async () => {
-    const { deps, repo } = setup();
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    expect(r.ok).toBe(true);
-    if (!r.ok) return;
-    expect(r.value.outcome).toBe("done");
-    expect(r.value.stages.map((s) => s.stage)).toEqual([...STAGE_NAMES]);
-    expect(r.value.stages.slice(0, 4).map((s) => s.state)).toEqual([
-      "done",
-      "done",
-      "done",
-      "done",
-    ]);
-    expect(r.value.stages.slice(4).map((s) => s.state)).toEqual([
-      "waiting",
-      "waiting",
-      "waiting",
-      "waiting",
-    ]);
-    // Each checkpoint rewrites the running record, so keep the first write of each stage.
-    const runningOrder = [
-      ...new Set(repo.state.stageWrites.filter((w) => w.state === "running").map((w) => w.stage)),
+type Setup = ReturnType<typeof setup>;
+
+async function run(s: Setup, retry?: RetryRequest, config = DEFAULT_ANALYSIS_CONFIG) {
+  const r = await runAnalysis(s.deps, config, "p1", retry);
+  if (!r.ok) throw new Error(`run failed: ${r.error.code}`);
+  return r.value;
+}
+
+function stage(stages: StageRecord[], name: string): StageRecord {
+  const found = stages.find((s) => s.stage === name);
+  if (!found) throw new Error(`no record for ${name}`);
+  return found;
+}
+
+/** Audio keys that a stored measuredHash should have but do not (T-021 acceptance). */
+function missingAudio(artifacts: Artifacts, objects: Map<string, Uint8Array>): string[] {
+  return artifacts.cues
+    .filter((c) => c.measuredHash !== undefined)
+    .map((c) => audioKey("p1", c.id, c.measuredHash as string))
+    .filter((key) => !objects.has(key));
+}
+
+describe("full run, stages 1 to 8 (PC-T11, T-021)", () => {
+  it("runs every stage in design order, ends in drafted, and writes a record per stage", async () => {
+    const s = setup();
+    const r = await run(s);
+    expect(r.outcome).toBe("done");
+    expect(r.stages.map((x) => x.stage)).toEqual([...STAGE_NAMES]);
+    expect(r.stages.every((x) => x.state === "done")).toBe(true);
+    expect(s.repo.state.project?.state).toBe("drafted");
+    const running = [
+      ...new Set(s.repo.state.stageWrites.filter((w) => w.state === "running").map((w) => w.stage)),
     ];
-    expect(runningOrder).toEqual(["probe", "shots", "title-cards", "speech-map"]);
-    expect(repo.state.stageWrites.every((w) => w.updatedAt === NOW.toISOString())).toBe(true);
-    expect(repo.state.project?.state).toBe("analyzed");
-    expect(repo.state.project?.durationMs).toBe(6000);
-    expect(repo.state.project?.frameRateNumerator).toBe(25);
+    expect(running).toEqual([...STAGE_NAMES]);
+    expect(s.repo.state.stageWrites.every((w) => w.updatedAt === NOW.toISOString())).toBe(true);
   });
 
-  it("merges cuts closer than the 1 s window and gives each shot a keyframe at its midpoint", async () => {
-    const { deps, media } = setup();
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
+  it("measures every cue, sets its duration and hash, and stores its audio object (REQ-SCH-001)", async () => {
+    const s = setup();
+    const r = await run(s);
+    expect(r.artifacts.cues).toHaveLength(3);
+    for (const cue of r.artifacts.cues) {
+      expect(cue.duration).toBeGreaterThanOrEqual(1000);
+      expect(cue.measuredHash).toMatch(/^[0-9a-f]{64}$/);
+      expect(cue.status).toBe("draft");
+    }
+    expect(missingAudio(r.artifacts, s.store.objects)).toEqual([]);
+  });
+
+  it("fails the audio check when a stored measuredHash has no object (T-021 acceptance)", async () => {
+    const s = setup();
+    const r = await run(s);
+    const [first] = r.artifacts.cues;
+    if (!first?.measuredHash) throw new Error("no measured cue");
+    const key = audioKey("p1", first.id, first.measuredHash);
+    s.store.objects.delete(key);
+    expect(missingAudio(r.artifacts, s.store.objects)).toEqual([key]);
+  });
+
+  it("returns the drafter text with the shot id, the anchor at the shot start, and status draft", async () => {
+    const s = setup();
+    const r = await run(s);
+    expect(r.artifacts.cues[0]).toMatchObject({
+      shotId: "shot-1",
+      status: "draft",
+      source: "shot",
+      anchor: 0,
+    });
+    expect(r.artifacts.cues[0]?.text).toBe("A fake description for keyframes/p1/shot-1.jpg.");
+  });
+
+  it("refuses a full run when every stage is already done (N-06)", async () => {
+    const s = setup();
+    await run(s);
+    expect(await runAnalysis(s.deps, DEFAULT_ANALYSIS_CONFIG, "p1")).toEqual(
+      err(
+        "E_STATE_ILLEGAL_TRANSITION",
+        "Every stage is done. Retry a failed card or shot, or resume.",
+      ),
+    );
+  });
+
+  it("returns E_NOT_FOUND for an unknown project and starts nothing", async () => {
+    const s = setup({ project: null });
+    expect(await runAnalysis(s.deps, DEFAULT_ANALYSIS_CONFIG, "p1")).toEqual(
+      err("E_NOT_FOUND", "Project not found."),
+    );
+    expect(s.media.calls).toEqual([]);
+  });
+});
+
+describe("probe, shots and keyframes (REQ-SHT-002, REQ-SHT-004, REQ-ING-002)", () => {
+  it("records the probe on the project and merges cuts closer than 1 s (REQ-SHT-002)", async () => {
+    const s = setup();
+    const r = await run(s);
+    expect(s.repo.state.project).toMatchObject({
+      durationMs: 6000,
+      frameRateNumerator: 25,
+      frameRateDenominator: 1,
+      frameRateVariable: false,
+    });
     // Cuts 2000, 2400 and 5000. The 2400 cut is within 1000 ms of 2000 and is merged away.
-    expect(r.value.artifacts.shots.map((s) => [s.start, s.end])).toEqual([
+    expect(r.artifacts.shots.map((x) => [x.start, x.end])).toEqual([
       [0, 2000],
       [2000, 5000],
       [5000, 6000],
     ]);
-    expect(r.value.artifacts.shots.map((s) => s.keyframeKeys)).toEqual([
-      ["keyframes/p1/shot-1.jpg"],
-      ["keyframes/p1/shot-2.jpg"],
-      ["keyframes/p1/shot-3.jpg"],
-    ]);
-    const frameTimes = media.calls.filter((c) => c.op === "frameAt" && c.stage === "shots");
-    expect(frameTimes.map((c) => c.timeMs)).toEqual([1000, 3500, 5500]);
+    expect(
+      s.media.calls.filter((c) => c.op === "frameAt" && c.stage === "shots").map((c) => c.timeMs),
+    ).toEqual([1000, 3500, 5500]);
   });
 
-  it("stores each keyframe under its key and writes every shot's stage update", async () => {
-    const { deps, store } = setup();
-    await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    expect(store.objects.has("keyframes/p1/shot-1.jpg")).toBe(true);
-    expect(store.objects.has("keyframes/p1/shot-3.jpg")).toBe(true);
-  });
-
-  it("records a failed keyframe in failedShots with its code and continues (N-05)", async () => {
-    const { deps } = setup({
-      frame: async (timeMs, outPath) => {
-        if (timeMs === 3500) return err("E_FFMPEG", "shots failed: ffmpeg exited with an error.");
-        const { writeFile } = await import("node:fs/promises");
-        await writeFile(outPath, "x");
-        return ok(undefined);
+  it("records a failed keyframe in failedShots and continues the run (N-05)", async () => {
+    const s = setup({
+      media: {
+        frame: async (timeMs, outPath) => {
+          if (timeMs === 3500) return err("E_FFMPEG", "shots failed");
+          await writeFile(outPath, "x");
+          return ok(undefined);
+        },
       },
     });
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    const shots = r.value.stages.find((s) => s.stage === "shots");
-    expect(shots?.state).toBe("done");
-    expect(shots?.failedShots).toEqual([{ shotId: "shot-2", errorCode: "E_FFMPEG" }]);
-    expect(r.value.artifacts.shots[1]?.keyframeKeys).toEqual([]);
-    expect(r.value.outcome).toBe("done");
+    const r = await run(s);
+    expect(stage(r.stages, "shots")).toMatchObject({
+      state: "done",
+      failedShots: [{ shotId: "shot-2", errorCode: "E_FFMPEG" }],
+    });
+    expect(r.artifacts.shots[1]?.keyframeKeys).toEqual([]);
+    expect(r.outcome).toBe("done");
   });
 
-  it("stops at a failed probe with its code, leaves the project in created, and calls no later stage", async () => {
-    const { deps, repo, media } = setup({
-      probe: err("E_INGEST_UNSUPPORTED", "The file has no video stream."),
+  it("stops at a failed probe with its code, keeps the project in created, and calls no later media step", async () => {
+    const s = setup({
+      media: { probe: err("E_INGEST_UNSUPPORTED", "The file has no video stream.") },
     });
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.outcome).toBe("failed");
-    expect(r.value.stages[0]).toMatchObject({
-      stage: "probe",
+    const r = await run(s);
+    expect(r.outcome).toBe("failed");
+    expect(stage(r.stages, "probe")).toMatchObject({
       state: "failed",
       errorCode: "E_INGEST_UNSUPPORTED",
     });
-    expect(r.value.stages.slice(1).every((s) => s.state === "waiting")).toBe(true);
-    expect(media.calls.map((c) => c.op)).toEqual(["probe"]);
-    expect(repo.state.project?.state).toBe("created");
+    expect(r.stages.slice(1).every((x) => x.state === "waiting")).toBe(true);
+    expect(s.media.calls.map((c) => c.op)).toEqual(["probe"]);
+    expect(s.repo.state.project?.state).toBe("created");
   });
 
-  it("refuses a clip longer than 180 s before any shot call (REQ-ING-003)", async () => {
-    const { deps, media } = setup({
-      probe: ok({
-        durationMs: 180_001,
-        container: "mp4",
-        videoCodec: "h264",
-        audioCodec: null,
-        width: 2,
-        height: 2,
-        frameRateNumerator: 25,
-        frameRateDenominator: 1,
-        frameRateVariable: false,
-      }),
+  it("refuses a clip longer than 180 s before any drafting call (REQ-ING-003)", async () => {
+    const s = setup({
+      media: {
+        probe: ok({
+          durationMs: 180_001,
+          container: "mp4",
+          videoCodec: "h264",
+          audioCodec: null,
+          width: 2,
+          height: 2,
+          frameRateNumerator: 25,
+          frameRateDenominator: 1,
+          frameRateVariable: false,
+        }),
+      },
     });
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.stages[0]).toMatchObject({ state: "failed", errorCode: "E_INGEST_TOO_LARGE" });
-    expect(media.calls.map((c) => c.op)).toEqual(["probe"]);
+    const r = await run(s);
+    expect(stage(r.stages, "probe")).toMatchObject({
+      state: "failed",
+      errorCode: "E_INGEST_TOO_LARGE",
+    });
+    expect(s.drafter.draftCalls).toHaveLength(0);
+    expect(s.media.calls.map((c) => c.op)).toEqual(["probe"]);
   });
 
   it("refuses a file larger than the size limit (REQ-ING-003)", async () => {
-    const { deps } = setup();
-    const r = await runAnalysis(deps, { ...DEFAULT_ANALYSIS_CONFIG, maxFileBytes: 2 }, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.stages[0]).toMatchObject({ state: "failed", errorCode: "E_INGEST_TOO_LARGE" });
-  });
-
-  it("fails the stage with E_RUN_TIMEOUT, keeps the saved shots and never writes the next stage", async () => {
-    const { deps, media } = setup({
-      frame: async (timeMs, outPath) => {
-        if (timeMs === 3500) return new Promise(() => undefined);
-        const { writeFile } = await import("node:fs/promises");
-        await writeFile(outPath, "x");
-        return ok(undefined);
-      },
+    const s = setup();
+    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, maxFileBytes: 2 });
+    expect(stage(r.stages, "probe")).toMatchObject({
+      state: "failed",
+      errorCode: "E_INGEST_TOO_LARGE",
     });
-    const r = await runAnalysis(deps, { ...DEFAULT_ANALYSIS_CONFIG, stageTimeoutMs: 50 }, "p1");
-    if (!r.ok) throw new Error("run failed");
-    const shots = r.value.stages[1];
-    expect(shots).toMatchObject({ stage: "shots", state: "failed", errorCode: "E_RUN_TIMEOUT" });
-    expect(r.value.outcome).toBe("failed");
-    expect(r.value.artifacts.shots).toHaveLength(3);
-    expect(r.value.artifacts.shots[0]?.keyframeKeys).toEqual(["keyframes/p1/shot-1.jpg"]);
-    expect(media.calls.some((c) => c.op === "blackSpans")).toBe(false);
-  });
-
-  it("marks the running stage cancelled when a cancel arrives mid-run and keeps finished output (REQ-STU-025)", async () => {
-    const holder: { repo?: { state: { cancel: boolean } } } = {};
-    const { deps, repo } = setup({
-      frame: async (timeMs, outPath) => {
-        if (timeMs === 1000 && holder.repo) holder.repo.state.cancel = true;
-        const { writeFile } = await import("node:fs/promises");
-        await writeFile(outPath, "x");
-        return ok(undefined);
-      },
-    });
-    holder.repo = repo;
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.outcome).toBe("cancelled");
-    expect(r.value.stages[1]?.state).toBe("cancelled");
-    expect(r.value.stages.slice(2).every((s) => s.state === "waiting")).toBe(true);
-    expect(r.value.artifacts.shots[0]?.keyframeKeys).toEqual(["keyframes/p1/shot-1.jpg"]);
-    expect(r.value.artifacts.shots[1]?.keyframeKeys).toEqual([]);
-  });
-
-  it("clears a cancel left from an earlier run so the new run is not stopped (N-06)", async () => {
-    const { deps, repo } = setup({}, { cancel: true });
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.outcome).toBe("done");
-    expect(repo.state.cancel).toBe(false);
-  });
-
-  it("returns E_NOT_FOUND for an unknown project and starts nothing", async () => {
-    const { deps, media } = setup({}, { project: null });
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    expect(r).toEqual(err("E_NOT_FOUND", "Project not found."));
-    expect(media.calls).toEqual([]);
   });
 
   it("maps an unexpected storage error to the stage code and stores no error text", async () => {
-    const { deps, store } = setup();
-    store.store.download = async () => {
+    const s = setup();
+    s.store.store.download = async () => {
       throw new Error("secret bucket name leaked here");
     };
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.stages[0]).toMatchObject({ state: "failed", errorCode: "E_FFMPEG" });
-    expect(JSON.stringify(r.value)).not.toContain("secret bucket");
+    const r = await run(s);
+    expect(stage(r.stages, "probe")).toMatchObject({ state: "failed", errorCode: "E_FFMPEG" });
+    expect(JSON.stringify(r)).not.toContain("secret bucket");
   });
+});
 
-  it("writes no speech span when the clip has no audio stream", async () => {
-    const { deps, media } = setup({
-      probe: ok({
-        durationMs: 3000,
-        container: "mp4",
-        videoCodec: "h264",
-        audioCodec: null,
-        width: 2,
-        height: 2,
-        frameRateNumerator: 25,
-        frameRateDenominator: 1,
-        frameRateVariable: false,
-      }),
-    });
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.artifacts.speech).toEqual([]);
-    expect(media.calls.some((c) => c.op === "silenceSpans")).toBe(false);
-  });
-
-  it("returns speech spans as the complement of silence and records the noise floor (REQ-SPC-007)", async () => {
-    const { deps } = setup();
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.artifacts.speech).toEqual([
-      { start: 0, end: 1000 },
-      { start: 2000, end: 6000 },
+describe("title cards and speech map (REQ-TIT-001, REQ-TIT-012, REQ-SPC-001, REQ-SPC-007)", () => {
+  it("reads each card and flags a block whose reading time exceeds its on-screen time (REQ-TIT-008)", async () => {
+    const s = setup({ drafter: { readCard: () => ok({ text: "THE END" }) } });
+    const r = await run(s);
+    expect(r.artifacts.cards).toEqual([
+      {
+        readAloud: {
+          id: "card-1",
+          text: "THE END",
+          start: 5000,
+          end: 6000,
+          flagged: false,
+          textNotRead: false,
+        },
+        frameKey: "frames/p1/card-1.jpg",
+      },
     ]);
-    expect(r.value.artifacts.speechMap).toEqual({ noiseDb: -30, minSilenceMs: 500 });
   });
 
-  it("returns a title-card block with its frame and the card's own error code when the frame fails", async () => {
-    const { deps } = setup({
-      frame: async (timeMs, outPath) => {
-        if (timeMs === 5500) return err("E_FFMPEG", "title-cards failed: ffmpeg exited.");
-        const { writeFile } = await import("node:fs/promises");
-        await writeFile(outPath, "x");
-        return ok(undefined);
+  it("keeps a card whose frame failed with the frame error code, and the run goes on", async () => {
+    const s = setup({
+      media: {
+        frame: async (timeMs, outPath) => {
+          if (timeMs === 5500) return err("E_FFMPEG", "title-cards failed");
+          await writeFile(outPath, "x");
+          return ok(undefined);
+        },
       },
     });
-    const r = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, "p1");
-    if (!r.ok) throw new Error("run failed");
-    expect(r.value.artifacts.cards).toEqual([
+    const r = await run(s);
+    expect(r.artifacts.cards).toEqual([
       {
         readAloud: {
           id: "card-1",
@@ -291,5 +319,366 @@ describe("runAnalysis stages 1 to 4 (PC-T11)", () => {
         errorCode: "E_FFMPEG",
       },
     ]);
+    expect(r.outcome).toBe("done");
+  });
+
+  it("returns speech spans as the complement of silence and records the noise floor", async () => {
+    const s = setup();
+    const r = await run(s);
+    expect(r.artifacts.speech).toEqual([
+      { start: 0, end: 1000 },
+      { start: 2000, end: 6000 },
+    ]);
+    expect(r.artifacts.speechMap).toEqual({ noiseDb: -30, minSilenceMs: 500 });
+  });
+
+  it("writes no speech span when the clip has no audio stream", async () => {
+    const s = setup({
+      media: {
+        probe: ok({
+          durationMs: 3000,
+          container: "mp4",
+          videoCodec: "h264",
+          audioCodec: null,
+          width: 2,
+          height: 2,
+          frameRateNumerator: 25,
+          frameRateDenominator: 1,
+          frameRateVariable: false,
+        }),
+      },
+    });
+    const r = await run(s);
+    expect(r.artifacts.speech).toEqual([]);
+    expect(s.media.calls.some((c) => c.op === "silenceSpans")).toBe(false);
+  });
+});
+
+describe("drafting stop rule (N-03, A-06, REQ-DRF-018)", () => {
+  it("stops after three consecutive E_VISION_UNAVAILABLE results, keeps the draft, and lists the undrafted shots", async () => {
+    const s = setup({
+      media: { cuts: ok(FIVE_SHOT_CUTS) },
+      drafter: {
+        draft: (_input, call) =>
+          call === 1
+            ? ok({ text: "First draft.", confidence: 0.9 })
+            : err("E_VISION_UNAVAILABLE", "down"),
+      },
+    });
+    const r = await run(s);
+    expect(r.outcome).toBe("failed");
+    expect(stage(r.stages, "drafts")).toMatchObject({
+      state: "failed",
+      errorCode: "E_VISION_UNAVAILABLE",
+    });
+    expect(stage(r.stages, "drafts").failedShots).toEqual([
+      { shotId: "shot-2", errorCode: "E_VISION_UNAVAILABLE" },
+      { shotId: "shot-3", errorCode: "E_VISION_UNAVAILABLE" },
+      { shotId: "shot-4", errorCode: "E_VISION_UNAVAILABLE" },
+      { shotId: "shot-5", errorCode: "E_VISION_UNAVAILABLE" },
+    ]);
+    expect(s.drafter.draftCalls).toHaveLength(4);
+    expect(r.artifacts.cues.map((c) => c.text)).toEqual(["First draft."]);
+    expect(stage(r.stages, "critic").state).toBe("waiting");
+    expect(stage(r.stages, "measure").state).toBe("waiting");
+  });
+
+  it("does not count E_VISION_INVALID, so the stop comes from the third unavailable result", async () => {
+    const plan: ErrorCode[] = [
+      "E_VISION_UNAVAILABLE",
+      "E_VISION_INVALID",
+      "E_VISION_UNAVAILABLE",
+      "E_VISION_UNAVAILABLE",
+    ];
+    const s = setup({
+      media: { cuts: ok(FIVE_SHOT_CUTS) },
+      drafter: { draft: (_i, call) => err(plan[call - 1] ?? "E_VISION_INVALID", "x") },
+    });
+    const r = await run(s);
+    expect(stage(r.stages, "drafts").errorCode).toBe("E_VISION_UNAVAILABLE");
+    expect(s.drafter.draftCalls).toHaveLength(4);
+  });
+
+  it("never stops for E_VISION_INVALID alone, and lists each failed shot", async () => {
+    const s = setup({
+      media: { cuts: ok(FIVE_SHOT_CUTS) },
+      drafter: { draft: () => err("E_VISION_INVALID", "bad output") },
+    });
+    const r = await run(s);
+    const drafts = stage(r.stages, "drafts");
+    expect(drafts.state).toBe("done");
+    expect(drafts.failedShots.map((f) => f.errorCode)).toEqual(Array(5).fill("E_VISION_INVALID"));
+    expect(s.drafter.draftCalls).toHaveLength(5);
+  });
+
+  it("resets the count on a success, so two failures in a row never stop the stage", async () => {
+    const plan: Array<ErrorCode | "ok"> = [
+      "E_VISION_UNAVAILABLE",
+      "E_VISION_UNAVAILABLE",
+      "ok",
+      "E_VISION_UNAVAILABLE",
+      "E_VISION_UNAVAILABLE",
+    ];
+    const s = setup({
+      media: { cuts: ok(FIVE_SHOT_CUTS) },
+      drafter: {
+        draft: (_i, call) => {
+          const step = plan[call - 1] ?? "ok";
+          return step === "ok" ? ok({ text: "Fine.", confidence: 1 }) : err(step, "x");
+        },
+      },
+    });
+    const r = await run(s);
+    expect(stage(r.stages, "drafts").state).toBe("done");
+    expect(s.drafter.draftCalls).toHaveLength(5);
+    expect(r.artifacts.cues).toHaveLength(1);
+  });
+
+  it("passes the previous cues, the cast list and the read-aloud blocks to each draft call (REQ-DRF-002, REQ-DRF-015)", async () => {
+    const s = setup({ cast: ["Ada"], media: { cuts: ok([2000]) } });
+    await run(s);
+    const [first, second] = s.drafter.draftCalls;
+    expect(first?.cast).toEqual(["Ada"]);
+    expect(first?.keyframes).toEqual(["keyframes/p1/shot-1.jpg"]);
+    expect(first?.readAloud.map((b) => b.id)).toEqual(["card-1"]);
+    expect(second?.previousCues.map((c) => c.id)).toEqual(["id-1"]);
+  });
+});
+
+describe("critic (REQ-CRT-001 to REQ-CRT-007, A-07, A-08)", () => {
+  it("makes one shortened draft that replaces a cue over 20 words, and keeps the original as a draft", async () => {
+    const s = setup({
+      media: { cuts: ok(NO_CUTS) },
+      drafter: {
+        draft: () => ok({ text: TWENTY_ONE_WORDS, confidence: 0.6 }),
+        critique: () => ok({ findings: [], shortened: "A short cue." }),
+      },
+    });
+    const r = await run(s);
+    expect(r.artifacts.cues).toHaveLength(2);
+    const [original, shortened] = r.artifacts.cues;
+    expect(original).toMatchObject({ status: "draft", text: TWENTY_ONE_WORDS });
+    expect(original?.replacesCueId).toBeUndefined();
+    expect(shortened).toMatchObject({
+      status: "draft",
+      text: "A short cue.",
+      replacesCueId: original?.id,
+      shotId: "shot-1",
+    });
+    expect(original?.criticFindings?.map((f) => `${f.check}:${f.result}`)).toEqual([
+      "length:shorten",
+      "duplication:ok",
+    ]);
+  });
+
+  it("makes no shortened draft for a cue within the word limit", async () => {
+    const s = setup({
+      media: { cuts: ok(NO_CUTS) },
+      drafter: { critique: () => ok({ findings: [], shortened: "Shorter." }) },
+    });
+    const r = await run(s);
+    expect(r.artifacts.cues).toHaveLength(1);
+  });
+
+  it("records a critic failure on the shot and keeps the stage done", async () => {
+    const s = setup({
+      media: { cuts: ok(NO_CUTS) },
+      drafter: { critique: () => err("E_VISION_UNAVAILABLE", "down") },
+    });
+    const r = await run(s);
+    expect(stage(r.stages, "critic")).toMatchObject({
+      state: "done",
+      failedShots: [{ shotId: "shot-1", errorCode: "E_VISION_UNAVAILABLE" }],
+    });
+  });
+});
+
+describe("measure and schedule (REQ-SCH-001, N-04, REQ-SCH-015)", () => {
+  it("leaves a cue with no duration when measurement fails, and lists the shot (N-05)", async () => {
+    const s = setup({
+      media: { cuts: ok(NO_CUTS) },
+      measureAndRender: async () => err("E_POLLY", "Amazon Polly did not return audio."),
+    });
+    const r = await run(s);
+    expect(r.artifacts.cues[0]?.duration).toBeUndefined();
+    expect(r.artifacts.cues[0]?.measuredHash).toBeUndefined();
+    expect(stage(r.stages, "measure")).toMatchObject({
+      state: "done",
+      failedShots: [{ shotId: "shot-1", errorCode: "E_POLLY" }],
+    });
+  });
+
+  it("sets the duration only from the measurer result", async () => {
+    const measured: MeasureOutput = { durationMs: 4321, key: "k", measuredHash: "f".repeat(64) };
+    const s = setup({
+      media: { cuts: ok(NO_CUTS) },
+      measureAndRender: async () => ok(measured),
+    });
+    const r = await run(s);
+    expect(r.artifacts.cues[0]).toMatchObject({ duration: 4321, measuredHash: "f".repeat(64) });
+  });
+
+  it("runs the scheduler with no approved cue, so nothing is placed", async () => {
+    const s = setup();
+    const r = await run(s);
+    expect(stage(r.stages, "schedule").state).toBe("done");
+    expect(r.schedule).toEqual({ placed: [], unplaced: [], pauses: [], reasons: {} });
+  });
+});
+
+describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
+  it("redoes one card's OCR without running any other stage, and clears its error", async () => {
+    const s = setup({ drafter: { readCard: () => err("E_VISION_UNAVAILABLE", "down") } });
+    const first = await run(s);
+    expect(first.artifacts.cards[0]?.errorCode).toBe("E_VISION_UNAVAILABLE");
+    s.deps.drafter = new FakeDrafter({ readCard: () => ok({ text: "THE END" }) });
+    const before = s.repo.state.stageWrites.length;
+    const second = await run(s, { cardIds: ["card-1"] });
+    expect(second.artifacts.cards[0]?.readAloud.text).toBe("THE END");
+    expect(second.artifacts.cards[0]?.errorCode).toBeUndefined();
+    const touched = [...new Set(s.repo.state.stageWrites.slice(before).map((w) => w.stage))];
+    expect(touched).toEqual(["title-cards"]);
+  });
+
+  it("returns E_NOT_FOUND for a card id that is not in the project", async () => {
+    const s = setup();
+    await run(s);
+    expect(
+      await runAnalysis(s.deps, DEFAULT_ANALYSIS_CONFIG, "p1", { cardIds: ["card-9"] }),
+    ).toEqual(err("E_NOT_FOUND", "A card id does not exist in this project."));
+  });
+
+  it("refuses a card retry with more than 500 ids", async () => {
+    const s = setup();
+    await run(s);
+    const many = Array.from({ length: 501 }, (_, i) => `c${i}`);
+    expect(
+      await runAnalysis(s.deps, DEFAULT_ANALYSIS_CONFIG, "p1", { cardIds: many }),
+    ).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+
+  it("redoes one shot's draft, critic and measure, and leaves the other cues alone (REQ-DRF-013)", async () => {
+    const s = setup({
+      media: { cuts: ok([2000]) },
+      drafter: {
+        draft: (input) =>
+          input.keyframes[0] === "keyframes/p1/shot-1.jpg"
+            ? err("E_VISION_INVALID", "bad")
+            : ok({ text: "Fine.", confidence: 1 }),
+      },
+    });
+    const first = await run(s);
+    expect(first.artifacts.cues.map((c) => c.shotId)).toEqual(["shot-2"]);
+    s.deps.drafter = new FakeDrafter({ draft: () => ok({ text: "Redone.", confidence: 1 }) });
+    const second = await run(s, { shotIds: ["shot-1"] });
+    expect(second.outcome).toBe("done");
+    expect(second.artifacts.cues.map((c) => c.text)).toEqual(["Fine.", "Redone."]);
+    expect(second.artifacts.cues[1]?.measuredHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(missingAudio(second.artifacts, s.store.objects)).toEqual([]);
+  });
+
+  it("redoes a keyframe for a shot that has none, then drafts it", async () => {
+    let firstAttempt = true;
+    const s = setup({
+      media: {
+        cuts: ok(NO_CUTS),
+        frame: async (timeMs, outPath) => {
+          if (timeMs === 3000 && firstAttempt) return err("E_FFMPEG", "shots failed");
+          await writeFile(outPath, "x");
+          return ok(undefined);
+        },
+      },
+    });
+    const first = await run(s);
+    expect(first.artifacts.shots[0]?.keyframeKeys).toEqual([]);
+    expect(stage(first.stages, "shots").failedShots).toEqual([
+      { shotId: "shot-1", errorCode: "E_FFMPEG" },
+    ]);
+    firstAttempt = false;
+    const second = await run(s, { shotIds: ["shot-1"] });
+    expect(stage(second.stages, "shots").state).toBe("done");
+    expect(second.artifacts.shots[0]?.keyframeKeys).toEqual(["keyframes/p1/shot-1.jpg"]);
+    expect(second.artifacts.cues.map((c) => c.shotId)).toEqual(["shot-1"]);
+  });
+
+  it("resumes from the first stage that is not done", async () => {
+    const s = setup({ media: { probe: err("E_FFMPEG", "probe failed") } });
+    const first = await run(s);
+    expect(first.outcome).toBe("failed");
+    s.deps.media = fakeMedia().port;
+    const resumed = await run(s, { resume: true });
+    expect(resumed.outcome).toBe("done");
+    expect(resumed.stages.every((x) => x.state === "done")).toBe(true);
+    expect(s.repo.state.project?.state).toBe("drafted");
+  });
+
+  it("refuses a retry that names two modes, and a shot id that does not exist", async () => {
+    const s = setup();
+    await run(s);
+    expect(
+      await runAnalysis(s.deps, DEFAULT_ANALYSIS_CONFIG, "p1", {
+        cardIds: ["card-1"],
+        shotIds: ["shot-1"],
+      }),
+    ).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    expect(await runAnalysis(s.deps, DEFAULT_ANALYSIS_CONFIG, "p1", { shotIds: ["nope"] })).toEqual(
+      err("E_NOT_FOUND", "A shot id does not exist in this project."),
+    );
+  });
+});
+
+describe("stage time limits, cancel and failures (N-07, REQ-STU-025)", () => {
+  it("keeps a timed-out stage's saved shots and marks the stage E_RUN_TIMEOUT", async () => {
+    const s = setup({
+      media: {
+        frame: (timeMs, outPath) => {
+          if (timeMs === 3500) return new Promise<Result<void>>(() => undefined);
+          return writeFile(outPath, "x").then(() => ok(undefined));
+        },
+      },
+    });
+    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, stageTimeoutMs: 50 });
+    expect(stage(r.stages, "shots")).toMatchObject({ state: "failed", errorCode: "E_RUN_TIMEOUT" });
+    expect(r.outcome).toBe("failed");
+    expect(r.artifacts.shots).toHaveLength(3);
+    expect(r.artifacts.shots[0]?.keyframeKeys).toEqual(["keyframes/p1/shot-1.jpg"]);
+  });
+
+  it("marks the running stage cancelled when a cancel arrives mid-run", async () => {
+    const holder: { repo?: { state: { cancel: boolean } } } = {};
+    const s = setup({
+      media: {
+        frame: async (timeMs, outPath) => {
+          if (timeMs === 1000 && holder.repo) holder.repo.state.cancel = true;
+          await writeFile(outPath, "x");
+          return ok(undefined);
+        },
+      },
+    });
+    holder.repo = s.repo;
+    const r = await run(s);
+    expect(r.outcome).toBe("cancelled");
+    expect(stage(r.stages, "shots").state).toBe("cancelled");
+    expect(stage(r.stages, "drafts").state).toBe("waiting");
+    expect(r.artifacts.shots[0]?.keyframeKeys).toEqual(["keyframes/p1/shot-1.jpg"]);
+  });
+
+  it("clears a cancel left from an earlier run so the new run is not stopped (N-06)", async () => {
+    const s = setup({ cancel: true });
+    const r = await run(s);
+    expect(r.outcome).toBe("done");
+    expect(s.repo.state.cancel).toBe(false);
+  });
+});
+
+describe("result shape", () => {
+  it("returns one stage record per stage and the artifacts", async () => {
+    const s = setup();
+    const r = await run(s);
+    expect(r.stages).toHaveLength(8);
+    expect(r.artifacts.shots.map((x) => x.id)).toEqual(["shot-1", "shot-2", "shot-3"]);
   });
 });

@@ -2,10 +2,11 @@ import { readFile, writeFile } from "node:fs/promises";
 import type { Millis, Project } from "../../../core/src/index";
 import type { Interval } from "../../../core/src/intervals";
 import { ok, type Result } from "../../../core/src/result";
+import { emptyArtifacts, type Artifacts } from "../../src/artifacts";
 import type { LumaSample } from "../../src/ffmpeg/black";
 import type { MediaPort } from "../../src/ffmpeg/media";
 import type { ProbeResult } from "../../src/ffmpeg/probe";
-import { emptyArtifacts, type AnalysisRepository, type Artifacts } from "../../src/handler";
+import type { AnalysisRepository } from "../../src/handler";
 import type { ObjectStore } from "../../src/store";
 import type { StageRecord } from "../../src/stages";
 
@@ -16,6 +17,7 @@ export function memoryRepository(initial: Project | null, cancelRequested = fals
     artifacts: emptyArtifacts() as Artifacts,
     cancel: cancelRequested,
     stageWrites: [] as StageRecord[],
+    latest: new Map<StageRecord["stage"], StageRecord>(),
   };
   const repo: AnalysisRepository = {
     async getProject(projectId) {
@@ -30,8 +32,14 @@ export function memoryRepository(initial: Project | null, cancelRequested = fals
     async putArtifacts(_projectId, artifacts) {
       state.artifacts = structuredClone(artifacts);
     },
+    async getStages(projectId) {
+      return [...state.latest.values()]
+        .filter((r) => r.projectId === projectId)
+        .map((r) => structuredClone(r));
+    },
     async putStage(record) {
       state.stageWrites.push(structuredClone(record));
+      state.latest.set(record.stage, structuredClone(record));
     },
     async isCancelRequested() {
       return state.cancel;

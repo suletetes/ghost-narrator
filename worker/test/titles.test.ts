@@ -3,7 +3,7 @@ import { err, ok } from "../../core/src/result";
 import { objectDescriptionCache } from "../src/cache";
 import { FakeDrafter } from "../src/drafter/fake";
 import type { CardRecord } from "../src/handler";
-import { readAllCards, readCardText, validateCardIds, type TitleOcrDeps } from "../src/titles";
+import { readAllCards, readCardText, validateRetryIds, type TitleOcrDeps } from "../src/titles";
 import { memoryStore } from "./support/memory";
 
 // REQ-TIT-002, REQ-TIT-008, REQ-TIT-009, REQ-TIT-012, REQ-DRF-004, REQ-DRF-011, N-08, A-33.
@@ -151,18 +151,18 @@ describe("readAllCards and the card retry bounds (N-08, REQ-TIT-012)", () => {
 
   it("accepts up to 500 unique card ids of at most 64 characters", () => {
     const many = Array.from({ length: 500 }, (_, i) => `card-${i}`);
-    expect(validateCardIds(many)).toEqual(ok(many));
-    expect(validateCardIds(["a".repeat(64)])).toEqual(ok(["a".repeat(64)]));
+    expect(validateRetryIds(many)).toEqual(ok(many));
+    expect(validateRetryIds(["a".repeat(64)])).toEqual(ok(["a".repeat(64)]));
   });
 
   it("refuses an empty list, more than 500 ids, an id over 64 characters, an empty id and duplicates", () => {
-    expect(validateCardIds([])).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
-    expect(validateCardIds(Array.from({ length: 501 }, (_, i) => `c${i}`))).toMatchObject({
+    expect(validateRetryIds([])).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    expect(validateRetryIds(Array.from({ length: 501 }, (_, i) => `c${i}`))).toMatchObject({
       ok: false,
       error: { code: "E_VALIDATION" },
     });
-    expect(validateCardIds(["a".repeat(65)])).toMatchObject({ ok: false });
-    expect(validateCardIds([""])).toMatchObject({ ok: false });
-    expect(validateCardIds(["x", "x"])).toMatchObject({ ok: false });
+    expect(validateRetryIds(["a".repeat(65)])).toMatchObject({ ok: false });
+    expect(validateRetryIds([""])).toMatchObject({ ok: false });
+    expect(validateRetryIds(["x", "x"])).toMatchObject({ ok: false });
   });
 });

@@ -2,6 +2,7 @@ import type { Decision, DecisionAction, Project, Result, Session } from "@ghost-
 import { DEFAULT_SCHEDULER_CONFIG, schedule } from "@ghost-narrator/core";
 import {
   actorLabel,
+  allowedActions,
   authorizeProject,
   err,
   normalizeCueText,
@@ -87,9 +88,10 @@ export function measureContext(
  * Apply one review decision to a cue (REQ-REV-003, REQ-REV-014, REQ-STU-005, REQ-STU-027).
  *
  * Order of checks: the project and owner, then the write limit, then a stored idempotency result,
- * then the cue version, then the measurement hash, then the lifecycle rules of core. An edit
- * re-measures the new text through the measurer after the daily cap is checked. Nothing is written
- * unless every check passes. The actor is always the session's label. A client actor is never read.
+ * then the cue version, then the measurement hash, then whether core allows the action from the
+ * cue's status. Only after that does an edit claim a generation slot and re-measure the new text
+ * through the measurer. Nothing is written unless every check passes. The actor is always the
+ * session's label. A client actor is never read.
  */
 export async function applyTransition(
   deps: TransitionDeps,
@@ -125,6 +127,13 @@ export async function applyTransition(
   const serverHash = hashMeasurement(current.text, voiceId, rate);
   if (input.currentMeasureHash !== undefined && input.currentMeasureHash !== serverHash) {
     return err("E_MEASURE_STALE", "The duration is out of date for the current text.");
+  }
+
+  if (!allowedActions(current.status).includes(input.action)) {
+    return err(
+      "E_STATE_ILLEGAL_TRANSITION",
+      `Cannot ${input.action} a cue that is ${current.status}.`,
+    );
   }
 
   let working: StoredCue = current;

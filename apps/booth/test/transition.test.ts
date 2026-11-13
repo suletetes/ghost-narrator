@@ -283,6 +283,30 @@ describe("transition: edit re-measures (REQ-EXP-010, REQ-SEC-007)", () => {
     expect(measurer.calls).toEqual([]);
   });
 
+  it("refuses an edit of a rejected cue with E_STATE_ILLEGAL_TRANSITION before any measurement and keeps the generation slot", async () => {
+    const { repo, owner, deps, measurer } = await world(
+      [cue("c1", { status: "rejected" }), cue("c2")],
+      { cap: 1 },
+    );
+    const refused = await applyTransition(
+      deps,
+      owner,
+      PROJECT,
+      input({ cueId: "c1", action: "edit", text: "New." }),
+    );
+    expect(refused).toMatchObject({ ok: false, error: { code: "E_STATE_ILLEGAL_TRANSITION" } });
+    expect(measurer.calls).toEqual([]);
+    expect((await repo.listCues(PROJECT)).find((c) => c.id === "c1")?.text).toBe("A door opens.");
+    const legal = await applyTransition(
+      deps,
+      owner,
+      PROJECT,
+      input({ cueId: "c2", action: "edit", text: "New." }),
+    );
+    expect(legal.ok).toBe(true);
+    expect(measurer.calls).toHaveLength(1);
+  });
+
   it("returns the measurer's coded error and keeps the cue as it was", async () => {
     const { repo, owner, deps } = await world([cue("c1")]);
     const failing: CueMeasurer = { measureAndRender: async () => err("E_POLLY", "down") };

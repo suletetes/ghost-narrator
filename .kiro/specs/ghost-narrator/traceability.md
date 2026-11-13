@@ -1,8 +1,8 @@
 # Traceability: Ghost Narrator
 
-**Version:** 0.1
-**Status:** Pre-alpha. Every row is Not started. A path in the "Planned code" column does not exist yet. A test in the "Planned test" column has not been written.
-**Rule:** A row changes status only in the commit that adds the code and a passing test for it, and the evidence column then names the commit.
+**Version:** 0.2
+**Status:** Pre-alpha. Every row is Not started. Some core files named in the "Planned code" column exist (`core/src/scheduler.ts`, `lifecycle.ts`, `gaps.ts`, `intervals.ts`, `authz.ts`, `webvtt/`, with tests in `core/test/`). Their rows still read Not started, because a row changes status only when the commit that adds the code and a passing test for it is recorded. The "Planned code" path of a row that has no file yet does not exist, and a test in the "Planned test" column has not been written. Each row lists the task that owns it.
+**Rule:** Every REQ id in `requirements.md` has at least one row here. A task named in a row lists that REQ id in its own REQ line (`npm run spec:check` enforces this).
 
 Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are tasks in `projectionist-core`, `booth-studio`, `usher-cli` and `projectionist-mcp`.
 
@@ -21,74 +21,98 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-TIT-001 | PC-T10, PM-T06, T-015 | `worker/src/ffmpeg/black.ts` | `worker/test/black.test.ts` | Not started |
 | REQ-TIT-002, REQ-TIT-007, REQ-TIT-011 | PM-T06, T-015, T-021 | `apps/booth/lib/drafter/bedrock.ts` (`readCard`) | `apps/booth/test/readcard.test.ts` | Not started |
 | REQ-TIT-003 | PC-T03 | `core/src/gaps.ts` | `core/test/gaps.test.ts` | Not started |
-| REQ-TIT-004, REQ-TIT-008, REQ-TIT-006, REQ-TIT-009, REQ-TIT-010 | PC-T09 | `core/src/titlecards.ts` | `core/test/titlecards.test.ts` | Not started |
+| REQ-TIT-004, REQ-TIT-006, REQ-TIT-009, REQ-TIT-010 | PC-T09 | `core/src/titlecards.ts` | `core/test/titlecards.test.ts` | Not started |
+| REQ-TIT-008 | PC-T09, T-021 | `core/src/titlecards.ts`, `core/src/index.ts` (`ReadAloud.flagged`) | `core/test/titlecards.test.ts` | Not started |
 | REQ-TIT-005 | PC-T01, PC-T07 | `core/src/index.ts` (`Cue.source`) | `core/test/lifecycle.test.ts` | Not started |
+| REQ-TIT-012 | T-021 | `apps/booth/lib/drafter/bedrock.ts` (`readCard` error path) | `apps/booth/test/readcard-errors.test.ts` | Not started |
 | REQ-SPC-001, REQ-SPC-002, REQ-SPC-007 | PC-T10, PM-T04 | `worker/src/ffmpeg/silence.ts` | `worker/test/silence.test.ts` | Not started |
 | REQ-SPC-003, REQ-SPC-004 | PC-T03, PM-T04 | `core/src/gaps.ts` | `core/test/gaps.test.ts` | Not started |
 | REQ-SPC-005, REQ-SPC-006 | PC-T12, BS-T09 | `core/src/speech.ts`, `apps/booth/components/timeline/SpeechEditor.tsx` | `core/test/speech.test.ts` | Not started |
 | REQ-DRF-001, REQ-DRF-002, REQ-DRF-010, REQ-DRF-005 | T-021 | `apps/booth/lib/drafter/bedrock.ts` | `apps/booth/test/drafter.test.ts` | Not started |
+| REQ-DRF-015, REQ-DRF-016, REQ-DRF-017 | T-021 | `apps/booth/lib/drafter/prompt.ts` | `apps/booth/test/prompt.test.ts` | Not started |
 | REQ-DRF-003 | T-013, T-021 | `apps/booth/lib/drafter/bedrock.ts` | `apps/booth/test/drafter-config.test.ts` | Not started |
 | REQ-DRF-004, REQ-DRF-011 | T-021 | `apps/booth/lib/drafter/cache.ts` | `apps/booth/test/cache.test.ts` | Not started |
-| REQ-DRF-006, REQ-DRF-007, REQ-DRF-012, REQ-DRF-013, REQ-CRT-004 | T-021 | `apps/booth/lib/drafter/validate.ts` | `apps/booth/test/drafter-errors.test.ts` | Not started |
+| REQ-DRF-006, REQ-DRF-007, REQ-DRF-012, REQ-DRF-013, REQ-DRF-018, REQ-CRT-004 | T-021 | `apps/booth/lib/drafter/validate.ts` | `apps/booth/test/drafter-errors.test.ts` | Not started |
 | REQ-DRF-008, REQ-DRF-009, REQ-DRF-014 | T-021, T-031 | `apps/booth/lib/drafter/prompt.ts` | `apps/booth/test/prompt.test.ts` | Not started |
-| REQ-CRT-001, REQ-CRT-002, REQ-CRT-005, REQ-CRT-003, REQ-CRT-006 | T-021, BS-T09 | `apps/booth/lib/critic/critic.ts` | `apps/booth/test/critic.test.ts` | Not started |
+| REQ-CRT-001, REQ-CRT-002, REQ-CRT-005, REQ-CRT-003, REQ-CRT-006, REQ-CRT-007 | T-021, BS-T09 | `apps/booth/lib/critic/critic.ts` | `apps/booth/test/critic.test.ts` | Not started |
 | REQ-SCH-001, REQ-SCH-015 | T-021 | `apps/booth/lib/measure/polly.ts` | `apps/booth/test/measure.test.ts` | Not started |
 | REQ-SCH-002, REQ-SCH-016 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P1) | Not started |
 | REQ-SCH-003, REQ-SCH-005 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P2) | Not started |
 | REQ-SCH-004 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P3) | Not started |
 | REQ-SCH-006 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P5) | Not started |
 | REQ-SCH-007, REQ-SCH-013, REQ-SCH-018 | PC-T05, BS-T09 | `core/src/scheduler.ts` | `core/test/scheduler.test.ts` | Not started |
+| REQ-SCH-019 | PC-T05 | `core/src/scheduler.ts` | `core/test/scheduler.test.ts` | Not started |
 | REQ-SCH-008, REQ-SCH-017, REQ-SCH-009 | PC-T06 | `core/src/pauses.ts` | `core/test/properties.test.ts` (P6) | Not started |
+| REQ-SCH-020, REQ-SCH-021 | PC-T06 | `core/src/pauses.ts` | `core/test/pauses.test.ts` | Not started |
 | REQ-SCH-010 | PC-T05, PC-T08 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P9) | Not started |
-| REQ-SCH-011 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P4) | Not started |
+| REQ-SCH-011 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P4). P4 fails for the greedy scheduler, see Assumption A-01 | Not started |
 | REQ-SCH-012 | PC-T05 | `core/src/scheduler.ts` | `core/test/properties.test.ts` (P8) | Not started |
 | REQ-SCH-014 | PC-T01, PC-T03, PC-T05 | `core/src/result.ts`, `core/src/scheduler.ts` | `core/test/scheduler.test.ts` | Not started |
 | REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-010, REQ-REV-011 | PC-T07, BS-T08 | `core/src/lifecycle.ts` | `core/test/lifecycle.test.ts` | Not started |
 | REQ-REV-014, REQ-REV-015, REQ-REV-016 | PC-T07, BS-T08 | `core/src/lifecycle.ts` | `core/test/lifecycle.test.ts` | Not started |
+| REQ-REV-017, REQ-REV-018 | PC-T07, BS-T08 | `core/src/lifecycle.ts` | `core/test/lifecycle.test.ts` | Not started |
 | REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-REV-013 | PC-T07, BS-T08 | `core/src/lifecycle.ts` | `core/test/lifecycle.test.ts` | Not started |
 | REQ-REV-006, REQ-REV-008, REQ-REV-012 | BS-T08 | `apps/booth/components/cues/ReviewPanel.tsx` | `apps/booth/test/cues.test.tsx` | Not started |
 | REQ-REV-007, REQ-EXP-003, REQ-EXP-009 | PC-T08, BS-T11 | `core/src/export.ts` | `core/test/export.test.ts` | Not started |
 | REQ-EXP-001, REQ-EXP-004 | PC-T04, PC-T08 | `core/src/webvtt/serialize.ts`, `core/src/export.ts` | `core/test/properties.test.ts` (P9, P10) | Not started |
 | REQ-EXP-002, REQ-EXP-008 | PC-T04 | `core/src/webvtt/parse.ts` | `core/test/properties.test.ts` (P7) | Not started |
+| REQ-EXP-010 | PC-T04 | `core/src/webvtt/serialize.ts` | `core/test/webvtt.test.ts` | Not started |
 | REQ-EXP-005 | PC-T04, PC-T08, BS-T10 | `core/src/export.ts`, `apps/booth/components/player/` | `core/test/export.test.ts` | Not started |
+| REQ-EXP-011 | PC-T08, BS-T11 | `core/src/export.ts`, `apps/booth/app/api/projects/[id]/export/route.ts` | `core/test/export.test.ts` | Not started |
 | REQ-EXP-006 | BS-T11 | `apps/booth/app/api/projects/[id]/export/route.ts` | `apps/booth/test/export.test.ts` | Not started |
 | REQ-EXP-007 | BS-T11, UC-T03 | `apps/booth/app/app/[projectId]/export/page.tsx` | `apps/booth/test/export.test.ts` | Not started |
 | REQ-AUD-001, REQ-AUD-002 | PC-T07, BS-T03, BS-T12 | `apps/booth/lib/repository/dynamo.ts` | `apps/booth/test/repository.test.ts` | Not started |
+| REQ-AUD-001 | BS-T17 | `apps/booth/lib/repository/dynamo.ts` | `apps/booth/test/settings.test.tsx` | Not started |
 | REQ-AUD-003 | T-021, T-037 | `apps/booth/lib/drafter/bedrock.ts` | `apps/booth/test/drafter.test.ts` | Not started |
 | REQ-AUD-004, REQ-AUD-005 | BS-T12, T-031 | `apps/booth/app/app/[projectId]/audit/page.tsx` | `apps/booth/test/audit.test.tsx` | Not started |
+| REQ-AUD-006 | PC-T12, BS-T09 | `core/src/speech.ts`, `apps/booth/app/api/projects/[id]/speech/route.ts` | `core/test/speech.test.ts` | Not started |
 | REQ-A11Y-001, REQ-A11Y-002, REQ-A11Y-003 | BS-T07, BS-T14, T-032 | `apps/booth/components/timeline/*` | `apps/booth/e2e/keyboard.spec.ts` | Not started |
 | REQ-A11Y-004, REQ-A11Y-006, REQ-A11Y-010 | BS-T01, BS-T14 | `apps/booth/app/globals.css` | `apps/booth/e2e/reflow.spec.ts` | Not started |
 | REQ-A11Y-005 | BS-T07 | `apps/booth/components/timeline/TimelineList.tsx` | `apps/booth/test/timeline.test.tsx` | Not started |
 | REQ-A11Y-007 | BS-T06, BS-T09 | `apps/booth/components/progress/StageList.tsx` | `apps/booth/test/progress.test.tsx` | Not started |
-| REQ-A11Y-008, REQ-A11Y-011, REQ-A11Y-012 | BS-T14, T-032 | `apps/booth/e2e/*.spec.ts` | axe run recorded in `evidence/a11y/` | Not started |
+| REQ-A11Y-008, REQ-A11Y-011, REQ-A11Y-012 | BS-T14, T-032 | `apps/booth/e2e/*.spec.ts` | axe run recorded in `evidence/a11y/` in the REQ-A11Y-011 format | Not started |
 | REQ-A11Y-009 | BS-T11 | `apps/booth/components/player/*` | `apps/booth/test/player.test.tsx` | Not started |
+| REQ-A11Y-013 | BS-T01 | `apps/booth/app/globals.css` (`--gn-*` tokens) | `npm run ui:contrast` | Not started |
+| REQ-A11Y-014, REQ-A11Y-015, REQ-A11Y-016 | BS-T08 | `apps/booth/components/ui/Dialog.tsx`, `apps/booth/components/cues/*` | `apps/booth/test/dialog.test.tsx`, `apps/booth/test/cues.test.tsx` | Not started |
+| REQ-A11Y-017, REQ-A11Y-018 | BS-T14 | `apps/booth/components/settings/*` | `apps/booth/e2e/keyboard.spec.ts` | Not started |
 | REQ-SEC-001, REQ-SEC-011, REQ-SEC-002, REQ-SEC-012 | T-013, T-025 | `infra/lib/*.ts`, `.env.example` | secret scan in review (`evidence/security/`) | Not started |
 | REQ-SEC-005, REQ-SEC-015 | BS-T02 | `apps/booth/lib/http.ts` | `apps/booth/test/http.test.ts` | Not started |
 | REQ-SEC-006 | BS-T05, T-025 | `apps/booth/app/api/projects/[id]/upload-url/route.ts` | `apps/booth/test/projects.test.ts` | Not started |
 | REQ-SEC-007, REQ-CST-005 | BS-T04 | `apps/booth/lib/gate.ts` | `apps/booth/test/gate.test.ts` | Not started |
+| REQ-SEC-026 | PC-T15, BS-T04 | `core/src/authz.ts`, `apps/booth/lib/gate.ts` | `core/test/authz.test.ts`, `apps/booth/test/gate.test.ts` | Not started |
 | REQ-SEC-008 | BS-T02, T-033 | `apps/booth/next.config.ts` | `apps/booth/test/headers.test.ts` plus deployed `curl -I` | Not started |
 | REQ-SEC-009 | PC-T10, PM-T02 | `worker/src/ffmpeg/*.ts` | `worker/test/exec.test.ts` | Not started |
-| REQ-SEC-017, REQ-SEC-018, REQ-SEC-019, REQ-SEC-020, REQ-SEC-021 | BS-T03, BS-T05 | `apps/booth/lib/session.ts`, `apps/booth/lib/repository/*.ts` | `apps/booth/test/session.test.ts`, `apps/booth/test/projects.test.ts` | Not started |
+| REQ-SEC-017, REQ-SEC-018, REQ-SEC-021 | PC-T15, BS-T03 | `core/src/authz.ts`, `apps/booth/lib/session.ts` | `core/test/authz.test.ts`, `apps/booth/test/session.test.ts` | Not started |
+| REQ-SEC-019, REQ-SEC-020 | BS-T03, BS-T05 | `apps/booth/lib/session.ts`, `apps/booth/lib/repository/*.ts` | `apps/booth/test/session.test.ts`, `apps/booth/test/projects.test.ts` | Not started |
+| REQ-SEC-022 | PC-T15, BS-T03, BS-T05 | `core/src/authz.ts`, `apps/booth/lib/session.ts` | `core/test/authz.test.ts`, `apps/booth/test/projects.test.ts` | Not started |
+| REQ-SEC-025 | BS-T03 | `apps/booth/lib/session.ts` | `apps/booth/test/session.test.ts` | Not started |
+| REQ-SEC-023, REQ-SEC-024 | BS-T02 | `apps/booth/lib/instructions.ts`, `apps/booth/lib/ratelimit.ts` | `apps/booth/test/instructions.test.ts`, `apps/booth/test/ratelimit.test.ts` | Not started |
 | REQ-SEC-010, REQ-SEC-016 | BS-T03 | `apps/booth/lib/repository/*.ts` | `apps/booth/test/repository.test.ts` | Not started |
-| REQ-CST-001, REQ-CST-003, REQ-CST-007 | T-013, T-030 | `docs/costs.md`, `infra/lib/budgets.ts` | `cdk synth` output review | Not started |
-| REQ-CST-002 | T-017, T-030 | `docs/costs.md` | recomputation from saved usage | Not started |
+| REQ-CST-001, REQ-CST-003, REQ-CST-007 | T-013, T-030 | `docs/COST.md`, `infra/lib/budgets.ts` | `cdk synth` output review | Not started |
+| REQ-CST-002 | T-017, T-030 | `docs/COST.md` | recomputation from saved usage | Not started |
 | REQ-CST-004 | T-026, BS-T13 | `apps/booth/demo-data/*` | `apps/booth/test/demo.test.tsx` | Not started |
 | REQ-CST-006 | T-030, T-033 | `docs/deploy.md` | manual check after deploy | Not started |
 | REQ-DEM-001, REQ-DEM-002, REQ-DEM-007, REQ-DEM-003 | BS-T13, T-026 | `apps/booth/app/demo/page.tsx` | `apps/booth/test/demo.test.tsx` | Not started |
 | REQ-DEM-004 | T-035, T-037 | `KIRO_USAGE.md` | path existence check in review | Not started |
-| REQ-DEM-005, REQ-DEM-008 | T-034 | `docs/demo-script.md` | manual | Not started |
+| REQ-DEM-005, REQ-DEM-008 | T-034 | `docs/DEMO-SCRIPT.md` | manual | Not started |
 | REQ-DEM-006 | T-036, T-038 | `README.md`, `LICENSE`, `.kiro/` | `npm run kiro:check` | Not started |
-| REQ-STU-001, REQ-STU-005 | BS-T05, BS-T08 | `apps/booth/app/app/**` | `apps/booth/e2e/flow.spec.ts` | Not started |
+| REQ-STU-001 | BS-T05, BS-T08, BS-T16 | `apps/booth/app/app/**` | `apps/booth/e2e/flow.spec.ts`, `apps/booth/test/routes.test.ts` | Not started |
+| REQ-STU-005 | BS-T05, BS-T08 | `apps/booth/app/app/**` | `apps/booth/e2e/flow.spec.ts` | Not started |
 | REQ-STU-002, REQ-STU-004 | BS-T07, BS-T08 | `apps/booth/components/timeline/*`, `apps/booth/components/cues/*` | `apps/booth/test/timeline.test.tsx` | Not started |
 | REQ-STU-003 | BS-T09 | `apps/booth/lib/useSchedule.ts` | `apps/booth/test/schedule.test.ts` | Not started |
 | REQ-STU-006 | BS-T06 | `apps/booth/components/progress/StageList.tsx` | `apps/booth/test/progress.test.tsx` | Not started |
+| REQ-STU-023, REQ-STU-025 | BS-T06, T-021 | `apps/booth/app/api/projects/[id]/analyze/route.ts`, `worker/src/handler.ts` | `apps/booth/test/runs.test.ts`, `worker/test/cancel.test.ts` | Not started |
+| REQ-STU-024 | BS-T05 | `apps/booth/app/api/projects/[id]/route.ts` | `apps/booth/test/projects.test.ts` | Not started |
+| REQ-STU-026 | BS-T06, BS-T08 | `apps/booth/components/progress/StageList.tsx`, `apps/booth/components/cues/*` | `apps/booth/test/states.test.tsx` | Not started |
+| REQ-STU-027 | BS-T08 | `apps/booth/app/api/projects/[id]/cues/[cueId]/transition/route.ts` | `apps/booth/test/transition.test.ts` | Not started |
 | REQ-STU-007 | BS-T15 | `apps/booth/app/page.tsx` | `apps/booth/e2e/static.spec.ts` | Not started |
 | REQ-STU-008, REQ-STU-013 | T-019, BS-T01 | `ghost-narrator-ui/ui.md`, `apps/booth/app/globals.css` | `scripts/check-style.test.ts` | Not started |
-| REQ-STU-009, REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016 | BS-T09, BS-T11 | `apps/booth/components/listen/*`, `apps/booth/app/api/projects/[id]/cues/[cueId]/audio/route.ts` | `apps/booth/test/listen.test.tsx` | Not started |
+| REQ-STU-009, REQ-STU-014, REQ-STU-015, REQ-STU-016 | BS-T09, BS-T11 | `apps/booth/components/listen/*`, `apps/booth/app/api/projects/[id]/cues/[cueId]/audio/route.ts` | `apps/booth/test/listen.test.tsx` | Not started |
+| REQ-STU-010 | BS-T09, BS-T11, T-021 | `apps/booth/components/listen/*`, `worker/src/handler.ts` (audio render, stage 7) | `apps/booth/test/listen.test.tsx`, `worker/test/measure.test.ts` | Not started |
 | REQ-STU-011, REQ-STU-017 | BS-T11 | `apps/booth/app/api/projects/[id]/cues/[cueId]/flag/route.ts` | `apps/booth/test/flag.test.ts` | Not started |
 | REQ-STU-020 | BS-T05, BS-T08 | `apps/booth/components/settings/*`, `apps/booth/app/api/projects/route.ts` | `apps/booth/test/settings.test.tsx` | Not started |
 | REQ-STU-021, REQ-STU-022 | BS-T07 | `apps/booth/components/timeline/*` | `apps/booth/test/timeline.test.tsx` | Not started |
-| REQ-STU-012, REQ-STU-018, REQ-STU-019 | BS-T08 | `apps/booth/components/settings/*`, `apps/booth/app/api/projects/[id]/route.ts` | `apps/booth/test/settings.test.tsx` | Not started |
+| REQ-STU-012, REQ-STU-018, REQ-STU-019 | BS-T08, BS-T17 | `apps/booth/components/settings/*`, `apps/booth/app/api/projects/[id]/route.ts`, `apps/booth/lib/settings.ts` | `apps/booth/test/settings.test.tsx` | Not started |
 | REQ-USH-001, REQ-USH-002, REQ-USH-008 | UC-T01, UC-T02, UC-T03 | `apps/usher/src/rules/videoDescriptionTrack.ts` | `apps/usher/test/rule.test.ts` | Not started |
 | REQ-USH-003, REQ-USH-007, REQ-USH-012 | UC-T04 | `apps/usher/src/report.ts` | `apps/usher/test/report.test.ts` | Not started |
 | REQ-USH-004, REQ-USH-009 | UC-T01, UC-T05 | `apps/usher/src/cli.ts` | `apps/usher/test/e2e.test.ts` | Not started |

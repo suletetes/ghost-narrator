@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 /**
  * Four journeys: create, review, schedule and export. The browser runs the real UI. Every network
@@ -131,6 +132,16 @@ async function mockApi(page: Page, mock: Mock) {
   await page.route(UPLOAD_URL, (route) => route.fulfill({ status: 200, body: "" }));
 }
 
+/** Returns the axe violations of serious or critical impact, WCAG 2.2 AA tags (REQ-A11Y-018). */
+async function seriousViolations(page: Page): Promise<string[]> {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  return results.violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical")
+    .map((v) => `${v.id}: ${v.help}`);
+}
+
 function freshMock(): Mock {
   return {
     projectCreated: false,
@@ -196,4 +207,27 @@ test("export: the WebVTT and sidecar links appear after the export", async ({ pa
     "href",
     "https://files.example.test/export.vtt",
   );
+});
+
+test("axe: the project list has no serious or critical violation", async ({ page }) => {
+  await mockApi(page, freshMock());
+  await page.goto("/app");
+  await expect(page.getByLabel("Title")).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test("axe: the studio has no serious or critical violation", async ({ page }) => {
+  await mockApi(page, freshMock());
+  await page.goto(`/app/${PROJECT}`);
+  await expect(page.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
+});
+
+test("axe: the export page has no serious or critical violation", async ({ page }) => {
+  const mock = freshMock();
+  mock.cue.status = "approved";
+  await mockApi(page, mock);
+  await page.goto(`/app/${PROJECT}/export`);
+  await expect(page.getByRole("button", { name: "Export WebVTT and sidecar" })).toBeVisible();
+  expect(await seriousViolations(page)).toEqual([]);
 });

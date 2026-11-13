@@ -4,6 +4,7 @@ import { useState } from "react";
 import { announce } from "../../src/announce";
 import { FIXTURE_BUNDLE } from "../../src/fixture-bundle";
 import { Studio } from "../../components/demo/PrototypeStudio";
+import { RECORDED_DEMO_BUNDLE_AVAILABLE } from "../../lib/demo-bundle";
 
 export default function DemoPage() {
   const [resetKey, setResetKey] = useState(0);
@@ -39,8 +40,9 @@ export default function DemoPage() {
             Sample
           </span>
           <span style={{ color: "var(--gn-text-secondary)" }}>
-            Sample content. Cue text is labeled Sample. No account, no upload, nothing leaves your
-            browser.
+            {RECORDED_DEMO_BUNDLE_AVAILABLE
+              ? "Recorded demo from a real pipeline run. Edits stay in this page and are not saved."
+              : "No recorded demo bundle yet. The clip below is a labelled sample, not a pipeline run. Edits stay in this page and are not saved."}
           </span>
         </div>
 

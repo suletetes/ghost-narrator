@@ -1,0 +1,50 @@
+import type { Cue, Decision, Project, SessionClass } from "@ghost-narrator/core";
+
+/** One server-side session. `idHash` is the SHA-256 of the session cookie token (never the raw token). */
+export interface SessionRecord {
+  idHash: string;
+  class: SessionClass;
+  createdAt: string;
+  expiresAt: string;
+}
+
+/**
+ * Storage for the Booth. DynamoDB in production (`DynamoRepository`), in memory in tests
+ * (`MemoryRepository`). Both pass the same contract test (apps/booth/test/repository.test.ts).
+ *
+ * There is no method that updates or deletes a decision. Decisions leave the store only when their
+ * project is deleted (REQ-AUD-002, BS-T03 acceptance).
+ */
+export interface BoothRepository {
+  putProject(project: Project): Promise<void>;
+  getProject(id: string): Promise<Project | null>;
+  listProjects(): Promise<Project[]>;
+  /** Removes the project, its cues and its decisions. A missing project is not an error. */
+  deleteProject(id: string): Promise<void>;
+
+  /** Insert or replace one cue. Cues are the only mutable project records besides the project. */
+  putCue(projectId: string, cue: Cue): Promise<void>;
+  listCues(projectId: string): Promise<Cue[]>;
+
+  /** Append one decision. A decision id that is already stored is refused (DuplicateDecisionError). */
+  appendDecision(projectId: string, decision: Decision): Promise<void>;
+  /** Decisions in the order they were recorded (by `at`, then by id). */
+  listDecisions(projectId: string): Promise<Decision[]>;
+
+  getSession(idHash: string): Promise<SessionRecord | null>;
+  putSession(record: SessionRecord): Promise<void>;
+}
+
+/** Raised when a decision id is appended a second time. */
+export class DuplicateDecisionError extends Error {
+  constructor(decisionId: string) {
+    super(`Decision ${decisionId} is already recorded.`);
+    this.name = "DuplicateDecisionError";
+  }
+}
+
+/** Keeps the decision order defined when two decisions share a timestamp. */
+export function compareDecisions(a: Decision, b: Decision): number {
+  if (a.at !== b.at) return a.at < b.at ? -1 : 1;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}

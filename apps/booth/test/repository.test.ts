@@ -1,0 +1,293 @@
+// @vitest-environment node
+import {
+  ConditionalCheckFailedException,
+  DeleteItemCommand,
+  DynamoDBClient,
+  GetItemCommand,
+  PutItemCommand,
+  QueryCommand,
+} from "@aws-sdk/client-dynamodb";
+import type { AttributeValue } from "@aws-sdk/client-dynamodb";
+import type { Cue, Decision, Project } from "@ghost-narrator/core";
+import { describe, expect, it } from "vitest";
+import { DynamoRepository } from "../lib/repository/dynamo";
+import { DuplicateDecisionError } from "../lib/repository/types";
+import { MemoryRepository } from "../lib/repository/memory";
+import type { BoothRepository } from "../lib/repository/types";
+import {
+  SESSION_COOKIE,
+  hashSessionToken,
+  markDescriber,
+  resolveSession,
+  sessionCookie,
+} from "../lib/session";
+
+type Item = Record<string, AttributeValue>;
+
+/**
+ * An in-memory stand-in for the DynamoDB client. It understands the four commands the repository
+ * sends, the key condition forms it uses, the attribute_not_exists condition and paged queries.
+ * It does not contact AWS. A real table run is not part of this test.
+ */
+class FakeDynamo {
+  readonly items = new Map<string, Item>();
+  private readonly pageSize = 2;
+
+  private static keyOf(key: Record<string, AttributeValue>): string {
+    return `${key.pk?.S}\u0000${key.sk?.S}`;
+  }
+
+  async send(command: unknown): Promise<unknown> {
+    if (command instanceof PutItemCommand) {
+      const input = command.input;
+      const item = input.Item as Item;
+      const id = FakeDynamo.keyOf(item as Record<string, AttributeValue>);
+      if (input.ConditionExpression === "attribute_not_exists(sk)" && this.items.has(id)) {
+        throw new ConditionalCheckFailedException({
+          message: "The conditional request failed",
+          $metadata: {},
+        });
+      }
+      this.items.set(id, item);
+      return {};
+    }
+    if (command instanceof GetItemCommand) {
+      const found = this.items.get(FakeDynamo.keyOf(command.input.Key as Item));
+      return found ? { Item: found } : {};
+    }
+    if (command instanceof DeleteItemCommand) {
+      this.items.delete(FakeDynamo.keyOf(command.input.Key as Item));
+      return {};
+    }
+    if (command instanceof QueryCommand) {
+      const values = command.input.ExpressionAttributeValues ?? {};
+      const pk = values[":pk"]?.S;
+      const prefix = values[":sk"]?.S;
+      const matches = [...this.items.values()]
+        .filter((i) => i.pk?.S === pk)
+        .filter((i) => prefix === undefined || (i.sk?.S ?? "").startsWith(prefix))
+        .sort((a, b) => (a.sk?.S ?? "").localeCompare(b.sk?.S ?? ""));
+      const start = Number(command.input.ExclusiveStartKey?.nextIndex?.N ?? 0);
+      const page = matches.slice(start, start + this.pageSize);
+      const more = start + this.pageSize < matches.length;
+      return {
+        Items: page,
+        ...(more ? { LastEvaluatedKey: { nextIndex: { N: String(start + this.pageSize) } } } : {}),
+      };
+    }
+    throw new Error("Unexpected command");
+  }
+}
+
+function project(id: string, overrides: Partial<Project> = {}): Project {
+  return {
+    id,
+    title: `Clip ${id}`,
+    videoKey: `videos/${id}.mp4`,
+    durationMs: 60_000,
+    state: "created",
+    createdAt: "2026-11-13T10:00:00.000Z",
+    ownerSessionId: "owner-a",
+    ...overrides,
+  };
+}
+
+function cue(id: string, shotId = "s1"): Cue {
+  return { id, shotId, text: `Cue ${id}`, anchor: 1000, duration: 800, status: "draft", confidence: 0.9 };
+}
+
+function decision(id: string, at: string, cueId = "c1"): Decision {
+  return { id, cueId, action: "approve", actor: "describer:ab12cd", at, from: "draft", to: "approved" };
+}
+
+const backends: Array<[string, () => BoothRepository]> = [
+  ["MemoryRepository", () => new MemoryRepository()],
+  [
+    "DynamoRepository (fake client)",
+    () => new DynamoRepository(new FakeDynamo() as unknown as DynamoDBClient, "test-table"),
+  ],
+];
+
+describe.each(backends)("repository contract: %s", (_name, make) => {
+  it("stores a project and returns null for an unknown id", async () => {
+    const repo = make();
+    await repo.putProject(project("p1"));
+    expect(await repo.getProject("p1")).toEqual(project("p1"));
+    expect(await repo.getProject("missing")).toBeNull();
+  });
+
+  it("returns a copy, so changing a read result does not change the store", async () => {
+    const repo = make();
+    await repo.putProject(project("p1"));
+    const read = await repo.getProject("p1");
+    if (read) read.title = "changed";
+    expect((await repo.getProject("p1"))?.title).toBe("Clip p1");
+  });
+
+  it("lists every stored project", async () => {
+    const repo = make();
+    await repo.putProject(project("p1"));
+    const published = project("p2");
+    delete published.ownerSessionId;
+    await repo.putProject(published);
+    const ids = (await repo.listProjects()).map((p) => p.id).sort();
+    expect(ids).toEqual(["p1", "p2"]);
+  });
+
+  it("replaces a cue with the same id and lists cues per project", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await repo.putCue("p1", { ...cue("c1"), status: "approved" });
+    await repo.putCue("p2", cue("c9"));
+    const cues = await repo.listCues("p1");
+    expect(cues).toHaveLength(1);
+    expect(cues[0]?.status).toBe("approved");
+    expect((await repo.listCues("p2")).map((c) => c.id)).toEqual(["c9"]);
+  });
+
+  it("appends decisions and lists them in recorded order", async () => {
+    const repo = make();
+    await repo.appendDecision("p1", decision("d2", "2026-11-13T10:02:00.000Z"));
+    await repo.appendDecision("p1", decision("d1", "2026-11-13T10:01:00.000Z"));
+    expect((await repo.listDecisions("p1")).map((d) => d.id)).toEqual(["d1", "d2"]);
+  });
+
+  it("refuses a second decision with the same id and keeps the first", async () => {
+    const repo = make();
+    await repo.appendDecision("p1", decision("d1", "2026-11-13T10:01:00.000Z"));
+    await expect(
+      repo.appendDecision("p1", { ...decision("d1", "2026-11-13T10:09:00.000Z"), note: "changed" }),
+    ).rejects.toBeInstanceOf(DuplicateDecisionError);
+    const list = await repo.listDecisions("p1");
+    expect(list).toHaveLength(1);
+    expect(list[0]?.note).toBeUndefined();
+  });
+
+  it("deletes a project with its cues and decisions and leaves other projects alone", async () => {
+    const repo = make();
+    await repo.putProject(project("p1"));
+    await repo.putProject(project("p2"));
+    await repo.putCue("p1", cue("c1"));
+    await repo.appendDecision("p1", decision("d1", "2026-11-13T10:01:00.000Z"));
+    await repo.putCue("p2", cue("c2"));
+    await repo.deleteProject("p1");
+    expect(await repo.getProject("p1")).toBeNull();
+    expect(await repo.listCues("p1")).toEqual([]);
+    expect(await repo.listDecisions("p1")).toEqual([]);
+    expect(await repo.getProject("p2")).not.toBeNull();
+    expect((await repo.listCues("p2")).map((c) => c.id)).toEqual(["c2"]);
+  });
+
+  it("treats deleting a missing project as a no-op", async () => {
+    const repo = make();
+    await expect(repo.deleteProject("nothing")).resolves.toBeUndefined();
+  });
+
+  it("stores and reads a session record by its hash", async () => {
+    const repo = make();
+    await repo.putSession({
+      idHash: "h1",
+      class: "visitor",
+      createdAt: "2026-11-13T10:00:00.000Z",
+      expiresAt: "2026-12-13T10:00:00.000Z",
+    });
+    expect((await repo.getSession("h1"))?.class).toBe("visitor");
+    expect(await repo.getSession("h2")).toBeNull();
+  });
+});
+
+describe("no route can change or remove a recorded decision", () => {
+  it("the repository interface has no update or delete method for decisions", () => {
+    for (const make of [() => new MemoryRepository(), () => new DynamoRepository(new FakeDynamo() as unknown as DynamoDBClient, "t")]) {
+      const names = Object.getOwnPropertyNames(Object.getPrototypeOf(make()));
+      const decisionWrites = names.filter((n) => /decision/i.test(n) && /update|delete|put|replace/i.test(n));
+      expect(decisionWrites).toEqual([]);
+    }
+  });
+
+  it("the Dynamo decision write is a create-only put", async () => {
+    const fake = new FakeDynamo();
+    const repo = new DynamoRepository(fake as unknown as DynamoDBClient, "t");
+    await repo.appendDecision("p1", decision("d1", "2026-11-13T10:01:00.000Z"));
+    await expect(repo.appendDecision("p1", decision("d1", "2026-11-13T10:02:00.000Z"))).rejects.toBeInstanceOf(
+      DuplicateDecisionError,
+    );
+  });
+});
+
+describe("sessions", () => {
+  const now = new Date("2026-11-13T10:00:00.000Z");
+
+  it("creates a visitor session, sets a cookie and stores only the hash of the token", async () => {
+    const repo = new MemoryRepository();
+    const r = await resolveSession(new Request("http://localhost/"), repo, now);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.session.class).toBe("visitor");
+    const token = r.value.newToken;
+    expect(token).not.toBeNull();
+    expect(r.value.session.id).toBe(hashSessionToken(token ?? ""));
+    expect(r.value.session.id).not.toBe(token);
+    expect(sessionCookie(token ?? "")).toContain("HttpOnly");
+    expect(sessionCookie(token ?? "")).toContain("Secure");
+    expect(sessionCookie(token ?? "")).toContain("SameSite=Lax");
+    expect(sessionCookie(token ?? "")).toContain("Max-Age=2592000");
+  });
+
+  it("reuses the session for a valid cookie and sends no new cookie", async () => {
+    const repo = new MemoryRepository();
+    const first = await resolveSession(new Request("http://localhost/"), repo, now);
+    if (!first.ok || !first.value.newToken) throw new Error("setup failed");
+    const again = await resolveSession(
+      new Request("http://localhost/", { headers: { cookie: `${SESSION_COOKIE}=${first.value.newToken}` } }),
+      repo,
+      now,
+    );
+    expect(again).toEqual({ ok: true, value: { session: first.value.session, newToken: null } });
+  });
+
+  it("starts a new visitor session for a malformed cookie", async () => {
+    const repo = new MemoryRepository();
+    const r = await resolveSession(
+      new Request("http://localhost/", { headers: { cookie: `${SESSION_COOKIE}=short` } }),
+      repo,
+      now,
+    );
+    expect(r.ok && r.value.newToken !== null).toBe(true);
+  });
+
+  it("starts a new visitor session when the stored session has expired", async () => {
+    const repo = new MemoryRepository();
+    const first = await resolveSession(new Request("http://localhost/"), repo, now);
+    if (!first.ok || !first.value.newToken) throw new Error("setup failed");
+    const later = new Date("2027-01-01T00:00:00.000Z");
+    const r = await resolveSession(
+      new Request("http://localhost/", { headers: { cookie: `${SESSION_COOKIE}=${first.value.newToken}` } }),
+      repo,
+      later,
+    );
+    expect(r.ok && r.value.session.id).not.toBe(first.ok ? first.value.session.id : "");
+  });
+
+  it("marks the same session as a describer without changing its id", async () => {
+    const repo = new MemoryRepository();
+    const first = await resolveSession(new Request("http://localhost/"), repo, now);
+    if (!first.ok) throw new Error("setup failed");
+    const upgraded = await markDescriber(repo, first.value.session);
+    expect(upgraded).toEqual({ ok: true, value: { id: first.value.session.id, class: "describer" } });
+    const again = await resolveSession(
+      new Request("http://localhost/", {
+        headers: { cookie: `${SESSION_COOKIE}=${first.value.newToken ?? ""}` },
+      }),
+      repo,
+      now,
+    );
+    expect(again.ok && again.value.session).toEqual({ id: first.value.session.id, class: "describer" });
+  });
+
+  it("refuses to mark a session that the store does not know", async () => {
+    const repo = new MemoryRepository();
+    const r = await markDescriber(repo, { id: "unknown", class: "visitor" });
+    expect(r.ok).toBe(false);
+  });
+});

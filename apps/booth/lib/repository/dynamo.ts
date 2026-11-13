@@ -1,0 +1,174 @@
+import {
+  ConditionalCheckFailedException,
+  DeleteItemCommand,
+  DynamoDBClient,
+  GetItemCommand,
+  PutItemCommand,
+  QueryCommand,
+} from "@aws-sdk/client-dynamodb";
+import type { AttributeValue } from "@aws-sdk/client-dynamodb";
+import type { Cue, Decision, Project } from "@ghost-narrator/core";
+import { DuplicateDecisionError, compareDecisions } from "./types";
+import type { BoothRepository, SessionRecord } from "./types";
+
+/**
+ * One DynamoDB table (`DDB_TABLE`) with a string partition key `pk` and sort key `sk`. Each item
+ * keeps its record as JSON in `body`.
+ *
+ *   PROJECTS           / <projectId>          project
+ *   PROJECT#<projectId> / CUE#<cueId>         cue
+ *   PROJECT#<projectId> / DEC#<decisionId>    decision (written once, never replaced)
+ *   SESSION#<idHash>   / META                 session
+ */
+type Item = Record<string, AttributeValue>;
+
+interface Key {
+  pk: string;
+  sk: string;
+}
+
+const PROJECTS = "PROJECTS";
+
+function projectPartition(projectId: string): string {
+  return `PROJECT#${projectId}`;
+}
+
+function toKey(key: Key): Item {
+  return { pk: { S: key.pk }, sk: { S: key.sk } };
+}
+
+function readBody<T>(item: Item | undefined): T | null {
+  const body = item?.body?.S;
+  return body === undefined ? null : (JSON.parse(body) as T);
+}
+
+function writeItem(key: Key, record: unknown): Item {
+  return { ...toKey(key), body: { S: JSON.stringify(record) } };
+}
+
+/** Reads every page of a query. */
+async function queryAll(
+  client: DynamoDBClient,
+  table: string,
+  pk: string,
+  skPrefix?: string,
+): Promise<Item[]> {
+  const items: Item[] = [];
+  let startKey: Record<string, AttributeValue> | undefined;
+  do {
+    const out = await client.send(
+      new QueryCommand({
+        TableName: table,
+        KeyConditionExpression: skPrefix === undefined ? "pk = :pk" : "pk = :pk AND begins_with(sk, :sk)",
+        ExpressionAttributeValues:
+          skPrefix === undefined ? { ":pk": { S: pk } } : { ":pk": { S: pk }, ":sk": { S: skPrefix } },
+        ExclusiveStartKey: startKey,
+      }),
+    );
+    items.push(...((out.Items ?? []) as Item[]));
+    startKey = out.LastEvaluatedKey;
+  } while (startKey !== undefined);
+  return items;
+}
+
+export class DynamoRepository implements BoothRepository {
+  constructor(
+    private readonly client: DynamoDBClient,
+    private readonly table: string,
+  ) {}
+
+  async putProject(project: Project): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: PROJECTS, sk: project.id }, project),
+      }),
+    );
+  }
+
+  async getProject(id: string): Promise<Project | null> {
+    const out = await this.client.send(
+      new GetItemCommand({ TableName: this.table, Key: toKey({ pk: PROJECTS, sk: id }) }),
+    );
+    return readBody<Project>(out.Item as Item | undefined);
+  }
+
+  async listProjects(): Promise<Project[]> {
+    const items = await queryAll(this.client, this.table, PROJECTS);
+    return items.map((i) => readBody<Project>(i)).filter((p): p is Project => p !== null);
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    const partition = projectPartition(id);
+    const children = await queryAll(this.client, this.table, partition);
+    for (const child of children) {
+      await this.client.send(
+        new DeleteItemCommand({
+          TableName: this.table,
+          Key: { pk: child.pk ?? { S: partition }, sk: child.sk ?? { S: "" } },
+        }),
+      );
+    }
+    await this.client.send(
+      new DeleteItemCommand({ TableName: this.table, Key: toKey({ pk: PROJECTS, sk: id }) }),
+    );
+  }
+
+  async putCue(projectId: string, cue: Cue): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: projectPartition(projectId), sk: `CUE#${cue.id}` }, cue),
+      }),
+    );
+  }
+
+  async listCues(projectId: string): Promise<Cue[]> {
+    const items = await queryAll(this.client, this.table, projectPartition(projectId), "CUE#");
+    return items.map((i) => readBody<Cue>(i)).filter((c): c is Cue => c !== null);
+  }
+
+  async appendDecision(projectId: string, decision: Decision): Promise<void> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: writeItem({ pk: projectPartition(projectId), sk: `DEC#${decision.id}` }, decision),
+          ConditionExpression: "attribute_not_exists(sk)",
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) {
+        throw new DuplicateDecisionError(decision.id);
+      }
+      throw error;
+    }
+  }
+
+  async listDecisions(projectId: string): Promise<Decision[]> {
+    const items = await queryAll(this.client, this.table, projectPartition(projectId), "DEC#");
+    return items
+      .map((i) => readBody<Decision>(i))
+      .filter((d): d is Decision => d !== null)
+      .sort(compareDecisions);
+  }
+
+  async getSession(idHash: string): Promise<SessionRecord | null> {
+    const out = await this.client.send(
+      new GetItemCommand({
+        TableName: this.table,
+        Key: toKey({ pk: `SESSION#${idHash}`, sk: "META" }),
+      }),
+    );
+    return readBody<SessionRecord>(out.Item as Item | undefined);
+  }
+
+  async putSession(record: SessionRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: `SESSION#${record.idHash}`, sk: "META" }, record),
+      }),
+    );
+  }
+}

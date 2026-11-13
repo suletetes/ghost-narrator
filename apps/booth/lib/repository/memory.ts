@@ -1,0 +1,71 @@
+import type { Cue, Decision, Project } from "@ghost-narrator/core";
+import { DuplicateDecisionError, compareDecisions } from "./types";
+import type { BoothRepository, SessionRecord } from "./types";
+
+/**
+ * In-memory repository for tests and the demo bundle. Values are copied on the way in and out, so a
+ * caller that changes an object it read does not change the store.
+ */
+export class MemoryRepository implements BoothRepository {
+  private readonly projects = new Map<string, Project>();
+  private readonly cues = new Map<string, Map<string, Cue>>();
+  private readonly decisions = new Map<string, Decision[]>();
+  private readonly decisionIds = new Set<string>();
+  private readonly sessions = new Map<string, SessionRecord>();
+
+  async putProject(project: Project): Promise<void> {
+    this.projects.set(project.id, structuredClone(project));
+  }
+
+  async getProject(id: string): Promise<Project | null> {
+    const found = this.projects.get(id);
+    return found ? structuredClone(found) : null;
+  }
+
+  async listProjects(): Promise<Project[]> {
+    return [...this.projects.values()].map((p) => structuredClone(p));
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    this.projects.delete(id);
+    this.cues.delete(id);
+    for (const d of this.decisions.get(id) ?? []) this.decisionIds.delete(d.id);
+    this.decisions.delete(id);
+  }
+
+  async putCue(projectId: string, cue: Cue): Promise<void> {
+    let byId = this.cues.get(projectId);
+    if (!byId) {
+      byId = new Map<string, Cue>();
+      this.cues.set(projectId, byId);
+    }
+    byId.set(cue.id, structuredClone(cue));
+  }
+
+  async listCues(projectId: string): Promise<Cue[]> {
+    return [...(this.cues.get(projectId)?.values() ?? [])].map((c) => structuredClone(c));
+  }
+
+  async appendDecision(projectId: string, decision: Decision): Promise<void> {
+    if (this.decisionIds.has(decision.id)) throw new DuplicateDecisionError(decision.id);
+    this.decisionIds.add(decision.id);
+    const list = this.decisions.get(projectId) ?? [];
+    list.push(structuredClone(decision));
+    this.decisions.set(projectId, list);
+  }
+
+  async listDecisions(projectId: string): Promise<Decision[]> {
+    return [...(this.decisions.get(projectId) ?? [])]
+      .sort(compareDecisions)
+      .map((d) => structuredClone(d));
+  }
+
+  async getSession(idHash: string): Promise<SessionRecord | null> {
+    const found = this.sessions.get(idHash);
+    return found ? { ...found } : null;
+  }
+
+  async putSession(record: SessionRecord): Promise<void> {
+    this.sessions.set(record.idHash, { ...record });
+  }
+}

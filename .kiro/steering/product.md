@@ -34,13 +34,7 @@ We say the product "supports a WCAG 1.2.5 workflow". We never say it makes a vid
 
 ## Sourced facts we may cite
 
-- WHO: at least 2.2 billion people have a vision impairment.
-- ADA Title II web rule: compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an April 2026 interim final rule extension (2028-04-26 for smaller entities).
-- European Accessibility Act: applies since 2025-06-28.
-- WCAG 1.2.5 audio description (prerecorded) is level AA. 1.2.7 extended audio description is level AAA.
-- W3C technique H96 (an advisory technique, last reviewed September 2023) notes there is no native browser support for `<track kind="descriptions">`, and that JavaScript polyfills exist.
-
-These facts were not re-fetched from their primary sources in the 2026-11-12 audit (GAP-056). Re-check each one and record the date before it appears in README or landing copy.
+The facts are listed once, in section 0.2 of `.kiro/specs/ghost-narrator/requirements.md`, each with its source. Each one is an Assumption until its source is fetched and its retrieval date is recorded (REQ-PRD-005, Assumption A-23). Cite only the facts in that table.
 
 No other statistics. If a number has no source, do not write it.
 

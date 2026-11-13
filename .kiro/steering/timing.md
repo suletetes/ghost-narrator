@@ -9,7 +9,7 @@ The scheduler in `core/` is the heart of the product. These rules protect it.
 ## Model of time
 
 - All times are integer milliseconds in code. Seconds appear only in UI text and WebVTT output.
-- A `Gap` is a span of the timeline where nothing competes: no speech, no read-aloud block, no placed cue.
+- A `Gap` is a span of the timeline with no speech and no read-aloud block (umbrella design section 4). Placed cues are fitted into gaps with the margin on each side, including between two placed cues (REQ-SCH-019).
 - A cue has a measured duration from Polly (audio length or speech marks). Never estimate from word count in the scheduler. Word count is allowed only for a pre-check in the UI, labeled as an estimate.
 
 ## Reading time reference
@@ -30,7 +30,7 @@ When a cue does not fit its gap, in this order. The pure scheduler does step 1 a
 
 1. Shift within tolerance of its anchor (scheduler).
 2. Ask the critic to shorten it, then measure again (studio, as a new draft that replaces the cue).
-3. Mark it `extended`: the video pauses (WCAG 1.2.7), counted against a pause budget (human decision).
+3. Mark it `extended`: the video pauses (WCAG 1.2.7), counted against the pause maximum and the project budget (REQ-SCH-009, REQ-REV-017). The video pauses (REQ-STU-014).
 4. Leave it unplaced for a human.
 
 ## Invariants (see design.md for the ten properties)

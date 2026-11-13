@@ -1,2 +1,4 @@
-/** Placeholder. CDK stacks are Planned and nothing is deployed (see infra/README.md). */
-export const INFRA_STATUS = "planned" as const;
+import { buildApp } from "./app.ts";
+import { readConfig } from "./config.ts";
+
+buildApp(readConfig(process.env)).synth();

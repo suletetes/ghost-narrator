@@ -1,0 +1,139 @@
+import * as cdk from "aws-cdk-lib";
+import { Match, Template } from "aws-cdk-lib/assertions";
+import { describe, expect, it } from "vitest";
+import { buildApp } from "../src/app.ts";
+import { readConfig, REQUIRED_ENV } from "../src/config.ts";
+import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
+import { WORKER_FUNCTION_NAME } from "../src/stacks/worker-stack.ts";
+
+const config = {
+  workerImageUri: "111111111111.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:test",
+  budgetAlertEmail: "alerts@example.com",
+  githubRepository: "owner/ghost-narrator",
+};
+
+function templates(): Record<string, Template> {
+  const app = buildApp(config);
+  const names = ["GhostNarratorStorage", "GhostNarratorData", "GhostNarratorWorker", "GhostNarratorDeploy", "GhostNarratorBudgets"];
+  return Object.fromEntries(
+    names.map((name) => [name, Template.fromStack(app.node.findChild(name) as cdk.Stack)]),
+  );
+}
+
+describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
+  const stacks = templates();
+
+  it("keeps the media bucket private with every public access block on (REQ-SEC-001)", () => {
+    stacks.GhostNarratorStorage!.hasResourceProperties("AWS::S3::Bucket", {
+      PublicAccessBlockConfiguration: {
+        BlockPublicAcls: true,
+        BlockPublicPolicy: true,
+        IgnorePublicAcls: true,
+        RestrictPublicBuckets: true,
+      },
+    });
+  });
+
+  it("expires uploads and frames after 30 days and nothing else (A-17)", () => {
+    const rules = stacks.GhostNarratorStorage!.findResources("AWS::S3::Bucket");
+    const [bucket] = Object.values(rules);
+    const lifecycle = (bucket as { Properties: { LifecycleConfiguration: { Rules: Array<Record<string, unknown>> } } })
+      .Properties.LifecycleConfiguration.Rules;
+    expect(lifecycle.map((rule) => rule.Prefix)).toEqual([...EXPIRING_PREFIXES]);
+    for (const rule of lifecycle) {
+      expect(rule.ExpirationInDays).toBe(MEDIA_RETENTION_DAYS);
+      expect(rule.Status).toBe("Enabled");
+    }
+  });
+
+  it("uses an on-demand DynamoDB table with string keys pk and sk", () => {
+    stacks.GhostNarratorData!.hasResourceProperties("AWS::DynamoDB::Table", {
+      BillingMode: "PAY_PER_REQUEST",
+      KeySchema: [
+        { AttributeName: "pk", KeyType: "HASH" },
+        { AttributeName: "sk", KeyType: "RANGE" },
+      ],
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true },
+    });
+  });
+
+  it("runs the worker as a container Lambda whose image comes from WORKER_IMAGE_URI", () => {
+    stacks.GhostNarratorWorker!.hasResourceProperties("AWS::Lambda::Function", {
+      FunctionName: WORKER_FUNCTION_NAME,
+      PackageType: "Image",
+      Code: { ImageUri: config.workerImageUri },
+    });
+  });
+
+  it("creates two budget alarms at 25 and 50 USD", () => {
+    stacks.GhostNarratorBudgets!.resourceCountIs("AWS::Budgets::Budget", 2);
+    for (const limit of [25, 50]) {
+      stacks.GhostNarratorBudgets!.hasResourceProperties("AWS::Budgets::Budget", {
+        Budget: Match.objectLike({ BudgetLimit: { Amount: limit, Unit: "USD" } }),
+      });
+    }
+  });
+
+  it("trusts GitHub OIDC only for the configured repository on the default branch", () => {
+    stacks.GhostNarratorDeploy!.hasResourceProperties("AWS::IAM::Role", {
+      AssumeRolePolicyDocument: Match.objectLike({
+        Statement: [
+          Match.objectLike({
+            Action: "sts:AssumeRoleWithWebIdentity",
+            Condition: {
+              StringEquals: {
+                "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                "token.actions.githubusercontent.com:sub": "repo:owner/ghost-narrator:ref:refs/heads/main",
+              },
+            },
+          }),
+        ],
+      }),
+    });
+  });
+
+  it("creates no IAM access keys in any stack", () => {
+    for (const stack of Object.values(stacks)) {
+      stack.resourceCountIs("AWS::IAM::AccessKey", 0);
+      stack.resourceCountIs("AWS::IAM::User", 0);
+    }
+  });
+});
+
+describe("readConfig", () => {
+  const env = {
+    WORKER_IMAGE_URI: config.workerImageUri,
+    BUDGET_ALERT_EMAIL: config.budgetAlertEmail,
+    GITHUB_REPOSITORY: config.githubRepository,
+  };
+
+  it("returns the settings when every name is set", () => {
+    expect(readConfig(env)).toEqual(config);
+  });
+
+  it("names the missing variables and never prints a value", () => {
+    const error = (() => {
+      try {
+        readConfig({ ...env, WORKER_IMAGE_URI: "" });
+        return undefined;
+      } catch (caught) {
+        return caught as Error;
+      }
+    })();
+    expect(error?.message).toBe("Missing required environment variables: WORKER_IMAGE_URI");
+    expect(error?.message).not.toContain(config.budgetAlertEmail);
+  });
+
+  it("rejects a malformed email and repository without echoing it", () => {
+    expect(() => readConfig({ ...env, BUDGET_ALERT_EMAIL: "not-an-email" })).toThrow(
+      "BUDGET_ALERT_EMAIL is not an email address",
+    );
+    expect(() => readConfig({ ...env, GITHUB_REPOSITORY: "no-slash" })).toThrow(
+      "GITHUB_REPOSITORY must have the form owner/name",
+    );
+  });
+
+  it("lists every required name", () => {
+    expect(REQUIRED_ENV).toEqual(["WORKER_IMAGE_URI", "BUDGET_ALERT_EMAIL", "GITHUB_REPOSITORY"]);
+  });
+});

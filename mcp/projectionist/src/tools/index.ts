@@ -2,10 +2,16 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { z } from "zod";
 import type { ToolContext } from "../context";
 import { failure } from "../errors";
-import { detectShotsInput, detectSpeechInput, extractFramesInput } from "../schemas";
+import {
+  detectShotsInput,
+  detectSpeechInput,
+  extractFramesInput,
+  readTitleCardsInput,
+} from "../schemas";
 import { runDetectShots } from "./detectShots";
 import { runDetectSpeech } from "./detectSpeech";
 import { runExtractFrames } from "./extractFrames";
+import { runReadTitleCards } from "./readTitleCards";
 
 /** One tool: checks its arguments against the zod schema, then runs. */
 export interface ToolSpec {
@@ -39,4 +45,5 @@ export const TOOLS: Partial<Record<string, ToolSpec>> = {
   detect_shots: defineTool(detectShotsInput, runDetectShots),
   detect_speech: defineTool(detectSpeechInput, runDetectSpeech),
   extract_frames: defineTool(extractFramesInput, runExtractFrames),
+  read_title_cards: defineTool(readTitleCardsInput, runReadTitleCards),
 };

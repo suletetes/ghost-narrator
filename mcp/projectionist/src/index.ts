@@ -10,10 +10,11 @@ import {
   type CallToolResult,
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
-import { runProcess, type ProcessRunner } from "@ghost-narrator/worker";
+import { runProcess, type CardReader, type ProcessRunner } from "@ghost-narrator/worker";
 import type { ToolContext } from "./context";
 import { TOOL_TIMEOUT_MS } from "./context";
 import { failure } from "./errors";
+import { cardReaderFromEnv } from "./ocr";
 import { TOOL_DESCRIPTIONS, TOOL_INPUT_SCHEMAS } from "./schemas";
 import { TOOLS, type ToolSpec } from "./tools";
 
@@ -32,6 +33,9 @@ export interface ServerOptions {
   workdir?: string;
   runner?: ProcessRunner;
   toolTimeoutMs?: number;
+  /** Title-card reader. Defaults to the one the environment configures, if any. */
+  cardReader?: CardReader | undefined;
+  env?: NodeJS.ProcessEnv;
 }
 
 /** Resolves the working directory to its real path. Symbolic links are followed once here. */
@@ -41,6 +45,10 @@ export async function createContext(options: ServerOptions = {}): Promise<ToolCo
     workdir,
     runner: options.runner ?? runProcess,
     toolTimeoutMs: options.toolTimeoutMs ?? TOOL_TIMEOUT_MS,
+    cardReader:
+      "cardReader" in options
+        ? options.cardReader
+        : cardReaderFromEnv(options.env ?? process.env, workdir),
   };
 }
 
@@ -70,7 +78,7 @@ export function createServer(context: ToolContext): Server {
 
 /** Starts the server on stdio. The working directory comes from WORKDIR (projectionist-mcp design 3). */
 export async function main(env: NodeJS.ProcessEnv = process.env): Promise<void> {
-  const context = await createContext({ workdir: env.WORKDIR ?? process.cwd() });
+  const context = await createContext({ workdir: env.WORKDIR ?? process.cwd(), env });
   await createServer(context).connect(new StdioServerTransport());
 }
 

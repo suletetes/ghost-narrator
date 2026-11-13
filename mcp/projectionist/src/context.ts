@@ -1,4 +1,4 @@
-import type { ProcessRunner } from "@ghost-narrator/worker";
+import type { CardReader, ProcessRunner } from "@ghost-narrator/worker";
 
 /** Timeout of one tool call (projectionist-mcp AC-MCP-12). */
 export const TOOL_TIMEOUT_MS = 60_000;
@@ -11,4 +11,6 @@ export interface ToolContext {
   runner: ProcessRunner;
   /** Limit for one tool call, in milliseconds. */
   toolTimeoutMs: number;
+  /** Reads title-card text. Undefined when OCR is not configured (AC-MCP-13). */
+  cardReader?: CardReader | undefined;
 }

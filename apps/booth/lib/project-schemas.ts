@@ -42,3 +42,13 @@ export const transitionSchema = z
     currentMeasureHash: z.string().max(128).optional(),
   })
   .strict();
+
+/** Body of `PATCH /api/projects/[id]` (booth design 6.2: 4 KB). At least one field is required. */
+export const patchProjectSchema = z
+  .object({
+    voiceId: z.string().min(1).max(64).optional(),
+    speakingRate: z.number().min(0.5).max(2).optional(),
+    cast: z.array(z.string().max(200)).max(CAST_MAX_NAMES).optional(),
+  })
+  .strict()
+  .refine((v) => Object.keys(v).length > 0, { message: "At least one setting is required." });

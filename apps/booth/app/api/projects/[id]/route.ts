@@ -1,5 +1,10 @@
 import { PROJECT_ID_PATTERN, deleteProject, readProject } from "../../../../lib/projects";
 import { openRoute, requireDescriber } from "../../../../lib/api";
+import { patchProject } from "../../../../lib/project-settings";
+import { dailyCapFrom } from "../../../../lib/gate";
+import { unconfiguredMeasurer, voiceIdsFrom } from "../../../../lib/cue-measure";
+import { patchProjectSchema } from "../../../../lib/project-schemas";
+import { parseBody } from "../../../../lib/http";
 import { errorResponse, failureResponse, requireEmptyBody } from "../../../../lib/http";
 
 export const dynamic = "force-dynamic";
@@ -39,4 +44,37 @@ export async function DELETE(request: Request, { params }: Params): Promise<Resp
   const removed = await deleteProject({ repo, storage }, session, id);
   if (!removed.ok) return finish(failureResponse(removed, correlationId));
   return finish(new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } }));
+}
+
+/** Voice, speaking rate and cast. A voice or rate change re-measures every cue first (REQ-STU-012). */
+export async function PATCH(request: Request, { params }: Params): Promise<Response> {
+  const ctx = await openRoute(request);
+  if (!ctx.ok) return failureResponse(ctx);
+  const { id } = await params;
+  const { correlationId, session, repo, now, finish } = ctx.value;
+  const refused = requireDescriber(session, correlationId);
+  if (refused) return finish(refused);
+  if (!PROJECT_ID_PATTERN.test(id)) {
+    return finish(errorResponse("E_NOT_FOUND", "Project not found.", correlationId));
+  }
+  const body = await parseBody(patchProjectSchema, request, 4 * 1024);
+  if (!body.ok) return finish(failureResponse(body, correlationId));
+  const updated = await patchProject(
+    {
+      repo,
+      measurer: unconfiguredMeasurer(),
+      voiceIds: voiceIdsFrom(process.env.POLLY_VOICE_IDS),
+      cap: dailyCapFrom(process.env.DAILY_GENERATION_CAP),
+      now,
+    },
+    session,
+    id,
+    body.value,
+  );
+  if (!updated.ok) {
+    const response = failureResponse(updated, correlationId);
+    if (updated.error.code === "E_RATE_LIMITED") response.headers.set("Retry-After", "60");
+    return finish(response);
+  }
+  return finish(Response.json(updated.value, { headers: { "Cache-Control": "no-store" } }));
 }

@@ -1,0 +1,93 @@
+import type { Project, Result, Session } from "@ghost-narrator/core";
+import { authorizeProject, err, ok } from "@ghost-narrator/core";
+import type { CueMeasurer } from "@ghost-narrator/worker";
+import { RATE_MAX, RATE_MIN } from "@ghost-narrator/worker";
+import { isRateAllowed } from "./cue-measure";
+import { claimGeneration } from "./gate";
+import { WRITES_PER_MINUTE } from "./transition";
+import { publicProject, validateCast } from "./projects";
+import type { BoothRepository, StoredCue } from "./repository/types";
+
+export interface SettingsDeps {
+  repo: BoothRepository;
+  measurer: CueMeasurer;
+  voiceIds: readonly string[];
+  cap: number;
+  now: Date;
+}
+
+export interface SettingsInput {
+  voiceId?: string | undefined;
+  speakingRate?: number | undefined;
+  cast?: readonly string[] | undefined;
+}
+
+/**
+ * `PATCH /api/projects/[id]`. A voice or rate change re-measures every cue before anything is saved
+ * (REQ-STU-012, REQ-STU-018, A-12). A cast change alone does not re-measure. The voice must be in
+ * POLLY_VOICE_IDS and the rate must be from 0.5 to 2.0. A re-measure is a paid call, so it passes
+ * the daily cap first. If any measurement fails, nothing is written.
+ */
+export async function patchProject(
+  deps: SettingsDeps,
+  session: Session,
+  projectId: string,
+  input: SettingsInput,
+): Promise<Result<{ project: ReturnType<typeof publicProject> }>> {
+  const { repo } = deps;
+  const project = await repo.getProject(projectId);
+  const auth = authorizeProject(session, project, "mutate");
+  if (!auth.ok) return auth;
+  const current: Project = auth.value;
+
+  const minute = deps.now.toISOString().slice(0, 16);
+  if (!(await repo.claimCounter(`WRITE#${session.id}#${minute}`, WRITES_PER_MINUTE))) {
+    return err("E_RATE_LIMITED", "Too many requests. Wait a minute.");
+  }
+
+  if (input.voiceId !== undefined && !deps.voiceIds.includes(input.voiceId)) {
+    return err("E_VALIDATION", "The voice is not in the configured voice list.");
+  }
+  if (input.speakingRate !== undefined && !isRateAllowed(input.speakingRate)) {
+    return err("E_VALIDATION", `The speaking rate must be from ${RATE_MIN} to ${RATE_MAX}.`);
+  }
+  const cast = input.cast === undefined ? undefined : validateCast(input.cast);
+  if (cast && !cast.ok) return cast;
+
+  const next: Project = { ...current };
+  if (input.voiceId !== undefined) next.voiceId = input.voiceId;
+  if (input.speakingRate !== undefined) next.speakingRate = input.speakingRate;
+  if (cast?.ok) next.cast = cast.value;
+
+  const remeasure =
+    (input.voiceId !== undefined && input.voiceId !== current.voiceId) ||
+    (input.speakingRate !== undefined && input.speakingRate !== current.speakingRate);
+  const cues = await repo.listCues(projectId);
+  const changedCues: StoredCue[] = [];
+  if (remeasure && cues.length > 0) {
+    const gate = await claimGeneration({ repo, session, now: deps.now, cap: deps.cap });
+    if (!gate.ok) return gate;
+    const voiceId = next.voiceId ?? deps.voiceIds[0] ?? "";
+    const rate = next.speakingRate ?? 1;
+    for (const cue of cues) {
+      const rendered = await deps.measurer.measureAndRender({
+        projectId,
+        cueId: cue.id,
+        text: cue.text,
+        voiceId,
+        rate,
+      });
+      if (!rendered.ok) return rendered;
+      changedCues.push({
+        ...cue,
+        measuredHash: rendered.value.measuredHash,
+        duration: rendered.value.durationMs,
+        version: cue.version + 1,
+      });
+    }
+  }
+
+  await repo.putProject(next);
+  for (const cue of changedCues) await repo.putCue(projectId, cue);
+  return ok({ project: publicProject(next) });
+}

@@ -4,7 +4,7 @@
 
 A studio where AI drafts audio description from video frames, a human describer approves every line, and a scheduler places each approved line so it never collides with speech, other cues, or title cards read aloud.
 
-> **Status: pre-alpha.** This repository holds specifications, steering, scaffolding and domain types. The scheduler, pipeline and studio UI are not built yet. Every unbuilt item is labeled Planned with an owner task id. The work for the 2026-11-13 gate is written as task packets in [`docs/GATE-TASKS.md`](docs/GATE-TASKS.md) (Planned, none run).
+> **Status: pre-alpha, not deployed.** The repository holds the specifications, steering, the core library (scheduler, WebVTT, lifecycle), the Booth studio code with browser checks on a mocked API, the worker and MCP code, and AWS CDK stacks that synthesize. Nothing is deployed. No real clip has been run through the pipeline, and no demo bundle from a real run exists. Unbuilt or unrun items are labeled Planned or Not done with an owner. The gate results are in [`docs/GATE.md`](docs/GATE.md), and the Kiro usage record is in [`KIRO_USAGE.md`](KIRO_USAGE.md).
 
 ## The claim
 
@@ -61,14 +61,14 @@ flowchart LR
 
 | Path | Contents | Status |
 |---|---|---|
-| `core/` | Types, scheduler, WebVTT codec, cue lifecycle | Built except the export builder; P4 fails for the greedy scheduler (T-020 partly done) |
-| `apps/booth/` | Next.js studio | App shell and a Studio review over a labelled fixture bundle. No upload, no live pipeline. Rest Planned (T-022) |
-| `apps/usher/` | CLI, Kiro hook and Kiro Power for videos without description tracks | Placeholder. Planned (T-023) |
-| `worker/` | Lambda container running ffmpeg | Placeholder. Planned (T-021) |
-| `mcp/projectionist/` | Local MCP server | Placeholder. Planned (T-024) |
-| `infra/` | AWS CDK | Placeholder. Planned (T-025) |
+| `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. The scheduler uses exact dynamic programming (ADR 0014). Property P4 is recorded as an expected failure with a fixed seed. It fails for other seeds (`evidence/pbt/`) |
+| `apps/booth/` | Next.js studio | Projects, upload, cue review, timeline, voice settings, export and a labelled demo sample. Not deployed. Browser checks (18 Playwright tests, axe) run against a mocked API. No live pipeline run is recorded |
+| `apps/usher/` | CLI, Kiro hook and Kiro Power for videos without description tracks | The `usher:lint` command and its tests exist. Other parts are Planned (T-023) |
+| `worker/` | Lambda container running ffmpeg | Code and tests exist. ffmpeg is not installed here, so media tests skip. No real clip run. Deployment is not done (T-033) |
+| `mcp/projectionist/` | Local MCP server | Four tools, tested over stdio. Enabled in `.kiro/settings/mcp.json`. Not run on a real clip |
+| `infra/` | AWS CDK | Stacks for storage, data, worker, budgets and GitHub OIDC. `cdk synth` works with no AWS credentials. Nothing is deployed (T-033, owner) |
 | `published/` | Public-domain or CC0 described films | Empty. Print rights are an open owner decision. Planned (T-026) |
-| `evidence/` | Redacted logs, test seeds, Crew outputs | Script runs and one property run exist. No Kiro hook, agent or Crew run is recorded. Planned (T-037) |
+| `evidence/` | Redacted logs, test seeds, Crew outputs | Script runs, property runs, a Bedrock vision call and a browser run exist. No Kiro hook or Crew run is recorded |
 | `docs/` | Architecture, cost, runbook, ADRs, gate | See below |
 | `.kiro/` | Specs, steering, hooks, agents, Crew, MCP settings | Present |
 | `ghost-narrator-ui/` | UI specification, design tokens, audit prompt, [Stitch prompt pack](ghost-narrator-ui/STITCH_PROMPT.md) | Present. The app that uses it is Planned (T-022) |
@@ -98,8 +98,8 @@ There is no app to run yet. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | Models | Amazon Bedrock vision (model id from `BEDROCK_MODEL_ID`), Amazon Polly Neural |
 | Storage and data | S3, DynamoDB on-demand |
 | Worker | Lambda container image with ffmpeg |
-| Infra | AWS CDK TypeScript. IAM roles with OIDC, no access keys |
-| Tests | Vitest, fast-check, Testing Library, axe, Playwright (the last three are Planned) |
+| Infra | AWS CDK TypeScript (aws-cdk-lib 2.277.0). IAM roles with OIDC, no access keys |
+| Tests | Vitest, fast-check, Testing Library with jsdom, axe, Playwright |
 
 ## Roadmap
 

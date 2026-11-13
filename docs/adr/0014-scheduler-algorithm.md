@@ -1,37 +1,31 @@
-# ADR 0014: Scheduler algorithm, owner choice A
+# ADR 0014: Scheduler algorithm, owner choice 1 (exact DP)
 
-- **Status:** Accepted (owner choice, see below). The spec amendment it needs is still open.
+- **Status:** Accepted as the owner's choice of algorithm. The spec is kept as written, so REQ-SCH-011 (property P4) is not met by the shipped scheduler. This is open until the owner decides (see H2 in the verification review and the Decision pending note below).
 - **Date:** 2026-11-13
 - **Owner:** suletetes
-- **Related:** decision D-009, D-005, GAP-018, PC-T05, property P4 (REQ-SCH-011), `evidence/pbt/2026-11-12-p4-greedy-counterexample.md`
+- **Related:** decision D-009, D-005, GAP-018, PC-T05, property P4 (REQ-SCH-011), `evidence/pbt/2026-11-12-p4-greedy-counterexample.md`, `evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`
 
 ## Context
 
 The scheduler places each approved cue in a gap, earliest fit, in shot order. Property P4 says that enlarging a gap never turns a placed cue into an unplaced one. Greedy earliest fit breaks P4. The counterexample is recorded in `evidence/pbt/2026-11-12-p4-greedy-counterexample.md`: a 5312 ms cue that was unplaced fits after a speech span is removed, uses time that a later cue needed, and pushes that later cue out by 1 ms.
 
-Two ways forward were offered:
+Two ways forward were offered to the owner:
 
-- **A (recommended).** Restate REQ-SCH-011 as a count property under a new REQ id: the number of placed cues never falls when a gap grows. Build algorithm 2, the order-preserving dynamic program in `.kiro/specs/projectionist-core/design.md` section 4, item 6.
-- **B.** Keep P4 as written and build algorithm 2 with a tie-break that should keep P4 true. The design does not prove this.
+- **Option 1.** Build algorithm 2, the order-preserving exact dynamic program over every integer start (`.kiro/specs/projectionist-core/design.md` section 4, item 6). Keep REQ-SCH-011 as written.
+- **Option 2.** Restate REQ-SCH-011 as a count property under a new REQ id: the number of placed cues never falls when a gap grows. This was the earlier recommendation, labeled A.
 
 ## Decision
 
-Owner choice: **A**. The owner answered in chat on 2026-11-13: "g5 yes. for 3 recommended." The "3" is item 3 of the owner question (the scheduler choice), and "recommended" selects option A.
+Owner choice: **option 1**. The owner's answer in chat is recorded as: "Choose option 1: exact DP over every integer start." The owner also kept the spec as written.
 
 Consequences for the build:
 
 1. The scheduler is built on algorithm 2 (PC-T05, FEAT-001 step 13). Greedy earliest fit is replaced.
-2. P4 as written in REQ-SCH-011 stays `it.fails` in `core/test/properties.test.ts` until the owner amends the spec. The test is not weakened.
-3. The count property (the placed count never falls when a gap grows) is added as a test under the new REQ id once the owner adds it to the spec.
+2. P4 as written in REQ-SCH-011 stays `it.fails` in `core/test/properties.test.ts`. The test is not weakened. Because the spec is unchanged, P4 is a requirement the shipped scheduler does not meet. The timing and P4 run is recorded in `evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`.
 
 ## Spec amendment (owner only)
 
-The agent does not edit `.kiro/specs/`. The owner must:
-
-- Add a new REQ id that states the count property, and restate REQ-SCH-011 to point to it.
-- Update P4 in `.kiro/specs/ghost-narrator/design.md` section 7 and `.kiro/specs/projectionist-core/design.md` section 5 to match.
-
-Until then, REQ-SCH-011 is not met as written.
+The agent does not edit `.kiro/specs/`. Decision pending: the owner either amends REQ-SCH-011 in writing (for example, to the count property), or the scheduler is changed so that P4 holds for every seed. Until one of these happens, REQ-SCH-011 is not met as written.
 
 ## Consequences
 

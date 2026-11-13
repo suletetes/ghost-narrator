@@ -1,6 +1,6 @@
 # ADR 0014: Scheduler algorithm, owner choice A
 
-- **Status:** Accepted (owner choice, see below). The spec amendment it needs is still open.
+- **Status:** Accepted (owner choice, see below). The spec amendment was made on 2026-11-13: REQ-SCH-011 is superseded by REQ-SCH-022, and P4 is restated in both design files.
 - **Date:** 2026-11-13
 - **Owner:** suletetes
 - **Related:** decision D-009, D-005, GAP-018, PC-T05, property P4 (REQ-SCH-011), `evidence/pbt/2026-11-12-p4-greedy-counterexample.md`

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { supersede, transition } from "../src/lifecycle";
+import { allowedActions, supersede, transition } from "../src/lifecycle";
 import type { Cue, CueStatus, DecisionAction } from "../src/index";
 
 const STATUSES: CueStatus[] = ["draft", "approved", "rejected", "extended"];
@@ -233,5 +233,14 @@ describe("supersession (REQ-REV-015)", () => {
 
   it("is refused for the system actor", () => {
     expect(supersede(draft, old, "system", o)).toMatchObject({ ok: false });
+  });
+});
+
+describe("allowedActions", () => {
+  it("lists the lifecycle actions for each status", () => {
+    expect(allowedActions("draft").sort()).toEqual(["approve", "edit", "flag", "reject"]);
+    expect(allowedActions("approved").sort()).toEqual(["edit", "extend", "flag", "reject"]);
+    expect(allowedActions("extended").sort()).toEqual(["approve", "edit", "flag", "reject"]);
+    expect(allowedActions("rejected").sort()).toEqual(["flag", "restore"]);
   });
 });

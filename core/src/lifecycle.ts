@@ -54,6 +54,16 @@ const TABLE: Record<string, CueStatus> = {
   "rejected/flag": "rejected",
 };
 
+/**
+ * Actions the table allows from a status, in table order. The review panel renders only these
+ * (booth design 5). `flag` is included because it is a table entry too; the caller decides whether to show it.
+ */
+export function allowedActions(status: CueStatus): DecisionAction[] {
+  return Object.keys(TABLE)
+    .filter((key) => key.startsWith(`${status}/`))
+    .map((key) => key.slice(status.length + 1) as DecisionAction);
+}
+
 function illegal<T>(cue: Cue, action: DecisionAction, why?: string): Result<T> {
   return err("E_STATE_ILLEGAL_TRANSITION", why ?? `Cannot ${action} a cue that is ${cue.status}.`);
 }

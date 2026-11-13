@@ -1,0 +1,132 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const announceMock = vi.hoisted(() => vi.fn());
+vi.mock("../src/announce", () => ({ announce: announceMock, notify: vi.fn() }));
+
+import { CueList } from "../components/cues/CueList";
+import type { CueView } from "../components/cues/CueList";
+import { ReviewPanel } from "../components/cues/ReviewPanel";
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  announceMock.mockReset();
+});
+
+function cue(over: Partial<CueView> = {}): CueView {
+  return {
+    id: "c1",
+    shotId: "s1",
+    text: "A door opens.",
+    status: "draft",
+    duration: 900,
+    version: 3,
+    ...over,
+  };
+}
+
+describe("CueList", () => {
+  it("shows status as text with the measured length", () => {
+    render(
+      <CueList
+        cues={[cue({ status: "approved", duration: 1200 })]}
+        selectedId={null}
+        onSelect={() => {}}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /Cue 1, Approved, 1200 ms/ })).toBeTruthy();
+  });
+
+  it("reports the selected cue with aria-pressed and calls onSelect", () => {
+    const onSelect = vi.fn();
+    render(<CueList cues={[cue()]} selectedId="c1" onSelect={onSelect} />);
+    const button = screen.getByRole("button", { name: /Cue 1, Draft/ });
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(button);
+    expect(onSelect).toHaveBeenCalledWith("c1");
+  });
+
+  it("says so when there are no cues", () => {
+    render(<CueList cues={[]} selectedId={null} onSelect={() => {}} />);
+    expect(screen.getByText("No cues yet. Analysis creates the drafts.")).toBeTruthy();
+  });
+});
+
+describe("ReviewPanel actions (lifecycle table)", () => {
+  it("shows only the actions the lifecycle allows for a draft", () => {
+    render(<ReviewPanel projectId="p1" cue={cue({ status: "draft" })} onChanged={() => {}} />);
+    expect(screen.getByRole("button", { name: "Approve" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Edit text" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reject" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Restore to draft" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Extend with a pause" })).toBeNull();
+  });
+
+  it("shows restore only for a rejected cue", () => {
+    render(<ReviewPanel projectId="p1" cue={cue({ status: "rejected" })} onChanged={() => {}} />);
+    expect(screen.getByRole("button", { name: "Restore to draft" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Reject" })).toBeNull();
+  });
+
+  it("sends the read version and a key when Approve is pressed, then reports the change", async () => {
+    const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init?: RequestInit) => {
+        calls.push({ url, body: JSON.parse(String(init?.body)) as Record<string, unknown> });
+        return new Response(
+          JSON.stringify({ cue: cue({ status: "approved", version: 4 }), decisions: [] }),
+          {
+            status: 200,
+          },
+        );
+      }),
+    );
+    const onChanged = vi.fn();
+    render(<ReviewPanel projectId="p1" cue={cue()} onChanged={onChanged} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    expect(calls[0]?.url).toBe("/api/projects/p1/cues/c1/transition");
+    expect(calls[0]?.body).toMatchObject({ action: "approve", version: 3 });
+    expect(typeof calls[0]?.body.idempotencyKey).toBe("string");
+  });
+
+  it("shows the error code and message from a refused change", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              error: {
+                code: "E_VERSION_CONFLICT",
+                message: "The cue changed since you read it.",
+                correlationId: "x",
+              },
+            }),
+            { status: 409 },
+          ),
+      ),
+    );
+    render(<ReviewPanel projectId="p1" cue={cue()} onChanged={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe("E_VERSION_CONFLICT: The cue changed since you read it.");
+  });
+
+  it("refuses an empty edit before any request", () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    render(<ReviewPanel projectId="p1" cue={cue()} onChanged={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Edit text" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Description text" }), {
+      target: { value: "   " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save text" }));
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe("Enter the description text.");
+  });
+});

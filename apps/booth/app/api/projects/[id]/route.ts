@@ -27,7 +27,12 @@ export async function GET(request: Request, { params }: Params): Promise<Respons
   if (!PROJECT_ID_PATTERN.test(id)) return finish(notFound(correlationId));
   const read = await readProject({ repo }, session, id);
   if (!read.ok) return finish(failureResponse(read, correlationId));
-  return finish(Response.json(read.value, { headers: { "Cache-Control": "no-store" } }));
+  return finish(
+    Response.json(
+      { ...read.value, voices: voiceIdsFrom(process.env.POLLY_VOICE_IDS) },
+      { headers: { "Cache-Control": "no-store" } },
+    ),
+  );
 }
 
 /** Delete an owned project and its media, cues and decisions. No body. */

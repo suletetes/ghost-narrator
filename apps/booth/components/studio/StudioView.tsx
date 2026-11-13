@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnalysisProgress } from "../progress/AnalysisProgress";
+import { CueList } from "../cues/CueList";
+import type { CueView } from "../cues/CueList";
+import { ReviewPanel } from "../cues/ReviewPanel";
+import { SettingsForm } from "../settings/SettingsForm";
 
 interface StudioProject {
   id: string;
@@ -16,7 +20,12 @@ interface StudioProject {
 type LoadState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; project: StudioProject; cueCount: number };
+  | {
+      status: "ready";
+      project: StudioProject;
+      cues: CueView[];
+      voices: string[];
+    };
 
 async function failureText(res: Response): Promise<string> {
   try {
@@ -29,38 +38,44 @@ async function failureText(res: Response): Promise<string> {
 }
 
 /**
- * The studio shell for one project. It reads the project and its cues from the server. Analysis
- * progress, the timeline and the cue review panel are built by BS-T06, BS-T07 and BS-T08.
+ * The studio for one project: analysis progress, the cue list with the review panel, and the voice
+ * and rate settings. The timeline (BS-T07 component) joins the page with the schedule (BS-T09).
  */
 export function StudioView({ projectId }: { projectId: string }) {
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/projects/${projectId}`, { cache: "no-store" });
+      if (!res.ok) {
+        setLoad({ status: "error", message: await failureText(res) });
+        return;
+      }
+      const body = (await res.json()) as {
+        project: StudioProject;
+        cues: CueView[];
+        voices: string[];
+      };
+      setLoad({ status: "ready", project: body.project, cues: body.cues, voices: body.voices });
+      setSelectedId((current) =>
+        current !== null && body.cues.some((c) => c.id === current)
+          ? current
+          : (body.cues[0]?.id ?? null),
+      );
+    } catch {
+      setLoad({
+        status: "error",
+        message: "The project could not be loaded. Check the connection.",
+      });
+    }
+  }, [projectId]);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/api/projects/${projectId}`, { cache: "no-store" });
-        if (!res.ok) {
-          if (!cancelled) setLoad({ status: "error", message: await failureText(res) });
-          return;
-        }
-        const body = (await res.json()) as { project: StudioProject; cues: unknown[] };
-        if (!cancelled) {
-          setLoad({ status: "ready", project: body.project, cueCount: body.cues.length });
-        }
-      } catch {
-        if (!cancelled) {
-          setLoad({
-            status: "error",
-            message: "The project could not be loaded. Check the connection.",
-          });
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [projectId]);
+    void reload();
+  }, [reload]);
+
+  const selected = load.status === "ready" ? load.cues.find((c) => c.id === selectedId) : undefined;
 
   return (
     <div className="gn-stack">
@@ -89,22 +104,32 @@ export function StudioView({ projectId }: { projectId: string }) {
                   : "Known after analysis"}
               </dd>
             </div>
-            <div>
-              <dt>Cast</dt>
-              <dd>
-                {load.project.cast && load.project.cast.length > 0
-                  ? load.project.cast.join(", ")
-                  : "None listed"}
-              </dd>
-            </div>
-            <div>
-              <dt>Cues</dt>
-              <dd>{load.cueCount}</dd>
-            </div>
           </dl>
           <AnalysisProgress projectId={projectId} />
+          <section aria-labelledby="cues-heading" className="gn-stack">
+            <h2 id="cues-heading" className="gn-headline" style={{ margin: 0 }}>
+              Cues
+            </h2>
+            <CueList cues={load.cues} selectedId={selectedId} onSelect={setSelectedId} />
+            {selected && (
+              <ReviewPanel projectId={projectId} cue={selected} onChanged={() => void reload()} />
+            )}
+          </section>
+          <section aria-labelledby="settings-heading" className="gn-stack">
+            <h2 id="settings-heading" className="gn-headline" style={{ margin: 0 }}>
+              Voice and rate
+            </h2>
+            <SettingsForm
+              projectId={projectId}
+              voices={load.voices}
+              voiceId={load.project.voiceId}
+              speakingRate={load.project.speakingRate}
+              onSaved={() => void reload()}
+            />
+          </section>
           <p className="gn-hint">
-            Planned, not built yet: the timeline (BS-T07) and the cue review panel (BS-T08).
+            Planned, not built yet: the timeline on this page (BS-T07 component, mounted in BS-T09)
+            and the speech map (BS-T09).
           </p>
         </>
       )}

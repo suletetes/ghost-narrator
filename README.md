@@ -18,15 +18,15 @@ Audio description narrates what is on screen for people who cannot see it. Writi
 
 Audience: describers, video producers, educators and accessibility teams who need to produce audio description for short clips, and blind and low-vision viewers who use it.
 
-Sourced context (each checked on 2026-11-12 against the page linked):
+Sourced context (not yet re-fetched. Retrieval dates are pending, Assumption A-23. The same rows are in `.kiro/specs/ghost-narrator/requirements.md` section 0.2):
 
 | Fact | Source |
 |---|---|
-| At least 2.2 billion people have a near or distance vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment), dated 10 February 2026 |
-| WCAG 1.2.5 audio description (prerecorded) is level AA. 1.2.7 extended audio description (prerecorded) is level AAA | W3C Understanding [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html) and [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) |
+| At least 2.2 billion people have a vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment) |
+| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html) and [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) |
 | There is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist | [W3C technique H96](https://www.w3.org/WAI/WCAG22/Techniques/html/H96), an advisory technique last reviewed September 2023 |
-| The ADA Title II web rule compliance date for state and local government entities with a population of 50,000 or more is 2027-04-26, after an interim final rule in April 2026 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) |
-| The European Accessibility Act applies from 2025-06-28 | [Directive (EU) 2019/882, Article 32](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) |
+| The ADA Title II web rule compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an interim final rule published in April 2026. The date for smaller entities is 2028-04-26 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) |
+| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 32](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) |
 
 ## How it works
 
@@ -94,7 +94,7 @@ There is no app to run yet. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | Layer | Choice |
 |---|---|
 | Language | TypeScript strict, Node 22, npm workspaces |
-| Web | Next.js 16 App Router, React 19, Tailwind v4, shadcn/ui with `@base-ui/react`, on Vercel |
+| Web | Next.js 16 App Router, React 19, plain CSS with `--gn-*` tokens (ADR 0013, Proposed), on Vercel |
 | Models | Amazon Bedrock vision (model id from `BEDROCK_MODEL_ID`), Amazon Polly Neural |
 | Storage and data | S3, DynamoDB on-demand |
 | Worker | Lambda container image with ffmpeg |
@@ -117,7 +117,7 @@ Full list: [`.kiro/specs/ghost-narrator/tasks.md`](.kiro/specs/ghost-narrator/ta
 
 ## Kiroween 2026
 
-Entry for [Kiroween 2026](https://kiroween.devpost.com). Category: Decision pending, due 2026-11-20 (ADR 0011, owner confirmation needed). The Kiro artifacts are in [`.kiro/`](.kiro/):
+Entry for [Kiroween 2026](https://kiroween.devpost.com). Category: Decision pending (D-013), due 2026-11-20 (ADR 0011, owner confirmation needed). The Kiro artifacts are in [`.kiro/`](.kiro/):
 
 - Specs: `ghost-narrator`, `projectionist-core`, `booth-studio`, `usher-cli`, `projectionist-mcp`
 - Steering, hooks, six custom agents, a Crew workflow and MCP settings

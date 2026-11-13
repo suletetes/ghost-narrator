@@ -1,6 +1,11 @@
-import type { Result, Schedule, Session, SpeechCorrectionInput } from "@ghost-narrator/core";
+import type {
+  Result,
+  Schedule,
+  SchedulerInput,
+  Session,
+  SpeechCorrectionInput,
+} from "@ghost-narrator/core";
 import {
-  DEFAULT_SCHEDULER_CONFIG,
   actorLabel,
   applySpeechCorrections,
   authorizeProject,
@@ -8,9 +13,10 @@ import {
   ok,
   schedule,
 } from "@ghost-narrator/core";
-import type { IdentifiedSpeechSpan, SchedulerInput } from "@ghost-narrator/core";
+import type { IdentifiedSpeechSpan } from "@ghost-narrator/core";
 import { MAX_SHORTENED_DRAFTS } from "@ghost-narrator/worker/src/drafter/critic";
 import { SCHEDULE_MAX_CUES } from "./limits";
+import { scheduleInputFrom } from "./schedule-input";
 import { WRITES_PER_MINUTE } from "./transition";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { BoothRepository, StoredCue, Timeline } from "./repository/types";
@@ -30,14 +36,7 @@ export function scheduleInput(
   timeline: Timeline,
   cues: StoredCue[],
 ): SchedulerInput {
-  return {
-    durationMs,
-    speech: timeline.speech.map((s) => ({ start: s.start, end: s.end })),
-    readAloud: timeline.readAloud,
-    shots: timeline.shots,
-    cues,
-    config: DEFAULT_SCHEDULER_CONFIG,
-  };
+  return scheduleInputFrom(durationMs, timeline, cues);
 }
 
 /**

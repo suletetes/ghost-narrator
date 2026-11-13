@@ -33,6 +33,12 @@ export interface BoothRepository {
 
   getSession(idHash: string): Promise<SessionRecord | null>;
   putSession(record: SessionRecord): Promise<void>;
+
+  /**
+   * Take one slot of the day's generation cap (REQ-CST-005). Returns false, and changes nothing,
+   * when the day already has `cap` slots taken or `cap` is 0 or less. It is atomic.
+   */
+  claimGenerationSlot(utcDay: string, cap: number): Promise<boolean>;
 }
 
 /** Raised when a decision id is appended a second time. */

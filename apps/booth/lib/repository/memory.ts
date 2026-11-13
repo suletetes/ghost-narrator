@@ -12,6 +12,7 @@ export class MemoryRepository implements BoothRepository {
   private readonly decisions = new Map<string, Decision[]>();
   private readonly decisionIds = new Set<string>();
   private readonly sessions = new Map<string, SessionRecord>();
+  private readonly generationSlots = new Map<string, number>();
 
   async putProject(project: Project): Promise<void> {
     this.projects.set(project.id, structuredClone(project));
@@ -67,5 +68,12 @@ export class MemoryRepository implements BoothRepository {
 
   async putSession(record: SessionRecord): Promise<void> {
     this.sessions.set(record.idHash, { ...record });
+  }
+
+  async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {
+    const taken = this.generationSlots.get(utcDay) ?? 0;
+    if (cap <= 0 || taken >= cap) return false;
+    this.generationSlots.set(utcDay, taken + 1);
+    return true;
   }
 }

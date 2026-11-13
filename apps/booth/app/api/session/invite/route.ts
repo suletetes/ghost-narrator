@@ -1,0 +1,45 @@
+import { z } from "zod";
+import { acceptInvite } from "../../../../lib/gate";
+import { failureResponse, newCorrelationId, parseBody } from "../../../../lib/http";
+import { getRepository } from "../../../../lib/repository";
+import { resolveSession, sessionCookie } from "../../../../lib/session";
+
+export const dynamic = "force-dynamic";
+
+const bodySchema = z.object({ inviteCode: z.string().min(1).max(200) }).strict();
+
+/**
+ * Marks the visitor's session as a describer when the invite code is correct (REQ-SEC-025). The
+ * session id does not change, so owned projects stay with it. This route is not in the booth
+ * design 6.1 table; it is the only way a session becomes a describer.
+ */
+export async function POST(request: Request): Promise<Response> {
+  const correlationId = newCorrelationId();
+  const repo = getRepository();
+  const body = await parseBody(bodySchema, request, 1024);
+  const resolved = await resolveSession(request, repo, new Date());
+
+  const cookieFor = (response: Response): Response => {
+    if (resolved.ok && resolved.value.newToken) {
+      response.headers.append("Set-Cookie", sessionCookie(resolved.value.newToken));
+    }
+    return response;
+  };
+
+  if (!resolved.ok) return failureResponse(resolved, correlationId);
+  if (!body.ok) return cookieFor(failureResponse(body, correlationId));
+
+  const accepted = await acceptInvite(
+    repo,
+    resolved.value.session,
+    body.value.inviteCode,
+    process.env.INVITE_CODE ?? "",
+  );
+  if (!accepted.ok) return cookieFor(failureResponse(accepted, correlationId));
+  return cookieFor(
+    Response.json(
+      { session: { class: accepted.value.class } },
+      { headers: { "Cache-Control": "no-store" } },
+    ),
+  );
+}

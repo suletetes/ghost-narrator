@@ -5,6 +5,7 @@ import {
   GetItemCommand,
   PutItemCommand,
   QueryCommand,
+  UpdateItemCommand,
 } from "@aws-sdk/client-dynamodb";
 import type { AttributeValue } from "@aws-sdk/client-dynamodb";
 import type { Cue, Decision, Project } from "@ghost-narrator/core";
@@ -170,5 +171,26 @@ export class DynamoRepository implements BoothRepository {
         Item: writeItem({ pk: `SESSION#${record.idHash}`, sk: "META" }, record),
       }),
     );
+  }
+
+  /** One counter item per UTC day. The condition stops the add once the cap is reached. */
+  async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {
+    if (cap <= 0) return false;
+    try {
+      await this.client.send(
+        new UpdateItemCommand({
+          TableName: this.table,
+          Key: toKey({ pk: `CAP#${utcDay}`, sk: "GENERATION" }),
+          UpdateExpression: "ADD #n :one",
+          ConditionExpression: "attribute_not_exists(#n) OR #n < :cap",
+          ExpressionAttributeNames: { "#n": "count" },
+          ExpressionAttributeValues: { ":one": { N: "1" }, ":cap": { N: String(cap) } },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
   }
 }

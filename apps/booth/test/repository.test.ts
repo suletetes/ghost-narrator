@@ -1,18 +1,10 @@
 // @vitest-environment node
-import {
-  ConditionalCheckFailedException,
-  DeleteItemCommand,
-  DynamoDBClient,
-  GetItemCommand,
-  PutItemCommand,
-  QueryCommand,
-} from "@aws-sdk/client-dynamodb";
-import type { AttributeValue } from "@aws-sdk/client-dynamodb";
+import type { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import type { Cue, Decision, Project } from "@ghost-narrator/core";
 import { describe, expect, it } from "vitest";
 import { DynamoRepository } from "../lib/repository/dynamo";
-import { DuplicateDecisionError } from "../lib/repository/types";
 import { MemoryRepository } from "../lib/repository/memory";
+import { DuplicateDecisionError } from "../lib/repository/types";
 import type { BoothRepository } from "../lib/repository/types";
 import {
   SESSION_COOKIE,
@@ -21,63 +13,7 @@ import {
   resolveSession,
   sessionCookie,
 } from "../lib/session";
-
-type Item = Record<string, AttributeValue>;
-
-/**
- * An in-memory stand-in for the DynamoDB client. It understands the four commands the repository
- * sends, the key condition forms it uses, the attribute_not_exists condition and paged queries.
- * It does not contact AWS. A real table run is not part of this test.
- */
-class FakeDynamo {
-  readonly items = new Map<string, Item>();
-  private readonly pageSize = 2;
-
-  private static keyOf(key: Record<string, AttributeValue>): string {
-    return `${key.pk?.S}\u0000${key.sk?.S}`;
-  }
-
-  async send(command: unknown): Promise<unknown> {
-    if (command instanceof PutItemCommand) {
-      const input = command.input;
-      const item = input.Item as Item;
-      const id = FakeDynamo.keyOf(item as Record<string, AttributeValue>);
-      if (input.ConditionExpression === "attribute_not_exists(sk)" && this.items.has(id)) {
-        throw new ConditionalCheckFailedException({
-          message: "The conditional request failed",
-          $metadata: {},
-        });
-      }
-      this.items.set(id, item);
-      return {};
-    }
-    if (command instanceof GetItemCommand) {
-      const found = this.items.get(FakeDynamo.keyOf(command.input.Key as Item));
-      return found ? { Item: found } : {};
-    }
-    if (command instanceof DeleteItemCommand) {
-      this.items.delete(FakeDynamo.keyOf(command.input.Key as Item));
-      return {};
-    }
-    if (command instanceof QueryCommand) {
-      const values = command.input.ExpressionAttributeValues ?? {};
-      const pk = values[":pk"]?.S;
-      const prefix = values[":sk"]?.S;
-      const matches = [...this.items.values()]
-        .filter((i) => i.pk?.S === pk)
-        .filter((i) => prefix === undefined || (i.sk?.S ?? "").startsWith(prefix))
-        .sort((a, b) => (a.sk?.S ?? "").localeCompare(b.sk?.S ?? ""));
-      const start = Number(command.input.ExclusiveStartKey?.nextIndex?.N ?? 0);
-      const page = matches.slice(start, start + this.pageSize);
-      const more = start + this.pageSize < matches.length;
-      return {
-        Items: page,
-        ...(more ? { LastEvaluatedKey: { nextIndex: { N: String(start + this.pageSize) } } } : {}),
-      };
-    }
-    throw new Error("Unexpected command");
-  }
-}
+import { FakeDynamo } from "./support/fake-dynamo";
 
 function project(id: string, overrides: Partial<Project> = {}): Project {
   return {
@@ -198,7 +134,10 @@ describe.each(backends)("repository contract: %s", (_name, make) => {
 
 describe("no route can change or remove a recorded decision", () => {
   it("the repository interface has no update or delete method for decisions", () => {
-    for (const make of [() => new MemoryRepository(), () => new DynamoRepository(new FakeDynamo() as unknown as DynamoDBClient, "t")]) {
+    for (const make of [
+      () => new MemoryRepository(),
+      () => new DynamoRepository(new FakeDynamo() as unknown as DynamoDBClient, "t"),
+    ]) {
       const names = Object.getOwnPropertyNames(Object.getPrototypeOf(make()));
       const decisionWrites = names.filter((n) => /decision/i.test(n) && /update|delete|put|replace/i.test(n));
       expect(decisionWrites).toEqual([]);
@@ -206,8 +145,7 @@ describe("no route can change or remove a recorded decision", () => {
   });
 
   it("the Dynamo decision write is a create-only put", async () => {
-    const fake = new FakeDynamo();
-    const repo = new DynamoRepository(fake as unknown as DynamoDBClient, "t");
+    const repo = new DynamoRepository(new FakeDynamo() as unknown as DynamoDBClient, "t");
     await repo.appendDecision("p1", decision("d1", "2026-11-13T10:01:00.000Z"));
     await expect(repo.appendDecision("p1", decision("d1", "2026-11-13T10:02:00.000Z"))).rejects.toBeInstanceOf(
       DuplicateDecisionError,

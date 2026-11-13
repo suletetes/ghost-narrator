@@ -5,6 +5,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { Cue, PlacedCue } from "../src/index";
 import { deriveGaps } from "../src/gaps";
+import { buildExport } from "../src/export";
 import { schedule } from "../src/scheduler";
 import { normalizeCueText, parseVtt, serializeVtt, validateVtt } from "../src/webvtt";
 import type { SchedulerInput } from "../src/scheduler";
@@ -234,10 +235,60 @@ describe("scheduler properties", () => {
       { numRuns: 1000 },
     );
   });
+});
 
-  it.todo(
-    "P10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007), needs PC-T08",
-  );
+// P10, REQ-EXP-001, REQ-EXP-003, REQ-REV-007: the export holds exactly the approved and extended cues.
+// Each block of the VTT text is read by its first line: NOTE blocks name the cue, timed blocks start with the id.
+describe("export properties", () => {
+  function blockIds(vtt: string): { timed: string[]; notes: string[] } {
+    const timed: string[] = [];
+    const notes: string[] = [];
+    for (const block of vtt.split("\n\n").slice(1)) {
+      const lines = block.split("\n");
+      const head = lines[0] ?? "";
+      const note = /^NOTE cueId (\S+): pause /.exec(head);
+      if (note) notes.push(note[1] as string);
+      else if (block.includes(" --> ")) timed.push(head);
+    }
+    return { timed, notes };
+  }
+
+  it("P10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007)", () => {
+    fc.assert(
+      fc.property(arbProblem, (p) => {
+        const s = must(p);
+        const active = p.cues.filter((c) => c.status === "approved" || c.status === "extended");
+        const built = buildExport({ ...p, schedule: s });
+        if (active.length === 0) {
+          expect(built).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+          return;
+        }
+        if (s.unplaced.length > 0) {
+          expect(built).toMatchObject({ ok: false, error: { code: "E_EXPORT_BLOCKED" } });
+          return;
+        }
+        expect(built.ok).toBe(true);
+        if (!built.ok) return;
+        const { timed, notes } = blockIds(built.value.vtt);
+        const approved = active
+          .filter((c) => c.status === "approved")
+          .map((c) => c.id)
+          .sort();
+        const extended = active
+          .filter((c) => c.status === "extended")
+          .map((c) => c.id)
+          .sort();
+        expect([...timed].sort()).toEqual(approved);
+        expect([...notes].sort()).toEqual(extended);
+        expect(built.value.sidecar.pauses.map((x) => x.cueId).sort()).toEqual(extended);
+        const excluded = new Set(
+          p.cues.filter((c) => c.status === "draft" || c.status === "rejected").map((c) => c.id),
+        );
+        for (const id of [...timed, ...notes]) expect(excluded.has(id)).toBe(false);
+      }),
+      { numRuns: 1000 },
+    );
+  });
 });
 
 describe("P7 round trip", () => {

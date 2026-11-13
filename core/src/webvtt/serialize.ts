@@ -45,9 +45,9 @@ function sortedPauses(pauses: readonly Pause[]): Pause[] {
   );
 }
 
-/** Sidecar JSON for extended cues, because standard players do not pause (REQ-EXP-005, REQ-EXP-011). */
-export function serializeSidecar(pauses: readonly Pause[]): string {
-  const sidecar: ExtendedSidecar = {
+/** Sidecar record for extended cues, because standard players do not pause (REQ-EXP-005, REQ-EXP-011). */
+export function toSidecar(pauses: readonly Pause[]): ExtendedSidecar {
+  return {
     schemaVersion: 1,
     pauses: sortedPauses(pauses).map((p) => ({
       cueId: p.cueId,
@@ -55,5 +55,9 @@ export function serializeSidecar(pauses: readonly Pause[]): string {
       durationMs: p.duration,
     })),
   };
-  return `${JSON.stringify(sidecar, null, 2)}\n`;
+}
+
+/** Sidecar JSON text: the record from `toSidecar`, pretty printed, with a final newline. */
+export function serializeSidecar(pauses: readonly Pause[]): string {
+  return `${JSON.stringify(toSidecar(pauses), null, 2)}\n`;
 }

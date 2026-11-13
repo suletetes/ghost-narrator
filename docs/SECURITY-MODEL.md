@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** Design. Nothing is deployed. Requirements: REQ-SEC-001 to REQ-SEC-021 and REQ-AUD-001 to REQ-AUD-004 in `.kiro/specs/ghost-narrator/requirements.md`. Reporting process: `SECURITY.md` at the repository root.
+**Status:** Design. Nothing is deployed. Requirements: REQ-SEC-001 to REQ-SEC-026 and REQ-AUD-001 to REQ-AUD-006 in `.kiro/specs/ghost-narrator/requirements.md`. Reporting process: `SECURITY.md` at the repository root.
 
 ## Assets
 
@@ -47,7 +47,15 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 
 ## Data retention
 
-A project owner can delete a project, its video, frames, cues and audit records (REQ-SEC-010). The retention period is **Decision pending**, owner T-033. S3 lifecycle rules remove old frames.
+A project owner can delete a project, its video, frames, cues and audit records (REQ-SEC-010). Retention periods are in the table below (Assumption A-17, decision D-010, owner task T-031). S3 lifecycle rules remove expired objects.
+
+| Object | Period | Status |
+|---|---|---|
+| Uploaded video | 30 days after upload, by S3 lifecycle rule | Assumption (A-17) |
+| Frames and keyframes | 30 days, by S3 lifecycle rule | Assumption (A-17) |
+| Exports and rendered cue audio | 30 days, by S3 lifecycle rule | Assumption (A-17) |
+| Cues, decisions and audit records | Until the owner deletes the project (REQ-SEC-010) | Assumption (A-17) |
+| Published and demo projects | Kept, read-only (REQ-SEC-019) | Planned |
 
 ## Review
 

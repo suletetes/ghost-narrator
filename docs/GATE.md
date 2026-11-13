@@ -47,6 +47,10 @@ Notes on measurement:
 | Decision | |
 | Decided by | |
 
+## Waiver for this run
+
+Waiver for this run, given in writing by the owner (suletetes) on 2026-11-13. G1, G2 and G3 are not yet measured and are not passed. The build continues. The final decision stays on 2026-11-13. This waiver fills no result cell, leaves the Decision row blank, and changes no threshold.
+
 ## Evidence rules
 
 - Save raw files, not only summaries.

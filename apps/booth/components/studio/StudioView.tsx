@@ -195,7 +195,12 @@ export function StudioView({ projectId }: { projectId: string }) {
             </h2>
             <CueList cues={load.cues} selectedId={selectedId} onSelect={setSelectedId} />
             {selected && (
-              <ReviewPanel projectId={projectId} cue={selected} onChanged={() => void reload()} />
+              <ReviewPanel
+                projectId={projectId}
+                cue={selected}
+                instructionFlagged={(load.instructionFlaggedCueIds ?? []).includes(selected.id)}
+                onChanged={() => void reload()}
+              />
             )}
           </section>
 

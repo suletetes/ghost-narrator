@@ -168,12 +168,18 @@ export async function readProject(
     timeline: Timeline;
     schedule: Schedule | null;
     videoUrl: string | null;
+    /** Cues whose text holds a listed instruction phrase (REQ-SEC-023). The text is unchanged. */
+    instructionFlaggedCueIds: string[];
   }>
 > {
   const project = await deps.repo.getProject(projectId);
   const auth = authorizeProject(session, project, "read");
   if (!auth.ok) return auth;
   const cues = await deps.repo.listCues(projectId);
+  const flags = await deps.repo.listFlags(projectId);
+  const instructionFlaggedCueIds = [
+    ...new Set(flags.filter((f) => f.reason === "instruction-phrase").map((f) => f.cueId)),
+  ];
   const timeline = (await deps.repo.getTimeline(projectId)) ?? EMPTY_TIMELINE;
   const scheduled =
     auth.value.durationMs > 0
@@ -189,6 +195,7 @@ export async function readProject(
     timeline,
     schedule: scheduled && scheduled.ok ? scheduled.value : null,
     videoUrl,
+    instructionFlaggedCueIds,
   });
 }
 

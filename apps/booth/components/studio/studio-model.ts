@@ -15,6 +15,8 @@ export interface StudioData {
     cast?: string[] | undefined;
   };
   cues: Array<Cue & { version: number }>;
+  /** Cue ids whose text holds a listed instruction phrase (REQ-SEC-023). Absent in older responses. */
+  instructionFlaggedCueIds?: string[] | undefined;
   timeline: {
     version: number;
     speech: Array<{ id: string; start: number; end: number }>;

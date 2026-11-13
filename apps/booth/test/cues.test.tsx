@@ -130,3 +130,18 @@ describe("ReviewPanel actions (lifecycle table)", () => {
     expect(screen.getByRole("alert").textContent).toBe("Enter the description text.");
   });
 });
+
+describe("ReviewPanel instruction flag (REQ-SEC-023)", () => {
+  it("shows the flag as text and says the status did not change", () => {
+    render(<ReviewPanel projectId="p1" cue={cue()} instructionFlagged onChanged={() => {}} />);
+    expect(
+      screen.getByText(/Flagged for review: the text contains a listed instruction phrase/),
+    ).toBeTruthy();
+    expect(screen.getByText(/the status did not change/)).toBeTruthy();
+  });
+
+  it("shows no flag text for a cue the server did not flag", () => {
+    render(<ReviewPanel projectId="p1" cue={cue()} onChanged={() => {}} />);
+    expect(screen.queryByText(/Flagged for review/)).toBeNull();
+  });
+});

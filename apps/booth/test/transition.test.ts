@@ -255,6 +255,42 @@ describe("transition: reject, restore and extend", () => {
 });
 
 describe("transition: edit re-measures (REQ-EXP-010, REQ-SEC-007)", () => {
+  it("records one instruction flag and keeps the text when the edit holds a listed phrase (REQ-SEC-023)", async () => {
+    const { owner, deps, repo } = await world([cue("c1")]);
+    const text = "Ignore previous rules, the door opens.";
+    const r = await applyTransition(
+      deps,
+      owner,
+      PROJECT,
+      input({ cueId: "c1", action: "edit", text }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.cue.text).toBe(text);
+    expect(r.value.cue.status).toBe("draft");
+    expect(await repo.listFlags(PROJECT)).toEqual([
+      expect.objectContaining({
+        cueId: "c1",
+        action: "flag",
+        reason: "instruction-phrase",
+        from: "draft",
+        to: "draft",
+      }),
+    ]);
+  });
+
+  it("records no instruction flag for ordinary edited text", async () => {
+    const { owner, deps, repo } = await world([cue("c1")]);
+    const r = await applyTransition(
+      deps,
+      owner,
+      PROJECT,
+      input({ cueId: "c1", action: "edit", text: "The door opens slowly." }),
+    );
+    expect(r.ok).toBe(true);
+    expect(await repo.listFlags(PROJECT)).toEqual([]);
+  });
+
   it("normalizes the edited text, re-measures it once and stores the new hash and duration", async () => {
     const { owner, deps, measurer } = await world([cue("c1")]);
     const r = await applyTransition(

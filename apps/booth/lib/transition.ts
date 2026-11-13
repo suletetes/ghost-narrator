@@ -14,6 +14,7 @@ import { hashMeasurement } from "@ghost-narrator/worker/src/measure/hash";
 import type { CueMeasurer } from "@ghost-narrator/worker";
 import { claimGeneration } from "./gate";
 import { rateOf } from "./cue-measure";
+import { instructionPhrasesIn } from "./instruction-text";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { BoothRepository, StoredCue } from "./repository/types";
 
@@ -203,6 +204,19 @@ export async function applyTransition(
       working = { ...working, measuredHash: measured.measuredHash, duration: measured.duration };
     }
     await repo.putCue(projectId, working);
+    if (newText !== undefined && instructionPhrasesIn(newText).length > 0) {
+      // The text stays as written. The flag shows the review panel why the cue needs a look (REQ-SEC-023).
+      await repo.appendFlag(projectId, {
+        id: deps.newId(),
+        cueId: working.id,
+        action: "flag",
+        actor: "system:instruction-check",
+        at: deps.now.toISOString(),
+        from: working.status,
+        to: working.status,
+        reason: "instruction-phrase",
+      });
+    }
     await repo.appendDecision(projectId, r.value.decision);
     persisted = { cue: working, decisions: [r.value.decision] };
   }

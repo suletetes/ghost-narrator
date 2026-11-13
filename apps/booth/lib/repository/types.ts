@@ -54,6 +54,11 @@ export interface FlagRecord {
   at: string;
   from: Cue["status"];
   to: Cue["status"];
+  /**
+   * Set when the server flags the text itself: an edited cue contains a listed instruction phrase
+   * (REQ-SEC-023). Absent for a flag a person sent.
+   */
+  reason?: "instruction-phrase";
 }
 
 export const EMPTY_TIMELINE: Timeline = {

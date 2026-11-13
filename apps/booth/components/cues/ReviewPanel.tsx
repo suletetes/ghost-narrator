@@ -35,10 +35,13 @@ async function failureText(res: Response): Promise<string> {
 export function ReviewPanel({
   projectId,
   cue,
+  instructionFlagged = false,
   onChanged,
 }: {
   projectId: string;
   cue: CueView;
+  /** The server flagged this cue's text for an instruction phrase. The text is shown as written. */
+  instructionFlagged?: boolean;
   onChanged: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -102,6 +105,12 @@ export function ReviewPanel({
         Status: <strong>{CUE_STATUS_TEXT[cue.status]}</strong>. Spoken length{" "}
         {Math.round(cue.duration)} ms.
       </p>
+      {instructionFlagged && (
+        <p>
+          Flagged for review: the text contains a listed instruction phrase. The text is shown as
+          written, and the status did not change.
+        </p>
+      )}
       {editing ? (
         <form className="gn-stack" onSubmit={onEdit} noValidate>
           <label className="gn-label" htmlFor={textId}>

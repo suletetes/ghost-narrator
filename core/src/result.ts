@@ -11,7 +11,14 @@ export type ErrorCode =
   | "E_EXPORT_BLOCKED"
   | "E_AUTH_INVITE"
   | "E_CAP_EXCEEDED"
-  | "E_NOT_FOUND";
+  | "E_NOT_FOUND"
+  | "E_MEASURE_STALE"
+  | "E_PAUSE_DOES_NOT_FIT"
+  | "E_VERSION_CONFLICT"
+  | "E_SESSION_EXPIRED"
+  | "E_AUDIO_UNAVAILABLE"
+  | "E_RATE_LIMITED"
+  | "E_RUN_TIMEOUT";
 
 export interface CoreError {
   code: ErrorCode;

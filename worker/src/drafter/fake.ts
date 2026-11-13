@@ -1,4 +1,5 @@
 import { ok, type Result } from "../../../core/src/result";
+import type { CriticModel, CriticOutput } from "./critic";
 import type { DraftedCue } from "./schemas";
 import type { DraftInput, ImageRef, VisionDrafter } from "./port";
 
@@ -7,17 +8,27 @@ export interface FakeDrafterOptions {
   draft?: (input: DraftInput, call: number) => Result<DraftedCue>;
   /** Scripted OCR result for each card. Defaults to a deterministic text. */
   readCard?: (frame: ImageRef, call: number) => Result<{ text: string }>;
+  /** Scripted critic result. Defaults to no findings. */
+  critique?: (input: { text: string; neighbors: string[] }, call: number) => Result<CriticOutput>;
 }
 
 /**
  * Fake vision drafter for tests and the fake pipeline run (ghost-narrator design 14). It records
  * every call so tests can count model calls, for example to check the description cache.
  */
-export class FakeDrafter implements VisionDrafter {
+export class FakeDrafter implements VisionDrafter, CriticModel {
   readonly draftCalls: DraftInput[] = [];
   readonly readCalls: ImageRef[] = [];
+  readonly critiqueCalls: Array<{ text: string; neighbors: string[] }> = [];
 
   constructor(private readonly options: FakeDrafterOptions = {}) {}
+
+  async critique(input: { text: string; neighbors: string[] }): Promise<Result<CriticOutput>> {
+    this.critiqueCalls.push(input);
+    const call = this.critiqueCalls.length;
+    if (this.options.critique) return this.options.critique(input, call);
+    return ok({ findings: [] });
+  }
 
   async draft(input: DraftInput): Promise<Result<DraftedCue>> {
     this.draftCalls.push(input);

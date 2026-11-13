@@ -5,7 +5,8 @@ import {
   type ContentBlock,
 } from "@aws-sdk/client-bedrock-runtime";
 import { err, ok, type Result } from "../../../core/src/result";
-import { buildDraftPrompt, buildOcrPrompt } from "./prompt";
+import { criticOutputSchema, type CriticOutput } from "./critic";
+import { buildCriticPrompt, buildDraftPrompt, buildOcrPrompt } from "./prompt";
 import { draftedCueSchema, ocrOutputSchema, type DraftedCue, type OcrOutput } from "./schemas";
 import { isImageRef, type DraftInput, type ImageRef, type VisionDrafter } from "./port";
 
@@ -103,6 +104,11 @@ export class BedrockDrafter implements VisionDrafter {
     const result = await this.askForJson<OcrOutput>(content, ocrOutputSchema);
     if (!result.ok) return result;
     return ok({ text: result.value.text.trim() });
+  }
+
+  /** Critic pass over one cue. Text only, no images, so the model has nothing else to read. */
+  async critique(input: { text: string; neighbors: string[] }): Promise<Result<CriticOutput>> {
+    return this.askForJson<CriticOutput>([{ text: buildCriticPrompt(input) }], criticOutputSchema);
   }
 
   private async loadImages(refs: ImageRef[]): Promise<Result<Uint8Array[]>> {

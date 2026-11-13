@@ -71,6 +71,11 @@ export function ExportPanel({ projectId }: { projectId: string }) {
         player for this video, which pauses for extended descriptions and shows a transcript.
         Download links last 5 minutes.
       </p>
+      <p>
+        <a href={`/app/${projectId}#listen-heading`} className="gn-link">
+          Open Listen mode in the studio
+        </a>
+      </p>
       <label className="gn-row">
         <input
           type="checkbox"

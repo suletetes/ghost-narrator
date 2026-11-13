@@ -37,6 +37,7 @@ Common criteria:
 - AC-MCP-12: ffmpeg is invoked with argument arrays and a timeout (default 60 s). A timeout returns `E_FFMPEG` (REQ-MCP-004, REQ-MCP-009, REQ-SEC-009).
 - AC-MCP-13: Without explicit environment variables, `read_title_cards` makes no network call and returns candidates with `text: ""` and `status: "ocr not configured"` (REQ-MCP-006, REQ-MCP-011).
 - AC-MCP-14: An unknown catalog id returns `{ error: { code: "E_NOT_FOUND" } }` and reads nothing (REQ-MCP-002, REQ-MCP-008).
+- AC-MCP-15: `extract_frames` returns `E_VALIDATION` with the index of any time at or after the clip duration, and reads nothing. A `shotIds` entry that matches no shot returns `E_NOT_FOUND`.
 
 ## 4. Non-functional
 

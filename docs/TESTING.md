@@ -1,6 +1,6 @@
 # Testing
 
-**Status:** Test tooling is in place. Tests that exist today cover the repository gates only. No scheduler tests exist because no scheduler exists.
+**Status:** Test tooling is in place. Repository gate tests exist. Core tests exist for the scheduler and the WebVTT codec (`core/test/scheduler.test.ts`, `core/test/webvtt.test.ts`). The ten property tests are partly built (projectionist-core PC-T02 and PC-T13).
 
 ## Commands
 

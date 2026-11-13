@@ -146,7 +146,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** T-020
 - **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-TIT-008, REQ-TIT-012, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004, REQ-AUD-003, REQ-CRT-001, REQ-CRT-002, REQ-CRT-003, REQ-CRT-004, REQ-CRT-007, REQ-DRF-003, REQ-DRF-005, REQ-DRF-006, REQ-DRF-007, REQ-DRF-008, REQ-DRF-009, REQ-DRF-015, REQ-DRF-016, REQ-DRF-017, REQ-DRF-018, REQ-SCH-001, REQ-TIT-002, REQ-TIT-007, REQ-CRT-005, REQ-CRT-006, REQ-DRF-010, REQ-DRF-011, REQ-DRF-012, REQ-DRF-013, REQ-DRF-014, REQ-SCH-015, REQ-TIT-011, REQ-STU-010, REQ-STU-023, REQ-STU-025
 - **Files:** tasks PC-T10 to PC-T12, `worker/`, `apps/booth/lib/drafter/`, `apps/booth/lib/measure/`
-- **Acceptance:** Worker image builds locally. `VisionDrafter` and `CueMeasurer` have fake and real implementations. Cache by image hash works.
+- **Acceptance:** Worker image builds locally. `VisionDrafter` and `CueMeasurer` (`measureAndRender`, design section 3.2) have fake and real implementations. Cache by image hash works. Rendered audio exists for every measured hash of every cue (`audio/<projectId>/<cueId>/<measuredHash>.mp3`), and a test fails when a stored `measuredHash` has no object.
 - **Verify:** `npm test`, `docker build worker` when Docker is available
 - **Target:** Nov 16 to Nov 24
 

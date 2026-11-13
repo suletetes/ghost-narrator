@@ -1,7 +1,7 @@
 # Traceability: Ghost Narrator
 
 **Version:** 0.2
-**Status:** Pre-alpha. Every row is Not started. Some core files named in the "Planned code" column exist (`core/src/scheduler.ts`, `lifecycle.ts`, `gaps.ts`, `intervals.ts`, `authz.ts`, `webvtt/`, with tests in `core/test/`). Their rows still read Not started, because a row changes status only when the commit that adds the code and a passing test for it is recorded. The "Planned code" path of a row that has no file yet does not exist, and a test in the "Planned test" column has not been written. Each row lists the task that owns it.
+**Status:** Pre-alpha. A row keeps Not started until the owner task records a passing test for it. Core code exists for gap derivation and the pure scheduler (`core/src/scheduler.ts`, `gaps.ts`, `intervals.ts`, commit 3f267d1), for the cue lifecycle (`core/src/lifecycle.ts`, commit 9e06d79) and for project authorization (`core/src/authz.ts`, commit 91c0907), with tests in `core/test/`. The WebVTT codec files in `core/src/webvtt/` exist too. The rows for those files still read Not started until their tests are recorded.
 **Rule:** Every REQ id in `requirements.md` has at least one row here. A task named in a row lists that REQ id in its own REQ line (`npm run spec:check` enforces this).
 
 Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are tasks in `projectionist-core`, `booth-studio`, `usher-cli` and `projectionist-mcp`.

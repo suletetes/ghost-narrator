@@ -72,7 +72,7 @@ This list is the single stage order. `docs/ARCHITECTURE.md`, REQ-STU-006 and `gh
 4. Speech map: `silencedetect`, gap derivation (REQ-SPC-001 to REQ-SPC-003).
 5. Draft: one vision call per shot with previous cues, cast list and read-aloud blocks (REQ-DRF-001, REQ-DRF-002, REQ-DRF-015).
 6. Critic: structured checks and optional shortening (REQ-CRT-001 to REQ-CRT-003).
-7. Measure: Polly speech marks or rendered audio length for each cue (REQ-SCH-001).
+7. Measure: the rendered Amazon Polly audio length of each cue is its duration of record, and the audio object is stored with it (REQ-SCH-001, section 10.1). Speech marks give word timing only.
 8. Review gate: human approves, rejects, edits or extends (REQ-REV-001 to REQ-REV-009).
 9. Schedule: pure function over approved and extended cues only (REQ-SCH-002 to REQ-SCH-014). It runs again after every review decision, so a draft cue is never placed.
 10. Export: WebVTT and optional audio mix (REQ-EXP-001 to REQ-EXP-008).
@@ -99,7 +99,7 @@ interface Cue {
   shotId: string;
   text: string;
   anchor: Millis;      // preferred start
-  duration: Millis;    // measured (Polly speech marks or rendered audio)
+  duration: Millis;    // measured: rendered Polly audio length (REQ-SCH-001)
   status: CueStatus;
   confidence: number;  // [0, 1]
   source?: CueSource;
@@ -162,24 +162,23 @@ Each addition is a separate, small type commit owned by the task shown. Rows mar
 | `ErrorCode` union (section 8) and `Result<T>` type | Typed errors across core, worker and Booth | REQ-REV-003, REQ-REV-010, REQ-REV-011, REQ-SCH-014 | PC-T01 |
 | `SchedulerInput { durationMs; speech; readAloud; shots; cues; config }` | One argument type for `schedule` and `buildExport` | REQ-SCH-006 | PC-T01 |
 | `ExtendedSidecar { schemaVersion: 1; pauses: { cueId: string; atMs: Millis; durationMs: Millis }[] }`. File `<projectId>.extended.json`, UTF-8, times in integer milliseconds | Sidecar record for extended cues, because standard players do not pause | REQ-EXP-005, REQ-EXP-011 | PC-T08 |
-| `StageName = "probe" \| "shots" \| "title-cards" \| "speech-map" \| "drafts" \| "critic" \| "measure" \| "schedule"`, `StageState = "waiting" \| "running" \| "done" \| "failed" \| "cancelled"` and `StageRecord { projectId; stage; state; errorCode?; failedShotIds; startedAt?; endedAt? }` | Per-stage state and error code stored by the Worker (section 10.1) | REQ-STU-006, REQ-DRF-006, REQ-DRF-013 | T-021 |
-| `Cue.measuredHash` (SHA-256 hex of `v1|<voiceId>|<speakingRate to 3 decimals>|<normalizeCueText(text)>`, computed by `measureHash` in projectionist-core design section 2) | Approve guard compares it with the current hash (section 5) | REQ-REV-014 | PC-T07 |
+| `StageName = "probe" \| "shots" \| "title-cards" \| "speech-map" \| "drafts" \| "critic" \| "measure" \| "schedule"`, `StageState = "waiting" \| "running" \| "done" \| "failed" \| "cancelled"` and `StageRecord { projectId; stage; state; errorCode?; failedShotIds; startedAt?; endedAt?; updatedAt }`, where `updatedAt` is the time of the last write by the Worker | Per-stage state and error code stored by the Worker (section 10.1) | REQ-STU-006, REQ-DRF-006, REQ-DRF-013 | T-021 |
+| `Cue.measuredHash` (SHA-256 hex of `v1|<voiceId>|<speakingRate to 3 decimals>|<normalizeCueText(text)>`, computed by `hashMeasurement` in `worker/src/measure/hash.ts`, which the Worker stage 7 and the Booth both import; the core package never hashes, it compares the string it receives. The placeholder `measureHash` in `core/src/lifecycle.ts` is removed by PC-T07) | Approve guard compares it with the current hash (section 5) | REQ-REV-014 | PC-T07, BS-T08 |
+| `ReadAloud.flagged: boolean` (reading time exceeds the on-screen time, REQ-TIT-008) and `ReadAloud.textNotRead: boolean` (OCR returned no text or failed, REQ-TIT-009, REQ-TIT-012). Neither blocks scheduling. The review panel shows each as text | Two separate review signals for a read-aloud block | REQ-TIT-008, REQ-TIT-009, REQ-TIT-012 | T-021 |
 | `Cue.replacesCueId` | Supersession of an Unplaced cue by a shorter draft (section 5) | REQ-CRT-006, REQ-REV-015 | PC-T07 |
 | `Decision.note` (optional, at most 280 characters) | Reject reason and supersession note | REQ-AUD-001, REQ-REV-015 | PC-T07 |
 | `Project.frameRateNumerator`, `Project.frameRateDenominator` and `Project.frameRateVariable: boolean` | Frame based timecodes need the recorded rate (GAP-021) | REQ-ING-002, REQ-STU-021 | PC-T10, BS-T07 |
 | `Project.voiceId`, `Project.speakingRate` and `Project.cast: string[]` | Settings dialog, measurement and drafter context (GAP-022) | REQ-STU-012, REQ-STU-020, REQ-DRF-002 | BS-T08 |
 | `Cue.provenance { modelId; promptVersion; imageHashes }` and `Cue.sourceFrameKey` | Review panel provenance line and audit record | REQ-AUD-003, REQ-REV-006 | T-021 |
-| `Cue.criticFindings: { check; result; note }[]` | Critic findings list in the review panel | REQ-CRT-002, REQ-REV-006 | T-021 |
 | **Changes**: `DecisionAction` gains `"flag"`. `Decision.idempotencyKey` (scope and lifetime in section 5) | Flag audit rows, safe retry of a transition | REQ-AUD-001, REQ-STU-011, REQ-STU-027 | PC-T07, BS-T11 |
 | `Project.ownerSessionId` (absent on published and demo projects) | Object level authorization on every `[id]` route (section 9.1) | REQ-SEC-017, REQ-SEC-018 | BS-T03 |
 | `Project.cancelRequested: boolean` | Cancel flag the Worker checks between stages and shots | REQ-STU-006, REQ-STU-025 | T-021 |
 | **Changes**: `Cue.duration` becomes optional (absent on a draft until the measure stage runs). `Cue.durationSource: "rendered-audio"` | A draft has no measured duration (REQ-DRF-005). The duration of record is rendered audio (REQ-SCH-001) | REQ-DRF-005, REQ-SCH-001 | PC-T07 |
 | **Changes**: `UnplacedReason` gains `"pause-max"` | A pause longer than the per-pause maximum (REQ-SCH-009, REQ-SCH-018) | REQ-SCH-009, REQ-SCH-018 | PC-T06 |
-| `ReadAloud.flagged: boolean` | Reading time exceeds the on-screen time of the block (REQ-TIT-008) | REQ-TIT-008 | T-021 |
 | `Cue.version: number` | Version checked on every cue write (REQ-STU-027) | REQ-STU-027 | BS-T08 |
 | `Cue.criticFindings: CriticFinding[]`, where `CriticFinding = { check: "length" \| "continuity" \| "speculation" \| "duplication"; result: "ok" \| "shorten" \| "rewrite" \| "reject"; note: string }` | Closed enumerations for the critic (REQ-CRT-002) | REQ-CRT-002, REQ-REV-006 | T-021 |
 | `SpeechCorrection { id; spanId; before: SpeechSpan; after: SpeechSpan \| null; actor; at }` | Audit record for a speech-map correction (REQ-AUD-006) | REQ-AUD-006, REQ-SPC-005 | PC-T12 |
-| `Decision.actor` string: `describer:` plus the first six hex characters of the SHA-256 hash of the session id, or `system` | Stored actor format (REQ-AUD-001, REQ-SEC-017) | REQ-AUD-001, REQ-SEC-017 | BS-T03 |
+| `Decision.actor` string: `describer:` or `visitor:` plus the first six hex characters of the SHA-256 hash of the session id, or `system` | Stored actor format (REQ-AUD-001, REQ-SEC-017) | REQ-AUD-001, REQ-SEC-017 | BS-T03 |
 
 ### 3.2 Service interfaces (Planned)
 
@@ -196,7 +195,8 @@ interface VisionDrafter {
 }
 
 interface CueMeasurer {
-  measure(text: string, voiceId: string): Promise<Result<{ durationMs: Millis }>>;
+  // Stage 7 and transition edit path call measureAndRender. Its result is the duration of record.
+  measureAndRender(text: string, voiceId: string, rate: number): Promise<Result<{ durationMs: Millis; key: string }>>;
 }
 
 interface ProjectRepository {
@@ -262,14 +262,14 @@ States: `draft`, `approved`, `rejected`, `extended`. A machine creates cues only
 | From | To | Trigger | Actor | Guard | Side effects |
 |---|---|---|---|---|---|
 | (none) | draft | create from vision draft or critic shortening | system | schema valid | audit record `draft created` with model id (REQ-AUD-003) |
-| draft | draft | edit text | human | new text non-empty | decision record, mark the duration stale, re-measure (REQ-AUD-001) |
+| draft | draft | edit text | human | new text non-empty (else `E_VALIDATION`) | decision record, mark the duration stale, re-measure (REQ-AUD-001) |
 | draft | approved | approve | human | text non-empty; `currentMeasureHash` present (else `E_VALIDATION`); equals `measuredHash` (else `E_MEASURE_STALE`, REQ-REV-014); the shot holds no other approved or extended cue unless this approval replaces it (else `E_STATE_ILLEGAL_TRANSITION`, REQ-REV-018) | decision record, schedule re-run. If the cue has `replacesCueId`, the replaced cue is rejected in the same operation (REQ-REV-015) |
 | draft | rejected | reject | human | none | decision record |
-| approved | draft | edit text | human | none | decision record, mark the duration stale, re-measure, schedule re-run (REQ-REV-004) |
+| approved | draft | edit text | human | new text non-empty (else `E_VALIDATION`) | decision record, mark the duration stale, re-measure, schedule re-run (REQ-REV-004) |
 | approved | extended | extend | human | the pause fits the maximum, the budget and the tolerance, and after the re-run no extended cue is unplaced (REQ-SCH-009, REQ-REV-017; else `E_PAUSE_DOES_NOT_FIT`) | decision record, schedule re-run |
 | approved | rejected | reject | human | none | decision record, schedule re-run |
-| extended | approved | approve as standard (revert) | human | none | decision record with action `approve`, schedule re-run |
-| extended | draft | edit text | human | none | decision record, mark the duration stale, re-measure, schedule re-run |
+| extended | approved | approve as standard (revert) | human | `measuredHash` equals the hash of the current text, voice and rate (else `E_MEASURE_STALE`, REQ-REV-014); the shot holds no other approved or extended cue (else `E_STATE_ILLEGAL_TRANSITION`, REQ-REV-018) | decision record with action `approve`, schedule re-run |
+| extended | draft | edit text | human | new text non-empty (else `E_VALIDATION`) | decision record, mark the duration stale, re-measure, schedule re-run |
 | extended | rejected | reject | human | none | decision record, schedule re-run |
 | rejected | draft | restore | human | none | decision record (REQ-REV-009, REQ-REV-013) |
 
@@ -310,6 +310,7 @@ stateDiagram-v2
 | analyzed | drafted | run finishes stages 5 to 7 (drafts, critic, measure) | the three stages are done | none |
 | drafted | in-review | first schedule run after measure | a schedule run exists | none |
 | in-review | exported | export is built | no approved or extended cue is unplaced (REQ-EXP-003) | export recorded |
+| exported | exported | export is built again, with no edit in between | no approved or extended cue is unplaced (REQ-EXP-003) | new export record, state unchanged |
 | exported | in-review | any edit of cue text, cue status or settings | none | the export is marked stale |
 | created, analyzed, drafted | unchanged | run fails or is cancelled | none | `StageRecord` shows the failure. A retry continues from the failed stage |
 | in-review, exported | unchanged | a new analysis run starts | no run is active (REQ-STU-023) | drafts are kept. Only failed stages and shots run again |
@@ -324,10 +325,10 @@ Inputs: duration, speech spans, read-aloud blocks, cues, shots, `SchedulerConfig
 2. Order cues by shot index, then by id for ties (REQ-SCH-004).
 3. For each `approved` cue, find the valid start `s` nearest the anchor (the earlier start on a tie, REQ-SCH-005) such that: `s` is within tolerance of the anchor, `[s, s + duration)` lies inside one gap with the margin on both sides, and `s` is at or after the end of the previously placed cue plus margin (REQ-SCH-019).
 4. If no `s` exists, record an `unplaced` entry with a reason. The scheduler never calls a model (REQ-SCH-006, REQ-SCH-007). The studio then offers, in order: shift (already tried), ask the critic for a shorter draft (REQ-SCH-007), mark `extended`, or leave for a human.
-5. For each `extended` cue, create a pause at its anchor, with duration equal to the cue duration. The pause time is the point nearest the anchor that lies outside every speech span, read-aloud block, placed cue and placed-cue margin (REQ-SCH-017, REQ-SCH-020). If no such point lies within tolerance, the cue is unplaced with reason `outside-tolerance` (REQ-SCH-021). If the duration exceeds the pause maximum, the reason is `pause-max`. If it exceeds the remaining project budget, the reason is `pause-budget` (REQ-SCH-009, REQ-SCH-018). A pause never moves a placed cue. The Listen player pauses the video at that time (REQ-STU-014).
+5. For each `extended` cue, create a pause at the point nearest its anchor that lies outside every speech span, read-aloud block, placed cue and placed-cue margin (REQ-SCH-017, REQ-SCH-020), within tolerance of the anchor, with duration equal to the cue duration (REQ-SCH-008). If no such point lies within tolerance, the cue is unplaced with reason `outside-tolerance` (REQ-SCH-021). If the duration exceeds the pause maximum, the reason is `pause-max`. If it exceeds the remaining project budget, the reason is `pause-budget` (REQ-SCH-009, REQ-SCH-018). A pause never moves a placed cue. The Listen player pauses the video at that time (REQ-STU-014).
 6. Return placed cues sorted by start.
 
-Step 3 is the part that the properties pressure-test. A greedy nearest-fit rule is the first candidate. If P4 or P8 fail on a shrunk counterexample, the implementation changes to an order-preserving dynamic program over gaps. The properties do not change (owner PC-T05).
+Step 3 is the part that the properties pressure-test. Algorithm 1 is the greedy nearest-fit rule above. If P4 fails on algorithm 1, PC-T05 stops. Algorithm 2 (an order-preserving dynamic program over gaps) is built only after the owner decides D-009 (Assumption A-01), and only with a tie-break that keeps P4 true. The properties do not change (owner PC-T05).
 
 ```mermaid
 flowchart TD
@@ -356,22 +357,22 @@ Shared generators (planned in `core/test/arbitraries.ts`, task PC-T02):
 
 | # | Property | REQ ids | Fast-check plan |
 |---|---|---|---|
-| P1 | No two scheduled blocks overlap. | REQ-SCH-002, REQ-PRD-004 | For any `arbProblem`, collect speech, read-aloud and placed cues, sort by start, assert each `end <= next.start`. Runs: 10000 (gate G4). |
-| P2 | Every standard cue lies fully inside a gap with at least the margin on both sides. | REQ-SCH-003, REQ-SCH-005 | For each placed cue assert there is a derived gap `g` with `g.start + margin <= start` and `end <= g.end - margin`. Also assert `abs(start - anchor) <= tolerance`. Runs: 10000 (gate G4). |
+| P1 | No two scheduled blocks overlap. | REQ-SCH-002, REQ-PRD-004 | For any `arbProblem`, collect speech, read-aloud and placed cues, sort by start, assert each `end <= next.start`. A title-card cue placed at its own read-aloud block (REQ-TIT-005, only if Assumption A-03 is confirmed) is one block and is counted once. Runs: 10000 (gate G4). |
+| P2 | Every standard cue lies fully inside a gap with at least the margin on both sides. | REQ-SCH-003, REQ-SCH-005 | For each placed cue assert there is a derived gap `g` with `g.start + margin <= start` and `end <= g.end - margin`. Also assert `abs(start - anchor) <= tolerance`. A title-card cue (REQ-TIT-005) is exempt from the gap check and is covered by P1 only. Runs: 10000 (gate G4). |
 | P3 | Cue order matches shot order. | REQ-SCH-004 | Map each placed cue to its shot index, sort by index, assert starts are non-decreasing. Runs: 1000. |
 | P4 | Enlarging a gap never turns a placed cue into an unplaced one. | REQ-SCH-011 | Schedule, then shrink or remove one speech span or read-aloud block (which enlarges adjacent gaps), schedule again, assert `placedIds(before)` is a subset of `placedIds(after)`. Positions may change. Runs: 1000. |
 | P5 | Scheduling twice gives the same result. | REQ-SCH-006 | Assert `schedule(p)` deep-equals `schedule(p)`, and equals `schedule(p')` where `p'` has the cue array shuffled. Runs: 1000. |
-| P6 | Total extended pause time stays under budget and each pause stays under its maximum. | REQ-SCH-008, REQ-SCH-009 | Assert `sum(pause.duration) <= budget`, each `pause.duration <= pauseMax`, and no pause `at` lies strictly inside a speech span or read-aloud block. Runs: 1000. |
+| P6 | Total extended pause time stays under budget and each pause stays under its maximum. | REQ-SCH-008, REQ-SCH-009 | Assert `sum(pause.duration) <= budget`, each `pause.duration <= pauseMax`, no pause `at` lies strictly inside a speech span or read-aloud block, and no pause `at` lies inside a placed cue or within its margin (REQ-SCH-020). Runs: 1000. |
 | P7 | WebVTT serialize then parse round-trips to millisecond precision. | REQ-EXP-001, REQ-EXP-002, REQ-EXP-008 | Generate cues with arbitrary text, including `&`, `<`, `-->` and newlines. Assert `parse(serialize(cues))` equals `cues` after `normalizeCueText`, with identical start and end. Runs: 10000 (gate G4). |
 | P8 | Shortening a cue never makes a feasible schedule infeasible. | REQ-SCH-012 | Keep problems whose `unplaced` is empty (use `fc.pre`), shorten one cue to a duration in `[1, old]`, assert `unplaced` is still empty. Runs: 1000. |
 | P9 | Rejected or draft cues never appear in the schedule or in any export. | REQ-SCH-010, REQ-EXP-004, REQ-PRD-003 | Assign random statuses. Assert no draft or rejected id appears in `placed`, `unplaced`, `pauses`, the WebVTT text, or the sidecar JSON. Runs: 1000. |
-| P10 | Exports contain exactly the approved and extended cues. | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | For feasible schedules assert the set of cue ids in the export equals the set of cues with status `approved` or `extended`. For infeasible schedules assert export returns `E_EXPORT_BLOCKED`. Runs: 1000. |
+| P10 | Exports contain exactly the approved and extended cues. | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | For feasible schedules assert that the ids of the timed cue blocks equal the approved ids, and that the ids in the NOTE blocks and in the sidecar `pauses` equal the extended ids. The NOTE block first line carries the cue id (projectionist-core design section 6). For infeasible schedules assert export returns `E_EXPORT_BLOCKED`. Runs: 1000. |
 
 Gate G4 requires P1, P2 and P7 to pass 10,000 runs each, and every approved cue to be either placed or labeled (in `unplaced` with a reason or in `pauses`). See `docs/GATE.md`.
 
 Seed policy: when fast-check reports a failure, record the seed, path and shrunk counterexample under `evidence/pbt/`, fix the code, not the property, and keep the counterexample as an example-based regression test. No result is recorded here until it has been run.
 
-Known risk: a greedy nearest-fit placement may violate P4 or P8, because an early choice can block a later cue. If a counterexample appears, the scheduler moves to an order-preserving dynamic program over gaps (still pure and deterministic). This is why the properties are written before the algorithm is final. Owner: PC-T05.
+Known risk: a greedy nearest-fit placement may violate P4 or P8, because an early choice can block a later cue. If P4 fails on algorithm 1, PC-T05 stops. Algorithm 2 (an order-preserving dynamic program over gaps, pure and deterministic) is built only after the owner decides D-009 (Assumption A-01), and only with a tie-break that keeps P4 true. The properties are written before the algorithm is final. Owner: PC-T05.
 
 ## 8. Error taxonomy
 
@@ -389,14 +390,15 @@ Every error has a stable code, a safe user message and a correlation id (REQ-SEC
 | `E_STATE_ILLEGAL_TRANSITION` | review | Lifecycle rule violated (REQ-REV-003, REQ-REV-010, REQ-REV-011) | no |
 | `E_EXPORT_BLOCKED` | export | Unplaced approved cues exist (REQ-EXP-003, REQ-EXP-009) | after resolving |
 | `E_AUTH_INVITE` | generation | Missing or wrong invite code (REQ-SEC-007) | no |
-| `E_CAP_EXCEEDED` | generation | Daily cap reached (REQ-SEC-007) | next day |
+| `E_CAP_EXCEEDED` | generation | Daily generation cap reached (REQ-SEC-007, Assumption A-15). Used for the daily cap only | next UTC day |
+| `E_RATE_LIMITED` | write routes | A session sent more than 30 write requests in a minute (REQ-SEC-024, Assumption A-20) | yes, after 60 seconds |
 | `E_NOT_FOUND` | any | Unknown project, cue or catalog id, or a project the session does not own (REQ-SEC-018) | no |
 | `E_MEASURE_STALE` | review | Approve with a missing or stale duration (REQ-REV-014, REQ-REV-016) | after re-measure |
 | `E_PAUSE_DOES_NOT_FIT` | review | An extend would leave a pause unplaced (REQ-REV-017) | no |
 | `E_VERSION_CONFLICT` | review | A cue write carries an old version (REQ-STU-027) | reload the cue, then retry |
 | `E_SESSION_EXPIRED` | any route with a session | The describer session expired during a request (REQ-SEC-025) | sign in again with the invite code |
-| `E_AUDIO_UNAVAILABLE` | listen | Cue audio is not rendered, or its URL cannot be issued (REQ-STU-010) | yes |
-| `E_RUN_TIMEOUT` | analysis | A Worker invocation reached its time limit. The stage in progress is marked failed (section 10.1) | yes, from the failed stage (REQ-STU-023) |
+| `E_AUDIO_UNAVAILABLE` | listen | The audio object for the cue's current `measuredHash` is missing. This happens only when rendering failed after the measurement was stored (REQ-STU-010, section 10.1) | yes, by saving the cue text again, which measures and renders it |
+| `E_RUN_TIMEOUT` | analysis | A Worker invocation reached its time limit, or an active run's `updatedAt` is 900 seconds old. The stage in progress is marked failed (section 10.1, active run) | yes, from the failed stage (section 10.1, retry) |
 
 `unplaced` is a scheduling result, not an error. The user text for each code is in `ghost-narrator-ui/ui.md` section 9. The HTTP status of each code is in `booth-studio/design.md` section 6.
 
@@ -447,7 +449,13 @@ Nothing here is built. The hackathon build uses a coarse model, described honest
 | transition, speech, `PATCH` settings, `DELETE` | No | Owner only | `E_NOT_FOUND` for a non-owner, so a project's existence is not revealed |
 | flag | Yes, on published and demo projects only (Assumption A-02) | Yes, on own projects | `E_NOT_FOUND` |
 
-**Ownership.** `Project.ownerSessionId` is stored on every project (section 3.1). Every `[id]` route loads the project and compares the owner before it does anything else. Project ids are random 128 bit values, not counters. Published and demo projects have no owner session, are read-only and cannot be deleted, so a visitor cannot remove the project the judge path depends on.
+**Ownership and check order.** `Project.ownerSessionId` is stored on every project created by a describer (section 3.1). Every `[id]` route runs these checks in this order and stops at the first failure:
+
+1. Session class. A visitor on any write route gets `E_AUTH_INVITE` (401). The flag route on published and demo projects is the exception (Assumption A-02).
+2. Owner. A describer whose session does not own the project gets `E_NOT_FOUND` (404). Published and demo projects have no owner session, so a write that reaches this step to one of them gets `E_NOT_FOUND`. A delete of a published or demo project therefore returns `E_NOT_FOUND`, and no 409 applies to it.
+3. State. The lifecycle, run and version rules return their own codes (`E_STATE_ILLEGAL_TRANSITION`, `E_VERSION_CONFLICT`, `E_MEASURE_STALE`, and so on).
+
+Project ids are random 128 bit values, not counters. Published and demo projects are read-only and cannot be deleted, so a visitor cannot remove the project the judge path depends on.
 
 **Error codes.** A visitor write returns `E_AUTH_INVITE` (401) with the message "Enter the invite code to make changes". A session that expires during a request returns `E_SESSION_EXPIRED` (401). An owner mismatch returns `E_NOT_FOUND`. The build has no logout route. A session ends only when it expires (REQ-SEC-025, Assumption A-21).
 
@@ -461,13 +469,14 @@ Nothing here is built. The hackathon build uses a coarse model, described honest
 
 One executor owns the whole analysis run: the Worker. The Booth starts it once, then only reads state. Decision (Assumption, to be measured at gate G1): a single Worker invocation runs stages 1 to 7 of section 2.3 and writes progress to the repository after every stage and every shot. A stepwise chain is the fallback if G1 shows a clip does not fit in one invocation.
 
-- **Audio render.** Stage 7 (measure) renders each cue's audio with Polly (`CueMeasurer`) and stores it at `audio/<projectId>/<cueId>/<measuredHash>.mp3`. A changed text, voice or rate changes the hash, so the new object has a new key and the old object is never served for it. The audio route (booth-studio section 6.1) returns a URL only for the object whose key matches the cue's current `measuredHash`. Its cost falls under REQ-SEC-007.
+- **Audio render.** `CueMeasurer.measureAndRender` (section 3.2) renders the cue's audio with Polly and stores it at `audio/<projectId>/<cueId>/<measuredHash>.mp3`. It runs in stage 7 for every cue, on the transition edit path when cue text is saved, and on the PATCH settings path when voice or rate changes. `durationMs` and `measuredHash` are written only after the object is stored, so every stored hash has an object. A changed text, voice or rate changes the hash and therefore the key, and the old object is never served for the new hash. The audio route (booth-studio section 6.1) returns a URL only for the object whose key matches the cue's current `measuredHash`, and it never renders. Rendered audio lasts for the life of the project and is deleted with it (REQ-SEC-010, Assumption A-17). The cost of each render falls under REQ-SEC-007.
 - **Executor of each stage.** Stages 1 to 4 (ingest, shots, title cards, speech map) run ffmpeg in the Worker. Stage 5 (drafts) and the title card OCR call Bedrock from the Worker through `VisionDrafter`. Stage 6 (critic) and stage 7 (measure, Polly through `CueMeasurer`) also run in the Worker. The Booth never calls Bedrock in a loop.
 - **Where state lives.** The Worker writes one `StageRecord` per stage to the repository (section 3.1): state (waiting, running, done, failed), error code from section 8, start and end time, and the list of failed shot ids. The Booth route `GET /api/projects/[id]/analysis` returns these records. The Studio polls it every 2 seconds while a stage runs (`ghost-narrator-ui/ui.md` section 4).
 - **A failed shot.** A vision or Polly failure on one shot is stored on that shot with its error code, the stage record lists the shot, and the run continues with the other shots (REQ-DRF-006, REQ-DRF-013). A failure of a whole stage (for example `E_FFMPEG`) marks that stage failed and stops the run.
-- **Retry.** `POST /api/projects/[id]/analyze` with `{ retry: true }` restarts the run from its first failed stage, and finished stages are skipped. With `{ retry: true, shotIds: [...] }` it redoes only the listed shots (REQ-DRF-013). Frame descriptions are cached by image hash and model id (REQ-DRF-004, REQ-DRF-011), so a retry does not pay twice for them. A second start while a run is active returns `E_STATE_ILLEGAL_TRANSITION` (REQ-STU-023).
+- **Active run.** A run is active when any `StageRecord` of the project is `waiting` or `running` and that record's `updatedAt` is less than 900 seconds old. The Worker updates `updatedAt` at each stage and at each shot. An analyze start, a project delete or a read that finds a run whose `updatedAt` is 900 seconds old or older marks its running stage `failed` with `E_RUN_TIMEOUT` and treats the run as ended. A second start while a run is active returns `E_STATE_ILLEGAL_TRANSITION` and starts nothing (REQ-STU-023). A delete while a run is active returns `E_STATE_ILLEGAL_TRANSITION` (REQ-STU-024).
+- **Retry.** `POST /api/projects/[id]/analyze` with `{ retry: true }` resumes from the first stage whose state is `failed` or `cancelled`. Stages that are `done` are skipped. With `{ retry: true, shotIds: [...] }` it redoes only the listed shots (REQ-DRF-013). Frame descriptions are cached by image hash and model id (REQ-DRF-004, REQ-DRF-011), so a retry does not pay twice for them. A retry while a run is active is refused with `E_STATE_ILLEGAL_TRANSITION`.
 - **Cancel.** `POST /api/projects/[id]/analyze/cancel` sets `Project.cancelRequested`. The Worker checks it between stages and between shots, stops, keeps the output of finished stages and marks the running stage `cancelled` (REQ-STU-025). Deleting the project while a run is active is refused (REQ-STU-024). Closing the tab changes nothing, because the run does not depend on the browser.
-- **Time limits.** The Worker is a Lambda container image with a 15 minute limit. The default hard clip limit is 180 seconds (REQ-ING-003, Assumption A-10), because G1 measures one 60 to 90 second clip only. The stepwise chain is not built. If G1 fails, the fallback decision in `docs/GATE.md` applies. If a Worker invocation reaches the limit, the stage in progress is marked failed with `E_RUN_TIMEOUT` and the run stops (REQ-STU-023). The timeouts below are Assumption A-28 until G1 measures them.
+- **Time limits.** The Worker is a Lambda container image with a 15 minute limit. The default hard clip limit is 180 seconds (REQ-ING-003, Assumption A-10), because G1 measures one 60 to 90 second clip only. The stepwise chain is not built. If G1 fails, the fallback decision in `docs/GATE.md` applies. If a Worker invocation reaches the limit, the stage in progress is marked failed with `E_RUN_TIMEOUT` and the run stops (active run rule above). The timeouts below are Assumption A-28 until G1 measures them.
 
 | Call | Timeout | Retry |
 |---|---|---|
@@ -476,7 +485,9 @@ One executor owns the whole analysis run: the Worker. The Booth starts it once, 
 | Polly call (measure or render) | 30 s | twice for `E_POLLY` |
 | Worker stage (sum of its calls) | 600 s | none. The stage fails with its error code |
 | Worker invocation | 900 s (Lambda limit) | none. `E_RUN_TIMEOUT` |
-| MCP tool call | 60 s (projectionist-mcp AC-MCP-12) | none. `E_FFMPEG` | The Booth function time limit is not on the analysis path, because the Booth only starts the Worker (asynchronous invoke) and reads state. The web host limit itself is listed as an Assumption in `docs/COST.md`.
+| MCP tool call | 60 s (projectionist-mcp AC-MCP-12) | none. `E_FFMPEG` |
+
+The Booth function time limit is not on the analysis path, because the Booth only starts the Worker (asynchronous invoke) and reads state. The web host limit itself is listed as an Assumption in `docs/COST.md`.
 - **Configuration.** The Booth reads the Worker name from `WORKER_FUNCTION_NAME` (names only in `.env.example`).
 
 ```mermaid
@@ -492,7 +503,7 @@ sequenceDiagram
   B->>S: Presigned PUT
   B->>W: Start analysis (asynchronous invoke, projectId)
   B-->>D: Accepted, run started
-  W->>R: StageRecord ingest running
+  W->>R: StageRecord probe running
   W->>S: Read video
   W->>W: ffprobe, shots, title cards, speech map
   W->>S: Write keyframes
@@ -504,7 +515,7 @@ sequenceDiagram
     W->>R: Save cue (draft), or record shot error and continue
   end
   W->>V: Critic pass
-  W->>P: Measure each cue
+  W->>P: Measure and render each cue
   P-->>W: durationMs or E_POLLY on that cue
   W->>R: Save durations, StageRecords done, run finished
   loop every 2 s while a stage runs
@@ -601,6 +612,6 @@ Decision ids `D-NNN` are defined only in this table. Other documents cite them a
 | Vision drafts are wrong or misleading | Human approves every line. Gate G2 measures usable and wrong rates. | T-014 |
 | OCR misses card text | Gate G3 threshold. Keep block as unavailable time and flag it (REQ-TIT-006, REQ-TIT-009, REQ-TIT-010). | T-015 |
 | Speech map misses quiet speech | UI warning and manual correction (REQ-SPC-005, REQ-SPC-006) | PC-T12 |
-| Greedy scheduler violates P4 or P8 | Dynamic program fallback | PC-T05 |
+| Greedy scheduler violates P4 or P8 | PC-T05 stops at a P4 failure. Algorithm 2 is built only after D-009 (Assumption A-01) | PC-T05 |
 | Cost overrun | Budgets, caps, caching, pre-processed clips | T-030 |
 | Browsers lack native description tracks | Playback fallback and explanation (REQ-EXP-007) | BS-T11 |

@@ -64,7 +64,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 ### 0.3 Terms
 
-- **Read-aloud block.** An interval of the clip reserved for reading the on-screen text of one title card aloud in the describer's voice (REQ-TIT-002, REQ-TIT-005). It is occupied time. No shot-source cue may overlap it (REQ-TIT-003). A title-card cue is the only cue that occupies its own block (Assumption A-03).
+- **Read-aloud block.** An interval of the clip that holds the on-screen text of one title card, created by OCR (REQ-TIT-002). The block is occupied time: no shot-source cue may overlap it (REQ-TIT-003). In this release the describer's voice does not read the block aloud. That reading is Planned under Assumption A-03 (REQ-TIT-005).
 - **Gap.** Time with no speech span and no read-aloud block, derived as in the umbrella design section 4. Placed cues then fit inside gaps with the margin on each side, and that includes the margin between two placed cues (REQ-SCH-003, REQ-SCH-019).
 - **Block.** A speech span, a read-aloud block or a placed cue, each a half-open interval `[start, end)`.
 - **Standard cue.** A cue with status `approved`. An **extended** cue is a cue with status `extended`, which the scheduler places as a pause.
@@ -97,7 +97,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-ING-002** WHEN a video is stored, the system SHALL run `ffprobe` and record duration, container, video codec, audio codec, frame size, average frame rate as a numerator and a denominator, and whether the frame rate is variable.
 
-**REQ-ING-003** IF the video duration exceeds the configured maximum (default 180 seconds, Assumption A-10) or the file size exceeds the configured maximum (default 500 MB), THEN the system SHALL reject it with error `E_INGEST_TOO_LARGE` before any paid model call.
+**REQ-ING-003** IF the video duration exceeds the configured maximum (default 180 seconds, Assumption A-10) or the file size exceeds the configured maximum (default 500 MB, Assumption A-37), THEN the system SHALL reject it with error `E_INGEST_TOO_LARGE` before any paid model call.
 
 **REQ-ING-004** IF the file is not a decodable video or has no video stream, THEN the system SHALL reject it with `E_INGEST_UNSUPPORTED`.
 
@@ -111,9 +111,9 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 ## 3. Shot detection (SHT)
 
-**REQ-SHT-001** WHEN a project is analyzed, the system SHALL detect shot boundaries using the ffmpeg scene filter with a configurable threshold (default 0.25).
+**REQ-SHT-001** WHEN a project is analyzed, the system SHALL detect shot boundaries using the ffmpeg scene filter with a configurable threshold (default 0.25, Assumption A-31).
 
-**REQ-SHT-002** The system SHALL merge each cluster of detected cuts into the first cut of the cluster. A cluster is a run of consecutive cuts in which each cut is closer than the configured merge window (default 1000 ms) to the cut before it, because near-duplicate cuts cluster within about 0.3 s.
+**REQ-SHT-002** The system SHALL merge each cluster of detected cuts into the first cut of the cluster. A cluster is a run of consecutive cuts in which each cut is closer than the configured merge window (default 1000 ms, Assumption A-32) to the cut before it, because near-duplicate cuts cluster within about 0.3 s.
 
 **REQ-SHT-003** The system SHALL produce an ordered list of shots that covers the whole duration with no gaps and no overlaps, each with an id, start, end and index. A clip with no detected cut is one shot covering `[0, duration)`.
 
@@ -133,15 +133,15 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-TIT-003** The system SHALL place no shot-source cue inside a read-aloud block.
 
-**REQ-TIT-004** The system SHALL estimate the time needed to read a title card aloud at a configurable speaking rate (default 160 words per minute).
+**REQ-TIT-004** The system SHALL estimate the time needed to read a title card aloud at a configurable speaking rate (default 160 words per minute, Assumption A-33).
 
-**REQ-TIT-005** WHERE the describer's voice reads a title card aloud (Assumption A-03), the reading SHALL be a cue with source `title-card` whose window is its own read-aloud block, subject to the same review gate as any other cue (REQ-REV-014).
+**REQ-TIT-005** WHERE Assumption A-03 is confirmed, the system SHALL create a cue with source `title-card` for the describer's reading of a card. Its window is the read-aloud block of that card, and it is subject to the review gate (REQ-REV-014). Its placement is that block: REQ-SCH-003 does not apply to it, and the block counts once in REQ-SCH-016 and property P1. WHILE A-03 is not confirmed, this requirement is Planned under owner task PC-T07 (REQ-PRD-006), no title-card cue is created, and a read-aloud block is unavailable time only.
 
 **REQ-TIT-006** IF OCR returns empty text for a detected card, THEN the system SHALL keep the block as unavailable time.
 
 **REQ-TIT-007** The system SHALL record OCR text as untrusted data (see REQ-SEC-003).
 
-**REQ-TIT-008** WHEN a read-aloud block's estimated reading time (REQ-TIT-004) exceeds its length, which is its on-screen time, the system SHALL set `flagged` to true on that block (design section 3.1). The review panel shows the flag as text, and the flag does not block scheduling.
+**REQ-TIT-008** WHEN the estimated reading time of a read-aloud block (REQ-TIT-004) exceeds its on-screen time, which is the block length (`end` minus `start`), the system SHALL set `ReadAloud.flagged` to true (design section 3.1). The review panel shows the flag as text, and the flag does not block scheduling.
 
 **REQ-TIT-009** IF OCR returns empty text for a detected card, THEN the system SHALL mark the block "text not read" for human review.
 
@@ -173,7 +173,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-DRF-002** The drafting request SHALL include the keyframes, the previous approved or draft cues for continuity, and the project cast list.
 
-**REQ-DRF-003** The model identifier SHALL come from configuration (`BEDROCK_MODEL_ID`) and SHALL NOT be hardcoded in source. The production drafter reads only `BEDROCK_MODEL_ID`. `BEDROCK_CHEAP_MODEL_ID` applies to development and public generation (REQ-CST-003).
+**REQ-DRF-003** The drafter SHALL read its model identifier only from the configuration variable `BEDROCK_MODEL_ID`, and no code path SHALL hardcode it. Deployments for development and public generation set that variable to the cheap model (REQ-CST-003). `BEDROCK_CHEAP_MODEL_ID` names that value in `docs/COST.md`, `docs/RUNBOOK.md` and `.env.example` only, and no code path reads it.
 
 **REQ-DRF-004** The system SHALL cache frame descriptions keyed by image hash and model id.
 
@@ -227,19 +227,19 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-SCH-002** The scheduler SHALL treat speech spans, read-aloud blocks and placed cues as blocks with half-open intervals `[start, end)`.
 
-**REQ-SCH-003** The scheduler SHALL place a standard cue only where it lies fully inside a gap with at least the configured margin (default 250 ms) before its start and after its end.
+**REQ-SCH-003** The scheduler SHALL place a standard cue only where it lies fully inside a gap with at least the configured margin (default 250 ms, Assumption A-34) before its start and after its end.
 
 **REQ-SCH-004** The scheduler SHALL place cues in shot order. WHEN cue A belongs to an earlier shot than cue B, A SHALL NOT start after B.
 
-**REQ-SCH-005** The scheduler SHALL place a cue at the valid start nearest its anchor, within the configured tolerance (default 2000 ms before or after), and at the earlier start when two valid starts are equally near.
+**REQ-SCH-005** The scheduler SHALL place a cue at the valid start nearest its anchor, within the configured tolerance (default 2000 ms before or after, Assumption A-35), and at the earlier start when two valid starts are equally near.
 
 **REQ-SCH-006** The scheduler SHALL be a pure, deterministic function of its inputs. Given identical inputs it SHALL return identical output.
 
 **REQ-SCH-007** IF an approved cue does not fit any gap after shifting within tolerance, THEN the scheduler SHALL return it as `unplaced` with a reason and the remaining options (a shorter version, an extended pause, or leaving it) for the studio to offer to a human.
 
-**REQ-SCH-008** WHERE a cue is `extended`, the scheduler SHALL place it as a pause at its anchor, with an explicit duration equal to the cue duration.
+**REQ-SCH-008** WHERE a cue is `extended`, the scheduler SHALL place it as a pause at the point nearest its anchor that satisfies REQ-SCH-017 and REQ-SCH-020 and lies within the tolerance of REQ-SCH-005, with an explicit duration equal to the cue duration. REQ-SCH-021 applies when no such point exists.
 
-**REQ-SCH-009** The scheduler SHALL enforce a maximum duration per pause (default 8000 ms) and a total pause budget per project (default 60000 ms).
+**REQ-SCH-009** The scheduler SHALL enforce a maximum duration per pause (default 8000 ms) and a total pause budget per project (default 60000 ms) (Assumption A-36).
 
 **REQ-SCH-010** The scheduler SHALL consider only cues with status `approved` or `extended`. It SHALL ignore `draft` and `rejected` cues.
 
@@ -329,7 +329,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 ## 11. Audit (AUD)
 
-**REQ-AUD-001** The system SHALL append an audit record for every approve, reject, edit, extend, restore and flag decision, with cue id, actor, action, previous status, new status and timestamp. The stored actor is `describer:` followed by the first six hex characters of the SHA-256 hash of the session id, or `system`.
+**REQ-AUD-001** The system SHALL append an audit record for every approve, reject, edit, extend, restore and flag decision, with cue id, actor, action, previous status, new status and timestamp. The stored actor is `describer:` or `visitor:`, followed by the first six hex characters of the SHA-256 hash of the session id, or `system`.
 
 **REQ-AUD-002** The audit log SHALL be append-only: no API SHALL update or delete an individual audit record. The one exception is project deletion, which removes every audit record of that project (REQ-SEC-010).
 
@@ -393,7 +393,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-SEC-006** Presigned upload and download URLs SHALL be short-lived (300 seconds, Assumption A-16), scoped to one object key, and limited by content type (`video/mp4` or `video/webm`) and by the maximum upload size of REQ-ING-003.
 
-**REQ-SEC-007** IF a request to a paid endpoint lacks a valid invite code or exceeds the daily cap, THEN the system SHALL reject it with `E_AUTH_INVITE` or `E_CAP_EXCEEDED` before any paid call. The paid endpoints are `POST /api/projects/[id]/analyze`, `PATCH /api/projects/[id]` (settings, which re-measures), a cue text edit (which re-measures), the cue audio route when it renders audio, and the export route when it builds an audio mix.
+**REQ-SEC-007** IF a request to a paid endpoint lacks a valid invite code or exceeds the daily cap, THEN the system SHALL reject it with `E_AUTH_INVITE` or `E_CAP_EXCEEDED` before any paid call. The paid endpoints are `POST /api/projects/[id]/analyze`, `PATCH /api/projects/[id]` (settings, which re-measures), a cue text edit (which re-measures), and the export route when it builds an audio mix. The cue audio route renders nothing and makes no paid call (booth-studio design section 6.1).
 
 **REQ-SEC-008** The system SHALL set security response headers (CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and `frame-ancestors`) in server configuration, not in meta tags.
 
@@ -415,13 +415,13 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-SEC-017** The server SHALL derive the actor of every decision from the session class (describer, visitor or system), ignoring any actor value sent by a client.
 
-**REQ-SEC-018** The system SHALL store an owner session on every project created by a describer and require an owner match on every route that takes a project id, except the reads allowed by REQ-SEC-022.
+**REQ-SEC-018** The system SHALL store an owner session on every project created by a describer and require an owner match on every route that takes a project id, except the reads allowed by REQ-SEC-022 and the flag route on published and demo projects (Assumption A-02).
 
-**REQ-SEC-019** Published and demo projects SHALL be read-only and not deletable.
+**REQ-SEC-019** Published and demo projects SHALL NOT be edited or deleted. The flag route (REQ-STU-011, Assumption A-02) is the only write they accept.
 
 **REQ-SEC-020** Project ids SHALL be unguessable random values.
 
-**REQ-SEC-021** The transition, speech, settings and delete routes SHALL accept only a describer session that owns the project. The flag route follows REQ-STU-011 (Assumption A-02).
+**REQ-SEC-021** The transition, speech, settings and delete routes SHALL accept only a describer session that owns the project. The flag route accepts a describer session that owns the project, and a visitor session on a published or demo project (REQ-STU-011, Assumption A-02).
 
 **REQ-SEC-022** Reads of published and demo projects SHALL be allowed without an owner match.
 
@@ -489,7 +489,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-STU-010** WHILE Listen mode is playing, the studio SHALL start each approved or extended cue's rendered Amazon Polly audio at its scheduled start. Browser speech synthesis is not used.
 
-**REQ-STU-011** WHEN a listener marks a cue for review in Listen mode, the studio SHALL write an audit record for that cue.
+**REQ-STU-011** WHEN a listener marks a cue for review in Listen mode, the studio SHALL write a `flag` audit record for that cue with the actor, cue id, status before and after, and time (REQ-AUD-001). Visitors may flag only cues of published and demo projects (Assumption A-02).
 
 **REQ-STU-012** The studio SHALL provide a settings dialog for the Polly voice and speaking rate of a project. A project without its own voice uses `POLLY_VOICE_ID`. The allowed voices are the ids in the `POLLY_VOICE_IDS` configuration, and the speaking rate is a multiplier from 0.5 to 2.0 with default 1.0 (Assumption A-12).
 
@@ -507,7 +507,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-STU-019** WHEN the voice or rate is saved, the studio SHALL announce the result in a polite live region.
 
-**REQ-STU-020** The studio SHALL let a describer enter and edit a cast list of at most 20 names of at most 60 characters each, at project creation and in settings. Each name is trimmed, empty names and case-insensitive duplicates are rejected with `E_VALIDATION`, and allowed characters follow Assumption A-13.
+**REQ-STU-020** The studio SHALL let a describer enter and edit a cast list of at most 20 names of at most 60 characters each, at project creation and in settings. Each name is trimmed, empty names and case-insensitive duplicates are rejected with `E_VALIDATION`, and allowed characters follow Assumption A-13. The limits of 20 names and 60 characters are Assumption A-38.
 
 **REQ-STU-021** The studio SHALL convert integer milliseconds to timecode frames as `frame = floor(ms x numerator / (denominator x 1000))`, using the recorded average frame rate numerator and denominator.
 
@@ -596,7 +596,7 @@ Assumption A-01: REQ-SCH-011 and P4 stay as written, so a placed cue never becom
 
 Assumption A-02: a visitor on a published or demo project may flag a cue (REQ-STU-011), and the flag route accepts visitor sessions for those projects only. Owner decision needed: confirm that visitors (judges and listeners) may write flag audit records on published and demo projects, or limit REQ-STU-011 to describer sessions.
 
-Assumption A-03: the describer's voice reads a title card in a title-card cue whose window is its own read-aloud block (REQ-TIT-005). That cue is the only occupant of its block. Owner decision needed: confirm that the describer reads card text aloud in this release. If not, REQ-TIT-005 becomes Planned and a read-aloud block is unavailable time only.
+Assumption A-03: in this release the describer's voice does not read title cards aloud. A read-aloud block is unavailable time only, and REQ-TIT-005 is Planned. Owner decision needed: confirm that no title-card cue ships in this release, or confirm that the describer reads card text aloud, in which case REQ-TIT-005 applies as written.
 
 Assumption A-04: title card candidates use `blackMinMs` 1000 ms, `sampleIntervalMs` 500 ms and `lumaThreshold` 0.10 (REQ-TIT-001). These are starting values, not measurements. Owner decision needed: confirm them after the G3 title card run, or replace them with measured values.
 
@@ -624,7 +624,7 @@ Assumption A-15: the daily generation cap defaults to 20 generations per UTC day
 
 Assumption A-16: presigned upload and audio URLs expire after 300 seconds (REQ-SEC-006). Owner decision needed: confirm 300 seconds.
 
-Assumption A-17: retention is 30 days for video, frames, exports and rendered audio (S3 lifecycle), and cues and audit records last until the owner deletes the project. Published and demo projects are kept. Owner decision needed: confirm these periods, and decide D-010.
+Assumption A-17: video, frames and exports are kept 30 days (S3 lifecycle rule). Rendered cue audio is kept for the life of its project, because the audio route never renders and a deleted object cannot be served (booth-studio design section 6.1). Cues and audit records last until the owner deletes the project. Published and demo projects are kept. Owner decision needed: confirm these periods, and decide D-010.
 
 Assumption A-18: in demo mode the judge removes or resizes one speech span with the speech editor (REQ-SPC-005). The scheduler re-runs in the browser and nothing is saved (REQ-DEM-003). Owner decision needed: confirm this control, or name another one.
 
@@ -651,3 +651,19 @@ Assumption A-28: the timeouts in umbrella design section 10.1 are provisional un
 Assumption A-29: the ffmpeg wrappers and the OCR adapter move to a shared package in PM-T01, so the MCP server does not import from `apps/booth`. Owner decision needed: confirm that shared package before PM-T06 starts.
 
 Assumption A-30: this revision does not extend `scripts/check-specs.mjs`, which checks GAP ids, ADR number uniqueness, split parents and endpoint tables only partly. Owner decision needed: schedule the checker extension as a later change.
+
+Assumption A-31: the scene detection threshold is 0.25 (REQ-SHT-001). Owner decision needed: confirm the value 0.25 after the G1 measurement, or give another value.
+
+Assumption A-32: the shot merge window is 1000 ms (REQ-SHT-002). Owner decision needed: confirm 1000 ms after the G1 measurement.
+
+Assumption A-33: the title card reading rate is 160 words per minute (REQ-TIT-004). Owner decision needed: confirm 160 words per minute, or give another rate.
+
+Assumption A-34: the placement margin is 250 ms on each side of a cue (REQ-SCH-003). Owner decision needed: confirm 250 ms.
+
+Assumption A-35: the placement tolerance is 2000 ms before or after the anchor (REQ-SCH-005). Owner decision needed: confirm 2000 ms.
+
+Assumption A-36: the pause maximum is 8000 ms per pause and 60000 ms per project (REQ-SCH-009). Owner decision needed: confirm both values.
+
+Assumption A-37: the default maximum upload size is 500 MB (REQ-ING-003). Owner decision needed: confirm 500 MB against the presigned upload size limit (REQ-SEC-006).
+
+Assumption A-38: a cast list holds at most 20 names of at most 60 characters (REQ-STU-020). Owner decision needed: confirm 20 names and 60 characters.

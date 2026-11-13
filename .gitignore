@@ -31,3 +31,7 @@ npm-debug.log*
 .agents/
 
 # NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.
+
+# browser test output (Playwright)
+apps/booth/test-results/
+apps/booth/playwright-report/

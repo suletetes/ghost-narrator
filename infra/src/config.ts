@@ -8,7 +8,11 @@ export type InfraConfig = {
   readonly githubRepository: string;
 };
 
-export const REQUIRED_ENV = ["WORKER_IMAGE_URI", "BUDGET_ALERT_EMAIL", "GITHUB_REPOSITORY"] as const;
+export const REQUIRED_ENV = [
+  "WORKER_IMAGE_URI",
+  "BUDGET_ALERT_EMAIL",
+  "GITHUB_REPOSITORY",
+] as const;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;

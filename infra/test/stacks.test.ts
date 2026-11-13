@@ -14,7 +14,13 @@ const config = {
 
 function templates(): Record<string, Template> {
   const app = buildApp(config);
-  const names = ["GhostNarratorStorage", "GhostNarratorData", "GhostNarratorWorker", "GhostNarratorDeploy", "GhostNarratorBudgets"];
+  const names = [
+    "GhostNarratorStorage",
+    "GhostNarratorData",
+    "GhostNarratorWorker",
+    "GhostNarratorDeploy",
+    "GhostNarratorBudgets",
+  ];
   return Object.fromEntries(
     names.map((name) => [name, Template.fromStack(app.node.findChild(name) as cdk.Stack)]),
   );
@@ -37,8 +43,11 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
   it("expires uploads and frames after 30 days and nothing else (A-17)", () => {
     const rules = stacks.GhostNarratorStorage!.findResources("AWS::S3::Bucket");
     const [bucket] = Object.values(rules);
-    const lifecycle = (bucket as { Properties: { LifecycleConfiguration: { Rules: Array<Record<string, unknown>> } } })
-      .Properties.LifecycleConfiguration.Rules;
+    const lifecycle = (
+      bucket as {
+        Properties: { LifecycleConfiguration: { Rules: Array<Record<string, unknown>> } };
+      }
+    ).Properties.LifecycleConfiguration.Rules;
     expect(lifecycle.map((rule) => rule.Prefix)).toEqual([...EXPIRING_PREFIXES]);
     for (const rule of lifecycle) {
       expect(rule.ExpirationInDays).toBe(MEDIA_RETENTION_DAYS);
@@ -83,7 +92,8 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
             Condition: {
               StringEquals: {
                 "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                "token.actions.githubusercontent.com:sub": "repo:owner/ghost-narrator:ref:refs/heads/main",
+                "token.actions.githubusercontent.com:sub":
+                  "repo:owner/ghost-narrator:ref:refs/heads/main",
               },
             },
           }),

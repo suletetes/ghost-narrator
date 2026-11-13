@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { announce } from "../../src/announce";
 import { Button } from "../ui/Button";
+import { blockedCues } from "./export-logic";
+import type { ExportView } from "./export-logic";
 
 interface Links {
   vtt: string;
@@ -30,6 +32,28 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [links, setLinks] = useState<Links | null>(null);
+  const [view, setView] = useState<ExportView | null>(null);
+  const [viewFailed, setViewFailed] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    fetch(`/api/projects/${projectId}`, { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Request failed with status ${res.status}.`);
+        return (await res.json()) as ExportView;
+      })
+      .then((body) => {
+        if (current) setView(body);
+      })
+      .catch(() => {
+        if (current) setViewFailed(true);
+      });
+    return () => {
+      current = false;
+    };
+  }, [projectId]);
+
+  const blocked = view ? blockedCues(view) : [];
 
   async function exportNow() {
     setBusy(true);
@@ -76,6 +100,29 @@ export function ExportPanel({ projectId }: { projectId: string }) {
           Open Listen mode in the studio
         </a>
       </p>
+      {blocked.length > 0 && (
+        <section aria-labelledby="blocked-heading" className="gn-stack">
+          <h2 id="blocked-heading" className="gn-headline" style={{ margin: 0 }}>
+            Export is turned off
+          </h2>
+          <p>
+            Export is turned off while these approved cues are not placed. Fix each cue in the
+            studio, then come back here to export.
+          </p>
+          <ul>
+            {blocked.map((c) => (
+              <li key={c.id}>
+                {c.text} {c.reason}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {viewFailed && (
+        <p className="gn-hint">
+          The placement of the cues could not be read. The server checks it when you export.
+        </p>
+      )}
       <label className="gn-row">
         <input
           type="checkbox"
@@ -85,7 +132,11 @@ export function ExportPanel({ projectId }: { projectId: string }) {
         Include the audio mix (describers only, uses one generation from the daily cap)
       </label>
       <div>
-        <Button variant="primary" disabled={busy} onClick={() => void exportNow()}>
+        <Button
+          variant="primary"
+          disabled={busy || blocked.length > 0}
+          onClick={() => void exportNow()}
+        >
           Export WebVTT and sidecar
         </Button>
       </div>

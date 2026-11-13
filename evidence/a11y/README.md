@@ -3,23 +3,30 @@
 This record follows REQ-A11Y-011. It is an automated run only. It makes no conformance claim (REQ-A11Y-008, REQ-A11Y-012).
 
 - Tool: Playwright 1.65.0 (`@playwright/test`), `@axe-core/playwright` 4.14.0, `axe-core` 4.14.0, Chromium headless shell 158.0.8127.18.
-- Date of run: 2026-11-13, on commit of this record's parent branch (see git log).
+- Date of run: 2026-11-13 (first test started at 21:22 UTC, per `playwright-results.json`).
+- Code under test: the tree at commit 9ec9d32 (see git log). This record is committed after it.
 - Reference tags: WCAG 2.2 AA (`wcag2a`, `wcag2aa`, `wcag22aa`). The reference is not a claim.
-- Routes covered by axe: `/`, `/about`, `/demo`, `/states`, `/usher`.
-- Violations by impact on those routes after the fixes in this step: serious 0, critical 0.
-- Other checks in the same run: 308 redirects for `/projects`, `/studio`, `/settings`, `/studio/audit`; 320 CSS pixel reflow on `/about` (no horizontal overflow); keyboard only reach and Enter on the demo reset.
-- Journeys (apps/booth/e2e/journeys.spec.ts): create, review (keyboard only, Enter on the focused Approve), schedule (timeline cue and voice save announced), export (WebVTT link). The browser runs the real UI. The /api calls and the upload are answered by the test (page.route). Server rules are tested by unit tests, not by these journeys.
-- Result of the run: 15 passed, 0 failed (`playwright-results.json` in this folder is the Playwright JSON report).
+- Routes covered by axe: `/`, `/about`, `/demo`, `/states`, `/usher` (public routes), and `/app`, `/app/[projectId]`, `/app/[projectId]/export` (primary routes, with the `/api` responses mocked by the test).
+- Violations by impact on those routes: serious 0, critical 0. The tests assert only on serious and critical. Moderate and minor counts were not recorded by this run.
+- Reflow: 320 CSS pixels on `/about`, no horizontal overflow (`scrollWidth` minus `clientWidth` is 0 or less). Not checked on the app routes.
+- Keyboard checks (automated): the demo reset takes focus and runs with Enter. In the review journey, the Approve button takes focus and runs with Enter. Neither check moves through the page with Tab, so they do not prove a keyboard-only pass of a full flow.
+- Contrast: `npm run ui:contrast` exits 0 (REQ-A11Y-013). It checks the token pairs in `ghost-narrator-ui/tokens.css`, not rendered pages.
+- Redirects: `/projects`, `/studio`, `/settings` and `/studio/audit` answer 308 to `/app`.
+- Journeys (`apps/booth/e2e/journeys.spec.ts`): create, review, schedule and export. The browser runs the real UI. Every `/api` call and the upload are answered by the test (`page.route`). Server rules are tested by unit tests, not by these journeys.
+- Result of the run: 18 passed, 0 failed, 0 flaky, 0 skipped.
+- Output files: `playwright-results.json` (this folder, Playwright JSON report), `../booth-e2e/html/` (Playwright HTML report), and `../booth-e2e/run.log` (list reporter output).
 
 ## Manual checks
 
 | Check | Status |
 |---|---|
-| Keyboard pass of the full primary journey (create, review, schedule, export) | Not done. The journeys ran with mocked responses, and the review step used focus() then Enter, not Tab from the page start. A real keyboard pass is an owner item. |
+| Keyboard pass of the full primary journey (create, review, schedule, export) with Tab order | Not done. Owner item (T-032). |
 | Screen reader pass | Not done. Owner item (T-032). |
 | Human accessibility review | Not done. Owner item. |
 
 ## Not covered by this run
 
-- The journeys do not run the server: they use mocked responses. A run through the real server needs test-only switches (not approved).
+- The journeys do not run the server. They use mocked responses. A run through the real server needs test-only switches (an in-memory upload store and a fake drafter). The owner has not approved them, so none was added. That run is blocked until the owner approves.
 - The audit page is not browsed in the browser run.
+- The 320 pixel reflow check covers `/about` only.
+- Moderate and minor axe findings are not counted.

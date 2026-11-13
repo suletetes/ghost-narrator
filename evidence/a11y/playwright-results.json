@@ -89,6 +89,13 @@
         {
           "outputFile": "../../evidence/a11y/playwright-results.json"
         }
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "../../evidence/booth-e2e/html",
+          "open": "never"
+        }
       ]
     ],
     "reportSlowTests": {
@@ -131,12 +138,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 523,
+                  "duration": 513,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-13T18:58:30.123Z",
+                  "startTime": "2026-11-13T21:25:18.676Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -146,7 +153,7 @@
           ],
           "id": "aa09586c1d16412a1f00-9ba876f2030d0af0e62c",
           "file": "journeys.spec.ts",
-          "line": 149,
+          "line": 160,
           "column": 1
         },
         {
@@ -165,12 +172,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 434,
+                  "duration": 471,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-13T18:58:30.093Z",
+                  "startTime": "2026-11-13T21:25:18.643Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -180,7 +187,7 @@
           ],
           "id": "aa09586c1d16412a1f00-aaf072856a2feb1665bf",
           "file": "journeys.spec.ts",
-          "line": 164,
+          "line": 175,
           "column": 1
         },
         {
@@ -199,12 +206,12 @@
                   "workerIndex": 2,
                   "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 427,
+                  "duration": 429,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-13T18:58:30.171Z",
+                  "startTime": "2026-11-13T21:25:18.719Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -214,7 +221,7 @@
           ],
           "id": "aa09586c1d16412a1f00-cd2ae292a6f1b0a5545b",
           "file": "journeys.spec.ts",
-          "line": 177,
+          "line": 188,
           "column": 1
         },
         {
@@ -233,12 +240,12 @@
                   "workerIndex": 3,
                   "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 440,
+                  "duration": 451,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-13T18:58:30.168Z",
+                  "startTime": "2026-11-13T21:25:18.650Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -248,7 +255,109 @@
           ],
           "id": "aa09586c1d16412a1f00-e769e86e61f764561b13",
           "file": "journeys.spec.ts",
-          "line": 189,
+          "line": 200,
+          "column": 1
+        },
+        {
+          "title": "axe: the project list has no serious or critical violation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 877,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-13T21:25:19.223Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "aa09586c1d16412a1f00-30808205add78f549f67",
+          "file": "journeys.spec.ts",
+          "line": 212,
+          "column": 1
+        },
+        {
+          "title": "axe: the studio has no serious or critical violation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1140,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-13T21:25:19.243Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "aa09586c1d16412a1f00-61ba015623ffa871dd0f",
+          "file": "journeys.spec.ts",
+          "line": 219,
+          "column": 1
+        },
+        {
+          "title": "axe: the export page has no serious or critical violation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 843,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-13T21:25:19.306Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "aa09586c1d16412a1f00-f49d693efc53a293672f",
+          "file": "journeys.spec.ts",
+          "line": 226,
           "column": 1
         }
       ]
@@ -272,15 +381,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 206,
+                  "duration": 182,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-13T18:58:31.859Z",
+                  "startTime": "2026-11-13T21:25:21.097Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -294,7 +403,7 @@
           "column": 1
         },
         {
-          "title": "keyboard only: the demo reset is reached by Tab and runs with Enter",
+          "title": "keyboard only: the demo reset takes focus and runs with Enter",
           "ok": true,
           "tags": [],
           "tests": [
@@ -306,15 +415,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 3,
-                  "parallelIndex": 3,
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 514,
+                  "duration": 226,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-13T18:58:31.941Z",
+                  "startTime": "2026-11-13T21:25:21.229Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -322,7 +431,7 @@
               "status": "expected"
             }
           ],
-          "id": "349fc90c6061c792a808-65b3c723fa9d688bdc9d",
+          "id": "349fc90c6061c792a808-8c9db4f6a233aa43ce83",
           "file": "public.spec.ts",
           "line": 41,
           "column": 1
@@ -348,15 +457,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 23,
+                      "duration": 43,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:30.762Z",
+                      "startTime": "2026-11-13T21:25:19.313Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -382,15 +491,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 3,
-                      "parallelIndex": 3,
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 36,
+                      "duration": 14,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:30.853Z",
+                      "startTime": "2026-11-13T21:25:19.380Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -416,15 +525,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 29,
+                      "duration": 18,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:30.873Z",
+                      "startTime": "2026-11-13T21:25:19.410Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -453,12 +562,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 34,
+                      "duration": 9,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:30.879Z",
+                      "startTime": "2026-11-13T21:25:19.446Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -492,15 +601,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 906,
+                      "duration": 878,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:30.794Z",
+                      "startTime": "2026-11-13T21:25:19.476Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -529,12 +638,12 @@
                       "workerIndex": 3,
                       "parallelIndex": 3,
                       "status": "passed",
-                      "duration": 1025,
+                      "duration": 967,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:30.902Z",
+                      "startTime": "2026-11-13T21:25:20.121Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -563,12 +672,12 @@
                       "workerIndex": 2,
                       "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 1134,
+                      "duration": 1067,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:30.918Z",
+                      "startTime": "2026-11-13T21:25:20.168Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -597,12 +706,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 917,
+                      "duration": 853,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:30.926Z",
+                      "startTime": "2026-11-13T21:25:20.365Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -631,12 +740,12 @@
                       "workerIndex": 1,
                       "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 764,
+                      "duration": 891,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-13T18:58:31.713Z",
+                      "startTime": "2026-11-13T21:25:20.405Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -656,9 +765,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-13T18:58:28.551Z",
-    "duration": 4025.1209999999996,
-    "expected": 15,
+    "startTime": "2026-11-13T21:25:16.983Z",
+    "duration": 4572.224,
+    "expected": 18,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

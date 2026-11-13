@@ -3,11 +3,22 @@
 This record follows REQ-A11Y-011. It is an automated run only. It makes no conformance claim (REQ-A11Y-008, REQ-A11Y-012).
 
 - Tool: Playwright 1.65.0 (`@playwright/test`), `@axe-core/playwright` 4.14.0, `axe-core` 4.14.0, Chromium headless shell 158.0.8127.18.
-- Date of run: 2026-11-13 (first test started at 21:22 UTC, per `playwright-results.json`).
-- Code under test: the tree at commit 9ec9d32 (see git log). This record is committed after it.
+- Date of run: 2026-11-13 (run start 21:32:42 UTC, `stats.startTime` in `playwright-results.json`).
+- Code under test: the tree at commit 6bf4c8f (see git log). This record is committed after it.
 - Reference tags: WCAG 2.2 AA (`wcag2a`, `wcag2aa`, `wcag22aa`). The reference is not a claim.
 - Routes covered by axe: `/`, `/about`, `/demo`, `/states`, `/usher` (public routes), and `/app`, `/app/[projectId]`, `/app/[projectId]/export` (primary routes, with the `/api` responses mocked by the test).
-- Violations by impact on those routes: serious 0, critical 0. The tests assert only on serious and critical. Moderate and minor counts were not recorded by this run.
+- Violations by impact, counted per violated rule. The counts are the `axe` annotation of each axe test in `playwright-results.json`. The tests assert zero serious and zero critical violations. Violations with no impact value are not in these counts.
+
+| Route | Minor | Moderate | Serious | Critical |
+|---|---|---|---|---|
+| `/` | 0 | 0 | 0 | 0 |
+| `/about` | 0 | 0 | 0 | 0 |
+| `/demo` | 0 | 0 | 0 | 0 |
+| `/states` | 0 | 0 | 0 | 0 |
+| `/usher` | 0 | 0 | 0 | 0 |
+| `/app` | 0 | 0 | 0 | 0 |
+| `/app/[projectId]` | 0 | 0 | 0 | 0 |
+| `/app/[projectId]/export` | 0 | 0 | 0 | 0 |
 - Reflow: 320 CSS pixels on `/about`, no horizontal overflow (`scrollWidth` minus `clientWidth` is 0 or less). Not checked on the app routes.
 - Keyboard checks (automated): the demo reset takes focus and runs with Enter. In the review journey, the Approve button takes focus and runs with Enter. Neither check moves through the page with Tab, so they do not prove a keyboard-only pass of a full flow.
 - Contrast: `npm run ui:contrast` exits 0 (REQ-A11Y-013). It checks the token pairs in `ghost-narrator-ui/tokens.css`, not rendered pages.
@@ -29,4 +40,4 @@ This record follows REQ-A11Y-011. It is an automated run only. It makes no confo
 - The journeys do not run the server. They use mocked responses. A run through the real server needs test-only switches (an in-memory upload store and a fake drafter). The owner has not approved them, so none was added. That run is blocked until the owner approves.
 - The audit page is not browsed in the browser run.
 - The 320 pixel reflow check covers `/about` only.
-- Moderate and minor axe findings are not counted.
+- Axe counts are per violated rule, not per DOM node.

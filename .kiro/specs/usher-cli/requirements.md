@@ -33,6 +33,7 @@ Usher finds `<video>` elements that have no description track. It ships as three
 - AC-USH-10: File contents are treated as data. Comments or text that look like instructions have no effect (REQ-SEC-003, REQ-SEC-013).
 - AC-USH-11: The hint text mentions that browsers do not natively support `<track kind="descriptions">` and suggests a playback fallback (REQ-EXP-007).
 - AC-USH-12: A file that cannot be parsed is skipped and reported as a `parse-error` finding with severity `info`. It does not change the exit code (REQ-USH-008).
+- AC-USH-13: `--ext` accepts only `html`, `jsx` and `tsx`. Any other value is a usage error that exits 2 and names the value. `--ignore` takes one glob, and an invalid glob is a usage error (exit 2).
 
 ## 4. Non-functional
 

@@ -284,6 +284,7 @@ KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, k
 | Up, Down | Previous or next cue |
 | [, ] | Previous or next shot |
 | A | Approve the selected Draft cue, or revert an Extended cue to standard |
+| A | Restore the selected Rejected cue to Draft |
 | R | Reject the selected cue |
 | E | Edit the selected cue |
 | X | Extend the selected Approved cue |

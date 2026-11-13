@@ -17,7 +17,7 @@ Terminology is fixed across the repository:
 | Placed | The scheduler put the cue inside a gap |
 | Unplaced | The scheduler could not place an approved cue. It carries a reason and blocks export |
 | Gap | Time with no speech and no read-aloud block, where a cue may sit |
-| Read-aloud block | A title card or on-screen text interval that the describer's voice reads, so no other cue may overlap it |
+| Read-aloud block | The interval reserved for reading one title card's on-screen text aloud in the describer's voice. No shot cue may overlap it (requirements section 0.3) |
 | Review gate | The human decision step. No cue is published without it |
 
 ## 1. Project context
@@ -70,7 +70,7 @@ The full reference is `ghost-narrator-ui/DESIGN.md`. The source is `ghost-narrat
 | Motion | 60ms to 280ms. Removed under `prefers-reduced-motion` |
 | Target size | 24px minimum, 44px for primary actions |
 
-Components use Tailwind names from the `@theme inline` block (`bg-surface-2`, `text-fg`, `text-status-draft`). No hex values in components.
+Components use the `--gn-*` CSS variables (ADR 0013, Assumption A-25). No hex values in components.
 
 ## 4. Information architecture and navigation
 
@@ -86,7 +86,9 @@ Components use Tailwind names from the `@theme inline` block (`bg-surface-2`, `t
 | `/app/[projectId]/export` | Export | WebVTT, sidecar, optional audio mix | AC-EXP-1, AC-EXP-2 |
 | `/app/[projectId]/audit` | Audit log | Append-only decision history | AC-AUD-1 |
 
-### Booth route map (current build)
+### Booth route map (current build, prototype)
+
+The routes of the specs are `/app` and `/app/[projectId]` (decision D-016). The rows below describe the prototype. The flat routes are replaced by BS-T16.
 
 The Booth build uses flat routes over fixture data until the service exists (`apps/booth/src/routes.ts` is the source, and `routes.test.ts` fails when a route has no page or a link points nowhere).
 
@@ -97,7 +99,7 @@ The Booth build uses flat routes over fixture data until the service exists (`ap
 | `/projects/new` | S03 | Checks name, type and size in the browser. Upload is Planned |
 | `/projects/new/analysis` | S04 | Preview of the eight stages. No pipeline runs |
 | `/demo`, `/studio` | S05, S06, S07, S15 | Reject dialog with reason, edit, approve-all gate (Shift+A), pane tabs below 1024 px |
-| `/studio/listen` | S08 | Plays approved cues with the browser voice and a simulated clock |
+| `/studio/listen` | S08 | Prototype route, replaced by BS-T16. It plays cues with the browser voice, which REQ-STU-010 does not allow. Listen mode uses Polly audio (BS-T11) |
 | `/studio/export` | S09 | Downloads WebVTT and sidecar JSON generated from the saved review |
 | `/studio/audit` | S10 | Shows this browser's real decisions, empty until you make one |
 | `/settings` | S11 | Saved in localStorage under the `gn:` prefix |
@@ -107,7 +109,7 @@ The Booth build uses flat routes over fixture data until the service exists (`ap
 
 Ctrl K (Cmd K) opens a command menu that lists every route above.
 
-Listen mode is a mode of the Studio and of `/demo`, selected with the `mode=listen` query parameter so it can be linked. It is not a separate route. Project settings (voice, speaking rate and theme) open as a dialog from the Studio header. See decisions UD-007 and UD-008.
+Listen mode is a mode of the Studio and of `/demo`, selected with the `mode=listen` query parameter so it can be linked. It is not a separate route. Project settings (voice, speaking rate and cast list, REQ-STU-012 and REQ-STU-020) open as a dialog from the Studio header. The prototype keeps them in browser storage. BS-T17 moves them to the server. See decisions UD-007 and UD-008.
 
 ### Global shell
 
@@ -138,7 +140,7 @@ Each item shows its state in text: Waiting, Running, Done, Failed. A failed stag
 
 ## 5. Component library
 
-Components are one per file, typed, with no `any` (frontend steering). Primitives come from shadcn/ui on `@base-ui/react`.
+Components are one per file, typed, with no `any` (frontend steering). Primitives are hand-written (Button, Dialog) on the `--gn-*` variables (ADR 0013, Assumption A-25).
 
 ### Button
 
@@ -153,7 +155,7 @@ States: default, hover, focus-visible, active, disabled, loading. A disabled but
 
 ### Status badge
 
-Word, icon, tint. Words are exactly Draft, Approved, Rejected, Extended. Result badges are exactly Placed, Unplaced. The badge is a `span` with text, not an image, and its icon is `aria-hidden`.
+Word, icon, tint. Words are exactly Draft, Approved, Rejected, Extended. Result badges are Placed, Unplaced, and Extended with its pause length (for example "Extended, pause 4.0 s"). The badge is a `span` with text, not an image, and its icon is `aria-hidden`.
 
 ### Cue row
 
@@ -187,7 +189,7 @@ Opens beside the list on wide screens and below it on narrow ones. Contents:
 |---|---|
 | Draft | Approve cue (primary), Reject, Save edit |
 | Approved | Extend, Reject, Edit (returns to Draft) |
-| Extended | Revert to standard, Edit (returns to Draft) |
+| Extended | Revert to standard, Edit (returns to Draft), Reject |
 | Rejected | Restore to draft |
 
 The human approval state is always visible: the panel header shows the status badge and, for Approved and Extended, "Approved by you at 14:32" (actor and time from the decision record).
@@ -298,7 +300,7 @@ Failure: `E_STATE_ILLEGAL_TRANSITION` (409) shows "That action is not allowed fo
 
 ### Flow 4: Resolve an Unplaced cue
 
-1. The summary links to the first Unplaced cue. The row shows the reason: `no-gap` (no gap is long enough), `outside-tolerance` (the nearest gap is too far from the shot), `order-conflict` (placing it would break shot order), `pause-budget` (the pause is longer than allowed).
+1. The summary links to the first Unplaced cue. The row shows the reason: `no-gap` (no gap is long enough), `outside-tolerance` (the nearest gap is too far from the shot), `order-conflict` (placing it would break shot order), `pause-max` (the pause is longer than one pause allows) or `pause-budget` (the project pause budget is used up).
 2. Offered options, in the scheduler's order (REQ-SCH-007): shift is already tried, "Ask for a shorter version" creates a new Draft, "Extend" marks the cue as a pause, or edit the text.
 3. After the change, the schedule re-runs. The result is announced.
 
@@ -313,7 +315,7 @@ Purpose: judge the track by ear, with eyes closed, the way a blind viewer would.
 5. The current cue text is mirrored in a polite region only when the user has turned on "Announce cues as text". By default the audio is the output, so the region stays silent and does not compete with the user's screen reader.
 6. A "Mark for review" action (button and `F`) flags the current cue for a second look. The flag is an audit record, not a status change.
 
-Backend: reads cues and schedule. Audio comes from `GET` presigned URLs for per-cue Polly audio (REQ-EXP-006). No write except the optional flag. Owner: BS-T09 and BS-T11. Listen mode is defined by REQ-STU-009 to REQ-STU-011 (see D-007).
+Backend: reads cues and schedule. Audio comes from `GET` presigned URLs for per-cue Polly audio (REQ-STU-010). No write except the optional flag. Owner: BS-T09 and BS-T11. Listen mode is defined by REQ-STU-009 to REQ-STU-011 (see D-004).
 
 ### Flow 6: Export
 
@@ -331,11 +333,11 @@ Route: `/app/[projectId]/audit`. A table of decisions, newest first, filterable 
 
 ### Flow 8: Demo
 
-Route: `/demo`. No sign-in, no AWS call (REQ-DEM-001). Shows real pipeline output for a published clip. Changing a gap re-runs the scheduler in the browser and the change is announced (REQ-DEM-003). Hand-written sample content carries the label "Sample" (REQ-DEM-002).
+Route: `/demo`. No sign-in, no AWS call (REQ-DEM-001). Shows real pipeline output for a published clip. The judge removes or resizes one speech span with the speech editor (Assumption A-18). The scheduler re-runs in the browser and the change is announced, and nothing is saved (REQ-DEM-003). Hand-written sample content carries the label "Sample" (REQ-DEM-002).
 
 ### Flow 9: Delete a project
 
-From the Projects list or the Studio header: "Delete project". The dialog names what is removed: video, frames, cues and audit records, and states the retention note (REQ-SEC-010). The destructive button reads "Delete project and all its data". Escape cancels, and focus returns to the opener.
+From the Projects list or the Studio header: "Delete project". The dialog names what is removed: video, frames, cues and audit records, and states the retention note (REQ-SEC-010). The audit records of the project are removed with it (REQ-AUD-002). A delete is refused while an analysis run is active (REQ-STU-024). The destructive button reads "Delete project and all its data". Escape cancels, and focus returns to the opener.
 
 ## 7. Global patterns
 
@@ -364,7 +366,7 @@ Mutations carry a client idempotency key. The UI does not apply status changes o
 
 If the network drops, a banner says so and the edit box keeps its text. Actions are disabled with a reason. `/demo` works offline after the first load only if the bundle is cached. Do not claim offline support until a task delivers it.
 
-### Onboarding
+### Onboarding (Not planned)
 
 First visit to Studio shows a dismissible panel with three lines: Drafts are machine text. You approve each cue. The scheduler never overlaps speech. It stores dismissal locally.
 
@@ -378,7 +380,7 @@ Project names for pipeline parts (Projectionist, Usher, Booth) never appear alon
 | Projectionist | Scheduler library |
 | Usher | Command line check for description tracks |
 | Review gate | Where a person approves each line |
-| Read-aloud block | Title card or text read out loud |
+| Read-aloud block | Interval reserved for reading title card text aloud |
 
 ### Copy rules
 
@@ -417,9 +419,11 @@ Rules: reflow at 320 CSS pixels (REQ-A11Y-006). Usable at 200 percent zoom. Targ
 | `no-gap` | No gap near this shot is long enough for the cue. |
 | `outside-tolerance` | The nearest gap is more than the allowed distance from the shot. |
 | `order-conflict` | Placing this cue would put it after a cue from a later shot. |
-| `pause-budget` | The pause would be longer than the limit for one pause or for the project. |
+| `pause-max` | The pause would be longer than the limit for one pause (REQ-SCH-009). |
+| `pause-budget` | The pause would exceed the project's total pause budget (REQ-SCH-009). |
+| `outside-tolerance` | No pause point lies within tolerance of the anchor (REQ-SCH-021). |
 
-Messages never include stack traces, raw model output or file paths (REQ-SEC-005).
+Messages never include stack traces, raw model output or file paths (REQ-SEC-015).
 
 ## 10. Usher CLI output conventions
 
@@ -472,8 +476,8 @@ Each row ties a UI element to its endpoint and requirement. Status: Planned mean
 | Upload panel limits and errors | `/app` | `POST /api/projects/[id]/upload-url` | REQ-ING-003, REQ-ING-004, REQ-SEC-006 | BS-T05 | Planned |
 | Demo-clip picker | `/app` | `POST /api/projects` with catalog id | REQ-ING-005 | BS-T05 | Planned |
 | Start analysis, invite code field | `/app/[projectId]` | `POST /api/projects/[id]/analyze` | REQ-SEC-007, REQ-CST-005 | BS-T04, BS-T06 | Planned |
-| Stage list | `/app/[projectId]` | `GET /api/projects/[id]` (stage state) | REQ-STU-006, REQ-A11Y-007 | BS-T06 | Planned |
-| Speech map banner and gap editor | `/app/[projectId]` | `PATCH /api/projects/[id]/speech` | REQ-SPC-005, REQ-SPC-006 | BS-T07 | Planned |
+| Stage list | `/app/[projectId]` | `GET /api/projects/[id]/analysis` (stage state) | REQ-STU-006, REQ-A11Y-007 | BS-T06 | Planned |
+| Speech map banner and gap editor | `/app/[projectId]` | `PATCH /api/projects/[id]/speech` | REQ-SPC-005, REQ-SPC-006 | BS-T09 | Planned |
 | Timeline and text equivalent | `/app/[projectId]` | `GET /api/projects/[id]/schedule` | REQ-STU-002, REQ-A11Y-005 | BS-T07 | Planned |
 | Cue list and status filter | `/app/[projectId]` | `GET /api/projects/[id]` | REQ-STU-004, REQ-REV-006, REQ-REV-008 | BS-T08 | Planned |
 | Approve, reject, edit, extend, restore | `/app/[projectId]` | `POST /api/projects/[id]/cues/[cueId]/transition` | REQ-STU-005, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-009 | BS-T08 | Planned |
@@ -593,7 +597,7 @@ The accent amber marks "act here" and the Extended state marks "this cue asks th
 
 ### UD-022: Gap editor is a form first, drag is optional
 
-The speech span editor is a form with start and end fields in timecode, add, remove and resize, plus arrow key nudges. Pointer drag is an optional enhancement and never the only path. Line 147 now says there are no reorder handles. Source: `docs/audit-2026/04-ui-design-spec.md` section 3.2 and `04b-ui-components.md` section 15 (GAP-012). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+The speech span editor is a form with start and end fields in timecode, add, remove and resize, plus arrow key nudges. Pointer drag is an optional enhancement and never the only path. Source: `docs/audit-2026/04-ui-design-spec.md` section 3.2 and `04b-ui-components.md` section 15 (GAP-012). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
 
 ### UD-023: Letter shortcuts are optional accelerators
 
@@ -609,11 +613,11 @@ The UI contract for an Extended cue is stated (the video pauses and the cue says
 
 ### UD-026: Timeline blocks are not tab stops
 
-A block of a short cue cannot meet the 24 pixel target rule on a long clip. The cue list is the keyboard path and the always-present text equivalent. Preview nudge is Alt plus arrows on a cue row (GAP-027). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+A block of a short cue cannot meet the 24 pixel target rule on a long clip. Decision in version 0.2: the rule stays (REQ-A11Y-002), so timeline blocks keep their 24 pixel targets and tab stops, and the cue list remains the full keyboard path. The cue list is the keyboard path and the always-present text equivalent. Preview nudge is Alt plus arrows on a cue row (GAP-027). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
 
 ### UD-027: Failure, cancel and conflict states, with three proposed error codes
 
-Each screen needs empty, loading, error, partial, offline and conflict states (GAP-028). Three error codes are proposed and are not in the shared taxonomy yet: a version conflict (status 409), a session expired (status 401) and an audio unavailable (status 502). Names are to be chosen when they are added to the taxonomy. The wording is in `04d-ui-journeys-and-acceptance.md` section 16.5. Until then no screen shows a code for them. Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+Each screen needs empty, loading, error, partial, offline and conflict states (GAP-028). The three codes are in the shared taxonomy (design section 8): E_VERSION_CONFLICT (status 409), E_SESSION_EXPIRED (status 401) and E_AUDIO_UNAVAILABLE (status 502). Names are to be chosen when they are added to the taxonomy. The wording is in `04d-ui-journeys-and-acceptance.md` section 16.5. Until then no screen shows a code for them. Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
 
 ### UD-028: This file wins over the Stitch prompts
 
@@ -621,7 +625,7 @@ Where `STITCH_PROMPT.md` disagrees with this file, this file is the source of tr
 
 ### UD-029: Endpoint inventory and owner tasks are incomplete
 
-The endpoint table in `booth-studio/design.md` section 6.1 does not list every route used here and has no request or response shapes. The command palette, keyboard map, theme switch, onboarding panel, proof counter, rename project and cancel analysis have no owner task (GAP-032, GAP-033). Status: Open. Each needs an owner task or a Not planned mark. Owner confirmation needed. Date: 2026-11-12.
+The endpoint table in `booth-studio/design.md` section 6.1 lists every route used here, with request and response shapes. Closed in version 0.2. The command palette, keyboard map, theme switch, onboarding panel, proof counter, rename project and cancel analysis have no owner task (GAP-032, GAP-033). Status: Open. Each needs an owner task or a Not planned mark. Owner confirmation needed. Date: 2026-11-12.
 
 ### UD-030: Proposed non-color tokens
 
@@ -629,7 +633,7 @@ Proposed additions, with no color change: `--gn-space-0-5` 2px, `--gn-space-20` 
 
 ### UD-031: Proposed browser list
 
-Current and previous major versions of Chrome, Edge, Firefox and Safari on desktop, Safari on iOS and Chrome on Android. Audio needs a press to start. The target for description start accuracy is within 250 ms of the scheduled time on supported browsers. No browser or device test has been run, so no support claim is made (GAP-044). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
+Current and previous major versions of Chrome, Edge, Firefox and Safari on desktop, Safari on iOS and Chrome on Android. Audio needs a press to start. No description start accuracy target is set. A number needs a requirement, a test method and a measurement first, so the 250 ms figure is removed in version 0.2. No browser or device test has been run, so no support claim is made (GAP-044). Status: Proposed. Owner confirmation needed. Date: 2026-11-12.
 
 ### UD-032: Time and live region rules
 
@@ -663,7 +667,7 @@ UD-013 and UD-021 are the wording for the serif, uppercase labels and amber. Gre
 | A01 | Choose demo clip | P04 | Project created by catalog id | REQ-ING-005 |
 | A02 | Upload video | P04 | Project created, file stored | REQ-ING-001 |
 | A03 | Start analysis | P05 | Stages run | REQ-STU-006 |
-| A04 | Retry stage or shot | P05 | Stage reruns | REQ-DRF-007 |
+| A04 | Retry stage or shot | P05 | Stage reruns, or only the chosen shot (`shotIds`) | REQ-DRF-013 |
 | A05 | Select cue | P05 | Review panel opens | REQ-STU-001 |
 | A06 | Edit cue text | P05 | Cue is Draft, re-measured | REQ-REV-004 |
 | A07 | Approve cue | P05 | Cue Approved, scheduled | REQ-REV-002 |
@@ -680,19 +684,19 @@ UD-013 and UD-021 are the wording for the serif, uppercase labels and amber. Gre
 | A18 | Save voice and rate | P05 | Cues re-measured, schedule re-run | REQ-SCH-001 |
 | A19 | Enter Listen mode | P05, P03 | Listen layout | REQ-STU-009 |
 | A20 | Play, pause, skip cue | P06 | Audio and video follow schedule | REQ-STU-010 |
-| A21 | Mark cue for review | P06 | Audit record only | REQ-STU-011 |
+| A21 | Mark cue for review | P06 | Audit record only | REQ-STU-011 (visitors on published and demo projects: Assumption A-02) |
 | A22 | Export WebVTT | P07 | File and sidecar | REQ-EXP-001 |
 | A23 | Export audio mix | P07 | Mixed audio | REQ-EXP-006 |
 | A24 | View audit log | P08 | Table of decisions | REQ-AUD-001 |
 | A25 | Download audit log | P08 | Redacted JSON | REQ-AUD-004 |
 | A26 | Delete project | P04, P05 | All project data removed | REQ-SEC-010 |
 | A27 | Enter invite code | P05 | Generation allowed | REQ-SEC-007 |
-| A28 | Dismiss onboarding | P05 | Panel hidden, stored locally | none |
-| A29 | Open command palette | all | Palette lists commands, filtered as you type | none (UD-014) |
-| A30 | Approve all Draft cues in view | P05 | Review gate dialog, then one approve per cue | REQ-REV-002 (UD-015) |
+| A28 | Dismiss onboarding | P05 | Panel hidden, stored locally | Not planned |
+| A29 | Open command palette | all | Palette lists commands, filtered as you type | Not planned (UD-014) |
+| A30 | Approve all Draft cues in view | P05 | Review gate dialog, then one approve per cue | Not planned (UD-015) |
 | A31 | Undo or redo last edit | P05 | Text restored locally, then saved as a new edit | REQ-REV-004 (UD-016) |
-| A32 | Mute original audio | P05, P06 | Video audio muted, descriptions keep playing | none |
-| A33 | Switch theme | all | Dark, light or system, stored locally | none (UD-011) |
+| A32 | Mute original audio | P05, P06 | Video audio muted, descriptions keep playing | Not planned |
+| A33 | Switch theme | all | Dark, light or system, stored locally | Not planned (UD-011) |
 
 ### Gaps against the current specs
 
@@ -702,12 +706,12 @@ None open. Listen mode and settings are REQ-STU-009 to REQ-STU-012 (UD-007, UD-0
 
 Status: Planned. Nothing here is built. Items marked "no requirement" are proposals that add no capability beyond the requirements in `booth-studio/requirements.md`. They need a requirement or an explicit decision before they are built (see UD-014 to UD-018).
 
-### 15.1 Command palette (Ctrl or Cmd+K)
+### 15.1 Command palette (Ctrl or Cmd+K), Not planned
 
 - Opens a dialog on surface 4 with a search field and a list of commands. Each row shows the command name in sentence case and its shortcut in monospace.
 - Typing filters by words, not by fuzzy letters, so "approve" finds "Approve cue" and "Approve all Draft cues in view".
 - Arrow keys move, Enter runs, Escape closes. Focus returns to where it was.
-- Commands: approve, reject, edit, extend, restore, approve all in view, next and previous cue, next and previous shot, play and pause, Listen mode, mute original audio, filter by status, open settings, switch theme, go to export, go to audit log, show keyboard map.
+- Commands: approve, reject, edit, extend, restore, approve all in view, next and previous cue, next and previous shot, play and pause, Listen mode, mute original audio, filter by status, open settings, go to export, go to audit log, show keyboard map.
 - Disallowed commands for the selected cue are not listed, matching the rule that disallowed actions are not rendered.
 - The list is a `listbox` inside a `dialog`. The result count is announced politely.
 
@@ -724,7 +728,7 @@ When the scheduler returns a new placement for a cue, the cue block on the timel
 
 ### 15.4 Inline edit
 
-- `E` on a selected cue turns the cue text into a labeled `textarea` in place. The word count and a live measured-duration estimate sit under it.
+- `E` on a selected cue turns the cue text into a labeled `textarea` in place. The word count and a pre-check estimate sit under it. The estimate counts words at 160 words per minute (REQ-TIT-004), is labelled "Pre-check estimate, not the measured duration", and is never stored as a duration (REQ-SCH-015).
 - Ctrl or Cmd+Enter saves, Escape cancels. Ctrl or Cmd+Z and Shift+Z undo and redo inside the field.
 - If the cue is Approved or Extended, a line above the field says "Saving returns this cue to Draft and re-measures it." before the user commits (REQ-REV-004).
 - After the server confirms, a toast reads "Cue 4 saved as Draft" with an Undo button (UD-016).
@@ -739,15 +743,15 @@ When the scheduler returns a new placement for a cue, the cue block on the timel
 | Schedule preview in the browser | Local, immediate, labeled "Preview" until the server result arrives. The server result wins |
 | Failed save | Row returns to its last server state, the field keeps the typed text, an inline error with code and Retry appears |
 
-### 15.6 Proof counter
+### 15.6 Proof counter, Not planned
 
-The footer of the Studio can show "Property tests: 1,000 runs, last recorded 2026-12-01" only when `evidence/pbt/` holds a recorded run, and the numbers are read from that record. Otherwise it reads "Property tests: not run yet". The counter links to the evidence file. It never animates and never rounds up (UD-018).
+The footer of the Studio can show "Property tests: [N] runs, last recorded [date] (placeholder, not a real run)" only when `evidence/pbt/` holds a recorded run, and the numbers are read from that record. Otherwise it reads "Property tests: not run yet". The counter links to the evidence file. It never animates and never rounds up (UD-018).
 
 ### 15.7 Loading and waiting
 
 - Operations under 200 ms show no skeleton (UD-019).
 - Longer reads show a skeleton of the final layout with `aria-busy`.
-- Analysis shows the real stage list (section 4) with measured elapsed time per stage. There is no percentage bar, because the worker reports stages, not fractions. The wording is "Stage 3 of 7, Title cards, running for 14 s".
+- Analysis shows the real stage list (section 4) with measured elapsed time per stage. There is no percentage bar, because the worker reports stages, not fractions. The wording is "Stage 3 of 8, Title cards, running for 14 s".
 - Upload shows bytes sent and total, which the browser knows.
 
 ### 15.8 Empty states and onboarding
@@ -784,6 +788,7 @@ Single-character shortcuts apply only while focus is inside the cue list, the in
 | Up, Down | Cue list | Previous or next cue |
 | `[`, `]` | Cue list, player, timeline | Previous or next shot |
 | `A` | Cue list | Approve the selected Draft cue, or revert an Extended cue to standard |
+| `A` | Cue list | Restore the selected Rejected cue to Draft |
 | `R` | Cue list | Reject the selected cue |
 | `E` | Cue list | Edit the selected cue |
 | `X` | Cue list | Extend the selected Approved cue |
@@ -804,10 +809,10 @@ Screens, prompts and tests use one public-domain silent horror film so the conte
 
 - **Film:** Nosferatu (German: Nosferatu, eine Symphonie des Grauens), 1922, directed by F. W. Murnau, screenplay by Henrik Galeen.
 - **Cast used in the cast list:** Max Schreck (Count Orlok), Gustav von Wangenheim (Thomas Hutter), Greta Schröder (Ellen), Alexander Granach (Knock).
-- **Public-domain status:** Wikipedia states the film entered the public domain worldwide in 2019 ([Nosferatu](https://en.wikipedia.org/wiki/Nosferatu)). A specific print, restoration or score can carry its own rights, so the clip used in the demo comes from a print with a stated license. Which print is Not decided.
+- **Public-domain status:** Unverified. A Wikipedia article is not a rights record (`published/README.md`), so the public-domain status of the print is not verified (D-011). A specific print, restoration or score can carry its own rights, so the clip used in the demo comes from a print with a stated license. Which print is Not decided.
 - **Title cards:** only the film title card "Nosferatu, a symphony of horror" is used verbatim. Other title-card text is Planned and must be transcribed from the chosen print. It is never invented.
 - **Cue text:** original sentences written for this project in present tense, describing what is seen. They are labeled "Sample".
-- **Timecodes:** `HH:MM:SS:FF` at 24 frames per second for the sample. In the product the frame rate is the recorded average frame rate of the clip: frame = floor(milliseconds x rate / 1000). For a variable frame rate clip the timecodes carry the word "approximate" and WebVTT times stay in milliseconds (REQ-STU-021).
+- **Timecodes:** `HH:MM:SS:FF` at 24 frames per second for the sample. In the product the frame rate is the recorded average frame rate of the clip: frame = floor(milliseconds x numerator / (denominator x 1000)), using the recorded frame rate fields (REQ-STU-021). Drop-frame rates are labelled approximate (REQ-STU-022). For a variable frame rate clip the timecodes carry the word "approximate" and WebVTT times stay in milliseconds (REQ-STU-021).
 - **Statuses and confidence:** Draft, Approved, Rejected, Extended, Unplaced. Confidence is a label (High, Medium, Low) next to the value, for example "High, 0.91". The values are sample data.
 
 Sample cue list for screens (all values are sample data, not measurements):
@@ -817,7 +822,7 @@ Sample cue list for screens (all values are sample data, not measurements):
 | 1 | 00:00:12:10 | 00:00:15:05 | Hutter, in a high-collared coat, bends over a trunk and folds a map across his knee. | Approved | Placed |
 | 2 | 00:00:21:00 | 00:00:23:12 | Knock leans over his desk and reads a letter covered in strange symbols. | Approved | Placed |
 | 3 | 00:00:34:06 | 00:00:36:18 | Villagers at the inn go still as Hutter says the Count's name. | Draft | Not scheduled |
-| 4 | 00:00:41:14 | 00:00:45:02 | A coach with a black team waits on the empty road. A hooded driver does not turn his head. | Extended | Placed with pause |
+| 4 | 00:00:41:14 | 00:00:45:02 | A coach with a black team waits on the empty road. A hooded driver does not turn his head. | Extended | Extended, pause 4.0 s |
 | 5 | 00:00:52:20 | 00:00:55:09 | Orlok stands in the arched doorway, very tall, hands held in front of him. | Approved | Unplaced, no-gap |
 | 6 | 00:01:03:01 | 00:01:05:16 | Ellen sits up in bed, eyes open, and walks toward the balcony rail. | Rejected | Not scheduled |
 

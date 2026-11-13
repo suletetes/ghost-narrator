@@ -10,6 +10,7 @@ import { MemoryRepository } from "../lib/repository/memory";
 import type { StoredCue } from "../lib/repository/types";
 import { resolveSession } from "../lib/session";
 import { WRITES_PER_MINUTE, applyTransition } from "../lib/transition";
+import { EMPTY_TIMELINE } from "../lib/repository/types";
 import type { TransitionDeps, TransitionInput } from "../lib/transition";
 import { transitionSchema } from "../lib/project-schemas";
 
@@ -74,6 +75,10 @@ async function world(cues: StoredCue[], options: { cap?: number } = {}) {
     ownerSessionId: owner.id,
     voiceId: VOICE,
     speakingRate: 1,
+  });
+  await repo.putTimeline(PROJECT, {
+    ...EMPTY_TIMELINE,
+    shots: [{ id: "s1", start: 0, end: 60_000, keyframeKeys: [] }],
   });
   for (const c of cues) await repo.putCue(PROJECT, c);
   const measurer = new SpyMeasurer();
@@ -362,5 +367,21 @@ describe("transition body schema (booth design 6.2)", () => {
   });
   it("refuses an unknown action", () => {
     expect(transitionSchema.safeParse({ ...base, action: "publish" }).success).toBe(false);
+  });
+});
+
+describe("extend fit check (AC-LIFE-6, REQ-SCH-011)", () => {
+  it("extends an approved cue whose pause fits, and returns the extended cue", async () => {
+    const { owner, deps } = await world([cue("c1", { status: "approved", duration: 900 })]);
+    const r = await applyTransition(deps, owner, PROJECT, input({ cueId: "c1", action: "extend" }));
+    expect(r.ok && r.value.cue.status).toBe("extended");
+  });
+
+  it("refuses with E_PAUSE_DOES_NOT_FIT and changes nothing when the pause is longer than pause max", async () => {
+    const { repo, owner, deps } = await world([cue("c1", { status: "approved", duration: 9000 })]);
+    const r = await applyTransition(deps, owner, PROJECT, input({ cueId: "c1", action: "extend" }));
+    expect(r).toMatchObject({ ok: false, error: { code: "E_PAUSE_DOES_NOT_FIT" } });
+    expect((await repo.listCues(PROJECT))[0]?.status).toBe("approved");
+    expect(await repo.listDecisions(PROJECT)).toEqual([]);
   });
 });

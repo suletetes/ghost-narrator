@@ -1,4 +1,5 @@
 import type { Decision, DecisionAction, Project, Result, Session } from "@ghost-narrator/core";
+import { DEFAULT_SCHEDULER_CONFIG, schedule } from "@ghost-narrator/core";
 import {
   actorLabel,
   authorizeProject,
@@ -12,6 +13,7 @@ import { hashMeasurement } from "@ghost-narrator/worker/src/measure/hash";
 import type { CueMeasurer } from "@ghost-narrator/worker";
 import { claimGeneration } from "./gate";
 import { rateOf } from "./cue-measure";
+import { EMPTY_TIMELINE } from "./repository/types";
 import type { BoothRepository, StoredCue } from "./repository/types";
 
 /** Write limit per session (REQ-SEC-024, Assumption A-20). */
@@ -40,6 +42,32 @@ export interface TransitionInput {
   note?: string | undefined;
   /** Optional. When sent, it must equal the server's hash of the current text, voice and rate. */
   currentMeasureHash?: string | undefined;
+}
+
+/**
+ * Whether the cue, once extended, gets a pause from the core scheduler (REQ-STU-006 extend, AC-LIFE-6).
+ * The dry run uses the stored timeline and the other cues as they are. A pause that exceeds pause max or
+ * the budget is not placed, so the extend does not fit.
+ */
+export async function extendFits(
+  repo: BoothRepository,
+  project: Project,
+  cues: readonly StoredCue[],
+  cueId: string,
+): Promise<boolean> {
+  const timeline = (await repo.getTimeline(project.id)) ?? EMPTY_TIMELINE;
+  const hypothetical = cues.map((c) =>
+    c.id === cueId ? { ...c, status: "extended" as const } : c,
+  );
+  const result = schedule({
+    durationMs: project.durationMs,
+    speech: timeline.speech.map((s) => ({ start: s.start, end: s.end })),
+    readAloud: timeline.readAloud,
+    shots: timeline.shots,
+    cues: hypothetical,
+    config: DEFAULT_SCHEDULER_CONFIG,
+  });
+  return result.ok && result.value.pauses.some((p) => p.cueId === cueId);
 }
 
 export interface TransitionResult {
@@ -131,6 +159,9 @@ export async function applyTransition(
     actorLabel: actorLabel(session),
     currentMeasureHash: serverHash,
     otherActiveInShot,
+    ...(input.action === "extend"
+      ? { extendFits: await extendFits(repo, auth.value, cues, current.id) }
+      : {}),
     ...(newText !== undefined ? { newText } : {}),
     ...(input.note !== undefined ? { note: input.note } : {}),
   };

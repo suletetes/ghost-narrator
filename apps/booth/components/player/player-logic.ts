@@ -61,6 +61,15 @@ export class DescriptionPlayer {
     if (cue?.extended) void this.video.play();
   }
 
+  /**
+   * Call when the audio of a cue cannot play, for example after its link expires. An extended cue then
+   * resumes the video, so the video does not stay paused. With `cueId`, a failure for an earlier cue is ignored.
+   */
+  audioFailed(cueId?: string): void {
+    if (!this.playing || (cueId !== undefined && this.playing.id !== cueId)) return;
+    this.audioEnded();
+  }
+
   /** Call after a seek. Cues that start at or after the new position will play again. */
   seek(timeMs: number): void {
     for (const cue of this.cues) {
@@ -76,7 +85,7 @@ export class DescriptionPlayer {
     if (cue.extended) this.video.pause();
     this.audio.src = cue.audioUrl;
     this.playing = cue;
-    void this.audio.play();
+    Promise.resolve(this.audio.play()).catch(() => this.audioFailed(cue.id));
   }
 }
 

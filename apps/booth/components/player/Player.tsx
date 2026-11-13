@@ -23,8 +23,10 @@ export function Player({ videoUrl, cues }: { videoUrl: string; cues: PlayableCue
     if (!el || !controller) return;
     player.current = new DescriptionPlayer(cues, el, controller.audio);
     controller.audio.onended = () => player.current?.audioEnded();
+    controller.audio.onerror = () => player.current?.audioFailed();
     return () => {
       controller.audio.onended = null;
+      controller.audio.onerror = null;
       controller.audio.pause();
     };
   }, [cues, controller]);

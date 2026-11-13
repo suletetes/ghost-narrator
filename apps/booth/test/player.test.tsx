@@ -4,7 +4,7 @@ import { DescriptionPlayer, captionAt } from "../components/player/player-logic"
 import type { AudioLike, PlayableCue, VideoLike } from "../components/player/player-logic";
 
 /** Fake media elements. They record each call so the test can check the order of actions. */
-function fakes() {
+function fakes(options: { rejectPlay?: boolean } = {}) {
   const calls: string[] = [];
   const video: VideoLike = {
     pause: () => calls.push("video.pause"),
@@ -18,6 +18,7 @@ function fakes() {
     play: () => {
       audio.played.push(audio.src);
       calls.push(`audio.play ${audio.src}`);
+      return options.rejectPlay ? Promise.reject(new Error("link expired")) : undefined;
     },
     pause: () => calls.push("audio.pause"),
   };
@@ -67,6 +68,14 @@ describe("DescriptionPlayer (REQ-STU-014)", () => {
     expect(f.calls).toEqual(["video.pause", "audio.play https://cdn.test/e1.mp3"]);
     p.audioEnded();
     expect(f.calls.at(-1)).toBe("video.play");
+  });
+
+  it("resumes the video when the audio of an extended cue cannot play", async () => {
+    const f = fakes({ rejectPlay: true });
+    const p = new DescriptionPlayer([extended], f.video, f.audio);
+    p.tick(6000);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(f.calls).toEqual(["video.pause", "audio.play https://cdn.test/e1.mp3", "video.play"]);
   });
 
   it("does not pause the video for an extended cue before its pause time", () => {

@@ -1,0 +1,66 @@
+import {
+  DynamoDBClient,
+  GetItemCommand,
+  PutItemCommand,
+  QueryCommand,
+} from "@aws-sdk/client-dynamodb";
+import type { BoothCue, BoothPublisher, BoothTimeline } from "../../src/publish";
+
+/** A DynamoDB stand-in for the commands the adapters send. Items are kept by pk and sk. */
+export class FakeDynamo {
+  readonly items = new Map<string, Record<string, { S: string }>>();
+
+  async send(command: unknown): Promise<unknown> {
+    if (command instanceof PutItemCommand) {
+      const item = command.input.Item as Record<string, { S: string }>;
+      this.items.set(`${item.pk.S}|${item.sk.S}`, item);
+      return {};
+    }
+    if (command instanceof GetItemCommand) {
+      const key = command.input.Key as Record<string, { S: string }>;
+      return { Item: this.items.get(`${key.pk.S}|${key.sk.S}`) };
+    }
+    if (command instanceof QueryCommand) {
+      const values = command.input.ExpressionAttributeValues as Record<string, { S: string }>;
+      const pk = values[":pk"]?.S;
+      const prefix = values[":sk"]?.S ?? "";
+      const found = [...this.items.values()].filter(
+        (item) => item.pk.S === pk && item.sk.S.startsWith(prefix),
+      );
+      return { Items: found };
+    }
+    throw new Error("Unexpected command in the fake.");
+  }
+}
+
+export function dynamoFake() {
+  const fake = new FakeDynamo();
+  return { fake, client: fake as unknown as DynamoDBClient };
+}
+
+/** In-memory Booth publisher. It keeps cues and the timeline per project, and counts the writes. */
+export function memoryPublisher(initialTimeline: BoothTimeline | null = null) {
+  const state = {
+    cues: new Map<string, BoothCue>(),
+    timeline: initialTimeline,
+    cueWrites: 0,
+    timelineWrites: 0,
+  };
+  const publisher: BoothPublisher = {
+    async listCueIds() {
+      return new Set(state.cues.keys());
+    },
+    async putCue(_projectId, cue) {
+      state.cues.set(cue.id, structuredClone(cue));
+      state.cueWrites += 1;
+    },
+    async getTimeline() {
+      return state.timeline === null ? null : structuredClone(state.timeline);
+    },
+    async putTimeline(_projectId, timeline) {
+      state.timeline = structuredClone(timeline);
+      state.timelineWrites += 1;
+    },
+  };
+  return { publisher, state };
+}

@@ -1,12 +1,6 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  DynamoDBClient,
-  GetItemCommand,
-  PutItemCommand,
-  QueryCommand,
-} from "@aws-sdk/client-dynamodb";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Project } from "../../core/src/index";
 import { err } from "../../core/src/result";
@@ -18,6 +12,7 @@ import type { AnalysisDeps } from "../src/handler";
 import { FakeMeasurer } from "../src/measure/fake";
 import { DynamoAnalysisRepository } from "../src/repository";
 import { STAGE_NAMES, type StageRecord } from "../src/stages";
+import { dynamoFake, memoryPublisher } from "./support/booth";
 import { fakeMedia, memoryRepository, memoryStore } from "./support/memory";
 
 // T-025: the Lambda entry point runs the analysis with fake adapters. No AWS call is made.
@@ -44,38 +39,6 @@ beforeEach(async () => {
 afterEach(async () => {
   await rm(workDir, { recursive: true, force: true });
 });
-
-/** A DynamoDB stand-in for the three commands the adapter sends. Items are kept by pk and sk. */
-class FakeDynamo {
-  readonly items = new Map<string, Record<string, { S: string }>>();
-
-  async send(command: unknown): Promise<unknown> {
-    if (command instanceof PutItemCommand) {
-      const item = command.input.Item as Record<string, { S: string }>;
-      this.items.set(`${item.pk.S}|${item.sk.S}`, item);
-      return {};
-    }
-    if (command instanceof GetItemCommand) {
-      const key = command.input.Key as Record<string, { S: string }>;
-      return { Item: this.items.get(`${key.pk.S}|${key.sk.S}`) };
-    }
-    if (command instanceof QueryCommand) {
-      const values = command.input.ExpressionAttributeValues as Record<string, { S: string }>;
-      const pk = values[":pk"]?.S;
-      const prefix = values[":sk"]?.S ?? "";
-      const found = [...this.items.values()].filter(
-        (item) => item.pk.S === pk && item.sk.S.startsWith(prefix),
-      );
-      return { Items: found };
-    }
-    throw new Error("Unexpected command in the fake.");
-  }
-}
-
-function dynamoFake() {
-  const fake = new FakeDynamo();
-  return { fake, client: fake as unknown as DynamoDBClient };
-}
 
 function stageRecord(stage: StageRecord["stage"], state: StageRecord["state"]): StageRecord {
   return {
@@ -167,10 +130,12 @@ describe("workerSettingsFrom", () => {
 describe("runAnalysisEvent with fake adapters", () => {
   it("runs every stage to done for a valid event", async () => {
     const { deps, repo } = fakeDeps();
-    const result = await runAnalysisEvent(deps, {
-      kind: "analysis",
-      projectId: PROJECT_ID,
-    });
+    const { publisher } = memoryPublisher();
+    const result = await runAnalysisEvent(
+      deps,
+      { kind: "analysis", projectId: PROJECT_ID },
+      publisher,
+    );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.value.outcome).toBe("done");
@@ -181,14 +146,18 @@ describe("runAnalysisEvent with fake adapters", () => {
 
   it("returns E_NOT_FOUND for a project that does not exist", async () => {
     const { deps } = fakeDeps(null);
-    expect(await runAnalysisEvent(deps, { kind: "analysis", projectId: PROJECT_ID })).toEqual(
-      err("E_NOT_FOUND", "Project not found."),
-    );
+    const { publisher, state } = memoryPublisher();
+    expect(
+      await runAnalysisEvent(deps, { kind: "analysis", projectId: PROJECT_ID }, publisher),
+    ).toEqual(err("E_NOT_FOUND", "Project not found."));
+    expect(state.cueWrites).toBe(0);
+    expect(state.timelineWrites).toBe(0);
   });
 
   it("makes no pipeline call for an event it refuses", async () => {
     const { deps, repo } = fakeDeps();
-    const result = await runAnalysisEvent(deps, { kind: "other" });
+    const { publisher } = memoryPublisher();
+    const result = await runAnalysisEvent(deps, { kind: "other" }, publisher);
     expect(result).toEqual(err("E_VALIDATION", "The event kind is not analysis."));
     expect(repo.state.stageWrites).toEqual([]);
   });

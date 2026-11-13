@@ -8,6 +8,7 @@ import {
 import type { Project } from "../../core/src/index";
 import { emptyArtifacts, type Artifacts } from "./artifacts";
 import type { AnalysisRepository } from "./handler";
+import type { BoothCue, BoothPublisher, BoothTimeline } from "./publish";
 import type { ObjectStore } from "./store";
 import type { StageRecord } from "./stages";
 
@@ -18,6 +19,8 @@ import type { StageRecord } from "./stages";
  *   PROJECTS            / <projectId>          project
  *   PROJECT#<projectId> / RUN                  run record; the Worker reads and clears cancelRequested
  *   PROJECT#<projectId> / STAGE#<stage>        stage record written by the Worker
+ *   PROJECT#<projectId> / CUE#<cueId>          cue, written by the Worker only when the id is new
+ *   PROJECT#<projectId> / TIMELINE             timeline: shots, read-aloud blocks, speech map
  *
  * Artifacts are not stored in the table. They are JSON objects in the bucket under
  * `artifacts/<projectId>.json`, because a long clip can produce an item over the DynamoDB size limit.
@@ -37,6 +40,30 @@ function artifactKey(projectId: string): string {
 function readBody<T>(item: Item | undefined): T | null {
   const body = item?.body?.S;
   return body === undefined ? null : (JSON.parse(body) as T);
+}
+
+/** Reads every page of the items under one partition whose sort key starts with `prefix`. */
+async function queryPrefix(
+  client: DynamoDBClient,
+  table: string,
+  pk: string,
+  prefix: string,
+): Promise<Item[]> {
+  const items: Item[] = [];
+  let startKey: Record<string, AttributeValue> | undefined;
+  do {
+    const out = await client.send(
+      new QueryCommand({
+        TableName: table,
+        KeyConditionExpression: "pk = :pk AND begins_with(sk, :sk)",
+        ExpressionAttributeValues: { ":pk": { S: pk }, ":sk": { S: prefix } },
+        ExclusiveStartKey: startKey,
+      }),
+    );
+    items.push(...((out.Items ?? []) as Item[]));
+    startKey = out.LastEvaluatedKey;
+  } while (startKey !== undefined);
+  return items;
 }
 
 function keyOf(pk: string, sk: string): Record<string, AttributeValue> {
@@ -86,20 +113,7 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
   }
 
   async getStages(projectId: string): Promise<StageRecord[]> {
-    const items: Item[] = [];
-    let startKey: Record<string, AttributeValue> | undefined;
-    do {
-      const out = await this.client.send(
-        new QueryCommand({
-          TableName: this.table,
-          KeyConditionExpression: "pk = :pk AND begins_with(sk, :sk)",
-          ExpressionAttributeValues: { ":pk": { S: partition(projectId) }, ":sk": { S: "STAGE#" } },
-          ExclusiveStartKey: startKey,
-        }),
-      );
-      items.push(...((out.Items ?? []) as Item[]));
-      startKey = out.LastEvaluatedKey;
-    } while (startKey !== undefined);
+    const items = await queryPrefix(this.client, this.table, partition(projectId), "STAGE#");
     return items
       .map((item) => readBody<StageRecord>(item))
       .filter((record): record is StageRecord => record !== null);
@@ -141,5 +155,46 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
       new GetItemCommand({ TableName: this.table, Key: keyOf(partition(projectId), "RUN") }),
     );
     return readBody<Record<string, unknown>>(out.Item as Item | undefined);
+  }
+}
+
+/** Writes cues and the timeline to the Booth keys (see the table comment above). */
+export class DynamoBoothPublisher implements BoothPublisher {
+  constructor(
+    private readonly client: DynamoDBClient,
+    private readonly table: string,
+  ) {}
+
+  async listCueIds(projectId: string): Promise<Set<string>> {
+    const items = await queryPrefix(this.client, this.table, partition(projectId), "CUE#");
+    const ids = items
+      .map((item) => readBody<{ id?: unknown }>(item)?.id)
+      .filter((id): id is string => typeof id === "string");
+    return new Set(ids);
+  }
+
+  async putCue(projectId: string, cue: BoothCue): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: itemOf(partition(projectId), `CUE#${cue.id}`, cue),
+      }),
+    );
+  }
+
+  async getTimeline(projectId: string): Promise<BoothTimeline | null> {
+    const out = await this.client.send(
+      new GetItemCommand({ TableName: this.table, Key: keyOf(partition(projectId), "TIMELINE") }),
+    );
+    return readBody<BoothTimeline>(out.Item as Item | undefined);
+  }
+
+  async putTimeline(projectId: string, timeline: BoothTimeline): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: itemOf(partition(projectId), "TIMELINE", timeline),
+      }),
+    );
   }
 }

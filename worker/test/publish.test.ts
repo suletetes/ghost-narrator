@@ -1,0 +1,276 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import type { Project } from "../../core/src/index";
+import { emptyArtifacts, type Artifacts } from "../src/artifacts";
+import { objectDescriptionCache } from "../src/cache";
+import type { CueRecord } from "../src/cues";
+import { FakeDrafter } from "../src/drafter/fake";
+import type { AnalysisDeps } from "../src/handler";
+import { runAnalysisEvent } from "../src/lambda";
+import { FakeMeasurer } from "../src/measure/fake";
+import { publishArtifacts, type BoothCue, type BoothTimeline } from "../src/publish";
+import { DynamoBoothPublisher } from "../src/repository";
+import { dynamoFake, memoryPublisher } from "./support/booth";
+import { fakeMedia, memoryRepository, memoryStore } from "./support/memory";
+
+// T-025: the Worker writes cues, the timeline and the speech map into the Booth table. The Booth
+// reads them from the same keys (apps/booth/lib/repository/dynamo.ts).
+
+const PROJECT_ID = "0123456789abcdef0123456789abcdef";
+const VOICES = ["Joanna", "Matthew"];
+const NOW = new Date("2026-01-01T00:00:00.000Z");
+
+const PROJECT: Project = {
+  id: PROJECT_ID,
+  title: "Test clip",
+  videoKey: `uploads/${PROJECT_ID}/source.mp4`,
+  durationMs: 0,
+  state: "created",
+  createdAt: "2026-01-01T00:00:00.000Z",
+};
+
+let workDir = "";
+
+beforeEach(async () => {
+  workDir = await mkdtemp(join(tmpdir(), "gn-publish-"));
+  counter = 0;
+});
+
+afterEach(async () => {
+  await rm(workDir, { recursive: true, force: true });
+});
+
+let counter = 0;
+const newId = () => `span-${++counter}`;
+
+function cue(id: string, over: Partial<CueRecord> = {}): CueRecord {
+  return {
+    id,
+    shotId: "s1",
+    text: `Cue ${id}.`,
+    anchor: 1000,
+    duration: 900,
+    status: "draft",
+    confidence: 0.8,
+    source: "shot",
+    measuredHash: "h1",
+    criticFindings: [],
+    ...over,
+  };
+}
+
+function boothCue(id: string): BoothCue {
+  return {
+    id,
+    shotId: "s1",
+    text: `Cue ${id}.`,
+    anchor: 1000,
+    duration: 900,
+    status: "draft",
+    confidence: 0.8,
+    version: 1,
+  };
+}
+
+function artifacts(over: Partial<Artifacts> = {}): Artifacts {
+  return {
+    ...emptyArtifacts(),
+    shots: [{ id: "s1", start: 0, end: 4000, keyframeKeys: ["k1"] }],
+    speech: [{ start: 100, end: 900 }],
+    cards: [],
+    ...over,
+  };
+}
+
+describe("publishArtifacts: cues", () => {
+  it("writes measured cues only, as core cues with version 1, without critic fields", async () => {
+    const { publisher, state } = memoryPublisher();
+    const result = await publishArtifacts(
+      publisher,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c1"), cue("c2", { duration: undefined })] }),
+      newId,
+    );
+    expect(result).toEqual({ cuesWritten: 1, timelineWritten: true });
+    const stored = state.cues.get("c1");
+    expect(stored).toEqual({
+      id: "c1",
+      shotId: "s1",
+      text: "Cue c1.",
+      anchor: 1000,
+      duration: 900,
+      status: "draft",
+      confidence: 0.8,
+      source: "shot",
+      measuredHash: "h1",
+      version: 1,
+    });
+    expect(state.cues.has("c2")).toBe(false);
+  });
+
+  it("never overwrites a cue the Booth already holds, even when its text changed", async () => {
+    const { publisher, state } = memoryPublisher();
+    await publisher.putCue(PROJECT_ID, { ...boothCue("c1"), status: "approved", version: 4 });
+    const result = await publishArtifacts(
+      publisher,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c1", { text: "Worker draft." })] }),
+      newId,
+    );
+    expect(result.cuesWritten).toBe(0);
+    expect(state.cues.get("c1")).toMatchObject({ status: "approved", version: 4, text: "Cue c1." });
+  });
+});
+
+describe("publishArtifacts: timeline", () => {
+  it("writes shots, read-aloud blocks and the speech map with new span ids", async () => {
+    const { publisher, state } = memoryPublisher();
+    const result = await publishArtifacts(
+      publisher,
+      PROJECT_ID,
+      artifacts({
+        speech: [
+          { start: 100, end: 900 },
+          { start: 2000, end: 2600 },
+        ],
+        cards: [
+          {
+            readAloud: {
+              id: "card-1",
+              text: "THE END",
+              start: 3000,
+              end: 3500,
+              flagged: false,
+              textNotRead: false,
+            },
+          },
+        ],
+      }),
+      newId,
+    );
+    expect(result.timelineWritten).toBe(true);
+    expect(state.timeline).toEqual({
+      version: 1,
+      speech: [
+        { id: "span-1", start: 100, end: 900 },
+        { id: "span-2", start: 2000, end: 2600 },
+      ],
+      readAloud: [
+        {
+          id: "card-1",
+          text: "THE END",
+          start: 3000,
+          end: 3500,
+          flagged: false,
+          textNotRead: false,
+        },
+      ],
+      shots: [{ id: "s1", start: 0, end: 4000, keyframeKeys: ["k1"] }],
+      corrections: [],
+    });
+  });
+
+  it("keeps the speech spans and corrections a person made, and bumps the version", async () => {
+    const prior: BoothTimeline = {
+      version: 3,
+      speech: [{ id: "person-1", start: 50, end: 700 }],
+      readAloud: [],
+      shots: [],
+      corrections: [
+        {
+          id: "audit-1",
+          spanId: "person-1",
+          before: { start: 100, end: 900 },
+          after: { start: 50, end: 700 },
+          actor: "describer:abc123",
+          at: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+    };
+    const { publisher, state } = memoryPublisher(prior);
+    await publishArtifacts(publisher, PROJECT_ID, artifacts(), newId);
+    expect(state.timeline?.version).toBe(4);
+    expect(state.timeline?.speech).toEqual(prior.speech);
+    expect(state.timeline?.corrections).toEqual(prior.corrections);
+    expect(state.timeline?.shots).toEqual(artifacts().shots);
+  });
+
+  it("writes nothing when the run has no shots, speech or read-aloud output", async () => {
+    const { publisher, state } = memoryPublisher();
+    const result = await publishArtifacts(
+      publisher,
+      PROJECT_ID,
+      artifacts({ shots: [], speech: [] }),
+      newId,
+    );
+    expect(result).toEqual({ cuesWritten: 0, timelineWritten: false });
+    expect(state.timelineWrites).toBe(0);
+  });
+});
+
+describe("DynamoBoothPublisher", () => {
+  it("writes cues and the timeline under the Booth keys and reads them back", async () => {
+    const { fake, client } = dynamoFake();
+    const publisher = new DynamoBoothPublisher(client, "table");
+    await publisher.putCue(PROJECT_ID, boothCue("c1"));
+    expect(fake.items.has(`PROJECT#${PROJECT_ID}|CUE#c1`)).toBe(true);
+    expect(await publisher.listCueIds(PROJECT_ID)).toEqual(new Set(["c1"]));
+
+    await publisher.putTimeline(PROJECT_ID, {
+      version: 1,
+      speech: [],
+      readAloud: [],
+      shots: [],
+      corrections: [],
+    });
+    expect(fake.items.has(`PROJECT#${PROJECT_ID}|TIMELINE`)).toBe(true);
+    expect(await publisher.getTimeline(PROJECT_ID)).toEqual({
+      version: 1,
+      speech: [],
+      readAloud: [],
+      shots: [],
+      corrections: [],
+    });
+  });
+
+  it("returns no cue ids and no timeline for a project with nothing stored", async () => {
+    const { client } = dynamoFake();
+    const publisher = new DynamoBoothPublisher(client, "table");
+    expect(await publisher.listCueIds(PROJECT_ID)).toEqual(new Set());
+    expect(await publisher.getTimeline(PROJECT_ID)).toBeNull();
+  });
+});
+
+describe("runAnalysisEvent publishes the run", () => {
+  it("writes the measured drafts and the timeline after a full run with fake adapters", async () => {
+    const repo = memoryRepository(PROJECT);
+    const store = memoryStore({ [PROJECT.videoKey]: new Uint8Array([1, 2, 3]) });
+    const deps: AnalysisDeps = {
+      repo: repo.repo,
+      store: store.store,
+      media: fakeMedia().port,
+      drafter: new FakeDrafter(),
+      measurer: new FakeMeasurer(store.store, VOICES),
+      cache: objectDescriptionCache(store.store),
+      modelId: "model-a",
+      voiceIds: VOICES,
+      newId,
+      workDir,
+      now: () => NOW,
+      monotonicMs: () => performance.now(),
+    };
+    const { publisher, state } = memoryPublisher();
+    const result = await runAnalysisEvent(
+      deps,
+      { kind: "analysis", projectId: PROJECT_ID },
+      publisher,
+    );
+    expect(result.ok).toBe(true);
+    expect(state.cues.size).toBeGreaterThan(0);
+    expect([...state.cues.values()].every((c) => c.duration > 0 && c.version === 1)).toBe(true);
+    expect(state.timeline?.shots.length).toBeGreaterThan(0);
+    expect(state.timeline?.version).toBe(1);
+  });
+});

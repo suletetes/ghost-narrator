@@ -21,7 +21,8 @@ import {
   type RunOutcome,
 } from "./handler";
 import { PollyMeasurer, synthesizeClientFrom } from "./measure/polly";
-import { DynamoAnalysisRepository } from "./repository";
+import { publishArtifacts, type BoothPublisher } from "./publish";
+import { DynamoAnalysisRepository, DynamoBoothPublisher } from "./repository";
 import { createS3ObjectStore, type ObjectStore } from "./store";
 
 /**
@@ -157,14 +158,35 @@ export function analysisDepsFrom(
   };
 }
 
-/** Runs one analysis event with the given adapters. This is the function tests call with fakes. */
+/**
+ * Runs one analysis event with the given adapters, then publishes the output the studio reads.
+ * Publishing runs after a failed or cancelled run too, so the cues and timeline it finished are
+ * kept. This is the function tests call with fakes.
+ */
 export async function runAnalysisEvent(
   deps: AnalysisDeps,
   event: unknown,
+  publisher: BoothPublisher,
 ): Promise<Result<AnalysisResult>> {
   const parsed = parseAnalysisEvent(event);
   if (!parsed.ok) return parsed;
-  return runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, parsed.value.projectId, parsed.value.retry);
+  const result = await runAnalysis(
+    deps,
+    DEFAULT_ANALYSIS_CONFIG,
+    parsed.value.projectId,
+    parsed.value.retry,
+  );
+  if (!result.ok) return result;
+  const published = await publishArtifacts(
+    publisher,
+    parsed.value.projectId,
+    result.value.artifacts,
+    deps.newId,
+  );
+  console.info(
+    `published ${published.cuesWritten} cue(s), timeline ${published.timelineWritten ? "written" : "not written"}`,
+  );
+  return result;
 }
 
 export interface HandlerResult {
@@ -204,8 +226,10 @@ export async function handler(event: unknown): Promise<HandlerResult> {
   const workDir = join(tmpdir(), "ghost-narrator", parsed.value.projectId);
   await mkdir(workDir, { recursive: true });
   try {
-    const deps = analysisDepsFrom(settings.value, clientsFor(process.env.AWS_REGION), workDir);
-    const result = await runAnalysisEvent(deps, parsed.value);
+    const clients = clientsFor(process.env.AWS_REGION);
+    const deps = analysisDepsFrom(settings.value, clients, workDir);
+    const publisher = new DynamoBoothPublisher(clients.dynamo, settings.value.table);
+    const result = await runAnalysisEvent(deps, parsed.value, publisher);
     if (!result.ok) {
       console.error(`analysis not started: ${result.error.code}`);
       return { outcome: "rejected", code: result.error.code };

@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { captionAt, DescriptionPlayer } from "./player-logic";
+import type { PlayableCue } from "./player-logic";
+
+/**
+ * The Booth player for described video (REQ-EXP-007, decision D-004). It plays each cue at its
+ * scheduled start, pauses the video for extended cues, and shows captions and a full transcript
+ * (REQ-A11Y-009). The transcript is a list, so it can be read without the video.
+ */
+export function Player({ videoUrl, cues }: { videoUrl: string; cues: PlayableCue[] }) {
+  const video = useRef<HTMLVideoElement | null>(null);
+  const [timeMs, setTimeMs] = useState(0);
+  const controller = useMemo(() => {
+    if (typeof Audio === "undefined") return null;
+    const audio = new Audio();
+    return { audio, cues };
+  }, [cues]);
+  const player = useRef<DescriptionPlayer | null>(null);
+  useEffect(() => {
+    const el = video.current;
+    if (!el || !controller) return;
+    player.current = new DescriptionPlayer(cues, el, controller.audio);
+    controller.audio.onended = () => player.current?.audioEnded();
+    return () => {
+      controller.audio.onended = null;
+      controller.audio.pause();
+    };
+  }, [cues, controller]);
+
+  const caption = captionAt(cues, timeMs);
+
+  return (
+    <div className="gn-stack">
+      <video
+        ref={video}
+        src={videoUrl}
+        controls
+        onTimeUpdate={(e) => {
+          const ms = Math.round(e.currentTarget.currentTime * 1000);
+          setTimeMs(ms);
+          player.current?.tick(ms);
+        }}
+        onSeeked={(e) => player.current?.seek(Math.round(e.currentTarget.currentTime * 1000))}
+        style={{ width: "100%" }}
+      ></video>
+      <p className="gn-hint" aria-live="off" data-testid="caption">
+        {caption ? caption.text : ""}
+      </p>
+      <section aria-labelledby="transcript-heading" className="gn-stack">
+        <h2 id="transcript-heading" className="gn-headline" style={{ margin: 0 }}>
+          Transcript of descriptions
+        </h2>
+        <ol>
+          {cues.map((c) => (
+            <li key={c.id}>
+              {Math.round(c.start / 1000)} s: {c.text}
+              {c.extended ? " (extended: the video pauses)" : ""}
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}

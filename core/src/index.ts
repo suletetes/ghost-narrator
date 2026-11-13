@@ -138,8 +138,6 @@ export interface Decision {
   to: CueStatus;
   /** Optional reject reason or supersession note, at most 280 characters. */
   note?: string;
-  /** Client-supplied key that makes a retried decision recognizable. */
-  idempotencyKey?: string;
   /** Text before an edit, for the audit diff. */
   previousText?: string;
 }

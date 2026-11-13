@@ -186,13 +186,6 @@ describe("flag (PC-T07 d)", () => {
   }
 });
 
-describe("decision idempotency key", () => {
-  it("is copied onto the decision when given", () => {
-    const r = transition(cue("draft"), "reject", "human", { ...opts, idempotencyKey: "k-1" });
-    expect(r.ok && r.value.decision.idempotencyKey).toBe("k-1");
-  });
-});
-
 describe("reject note (REQ-AUD-001)", () => {
   it("stores the note on the decision", () => {
     const r = transition(cue("draft"), "reject", "human", { ...opts, note: "wrong shot" });

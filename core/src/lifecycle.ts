@@ -19,8 +19,6 @@ export interface TransitionOptions {
   currentMeasureHash?: string;
   /** Audit actor label derived by the server, for example `describer:ab12cd`. Defaults to the actor class. */
   actorLabel?: string;
-  /** Copied onto the decision. The caller uses it to detect a retried request. */
-  idempotencyKey?: string;
   /**
    * True when another approved or extended cue is in the same shot, and that cue is not the one
    * this draft replaces. The caller computes it (AC-LIFE-5).
@@ -112,7 +110,6 @@ export function transition(
     to,
   };
   if (note !== undefined) decision.note = note;
-  if (options.idempotencyKey !== undefined) decision.idempotencyKey = options.idempotencyKey;
 
   if (action === "extend" && options.extendFits === false) {
     return err("E_PAUSE_DOES_NOT_FIT", "The pause does not fit the pause max or budget.");

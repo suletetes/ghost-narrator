@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
+import { axeViolations } from "./axe";
 
 /** Routes that render without a project id or a server call. */
 const PUBLIC_ROUTES = ["/", "/about", "/demo", "/states", "/usher"];
@@ -16,15 +16,9 @@ test.describe("flat prototype routes redirect with 308 (D-016)", () => {
 
 test.describe("axe, WCAG 2.2 AA tags, no serious or critical violation", () => {
   for (const path of PUBLIC_ROUTES) {
-    test(`${path}`, async ({ page }) => {
+    test(`${path}`, async ({ page }, testInfo) => {
       await page.goto(path);
-      const results = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
-        .analyze();
-      const serious = results.violations.filter(
-        (v) => v.impact === "serious" || v.impact === "critical",
-      );
-      expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+      expect(await axeViolations(page, testInfo, path)).toEqual([]);
     });
   }
 });

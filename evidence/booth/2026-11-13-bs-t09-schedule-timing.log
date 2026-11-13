@@ -1,0 +1,21 @@
+date_utc=2026-11-13 (about 20:04 UTC, sandbox clock)
+head=5d18729
+command=esbuild bundle of a one-off timing script (not committed), then: node out.mjs
+node=v22.23.4
+machine=Linux 6.1.189-236.400.amzn2023.x86_64 x86_64, 8 CPUs (nproc)
+exit=0
+
+scenario: spread: 200 cues every 2900 ms, speech 3 s every 30 s
+  cues in: 200, placed: 196, unplaced: 4, runs: 5 after 1 warm-up
+  schedule() server call timings: min 2242.7 ms, median 2291.6 ms, max 2366.0 ms
+  scheduleForClient() browser call timings: min 2272.6 ms, median 2334.0 ms, max 2404.2 ms
+  client and server results equal in every run: yes
+scenario: dense: 200 cues every 1000 ms, no speech
+  cues in: 200, placed: 156, unplaced: 44, runs: 5 after 1 warm-up
+  schedule() server call timings: min 1234.3 ms, median 1278.2 ms, max 1300.3 ms
+  scheduleForClient() browser call timings: min 1239.1 ms, median 1240.2 ms, max 1279.4 ms
+  client and server results equal in every run: yes
+
+real	0m39.489s
+user	0m32.868s
+sys	0m12.111s

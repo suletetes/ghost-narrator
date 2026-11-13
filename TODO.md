@@ -6,10 +6,10 @@ Current state: the build continues under a written waiver for this run (see `doc
 
 ## Owner
 
-- **Spec drift (blocks `npm run spec:check`).** `design.md` section 3 in `.kiro/specs/ghost-narrator/` no longer matches the types in `core/src/index.ts`. Seven items differ: GapKind, ReadAloud, Cue, ExtendedSidecar (missing from section 3), UnplacedReason (adds `pause-max`), DecisionAction (adds `flag`), and Decision (adds `idempotencyKey`). The agent may not edit `.kiro/specs/`. Align section 3 with the code, or ask for the code to change back.
+- **Spec drift (blocks `npm run spec:check`).** Three types in `core/src/index.ts` still differ from `design.md` section 3: ReadAloud (adds `flagged`, `textNotRead`), UnplacedReason (adds `pause-max`) and Decision (adds `idempotencyKey`). Reverting them breaks `npm run typecheck` at `titlecards.ts` line 17, `pauses.ts` line 73 and `lifecycle.ts` line 115. The owner decided: keep section 3 as the source of truth and do not amend it. Those three need a decision from the owner.
 - **Spec amendment for option A (ADR 0014).** Add the new REQ id for the count property and restate REQ-SCH-011. Update P4 in both design files to match. Until then, REQ-SCH-011 is not met as written, and P4 is an expected failure in `core/test/properties.test.ts`.
 - **Wording in the P10 row.** The two design files differ by "projectionist-core design section 6" against "section 6". The N-18 test normalizes that phrase. The owner may align the wording.
-- **Format check on a raw evidence file.** `npm run format:check` fails on `evidence/gate/g5/converse-response.json`. The file is a raw Bedrock response saved by the parent. Reformatting it would change raw evidence. The owner decides whether to exclude `evidence/gate/` from Prettier, or to accept the failure.
+- **Format check on raw evidence.** Done: `evidence/gate/` is excluded in `.prettierignore` (owner decision). `npm run format:check` exits 0.
 - **Gate results in `docs/GATE.md`.** Still open:
   - G1: a 60 to 90 second clip goes from video file to WebVTT in under 5 minutes.
   - G2: at least 20 cues rated by a person. At least 60% usable as written, at most 15% wrong or misleading.

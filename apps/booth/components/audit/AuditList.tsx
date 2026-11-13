@@ -58,6 +58,15 @@ export function AuditList({ projectId }: { projectId: string }) {
       <h1 className="gn-headline" style={{ margin: 0 }}>
         Audit log
       </h1>
+      <p>
+        <a
+          href={`/api/projects/${projectId}/audit?format=json`}
+          download={`audit-log-${projectId}.json`}
+          className="gn-link"
+        >
+          Download the audit log as JSON
+        </a>
+      </p>
       {entries === null && !error && <p>Loading the audit log.</p>}
       {error && <p role="alert">{error}</p>}
       {entries !== null && entries.length === 0 && <p>No decisions recorded yet.</p>}

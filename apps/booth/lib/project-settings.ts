@@ -1,8 +1,7 @@
 import type { Project, Result, Session } from "@ghost-narrator/core";
 import { authorizeProject, err, ok } from "@ghost-narrator/core";
 import type { CueMeasurer } from "@ghost-narrator/worker";
-import { RATE_MAX, RATE_MIN } from "@ghost-narrator/worker";
-import { isRateAllowed } from "./cue-measure";
+import { RATE_MAX, RATE_MIN, isRateAllowed } from "./cue-measure";
 import { claimGeneration } from "./gate";
 import { WRITES_PER_MINUTE } from "./transition";
 import { publicProject, validateCast } from "./projects";

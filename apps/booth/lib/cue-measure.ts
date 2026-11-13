@@ -1,6 +1,9 @@
 import { err } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
-import { RATE_DEFAULT, RATE_MAX, RATE_MIN } from "@ghost-narrator/worker";
+/** Speaking rate limits and default (Assumption A-12). They match RATE_MIN, RATE_MAX and RATE_DEFAULT in worker/src/measure/types.ts. */
+export const RATE_MIN = 0.5;
+export const RATE_MAX = 2.0;
+export const RATE_DEFAULT = 1.0;
 import type { CueMeasurer, MeasureOutput } from "@ghost-narrator/worker";
 
 /** Voices from POLLY_VOICE_IDS, a comma separated list (Assumption A-12). */

@@ -2,7 +2,7 @@ import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
 import type { Session } from "@ghost-narrator/core";
 import { authorizeProject, err, ok } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
-import { STAGE_NAMES } from "@ghost-narrator/worker";
+import { STAGE_NAMES } from "@ghost-narrator/worker/src/stages";
 import type { RetryRequest, StageName, StageRecord } from "@ghost-narrator/worker";
 import { claimGeneration } from "./gate";
 import { RUN_LIVENESS_MS } from "./limits";

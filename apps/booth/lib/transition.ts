@@ -8,7 +8,7 @@ import {
   supersede,
   transition,
 } from "@ghost-narrator/core";
-import { hashMeasurement } from "@ghost-narrator/worker";
+import { hashMeasurement } from "@ghost-narrator/worker/src/measure/hash";
 import type { CueMeasurer } from "@ghost-narrator/worker";
 import { claimGeneration } from "./gate";
 import { rateOf } from "./cue-measure";

@@ -51,6 +51,7 @@ function videoFacts(element: Element): VideoFacts {
     line: location?.startLine ?? 1,
     column: location?.startCol ?? 1,
     dataUsherAlt: attribute(element, "data-usher-alt"),
+    ariaDescribedBy: attribute(element, "aria-describedby"),
     spread: false,
     tracks,
   };

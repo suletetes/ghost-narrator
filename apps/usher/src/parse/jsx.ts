@@ -108,6 +108,7 @@ function videoFacts(opening: OpeningLike, at: Position, children: readonly ts.Js
     line: at.line,
     column: at.column,
     dataUsherAlt: attributeValue(opening.attributes, "data-usher-alt"),
+    ariaDescribedBy: attributeValue(opening.attributes, "aria-describedby"),
     spread: hasSpread(opening.attributes),
     tracks,
   };

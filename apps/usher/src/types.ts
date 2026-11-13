@@ -32,6 +32,8 @@ export interface VideoFacts {
   line: number;
   column: number;
   dataUsherAlt: AttrValue;
+  /** Hint text only. It never counts as an alternative (AC-USH-4). */
+  ariaDescribedBy: AttrValue;
   /** True when a spread prop on the video may set `data-usher-alt`. */
   spread: boolean;
   tracks: TrackFacts[];

@@ -107,7 +107,7 @@ COMPONENT RULES
 - Icons: simple 1.5 px line icons used only where they carry meaning (status, play controls). No decorative icons, no icon-in-circle tiles, no emoji.
 
 INTERACTION RULES
-- Command palette on Ctrl or Cmd+K. Single-key shortcuts only inside the cue list, inspector and player.
+- Command palette: Not planned (UD-014). Single-key shortcuts only inside the cue list, inspector and player.
 - Keys: Space play or pause, J back 5 s, K pause, L forward 5 s, Up and Down between cues, [ and ] previous and next shot, A approve, R reject, E edit, X extend, Shift+A approve all in view (after a confirmation dialog), M mute original audio, Esc closes dialogs or leaves Listen mode, ? shows the keyboard map.
 - Status changes are never optimistic: the row shows "Saving" and then the server result.
 - Skeletons only for waits over 200 ms. Under 200 ms show nothing.
@@ -160,7 +160,7 @@ REGIONS (top to bottom, content column max 1120 px, left aligned, 12-column grid
 
 STATES AND INTERACTIONS
 Hover on links underlines them. Buttons show a 2px amber focus ring with a 2px offset. Theme switch changes the whole page in 160 ms and remembers the choice. Reduced motion: no transition.
-KEYBOARD: Tab order follows the visual order starting with the skip link. Ctrl or Cmd+K opens a command palette with Open the demo clip, Go to projects, Read about, Switch theme.
+KEYBOARD: Tab order follows the visual order starting with the skip link. The command palette is Not planned (UD-014).
 Do not add a testimonial, logo wall, statistics row, pricing, or newsletter form.
 ```
 
@@ -191,7 +191,7 @@ REGIONS
 
 STATES
 Loading over 200 ms: skeleton rows with the same 56 px height. Empty: heading "No projects yet", one sentence explaining that a project is one clip plus its description track, primary button "Open the demo clip", secondary "Upload a video". Error: inline message "We could not load your projects." with mono code E_NOT_FOUND hidden unless relevant and a Retry button. Offline: a banner "You are offline. Your list may be out of date."
-INTERACTIONS: Up and Down move row selection, Enter opens the project, Ctrl or Cmd+K opens the command palette. Row actions menu has Open, Rename, Delete project. Delete opens a dialog naming the project and its cue count and requires typing the project name.
+INTERACTIONS: Up and Down move row selection, Enter opens the project. The command palette is Not planned (UD-014). Row actions menu has Open, Rename, Delete project. Delete opens a dialog naming the project and its cue count and requires typing the project name.
 Do not add stat cards, charts, avatars or an activity feed.
 ```
 
@@ -276,7 +276,7 @@ Right pane, 22 rem wide, "Cue inspector": status chip "Draft" with dashed outlin
 KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, key in mono, action in sans)
 | Key | Action |
 |---|---|
-| Ctrl or Cmd+K | Open the command palette |
+| Ctrl or Cmd+K | Not planned (UD-014) |
 | Space | Play or pause |
 | J | Back 5 seconds |
 | K | Pause |
@@ -288,7 +288,7 @@ KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, k
 | R | Reject the selected cue |
 | E | Edit the selected cue |
 | X | Extend the selected Approved cue |
-| Shift+A | Approve all Draft cues in view, after the review gate dialog |
+| Shift+A | Not planned (UD-015) |
 | M | Mute or unmute the original audio |
 | F | Mark the current cue for review |
 | Left, Right | Playhead by 1 frame. Shift for 1 second |
@@ -436,7 +436,7 @@ REGIONS
 4. A row detail drawer on Enter (right side, 24 rem, hairline) with the full record: record id in mono, actor, time, before and after text for edits as a two-column diff using plus and minus words in addition to color.
 
 STATES: Empty: "No decisions yet. Decisions you make in the Studio appear here." Loading over 200 ms: skeleton rows. Error: "We could not load the log." with Retry.
-KEYBOARD: Up and Down move rows, Enter opens details, Esc closes the drawer, Ctrl or Cmd+K opens the command palette.
+KEYBOARD: Up and Down move rows, Enter opens details, Esc closes the drawer. The command palette is Not planned (UD-014).
 Do not add charts, activity sparklines, or avatars.
 ```
 
@@ -577,7 +577,7 @@ FRAME 3, Listen entry
 Start screen with primary button "Start listening", a sentence "Listen mode plays the description track with the original audio. Close your eyes if you like." and a toggle "Show video".
 
 INTERACTIONS: Swipe is never the only way to do anything. No gesture without a button. Reduced motion respected. Status changes show "Saving" and then the server result.
-KEYBOARD (external keyboard): same map as desktop, Space, J, K, L, A, R, E, X, M, [, ], ?, Esc, Ctrl or Cmd+K.
+KEYBOARD (external keyboard): same map as desktop, Space, J, K, L, A, R, E, X, M, [, ], ?, Esc. The command palette (Ctrl or Cmd+K) is Not planned (UD-014).
 Do not add a bottom tab bar with five icons, a floating action button, or pull-to-refresh animation.
 ```
 

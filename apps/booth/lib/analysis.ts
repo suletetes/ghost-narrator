@@ -53,10 +53,16 @@ export function runView(run: RunRecord | null): RunView {
 }
 
 /** Every stage of the pipeline, in order, with a `waiting` record for any the Worker has not written. */
-export function stageRecords(projectId: string, written: StageRecord[], nowIso: string): StageRecord[] {
+export function stageRecords(
+  projectId: string,
+  written: StageRecord[],
+  nowIso: string,
+): StageRecord[] {
   return STAGE_NAMES.map((name: StageName) => {
     const found = written.find((r) => r.stage === name);
-    return found ?? { projectId, stage: name, state: "waiting", failedShots: [], updatedAt: nowIso };
+    return (
+      found ?? { projectId, stage: name, state: "waiting", failedShots: [], updatedAt: nowIso }
+    );
   });
 }
 
@@ -83,7 +89,9 @@ export async function settleStaleRun(
   const run = await deps.repo.getRun(projectId);
   if (!run || !run.active) return run;
   const stages = await deps.repo.getStages(projectId);
-  const newest = [run.updatedAt, ...stages.map((s) => s.updatedAt)].reduce((a, b) => (a > b ? a : b));
+  const newest = [run.updatedAt, ...stages.map((s) => s.updatedAt)].reduce((a, b) =>
+    a > b ? a : b,
+  );
   const nowIso = deps.now.toISOString();
   if (deps.now.getTime() - Date.parse(newest) <= RUN_LIVENESS_MS) return run;
   for (const stage of stages.filter((s) => s.state === "running")) {
@@ -125,14 +133,22 @@ export async function startRun(
   }
   const stages = await deps.repo.getStages(projectId);
   if (!input.retry && allStagesDone(stages)) {
-    return err("E_STATE_ILLEGAL_TRANSITION", "Every stage is already done. Retry to redo failed work.");
+    return err(
+      "E_STATE_ILLEGAL_TRANSITION",
+      "Every stage is already done. Retry to redo failed work.",
+    );
   }
 
   const gate = await claimGeneration({ repo: deps.repo, session, now: deps.now, cap: deps.cap });
   if (!gate.ok) return gate;
 
   const nowIso = deps.now.toISOString();
-  const run: RunRecord = { active: true, cancelRequested: false, startedAt: nowIso, updatedAt: nowIso };
+  const run: RunRecord = {
+    active: true,
+    cancelRequested: false,
+    startedAt: nowIso,
+    updatedAt: nowIso,
+  };
   await deps.repo.putRun(projectId, run);
   const launched = await deps.launcher.start({
     projectId,

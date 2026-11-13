@@ -20,7 +20,16 @@ import { resolveSession } from "../lib/session";
 
 const NOW = new Date("2026-11-13T12:00:00.000Z");
 const PROJECT = "a".repeat(32);
-const ALL_STAGES = ["probe", "shots", "title-cards", "speech-map", "drafts", "critic", "measure", "schedule"] as const;
+const ALL_STAGES = [
+  "probe",
+  "shots",
+  "title-cards",
+  "speech-map",
+  "drafts",
+  "critic",
+  "measure",
+  "schedule",
+] as const;
 
 class SpyLauncher implements RunLauncher {
   readonly calls: Array<{ projectId: string; retry?: unknown }> = [];
@@ -58,7 +67,12 @@ function deps(repo: MemoryRepository, launcher: RunLauncher, cap = 20, now = NOW
   return { repo, launcher, now, cap };
 }
 
-function stage(name: (typeof ALL_STAGES)[number], state: StageRecord["state"], updatedAt: string, extra: Partial<StageRecord> = {}): StageRecord {
+function stage(
+  name: (typeof ALL_STAGES)[number],
+  state: StageRecord["state"],
+  updatedAt: string,
+  extra: Partial<StageRecord> = {},
+): StageRecord {
   return { projectId: PROJECT, stage: name, state, failedShots: [], updatedAt, ...extra };
 }
 
@@ -92,8 +106,18 @@ describe("start a run", () => {
   it("ends a run with no write for 900 seconds, marks its running stage E_RUN_TIMEOUT, and allows a start", async () => {
     const { repo, owner } = await setup();
     const old = new Date(NOW.getTime() - RUN_LIVENESS_MS - 1000).toISOString();
-    await repo.putRun(PROJECT, { active: true, cancelRequested: false, startedAt: old, updatedAt: old });
-    await repo.putStage(stage("drafts", "running", old, { startedAt: old, failedShots: [{ shotId: "s1", errorCode: "E_VISION_UNAVAILABLE" }] }));
+    await repo.putRun(PROJECT, {
+      active: true,
+      cancelRequested: false,
+      startedAt: old,
+      updatedAt: old,
+    });
+    await repo.putStage(
+      stage("drafts", "running", old, {
+        startedAt: old,
+        failedShots: [{ shotId: "s1", errorCode: "E_VISION_UNAVAILABLE" }],
+      }),
+    );
     const launcher = new SpyLauncher();
     const r = await startRun(deps(repo, launcher), owner, PROJECT, {});
     expect(r.ok).toBe(true);
@@ -106,7 +130,12 @@ describe("start a run", () => {
     const { repo, owner } = await setup();
     const old = new Date(NOW.getTime() - RUN_LIVENESS_MS - 1000).toISOString();
     const recent = new Date(NOW.getTime() - 60_000).toISOString();
-    await repo.putRun(PROJECT, { active: true, cancelRequested: false, startedAt: old, updatedAt: old });
+    await repo.putRun(PROJECT, {
+      active: true,
+      cancelRequested: false,
+      startedAt: old,
+      updatedAt: old,
+    });
     await repo.putStage(stage("shots", "running", recent));
     const r = await startRun(deps(repo, new SpyLauncher()), owner, PROJECT, {});
     expect(r).toMatchObject({ ok: false, error: { code: "E_STATE_ILLEGAL_TRANSITION" } });
@@ -124,7 +153,9 @@ describe("start a run", () => {
   it("resumes with retry, and sends the resume flag to the worker", async () => {
     const { repo, owner } = await setup();
     for (const name of ALL_STAGES) await repo.putStage(stage(name, "done", NOW.toISOString()));
-    await repo.putStage(stage("critic", "failed", NOW.toISOString(), { errorCode: "E_VISION_UNAVAILABLE" }));
+    await repo.putStage(
+      stage("critic", "failed", NOW.toISOString(), { errorCode: "E_VISION_UNAVAILABLE" }),
+    );
     const launcher = new SpyLauncher();
     const r = await startRun(deps(repo, launcher), owner, PROJECT, { retry: true });
     expect(r.ok).toBe(true);
@@ -133,7 +164,12 @@ describe("start a run", () => {
 
   it("clears a cancel request at the start of a new run (N-06)", async () => {
     const { repo, owner } = await setup();
-    await repo.putRun(PROJECT, { active: false, cancelRequested: true, startedAt: NOW.toISOString(), updatedAt: NOW.toISOString() });
+    await repo.putRun(PROJECT, {
+      active: false,
+      cancelRequested: true,
+      startedAt: NOW.toISOString(),
+      updatedAt: NOW.toISOString(),
+    });
     const r = await startRun(deps(repo, new SpyLauncher()), owner, PROJECT, {});
     expect(r.ok && r.value.run.cancelRequested).toBe(false);
   });
@@ -181,7 +217,9 @@ describe("start a run", () => {
     const { repo, owner } = await setup();
     const tooMany = Array.from({ length: 501 }, (_, i) => `s${i}`);
     const r1 = await startRun(deps(repo, new SpyLauncher()), owner, PROJECT, { shotIds: tooMany });
-    const r2 = await startRun(deps(repo, new SpyLauncher()), owner, PROJECT, { cardIds: ["x".repeat(65)] });
+    const r2 = await startRun(deps(repo, new SpyLauncher()), owner, PROJECT, {
+      cardIds: ["x".repeat(65)],
+    });
     expect(r1).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
     expect(r2).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
   });

@@ -9,9 +9,20 @@ vi.mock("../src/announce", () => ({ announce: announceMock, notify: vi.fn() }));
 import { AnalysisProgress } from "../components/progress/AnalysisProgress";
 import { StageList } from "../components/progress/StageList";
 
-const NAMES = ["probe", "shots", "title-cards", "speech-map", "drafts", "critic", "measure", "schedule"] as const;
+const NAMES = [
+  "probe",
+  "shots",
+  "title-cards",
+  "speech-map",
+  "drafts",
+  "critic",
+  "measure",
+  "schedule",
+] as const;
 
-function records(overrides: Partial<Record<(typeof NAMES)[number], Partial<StageRecord>>> = {}): StageRecord[] {
+function records(
+  overrides: Partial<Record<(typeof NAMES)[number], Partial<StageRecord>>> = {},
+): StageRecord[] {
   return NAMES.map((name) => ({
     projectId: "p1",
     stage: name,
@@ -35,7 +46,11 @@ describe("StageList", () => {
   it("shows the eight stages with state text and the error code", () => {
     const stages = records({
       probe: { state: "done" },
-      drafts: { state: "failed", errorCode: "E_VISION_UNAVAILABLE", failedShots: [{ shotId: "s3", errorCode: "E_VISION_UNAVAILABLE" }] },
+      drafts: {
+        state: "failed",
+        errorCode: "E_VISION_UNAVAILABLE",
+        failedShots: [{ shotId: "s3", errorCode: "E_VISION_UNAVAILABLE" }],
+      },
     });
     render(<StageList stages={stages} />);
     const list = screen.getByRole("list", { name: "Analysis stages" });
@@ -75,7 +90,9 @@ describe("AnalysisProgress", () => {
       vi.fn(async (url: string, init?: RequestInit) => {
         calls.push({ url, ...(init ? { init } : {}) });
         if (init?.method === "POST") {
-          return new Response(JSON.stringify({ run: { active: true, cancelRequested: false } }), { status: 202 });
+          return new Response(JSON.stringify({ run: { active: true, cancelRequested: false } }), {
+            status: 202,
+          });
         }
         return new Response(JSON.stringify({ stages: records() }), { status: 200 });
       }),
@@ -95,7 +112,13 @@ describe("AnalysisProgress", () => {
       vi.fn(async (_url: string, init?: RequestInit) => {
         if (init?.method === "POST") {
           return new Response(
-            JSON.stringify({ error: { code: "E_STATE_ILLEGAL_TRANSITION", message: "An analysis run is already active.", correlationId: "c" } }),
+            JSON.stringify({
+              error: {
+                code: "E_STATE_ILLEGAL_TRANSITION",
+                message: "An analysis run is already active.",
+                correlationId: "c",
+              },
+            }),
             { status: 409 },
           );
         }
@@ -105,16 +128,24 @@ describe("AnalysisProgress", () => {
     render(<AnalysisProgress projectId="p1" />);
     fireEvent.click(await screen.findByRole("button", { name: "Start analysis" }));
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toBe("E_STATE_ILLEGAL_TRANSITION: An analysis run is already active.");
+    expect(alert.textContent).toBe(
+      "E_STATE_ILLEGAL_TRANSITION: An analysis run is already active.",
+    );
   });
 
   it("offers a retry when a stage has failed", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () =>
-        new Response(JSON.stringify({ stages: records({ critic: { state: "failed", errorCode: "E_VISION_UNAVAILABLE" } }) }), {
-          status: 200,
-        }),
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              stages: records({ critic: { state: "failed", errorCode: "E_VISION_UNAVAILABLE" } }),
+            }),
+            {
+              status: 200,
+            },
+          ),
       ),
     );
     render(<AnalysisProgress projectId="p1" />);

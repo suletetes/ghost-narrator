@@ -90,7 +90,8 @@ export async function markDescriber(
   session: Session,
 ): Promise<Result<Session>> {
   const record = await repo.getSession(session.id);
-  if (!record) return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
+  if (!record)
+    return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
   await repo.putSession({ ...record, class: "describer" });
   return ok({ id: session.id, class: "describer" });
 }

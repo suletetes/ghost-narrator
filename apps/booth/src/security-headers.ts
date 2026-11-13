@@ -11,11 +11,7 @@ export interface HeaderEntry {
 }
 
 export function contentSecurityPolicy(isDev: boolean, nonce: string): string {
-  const script = [
-    "'self'",
-    `'nonce-${nonce}'`,
-    ...(isDev ? ["'unsafe-eval'"] : []),
-  ].join(" ");
+  const script = ["'self'", `'nonce-${nonce}'`, ...(isDev ? ["'unsafe-eval'"] : [])].join(" ");
   return [
     "default-src 'self'",
     `script-src ${script}`,

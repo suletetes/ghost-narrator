@@ -30,11 +30,27 @@ function project(id: string, overrides: Partial<Project> = {}): Project {
 }
 
 function cue(id: string, shotId = "s1"): Cue {
-  return { id, shotId, text: `Cue ${id}`, anchor: 1000, duration: 800, status: "draft", confidence: 0.9 };
+  return {
+    id,
+    shotId,
+    text: `Cue ${id}`,
+    anchor: 1000,
+    duration: 800,
+    status: "draft",
+    confidence: 0.9,
+  };
 }
 
 function decision(id: string, at: string, cueId = "c1"): Decision {
-  return { id, cueId, action: "approve", actor: "describer:ab12cd", at, from: "draft", to: "approved" };
+  return {
+    id,
+    cueId,
+    action: "approve",
+    actor: "describer:ab12cd",
+    at,
+    from: "draft",
+    to: "approved",
+  };
 }
 
 const backends: Array<[string, () => BoothRepository]> = [
@@ -144,8 +160,19 @@ describe.each(backends)("repository contract: %s", (_name, make) => {
 
   it("removes runs and stage records with the project", async () => {
     const repo = make();
-    await repo.putRun("p1", { active: false, cancelRequested: false, startedAt: "t", updatedAt: "t" });
-    await repo.putStage({ projectId: "p1", stage: "probe", state: "done", failedShots: [], updatedAt: "t" });
+    await repo.putRun("p1", {
+      active: false,
+      cancelRequested: false,
+      startedAt: "t",
+      updatedAt: "t",
+    });
+    await repo.putStage({
+      projectId: "p1",
+      stage: "probe",
+      state: "done",
+      failedShots: [],
+      updatedAt: "t",
+    });
     await repo.deleteProject("p1");
     expect(await repo.getRun("p1")).toBeNull();
     expect(await repo.getStages("p1")).toEqual([]);
@@ -171,7 +198,9 @@ describe("no route can change or remove a recorded decision", () => {
       () => new DynamoRepository(new FakeDynamo() as unknown as DynamoDBClient, "t"),
     ]) {
       const names = Object.getOwnPropertyNames(Object.getPrototypeOf(make()));
-      const decisionWrites = names.filter((n) => /decision/i.test(n) && /update|delete|put|replace/i.test(n));
+      const decisionWrites = names.filter(
+        (n) => /decision/i.test(n) && /update|delete|put|replace/i.test(n),
+      );
       expect(decisionWrites).toEqual([]);
     }
   });
@@ -179,9 +208,9 @@ describe("no route can change or remove a recorded decision", () => {
   it("the Dynamo decision write is a create-only put", async () => {
     const repo = new DynamoRepository(new FakeDynamo() as unknown as DynamoDBClient, "t");
     await repo.appendDecision("p1", decision("d1", "2026-11-13T10:01:00.000Z"));
-    await expect(repo.appendDecision("p1", decision("d1", "2026-11-13T10:02:00.000Z"))).rejects.toBeInstanceOf(
-      DuplicateDecisionError,
-    );
+    await expect(
+      repo.appendDecision("p1", decision("d1", "2026-11-13T10:02:00.000Z")),
+    ).rejects.toBeInstanceOf(DuplicateDecisionError);
   });
 });
 
@@ -209,7 +238,9 @@ describe("sessions", () => {
     const first = await resolveSession(new Request("http://localhost/"), repo, now);
     if (!first.ok || !first.value.newToken) throw new Error("setup failed");
     const again = await resolveSession(
-      new Request("http://localhost/", { headers: { cookie: `${SESSION_COOKIE}=${first.value.newToken}` } }),
+      new Request("http://localhost/", {
+        headers: { cookie: `${SESSION_COOKIE}=${first.value.newToken}` },
+      }),
       repo,
       now,
     );
@@ -232,7 +263,9 @@ describe("sessions", () => {
     if (!first.ok || !first.value.newToken) throw new Error("setup failed");
     const later = new Date("2027-01-01T00:00:00.000Z");
     const r = await resolveSession(
-      new Request("http://localhost/", { headers: { cookie: `${SESSION_COOKIE}=${first.value.newToken}` } }),
+      new Request("http://localhost/", {
+        headers: { cookie: `${SESSION_COOKIE}=${first.value.newToken}` },
+      }),
       repo,
       later,
     );
@@ -244,7 +277,10 @@ describe("sessions", () => {
     const first = await resolveSession(new Request("http://localhost/"), repo, now);
     if (!first.ok) throw new Error("setup failed");
     const upgraded = await markDescriber(repo, first.value.session);
-    expect(upgraded).toEqual({ ok: true, value: { id: first.value.session.id, class: "describer" } });
+    expect(upgraded).toEqual({
+      ok: true,
+      value: { id: first.value.session.id, class: "describer" },
+    });
     const again = await resolveSession(
       new Request("http://localhost/", {
         headers: { cookie: `${SESSION_COOKIE}=${first.value.newToken ?? ""}` },
@@ -252,7 +288,10 @@ describe("sessions", () => {
       repo,
       now,
     );
-    expect(again.ok && again.value.session).toEqual({ id: first.value.session.id, class: "describer" });
+    expect(again.ok && again.value.session).toEqual({
+      id: first.value.session.id,
+      class: "describer",
+    });
   });
 
   it("refuses to mark a session that the store does not know", async () => {

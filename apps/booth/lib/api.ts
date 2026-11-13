@@ -28,7 +28,10 @@ export interface RouteDeps {
  * Resolve the session and the stores for one request. Every route calls this first, so every
  * response carries a correlation id and the session cookie is set in one place.
  */
-export async function openRoute(request: Request, deps: RouteDeps = {}): Promise<Result<RouteContext>> {
+export async function openRoute(
+  request: Request,
+  deps: RouteDeps = {},
+): Promise<Result<RouteContext>> {
   const repo = deps.repo ?? getRepository();
   const storage = deps.storage ?? getStorage();
   const now = deps.now ?? new Date();

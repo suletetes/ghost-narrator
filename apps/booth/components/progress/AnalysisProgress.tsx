@@ -88,7 +88,8 @@ export function AnalysisProgress({ projectId }: { projectId: string }) {
     }
   }
 
-  const failedOrCancelled = stages?.some((s) => s.state === "failed" || s.state === "cancelled") ?? false;
+  const failedOrCancelled =
+    stages?.some((s) => s.state === "failed" || s.state === "cancelled") ?? false;
   const allDone = stages !== null && stages.every((s) => s.state === "done");
 
   return (
@@ -100,7 +101,9 @@ export function AnalysisProgress({ projectId }: { projectId: string }) {
       {stages === null && !error && <p>Loading analysis progress.</p>}
       {stages !== null && <StageList stages={stages} />}
       {starting && <p>Waiting for the worker to report progress.</p>}
-      {run?.cancelRequested && running && <p>Cancel requested. The run stops at the next shot or card.</p>}
+      {run?.cancelRequested && running && (
+        <p>Cancel requested. The run stops at the next shot or card.</p>
+      )}
       <div className="gn-row">
         {!running && !allDone && !failedOrCancelled && (
           <Button variant="primary" onClick={() => void send("analyze", {})}>

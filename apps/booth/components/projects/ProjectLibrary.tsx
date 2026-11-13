@@ -69,7 +69,10 @@ export function ProjectLibrary() {
       const body = (await res.json()) as { projects: ProjectListItem[] };
       setLoad({ status: "ready", projects: body.projects });
     } catch {
-      setLoad({ status: "error", message: "The project list could not be loaded. Check the connection." });
+      setLoad({
+        status: "error",
+        message: "The project list could not be loaded. Check the connection.",
+      });
     }
   }, []);
 
@@ -252,7 +255,9 @@ export function ProjectLibrary() {
                     </td>
                     <td>{p.state}</td>
                     <td className="gn-mono">
-                      {p.clipLengthMs > 0 ? `${Math.round(p.clipLengthMs / 1000)} s` : "Known after upload"}
+                      {p.clipLengthMs > 0
+                        ? `${Math.round(p.clipLengthMs / 1000)} s`
+                        : "Known after upload"}
                     </td>
                     <td>{p.owned ? "Yours" : "Published or demo"}</td>
                     <td>
@@ -280,7 +285,8 @@ export function ProjectLibrary() {
       {toDelete && (
         <Dialog title={`Delete ${toDelete.title}?`} onClose={() => setToDelete(null)}>
           <p>
-            The video, cues, decisions and audio for this project are removed. This cannot be undone.
+            The video, cues, decisions and audio for this project are removed. This cannot be
+            undone.
           </p>
           {deleteError && <p role="alert">{deleteError}</p>}
           <div className="gn-row" style={{ justifyContent: "flex-end" }}>

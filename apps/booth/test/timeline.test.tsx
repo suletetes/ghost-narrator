@@ -103,7 +103,9 @@ describe("Timeline component", () => {
     for (const lane of ["Speech", "Read-aloud blocks", "Cues", "Pauses"]) {
       expect(screen.getByRole("group", { name: lane })).toBeTruthy();
     }
-    expect(screen.getByRole("button", { name: /Cue 1, approved, 0:02.500 to 0:03.300/ })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /Cue 1, approved, 0:02.500 to 0:03.300/ }),
+    ).toBeTruthy();
   });
 
   it("gives the same blocks as an ordered text list", () => {
@@ -138,7 +140,10 @@ describe("Timeline component", () => {
     fireEvent.keyDown(screen.getByRole("button", { name: /Speech 1/ }), { key: "ArrowRight" });
     expect(readout()).toContain("Frame 1");
     expect(announceMock).toHaveBeenLastCalledWith("Frame 1");
-    fireEvent.keyDown(screen.getByRole("button", { name: /Speech 1/ }), { key: "ArrowRight", shiftKey: true });
+    fireEvent.keyDown(screen.getByRole("button", { name: /Speech 1/ }), {
+      key: "ArrowRight",
+      shiftKey: true,
+    });
     expect(readout()).toContain("Frame 31");
   });
 

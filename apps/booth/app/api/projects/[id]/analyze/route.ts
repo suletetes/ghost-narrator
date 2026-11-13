@@ -30,5 +30,10 @@ export async function POST(
     body.value,
   );
   if (!started.ok) return finish(failureResponse(started, correlationId));
-  return finish(Response.json({ run: started.value.run }, { status: 202, headers: { "Cache-Control": "no-store" } }));
+  return finish(
+    Response.json(
+      { run: started.value.run },
+      { status: 202, headers: { "Cache-Control": "no-store" } },
+    ),
+  );
 }

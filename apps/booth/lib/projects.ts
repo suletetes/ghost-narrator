@@ -132,7 +132,9 @@ export async function listProjects(
   }
   const visible = (await deps.repo.listProjects())
     .filter((p) => p.ownerSessionId === undefined || p.ownerSessionId === session.id)
-    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.id.localeCompare(b.id)));
+    .sort((a, b) =>
+      a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.id.localeCompare(b.id),
+    );
   const slice = visible.slice(offset, offset + limit);
   const nextCursor = offset + limit < visible.length ? String(offset + limit) : null;
   return ok({

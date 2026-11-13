@@ -23,5 +23,10 @@ export async function POST(
   }
   const cancelled = await cancelRun({ repo, now }, session, id);
   if (!cancelled.ok) return finish(failureResponse(cancelled, correlationId));
-  return finish(Response.json({ run: cancelled.value.run }, { status: 202, headers: { "Cache-Control": "no-store" } }));
+  return finish(
+    Response.json(
+      { run: cancelled.value.run },
+      { status: 202, headers: { "Cache-Control": "no-store" } },
+    ),
+  );
 }

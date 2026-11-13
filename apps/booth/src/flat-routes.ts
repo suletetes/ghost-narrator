@@ -3,7 +3,11 @@
  * permanent redirect (308). Flat studio pages need a project id, so they go to the project list,
  * where the user chooses a project.
  */
-export const FLAT_ROUTE_REDIRECTS: Array<{ source: string; destination: string; permanent: boolean }> = [
+export const FLAT_ROUTE_REDIRECTS: Array<{
+  source: string;
+  destination: string;
+  permanent: boolean;
+}> = [
   { source: "/projects", destination: "/app", permanent: true },
   { source: "/projects/new", destination: "/app", permanent: true },
   { source: "/projects/new/analysis", destination: "/app", permanent: true },

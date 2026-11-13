@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import {
-  STATUS_BY_CODE,
-  errorResponse,
-  parseBody,
-  requireEmptyBody,
-} from "../lib/http";
+import { STATUS_BY_CODE, errorResponse, parseBody, requireEmptyBody } from "../lib/http";
 import type { ErrorCode } from "@ghost-narrator/core";
 
 const schema = z.object({ title: z.string().min(1).max(120) }).strict();
@@ -69,7 +64,11 @@ describe("parseBody", () => {
   });
 
   it("refuses a body over the byte bound from the declared length", async () => {
-    const r = await parseBody(schema, jsonRequest('{"title":"Clip"}', { "content-length": "99999" }), 100);
+    const r = await parseBody(
+      schema,
+      jsonRequest('{"title":"Clip"}', { "content-length": "99999" }),
+      100,
+    );
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.code).toBe("E_VALIDATION");
   });
@@ -97,13 +96,21 @@ describe("parseBody", () => {
   });
 
   it("refuses unknown fields with the strict schema", async () => {
-    const r = await parseBody(schema, jsonRequest('{"title":"Clip","actor":"visitor:000000"}'), 4096);
+    const r = await parseBody(
+      schema,
+      jsonRequest('{"title":"Clip","actor":"visitor:000000"}'),
+      4096,
+    );
     expect(r.ok).toBe(false);
   });
 
   it("treats an empty body as an empty object for the schema to judge", async () => {
     const optional = z.object({ retry: z.boolean().optional() }).strict();
-    const r = await parseBody(optional, new Request("http://localhost/x", { method: "POST" }), 8192);
+    const r = await parseBody(
+      optional,
+      new Request("http://localhost/x", { method: "POST" }),
+      8192,
+    );
     expect(r).toEqual({ ok: true, value: {} });
   });
 });

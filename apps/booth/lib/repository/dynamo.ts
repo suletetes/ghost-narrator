@@ -63,9 +63,12 @@ async function queryAll(
     const out = await client.send(
       new QueryCommand({
         TableName: table,
-        KeyConditionExpression: skPrefix === undefined ? "pk = :pk" : "pk = :pk AND begins_with(sk, :sk)",
+        KeyConditionExpression:
+          skPrefix === undefined ? "pk = :pk" : "pk = :pk AND begins_with(sk, :sk)",
         ExpressionAttributeValues:
-          skPrefix === undefined ? { ":pk": { S: pk } } : { ":pk": { S: pk }, ":sk": { S: skPrefix } },
+          skPrefix === undefined
+            ? { ":pk": { S: pk } }
+            : { ":pk": { S: pk }, ":sk": { S: skPrefix } },
         ExclusiveStartKey: startKey,
       }),
     );
@@ -178,7 +181,10 @@ export class DynamoRepository implements BoothRepository {
 
   async getRun(projectId: string): Promise<RunRecord | null> {
     const out = await this.client.send(
-      new GetItemCommand({ TableName: this.table, Key: toKey({ pk: projectPartition(projectId), sk: "RUN" }) }),
+      new GetItemCommand({
+        TableName: this.table,
+        Key: toKey({ pk: projectPartition(projectId), sk: "RUN" }),
+      }),
     );
     return readBody<RunRecord>(out.Item as Item | undefined);
   }
@@ -201,7 +207,10 @@ export class DynamoRepository implements BoothRepository {
     await this.client.send(
       new PutItemCommand({
         TableName: this.table,
-        Item: writeItem({ pk: projectPartition(record.projectId), sk: `STAGE#${record.stage}` }, record),
+        Item: writeItem(
+          { pk: projectPartition(record.projectId), sk: `STAGE#${record.stage}` },
+          record,
+        ),
       }),
     );
   }

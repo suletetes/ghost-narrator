@@ -50,7 +50,10 @@ export function StudioView({ projectId }: { projectId: string }) {
         }
       } catch {
         if (!cancelled) {
-          setLoad({ status: "error", message: "The project could not be loaded. Check the connection." });
+          setLoad({
+            status: "error",
+            message: "The project could not be loaded. Check the connection.",
+          });
         }
       }
     })();
@@ -88,7 +91,11 @@ export function StudioView({ projectId }: { projectId: string }) {
             </div>
             <div>
               <dt>Cast</dt>
-              <dd>{load.project.cast && load.project.cast.length > 0 ? load.project.cast.join(", ") : "None listed"}</dd>
+              <dd>
+                {load.project.cast && load.project.cast.length > 0
+                  ? load.project.cast.join(", ")
+                  : "None listed"}
+              </dd>
             </div>
             <div>
               <dt>Cues</dt>

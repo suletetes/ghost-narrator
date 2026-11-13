@@ -103,7 +103,12 @@ export function Timeline({ durationMs, rate, blocks, shotStarts, onSelect }: Tim
         {LANE_ORDER.map((lane: Lane) => {
           const laneBlocks = ordered.filter((b) => b.lane === lane);
           return (
-            <div key={lane} role="group" aria-label={LANE_LABELS[lane]} className="gn-timeline-lane">
+            <div
+              key={lane}
+              role="group"
+              aria-label={LANE_LABELS[lane]}
+              className="gn-timeline-lane"
+            >
               <span className="gn-mono">{LANE_LABELS[lane]}</span>
               <div style={{ position: "relative", height: "1.75rem" }}>
                 {laneBlocks.map((block) => {

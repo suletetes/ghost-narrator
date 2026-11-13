@@ -22,7 +22,12 @@ const NOW = new Date("2026-11-13T12:00:00.000Z");
 
 /** Records every storage call so tests can prove what was and was not touched. */
 class FakeStorage implements ObjectStorage {
-  readonly presigned: Array<{ key: string; contentType: string; sizeBytes: number; expiresInSeconds: number }> = [];
+  readonly presigned: Array<{
+    key: string;
+    contentType: string;
+    sizeBytes: number;
+    expiresInSeconds: number;
+  }> = [];
   readonly deleted: string[] = [];
 
   async presignUpload(input: {
@@ -90,7 +95,10 @@ describe("cast list rules (REQ-STU-020, A-13, A-38)", () => {
   });
 
   it("refuses duplicates that differ only by case", () => {
-    expect(validateCast(["Ada", "ada"])).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    expect(validateCast(["Ada", "ada"])).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
   });
 });
 
@@ -125,7 +133,10 @@ describe("create project", () => {
   it("refuses an invalid cast list and writes nothing", async () => {
     const repo = new MemoryRepository();
     const session = await sessionFor(repo, true);
-    const r = await createProject(deps(repo, new FakeStorage()), session, { title: "Clip", cast: ["x", "X"] });
+    const r = await createProject(deps(repo, new FakeStorage()), session, {
+      title: "Clip",
+      cast: ["x", "X"],
+    });
     expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
     expect(await repo.listProjects()).toEqual([]);
   });
@@ -252,7 +263,12 @@ describe("upload URL", () => {
     expect(r.value.expiresInSeconds).toBe(300);
     expect(r.value.key).toBe(sourceKey(created.value.id));
     expect(storage.presigned).toEqual([
-      { key: sourceKey(created.value.id), contentType: "video/mp4", sizeBytes: 1024, expiresInSeconds: 300 },
+      {
+        key: sourceKey(created.value.id),
+        contentType: "video/mp4",
+        sizeBytes: 1024,
+        expiresInSeconds: 300,
+      },
     ]);
   });
 
@@ -355,7 +371,9 @@ describe("client file check before upload (AC-LIST-1)", () => {
   });
 
   it("names the rule that failed for a wrong type, an empty file and an oversize file", () => {
-    expect(fileProblem({ type: "image/png", size: 10 })).toBe("The file must be an MP4 or WebM video.");
+    expect(fileProblem({ type: "image/png", size: 10 })).toBe(
+      "The file must be an MP4 or WebM video.",
+    );
     expect(fileProblem({ type: "video/mp4", size: 0 })).toBe("The file is empty.");
     expect(fileProblem({ type: "video/mp4", size: MAX_UPLOAD_BYTES + 1 })).toBe(
       "The file must be 500 MB or smaller.",
@@ -372,15 +390,30 @@ describe("request bounds (booth design 6.2)", () => {
   });
 
   it("refuses an unknown field, including a client actor", () => {
-    expect(createProjectSchema.safeParse({ title: "a", actor: "visitor:000000" }).success).toBe(false);
+    expect(createProjectSchema.safeParse({ title: "a", actor: "visitor:000000" }).success).toBe(
+      false,
+    );
   });
 
   it("allows only video/mp4 and video/webm, and sizes from 1 byte to 500 MB", () => {
-    expect(uploadUrlSchema.safeParse({ contentType: "video/mp4", sizeBytes: 1 }).success).toBe(true);
-    expect(uploadUrlSchema.safeParse({ contentType: "video/webm", sizeBytes: MAX_UPLOAD_BYTES }).success).toBe(true);
-    expect(uploadUrlSchema.safeParse({ contentType: "video/quicktime", sizeBytes: 1 }).success).toBe(false);
-    expect(uploadUrlSchema.safeParse({ contentType: "video/mp4", sizeBytes: 0 }).success).toBe(false);
-    expect(uploadUrlSchema.safeParse({ contentType: "video/mp4", sizeBytes: MAX_UPLOAD_BYTES + 1 }).success).toBe(false);
-    expect(uploadUrlSchema.safeParse({ contentType: "video/mp4", sizeBytes: 1.5 }).success).toBe(false);
+    expect(uploadUrlSchema.safeParse({ contentType: "video/mp4", sizeBytes: 1 }).success).toBe(
+      true,
+    );
+    expect(
+      uploadUrlSchema.safeParse({ contentType: "video/webm", sizeBytes: MAX_UPLOAD_BYTES }).success,
+    ).toBe(true);
+    expect(
+      uploadUrlSchema.safeParse({ contentType: "video/quicktime", sizeBytes: 1 }).success,
+    ).toBe(false);
+    expect(uploadUrlSchema.safeParse({ contentType: "video/mp4", sizeBytes: 0 }).success).toBe(
+      false,
+    );
+    expect(
+      uploadUrlSchema.safeParse({ contentType: "video/mp4", sizeBytes: MAX_UPLOAD_BYTES + 1 })
+        .success,
+    ).toBe(false);
+    expect(uploadUrlSchema.safeParse({ contentType: "video/mp4", sizeBytes: 1.5 }).success).toBe(
+      false,
+    );
   });
 });

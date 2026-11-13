@@ -14,7 +14,12 @@ export async function GET(request: Request): Promise<Response> {
   const limitParam = url.searchParams.get("limit");
   const limit = limitParam === null ? undefined : Number(limitParam);
   if (limit !== undefined && (!Number.isInteger(limit) || limit < 1 || limit > PROJECT_PAGE_MAX)) {
-    return finish(fail({ error: { code: "E_VALIDATION", message: `limit must be 1 to ${PROJECT_PAGE_MAX}.` } }, correlationId));
+    return finish(
+      fail(
+        { error: { code: "E_VALIDATION", message: `limit must be 1 to ${PROJECT_PAGE_MAX}.` } },
+        correlationId,
+      ),
+    );
   }
   const cursor = url.searchParams.get("cursor") ?? undefined;
   const page = await listProjects({ repo }, session, { cursor, limit });
@@ -38,6 +43,9 @@ export async function POST(request: Request): Promise<Response> {
   );
   if (!created.ok) return finish(failureResponse(created, correlationId));
   return finish(
-    Response.json({ project: created.value }, { status: 201, headers: { "Cache-Control": "no-store" } }),
+    Response.json(
+      { project: created.value },
+      { status: 201, headers: { "Cache-Control": "no-store" } },
+    ),
   );
 }

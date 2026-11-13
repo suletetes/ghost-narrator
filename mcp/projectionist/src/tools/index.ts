@@ -2,6 +2,8 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { z } from "zod";
 import type { ToolContext } from "../context";
 import { failure } from "../errors";
+import { detectShotsInput } from "../schemas";
+import { runDetectShots } from "./detectShots";
 
 /** One tool: checks its arguments against the zod schema, then runs. */
 export interface ToolSpec {
@@ -31,4 +33,6 @@ export function defineTool<I>(
 }
 
 /** Registered tools by name. A tool is added here when its implementation exists. */
-export const TOOLS: Partial<Record<string, ToolSpec>> = {};
+export const TOOLS: Partial<Record<string, ToolSpec>> = {
+  detect_shots: defineTool(detectShotsInput, runDetectShots),
+};

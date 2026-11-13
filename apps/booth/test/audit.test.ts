@@ -67,7 +67,11 @@ describe("audit read (REQ-AUD-001, REQ-AUD-004, N-13)", () => {
     expect(r.value.decisions.map((e) => e.id)).toEqual(["d1", "d2", "f1"]);
     expect(r.value.decisions[0]?.note).toBe("Reason typed by the describer");
     expect(r.value.decisions[1]?.previousText).toBe("Old text");
-    expect(r.value.decisions[2]).toMatchObject({ action: "flag", from: "approved", to: "approved" });
+    expect(r.value.decisions[2]).toMatchObject({
+      action: "flag",
+      from: "approved",
+      to: "approved",
+    });
   });
 
   it("redacts free text for a visitor on an owned project, whatever the format", async () => {

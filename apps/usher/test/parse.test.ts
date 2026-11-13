@@ -11,11 +11,14 @@ function videosOf(result: ReturnType<typeof parseHtml>) {
 
 describe("parseHtml", () => {
   it("finds a video and its descriptions track with 1-based positions", () => {
-    const html = '<main>\n  <video src="a.mp4"><track kind="descriptions" src="a.vtt"></video>\n</main>';
+    const html =
+      '<main>\n  <video src="a.mp4"><track kind="descriptions" src="a.vtt"></video>\n</main>';
     const [video] = videosOf(parseHtml(html));
     expect(video?.line).toBe(2);
     expect(video?.column).toBe(3);
-    expect(video?.tracks).toEqual([{ kind: { kind: "literal", value: "descriptions" }, spread: false }]);
+    expect(video?.tracks).toEqual([
+      { kind: { kind: "literal", value: "descriptions" }, spread: false },
+    ]);
   });
 
   it("reports a missing data-usher-alt as absent and an empty one as a literal empty value", () => {
@@ -28,7 +31,9 @@ describe("parseHtml", () => {
 
   it("reads a captions track as a track whose kind is not descriptions", () => {
     const [video] = videosOf(parseHtml('<video><track kind="captions" src="c.vtt"></video>'));
-    expect(video?.tracks).toEqual([{ kind: { kind: "literal", value: "captions" }, spread: false }]);
+    expect(video?.tracks).toEqual([
+      { kind: { kind: "literal", value: "captions" }, spread: false },
+    ]);
   });
 
   it("finds videos inside template content", () => {
@@ -44,7 +49,8 @@ describe("parseHtml", () => {
 
 describe("parseJsx", () => {
   it("finds a self-closing video and a self-closing descriptions track in a TSX file", () => {
-    const tsx = 'export const A = () => <video src="a.mp4"><track kind="descriptions" src="a.vtt" /></video>;';
+    const tsx =
+      'export const A = () => <video src="a.mp4"><track kind="descriptions" src="a.vtt" /></video>;';
     const result = parseJsx(tsx, "a.tsx");
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -61,10 +67,7 @@ describe("parseJsx", () => {
   });
 
   it("reports a spread prop on the video or the track as spread, not as a guess", () => {
-    const result = parseJsx(
-      "const a = (p) => <video {...p}><track {...p} /></video>;",
-      "a.tsx",
-    );
+    const result = parseJsx("const a = (p) => <video {...p}><track {...p} /></video>;", "a.tsx");
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.videos[0]?.spread).toBe(true);
@@ -72,10 +75,7 @@ describe("parseJsx", () => {
   });
 
   it("reports a non-literal kind as dynamic", () => {
-    const result = parseJsx(
-      "const a = (k) => <video><track kind={k} /></video>;",
-      "a.tsx",
-    );
+    const result = parseJsx("const a = (k) => <video><track kind={k} /></video>;", "a.tsx");
     expect(result.ok && result.videos[0]?.tracks[0]?.kind).toEqual({ kind: "dynamic" });
   });
 
@@ -91,10 +91,7 @@ describe("parseJsx", () => {
   });
 
   it("finds a video nested inside another element", () => {
-    const result = parseJsx(
-      "const a = () => <section><div><video /></div></section>;",
-      "a.tsx",
-    );
+    const result = parseJsx("const a = () => <section><div><video /></div></section>;", "a.tsx");
     expect(result.ok && result.videos).toHaveLength(1);
   });
 

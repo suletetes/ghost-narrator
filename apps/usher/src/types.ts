@@ -19,7 +19,8 @@ export interface Finding {
  * `literal` is a string the file itself states. `dynamic` is a value computed at run time, which
  * the lint cannot read (AC-USH-5).
  */
-export type AttrValue = { kind: "absent" } | { kind: "literal"; value: string } | { kind: "dynamic" };
+export type AttrValue =
+  { kind: "absent" } | { kind: "literal"; value: string } | { kind: "dynamic" };
 
 /** A `<track>` child of a video element. `spread` is true when a spread prop may set anything. */
 export interface TrackFacts {
@@ -40,5 +41,4 @@ export interface VideoFacts {
 }
 
 export type ParseResult =
-  | { ok: true; videos: VideoFacts[] }
-  | { ok: false; line: number; column: number; message: string };
+  { ok: true; videos: VideoFacts[] } | { ok: false; line: number; column: number; message: string };

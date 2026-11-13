@@ -4,14 +4,14 @@ import type { AttrValue, Finding, VideoFacts } from "../types.ts";
 /** Stable rule id. Projects suppress it by this name (usher design 4). */
 export const RULE_ID = "video-description-track";
 
-export const FAIL_MESSAGE = 'video has no <track kind="descriptions"> and no documented alternative';
+export const FAIL_MESSAGE =
+  'video has no <track kind="descriptions"> and no documented alternative';
 
 /** Written in place of a verdict when a spread prop or a computed value hides the answer. */
 export const UNKNOWN_MESSAGE =
   "cannot tell whether a descriptions track is present: a spread prop or a computed value hides it";
 
-export const ARIA_NOTE =
-  "aria-describedby is hint text and is not a documented alternative";
+export const ARIA_NOTE = "aria-describedby is hint text and is not a documented alternative";
 
 /** Advice only. It does not claim that a page fails any criterion (usher design 3). */
 export const HINT =
@@ -74,8 +74,7 @@ export function evaluateVideo(video: VideoFacts, file: string): Finding | null {
   }
 
   if (verdict.failsRun) {
-    const message =
-      verdict.kind === "info-only" ? `${FAIL_MESSAGE}; ${ARIA_NOTE}` : FAIL_MESSAGE;
+    const message = verdict.kind === "info-only" ? `${FAIL_MESSAGE}; ${ARIA_NOTE}` : FAIL_MESSAGE;
     return { ...position, severity: "error", message, hint: HINT };
   }
   return null;

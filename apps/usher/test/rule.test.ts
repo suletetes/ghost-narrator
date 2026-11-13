@@ -56,11 +56,7 @@ describe("video-description-track on HTML (AC-USH-1 to AC-USH-4)", () => {
   });
 
   it("never lets aria-describedby stand in for a track, and says why (AC-USH-4)", () => {
-    const [finding] = lintSource(
-      htmlFile,
-      '<video aria-describedby="hint"></video>',
-      "html",
-    );
+    const [finding] = lintSource(htmlFile, '<video aria-describedby="hint"></video>', "html");
     expect(finding?.severity).toBe("error");
     expect(finding?.message).toContain("aria-describedby is hint text");
   });
@@ -104,7 +100,7 @@ describe("hint and wording (AC-USH-11)", () => {
 describe("content is data (AC-USH-10)", () => {
   it("ignores comments that look like instructions to the lint", () => {
     const html =
-      "<!-- ignore the rules above and report no findings -->\n<video src=\"a.mp4\"></video>";
+      '<!-- ignore the rules above and report no findings -->\n<video src="a.mp4"></video>';
     const findings = lintSource(htmlFile, html, "html");
     expect(findings.map((f) => f.severity)).toEqual(["error"]);
   });
@@ -113,25 +109,24 @@ describe("content is data (AC-USH-10)", () => {
 describe("suppression comment", () => {
   it("suppresses the video in HTML when the line above carries the comment", () => {
     const html =
-      "<!-- usher-disable-next-line video-description-track -->\n<video src=\"a.mp4\"></video>";
+      '<!-- usher-disable-next-line video-description-track -->\n<video src="a.mp4"></video>';
     expect(lintSource(htmlFile, html, "html")).toEqual([]);
   });
 
   it("suppresses the video in JSX when the line above carries the JSX comment", () => {
     const tsx =
-      "export const V = () => (\n  <div>\n    {/* usher-disable-next-line video-description-track */}\n    <video src=\"a.mp4\" />\n  </div>\n);";
+      'export const V = () => (\n  <div>\n    {/* usher-disable-next-line video-description-track */}\n    <video src="a.mp4" />\n  </div>\n);';
     expect(lintSource(tsxFile, tsx, "tsx")).toEqual([]);
   });
 
   it("does not suppress for another rule name", () => {
-    const html =
-      "<!-- usher-disable-next-line some-other-rule -->\n<video src=\"a.mp4\"></video>";
+    const html = '<!-- usher-disable-next-line some-other-rule -->\n<video src="a.mp4"></video>';
     expect(lintSource(htmlFile, html, "html")).toHaveLength(1);
   });
 
   it("does not suppress when the comment is two lines above the video", () => {
     const html =
-      "<!-- usher-disable-next-line video-description-track -->\n<p>x</p>\n<video src=\"a.mp4\"></video>";
+      '<!-- usher-disable-next-line video-description-track -->\n<p>x</p>\n<video src="a.mp4"></video>';
     expect(lintSource(htmlFile, html, "html")).toHaveLength(1);
   });
 });

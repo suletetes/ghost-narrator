@@ -92,10 +92,17 @@ function attributeValue(attributes: ts.JsxAttributes, name: string): AttrValue {
 }
 
 function trackFacts(opening: OpeningLike): TrackFacts {
-  return { kind: attributeValue(opening.attributes, "kind"), spread: hasSpread(opening.attributes) };
+  return {
+    kind: attributeValue(opening.attributes, "kind"),
+    spread: hasSpread(opening.attributes),
+  };
 }
 
-function videoFacts(opening: OpeningLike, at: Position, children: readonly ts.JsxChild[]): VideoFacts {
+function videoFacts(
+  opening: OpeningLike,
+  at: Position,
+  children: readonly ts.JsxChild[],
+): VideoFacts {
   const tracks: TrackFacts[] = [];
   for (const child of children) {
     if (ts.isJsxElement(child) && tagName(child.openingElement) === "track") {

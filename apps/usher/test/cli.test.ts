@@ -16,7 +16,16 @@ describe("parseArgs", () => {
   });
 
   it("reads paths, --json, --ext and --ignore in any order", () => {
-    const parsed = parseArgs(["lint", "a", "--json", "b", "--ext", "tsx,html", "--ignore", "**/x/**"]);
+    const parsed = parseArgs([
+      "lint",
+      "a",
+      "--json",
+      "b",
+      "--ext",
+      "tsx,html",
+      "--ignore",
+      "**/x/**",
+    ]);
     expect(parsed).toEqual({
       kind: "lint",
       options: { paths: ["a", "b"], json: true, extensions: ["tsx", "html"], ignore: "**/x/**" },

@@ -78,12 +78,13 @@ export default function HomePage() {
               <span>Frame from Nosferatu (1922), public domain</span>
               <span>24 fps</span>
             </div>
-            <div style={{ textAlign: "center", color: "var(--gn-text-tertiary)", opacity: 0.6 }}>
+            <div style={{ textAlign: "center", color: "var(--gn-text-secondary)" }}>
               <div
                 style={{
                   fontStyle: "italic",
                   fontFamily: "var(--gn-font-display)",
                   fontSize: "1.25rem",
+                  color: "var(--gn-text-secondary)",
                 }}
               >
                 &ldquo;Villagers at the inn go still...&rdquo;

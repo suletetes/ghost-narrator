@@ -600,7 +600,7 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
               <button
                 type="button"
                 className="gn-link"
-                style={{ fontSize: "var(--gn-text-xs)" }}
+                style={{ fontSize: "var(--gn-text-xs)", background: "transparent", padding: 0 }}
                 onClick={() => setShowTimelineList((p) => !p)}
               >
                 {showTimelineList ? "Hide list" : "Show as list"}

@@ -99,7 +99,7 @@ These sizes are choices, not vendor facts. Change one and rerun `cost-model.mjs`
 | S3 | 0.01 GB per film minute, stored 3 months, 2 PUT and 10 GET per shot | Assumption |
 | DynamoDB | 10 writes and 20 reads per shot, 1 request unit each | Assumption |
 | Always-on worker (comfortable case) | Fargate 0.25 vCPU and 0.5 GB | Assumption |
-| Development month | 100 two-minute test clips and 5 ten-minute demo films | Assumption |
+| Development month | 100 two-minute test clips and 5 ten-minute demo films (sensitivity figure: REQ-ING-003 rejects films over 180 seconds) | Assumption |
 
 Free tiers and credits are not subtracted anywhere below. All totals are gross.
 
@@ -144,7 +144,7 @@ Same formula with 75 shots, 6,000 Polly characters ($0.0960), 600 Lambda GB-s ($
 
 ### (c) One month of development
 
-Formula: 100 x two-minute clip + 5 x ten-minute film, with the model named per case.
+Formula: 100 x two-minute clip + 5 x ten-minute film, with the model named per case. The ten-minute term is a sensitivity figure, because REQ-ING-003 rejects films longer than 180 seconds.
 
 | Case | Calculation | Total |
 |---|---|---|
@@ -189,8 +189,8 @@ The AWS Free plan closes an account 6 months after opening. The plan that keeps 
 
 Public generation is the only path where a stranger controls the spend. Cap it before it is exposed (REQ-CST-005).
 
-- Cap the film length. At 10 minutes on Sonnet 4.5 one job costs about $1.17. At 2 minutes it costs about $0.23.
-- A $25 budget covers 21 ten-minute Sonnet 4.5 films ($25 / $1.1655). A $50 budget covers 42.
+- Cap the film length. At 10 minutes on Sonnet 4.5 one job costs about $1.17. At 2 minutes it costs about $0.23. The ten-minute figure is a sensitivity figure, above the 180 second limit.
+- A $25 budget covers 21 ten-minute Sonnet 4.5 films ($25 / $1.1655), a sensitivity figure. A $50 budget covers 42.
 - Set the daily job cap so that cap x per-job cost stays under the lower alarm. For example, 10 jobs per day at $1.17 is about $11.66 per day, which passes $25 in 3 days. Plan the cap against the days between checks, not only per day.
 - Use the cheap model for public runs. Nova 2 Lite on the same ten-minute film costs $0.23, about 5 times less.
 - Cache by image hash so a repeated frame is not paid twice.

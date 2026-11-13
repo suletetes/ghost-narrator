@@ -20,5 +20,7 @@ export * from "./measure/polly";
 export * from "./measure/fake";
 export * from "./titles";
 export * from "./handler";
+export * from "./mix";
+export * from "./shorten";
 export * from "./stages";
 export * from "./store";

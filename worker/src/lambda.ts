@@ -20,14 +20,18 @@ import {
   type RetryRequest,
   type RunOutcome,
 } from "./handler";
+import { mixApprovedCues, type MixPlan, type MixPlanCue } from "./mix";
 import { PollyMeasurer, synthesizeClientFrom } from "./measure/polly";
 import { publishArtifacts, type BoothPublisher } from "./publish";
 import { DynamoAnalysisRepository, DynamoBoothPublisher } from "./repository";
+import { shortenCue, type ShortenEvent } from "./shorten";
 import { createS3ObjectStore, type ObjectStore } from "./store";
 
 /**
  * Lambda entry point for the Worker image (T-025). The Booth invokes it asynchronously with
- * `{ kind: "analysis", projectId, retry? }` (apps/booth/lib/analysis.ts). Configuration comes from
+ * `{ kind: "analysis", projectId, retry? }` (apps/booth/lib/analysis.ts). It invokes it
+ * synchronously with `{ kind: "mix", projectId, cues }` (apps/booth/lib/export.ts) and
+ * `{ kind: "shorten", projectId, cueId }` (apps/booth/lib/shorten.ts). Configuration comes from
  * the environment: S3_BUCKET and DDB_TABLE (set by the worker stack), BEDROCK_MODEL_ID and
  * POLLY_VOICE_IDS (set by the owner at deploy time). Only names are logged, never values.
  */
@@ -69,6 +73,78 @@ export function parseAnalysisEvent(event: unknown): Result<AnalysisEvent> {
     retryOut[field] = ids;
   }
   return ok({ kind: "analysis", projectId: body.projectId, retry: retryOut });
+}
+
+/** Most approved cues one mix can include. A project has at most 500 cues (booth limits). */
+export const MIX_MAX_CUES = 500;
+
+const CUE_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
+
+export type ServiceEvent =
+  { kind: "mix"; plan: MixPlan } | { kind: "shorten"; shorten: ShortenEvent };
+
+/**
+ * Checks the synchronous events the Booth sends: `mix` (the audio mix, REQ-EXP-006) and `shorten`
+ * (a shorter draft for an unplaced cue, REQ-CRT-003). Every field is checked here, at the boundary,
+ * before any AWS call. A cue audio key must have the exact form the measurer writes.
+ */
+export function parseServiceEvent(event: unknown): Result<ServiceEvent> {
+  if (typeof event !== "object" || event === null) {
+    return err("E_VALIDATION", "The event is not an object.");
+  }
+  const body = event as Record<string, unknown>;
+  if (typeof body.projectId !== "string" || !PROJECT_ID_PATTERN.test(body.projectId)) {
+    return err("E_VALIDATION", "The project id is not valid.");
+  }
+  const projectId = body.projectId;
+
+  if (body.kind === "shorten") {
+    if (typeof body.cueId !== "string" || !CUE_ID_PATTERN.test(body.cueId)) {
+      return err("E_VALIDATION", "The cue id is not valid.");
+    }
+    return ok({ kind: "shorten", shorten: { kind: "shorten", projectId, cueId: body.cueId } });
+  }
+
+  if (body.kind === "mix") {
+    if (!Array.isArray(body.cues) || body.cues.length === 0 || body.cues.length > MIX_MAX_CUES) {
+      return err("E_VALIDATION", `The mix needs from 1 to ${MIX_MAX_CUES} cues.`);
+    }
+    const cues: MixPlanCue[] = [];
+    for (const raw of body.cues) {
+      if (typeof raw !== "object" || raw === null) {
+        return err("E_VALIDATION", "A cue in the mix is not an object.");
+      }
+      const cue = raw as Record<string, unknown>;
+      if (typeof cue.cueId !== "string" || !CUE_ID_PATTERN.test(cue.cueId)) {
+        return err("E_VALIDATION", "A cue id in the mix is not valid.");
+      }
+      const { startMs, endMs } = cue;
+      if (
+        !Number.isInteger(startMs) ||
+        !Number.isInteger(endMs) ||
+        (startMs as number) < 0 ||
+        (endMs as number) <= (startMs as number)
+      ) {
+        return err(
+          "E_VALIDATION",
+          "A cue window needs whole millisecond start and end, with end after start.",
+        );
+      }
+      const audioKeyPattern = new RegExp(`^audio/${projectId}/${cue.cueId}/[0-9a-f]{64}\\.mp3$`);
+      if (typeof cue.audioKey !== "string" || !audioKeyPattern.test(cue.audioKey)) {
+        return err("E_VALIDATION", "A cue audio key in the mix is not valid.");
+      }
+      cues.push({
+        cueId: cue.cueId,
+        startMs: startMs as number,
+        endMs: endMs as number,
+        audioKey: cue.audioKey,
+      });
+    }
+    return ok({ kind: "mix", plan: { projectId, cues } });
+  }
+
+  return err("E_VALIDATION", "The event kind is not mix or shorten.");
 }
 
 export interface WorkerSettings {
@@ -120,14 +196,13 @@ async function audioDurationMs(audio: Uint8Array, workDir: string): Promise<Resu
   }
 }
 
-/** Builds the pipeline adapters from settings and AWS clients. `workDir` is local scratch space. */
-export function analysisDepsFrom(
+/** The Bedrock drafter and critic, reading the images from the bucket. */
+function drafterFrom(
   settings: WorkerSettings,
   clients: WorkerClients,
-  workDir: string,
-): AnalysisDeps {
-  const store: ObjectStore = createS3ObjectStore(clients.s3, settings.bucket);
-  const drafter = new BedrockDrafter({
+  store: ObjectStore,
+): BedrockDrafter {
+  return new BedrockDrafter({
     modelId: settings.modelId,
     client: converseClientFrom(clients.bedrock),
     loadImage: async (key) => {
@@ -136,12 +211,32 @@ export function analysisDepsFrom(
       return bytes;
     },
   });
-  const measurer = new PollyMeasurer({
+}
+
+/** The Polly measurer. It stores each rendered cue and measures it with ffprobe in `workDir`. */
+function measurerFrom(
+  settings: WorkerSettings,
+  clients: WorkerClients,
+  store: ObjectStore,
+  workDir: string,
+): PollyMeasurer {
+  return new PollyMeasurer({
     client: synthesizeClientFrom(clients.polly),
     store,
     voiceIds: settings.voiceIds,
     durationOf: (audio) => audioDurationMs(audio, workDir),
   });
+}
+
+/** Builds the pipeline adapters from settings and AWS clients. `workDir` is local scratch space. */
+export function analysisDepsFrom(
+  settings: WorkerSettings,
+  clients: WorkerClients,
+  workDir: string,
+): AnalysisDeps {
+  const store: ObjectStore = createS3ObjectStore(clients.s3, settings.bucket);
+  const drafter = drafterFrom(settings, clients, store);
+  const measurer = measurerFrom(settings, clients, store, workDir);
   return {
     repo: new DynamoAnalysisRepository(clients.dynamo, settings.table, store),
     store,
@@ -194,6 +289,63 @@ export interface HandlerResult {
   code?: string;
 }
 
+/** Reply to a synchronous event (`mix`, `shorten`). It carries a code and a message, never a value from the environment. */
+export type ServiceResult =
+  { ok: true; value: unknown } | { ok: false; error: { code: string; message: string } };
+
+async function runServiceEvent(
+  event: ServiceEvent,
+  settings: WorkerSettings,
+  clients: WorkerClients,
+  workDir: string,
+): Promise<Result<unknown>> {
+  const store: ObjectStore = createS3ObjectStore(clients.s3, settings.bucket);
+  const repo = new DynamoAnalysisRepository(clients.dynamo, settings.table, store);
+  if (event.kind === "mix") {
+    return mixApprovedCues({ getProject: (id) => repo.getProject(id), store, workDir }, event.plan);
+  }
+  const cues = new DynamoBoothPublisher(clients.dynamo, settings.table);
+  return shortenCue(
+    {
+      getProject: (id) => repo.getProject(id),
+      listCues: (id) => cues.listCues(id),
+      putCue: (id, cue) => cues.putCue(id, cue),
+      drafter: drafterFrom(settings, clients, store),
+      measurer: measurerFrom(settings, clients, store, workDir),
+      voiceIds: settings.voiceIds,
+      newId: () => randomUUID(),
+    },
+    event.shorten,
+  );
+}
+
+/** Runs one synchronous event. A bad event is refused before any AWS call. */
+async function serviceHandler(event: unknown): Promise<ServiceResult> {
+  const parsed = parseServiceEvent(event);
+  if (!parsed.ok) {
+    console.error(`service event rejected: ${parsed.error.code}`);
+    return { ok: false, error: { code: parsed.error.code, message: parsed.error.message } };
+  }
+  const settings = workerSettingsFrom(process.env);
+  if (!settings.ok) throw new Error(settings.error.message);
+
+  const kind = parsed.value.kind;
+  const workDir = join(tmpdir(), "ghost-narrator", `${kind}-${randomUUID()}`);
+  await mkdir(workDir, { recursive: true });
+  try {
+    const clients = clientsFor(process.env.AWS_REGION);
+    const result = await runServiceEvent(parsed.value, settings.value, clients, workDir);
+    if (!result.ok) {
+      console.error(`${kind} failed: ${result.error.code}`);
+      return { ok: false, error: { code: result.error.code, message: result.error.message } };
+    }
+    console.info(`${kind} done`);
+    return { ok: true, value: result.value };
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+}
+
 let sharedClients: WorkerClients | undefined;
 
 function clientsFor(region: string | undefined): WorkerClients {
@@ -210,11 +362,15 @@ function clientsFor(region: string | undefined): WorkerClients {
 }
 
 /**
- * The Lambda handler. The Booth invokes it asynchronously, so the return value is not read by the
- * caller. A run that fails returns its outcome. A bad event returns `rejected` and makes no AWS call.
+ * The Lambda handler. For `analysis` the Booth invokes it asynchronously, so the return value is not
+ * read. A run that fails returns its outcome. A bad event returns `rejected` and makes no AWS call.
+ * For `mix` and `shorten` the Booth waits for the reply, which is `{ ok, value | error }`.
  * A missing setting throws, so Lambda reports the invocation as failed.
  */
-export async function handler(event: unknown): Promise<HandlerResult> {
+export async function handler(event: unknown): Promise<HandlerResult | ServiceResult> {
+  const kind =
+    typeof event === "object" && event !== null ? (event as { kind?: unknown }).kind : undefined;
+  if (kind === "mix" || kind === "shorten") return serviceHandler(event);
   const parsed = parseAnalysisEvent(event);
   if (!parsed.ok) {
     console.error(`analysis event rejected: ${parsed.error.code}`);

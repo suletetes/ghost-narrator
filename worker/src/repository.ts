@@ -173,6 +173,13 @@ export class DynamoBoothPublisher implements BoothPublisher {
     return new Set(ids);
   }
 
+  async listCues(projectId: string): Promise<BoothCue[]> {
+    const items = await queryPrefix(this.client, this.table, partition(projectId), "CUE#");
+    return items
+      .map((item) => readBody<BoothCue>(item))
+      .filter((cue): cue is BoothCue => cue !== null);
+  }
+
   async putCue(projectId: string, cue: BoothCue): Promise<void> {
     await this.client.send(
       new PutItemCommand({

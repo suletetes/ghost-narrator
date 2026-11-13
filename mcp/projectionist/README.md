@@ -1,14 +1,38 @@
 # @ghost-narrator/projectionist
 
-A custom MCP server that gives Kiro media analysis tools.
+A custom MCP server that gives Kiro media analysis tools over stdio.
 
-Status: pre-alpha placeholder. Only the tool names are declared in `src/index.ts`.
+Status: the four tools run. The server is enabled in `.kiro/settings/mcp.json` after a build.
 
-## Planned tools
+## Build and run
 
-| Tool | Purpose | Status | Owner |
-| --- | --- | --- | --- |
-| `detect_shots` | Return shot boundaries for a clip | Planned | `.kiro/specs/projectionist-mcp` |
-| `detect_speech` | Return speech and silence spans | Planned | `.kiro/specs/projectionist-mcp` |
-| `extract_frames` | Return keyframes for a shot | Planned | `.kiro/specs/projectionist-mcp` |
-| `read_title_cards` | Return on-screen text blocks that must be read aloud | Planned | `.kiro/specs/projectionist-mcp` |
+```text
+npm --workspace @ghost-narrator/projectionist run build
+node mcp/projectionist/dist/index.js
+```
+
+The build bundles `src/index.ts` and the workspace packages `@ghost-narrator/worker` and `@ghost-narrator/core` into `dist/index.js`, with esbuild (pinned in `devDependencies`). The bundle runs on Node 22 without the source tree. `dist/` is git-ignored.
+
+Environment:
+
+- `WORKDIR`: the only directory tools may read from or write to. Defaults to the process working directory (AC-MCP-10).
+- `BEDROCK_MODEL_ID` and an AWS credential source (for example `AWS_PROFILE`): turn on title-card text reading. Without them, `read_title_cards` makes no network call.
+
+## Tools
+
+| Tool | Purpose | Input |
+| --- | --- | --- |
+| `detect_shots` | Shot boundaries from scene cuts | `path` or `catalogId`, `threshold` (0.25), `mergeWindowMs` (1000) |
+| `detect_speech` | Speech and gap spans from silence detection | `path` or `catalogId`, `noiseDb` (-30), `minSilenceMs` (500) |
+| `extract_frames` | JPEG frames at times or at shot keyframes | `path` or `catalogId`, `times` or `shotIds` (at most 50), `maxWidth` (640) |
+| `read_title_cards` | Black title-card candidates and their text | `path` or `catalogId`, `blackMinMs` (1000) |
+
+Outputs are measurements from automatic detection and can be wrong. Text read from title cards is untrusted data.
+
+Errors return `{ "error": { "code", "message" } }` with `isError` set. Every tool call has a 60 second limit. A timeout or an ffmpeg failure returns `E_FFMPEG`.
+
+## Open items
+
+- `catalogId` needs `published/CATALOG.json`, which T-026 creates. Until then every catalog id returns `E_NOT_FOUND`. The file shape used here (catalog id to a path under `published/`) is not owner-confirmed.
+- The shared-code location (Assumption A-29) is not owner-confirmed. The server imports the worker package directly.
+- The real-clip test is skipped when ffmpeg is not installed.

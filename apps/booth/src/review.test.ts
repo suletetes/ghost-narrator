@@ -58,9 +58,9 @@ describe("placement and summary", () => {
     expect(placementFor(initialReview(FIXTURE_BUNDLE), "c1")).toEqual({ kind: "not-scheduled" });
   });
 
-  it("places an approved cue at the earliest fit the core scheduler finds", () => {
+  it("places an approved cue at its anchor when the gap is open (algorithm 2, ADR 0014)", () => {
     const p = placementFor(approve(initialReview(FIXTURE_BUNDLE), "c1"), "c1");
-    expect(p).toEqual({ kind: "placed", start: 250, end: 2750 });
+    expect(p).toEqual({ kind: "placed", start: 1000, end: 3500 });
   });
 
   it("reports an approved cue inside speech as unplaced with a reason", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SCHEDULER_CONFIG } from "../src/config";
-import type { Cue, CueStatus, Shot } from "../src/index";
+import type { Cue, CueStatus, ReadAloud, Shot } from "../src/index";
 import { schedule } from "../src/scheduler";
 import type { SchedulerInput } from "../src/scheduler";
 
@@ -117,8 +117,53 @@ describe("schedule", () => {
         config: { ...config, toleranceMs: 500 },
       }),
     );
-    expect(t.placed.map((p) => p.cueId)).toEqual(["a"]);
-    expect(t.reasons).toEqual({ b: "order-conflict" });
+    // Algorithm 2 (ADR 0014) keeps one cue. b starts at its anchor (no displacement), so it beats a
+    // (displacement 250). a fits only if b is dropped, so a is labeled order-conflict.
+    expect(t.placed.map((p) => p.cueId)).toEqual(["b"]);
+    expect(t.unplaced).toEqual(["a"]);
+    expect(t.reasons).toEqual({ a: "order-conflict" });
+  });
+
+  it("N-09: a title-card cue sits at its read-aloud block and is never unplaced", () => {
+    const block: ReadAloud = {
+      id: "t1",
+      text: "Title",
+      start: 5000,
+      end: 9000,
+      flagged: false,
+      textNotRead: false,
+    };
+    const titleCue: Cue = {
+      id: "t1",
+      shotId: "s0",
+      text: "Title",
+      anchor: 0,
+      duration: 4000,
+      status: "approved",
+      confidence: 1,
+      source: "title-card",
+    };
+    const s = run(input({ readAloud: [block], cues: [titleCue] }));
+    expect(s.placed).toEqual([{ cueId: "t1", start: 5000, end: 9000 }]);
+    expect(s.unplaced).toEqual([]);
+    expect(s.reasons).toEqual({});
+  });
+
+  it("N-09: a title-card cue with no read-aloud block is E_VALIDATION", () => {
+    const titleCue: Cue = {
+      id: "t9",
+      shotId: "s0",
+      text: "Title",
+      anchor: 0,
+      duration: 4000,
+      status: "approved",
+      confidence: 1,
+      source: "title-card",
+    };
+    expect(schedule(input({ cues: [titleCue] }))).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
   });
 
   it("AC-SCH-3: draft and rejected cues appear nowhere", () => {

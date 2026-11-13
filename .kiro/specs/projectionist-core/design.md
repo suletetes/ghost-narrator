@@ -22,6 +22,7 @@ core/
       parse.ts          parseVtt
       validate.ts       validateVtt
       cli.ts            validate:vtt entry
+    authz.ts            session class, owner match, invite comparison (existing; decision D-014)
     export.ts           buildExport
     shots.ts            mergeCuts, buildShots
     titlecards.ts       readingTimeMs, flagCard
@@ -40,12 +41,12 @@ deriveGaps(durationMs: Millis, speech: SpeechSpan[], readAloud: ReadAloud[]): Re
 
 schedule(input: SchedulerInput): Result<Schedule>
 
-transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", options: { decisionId: string; at: string; newText?: string; note?: string; currentMeasureHash?: string; actorLabel?: string }): Result<{ cue: Cue; decision: Decision }>
+transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", options: { decisionId: string; at: string; newText?: string; note?: string; currentMeasureHash?: string; actorLabel?: string })  // approve requires currentMeasureHash: missing gives E_VALIDATION, a mismatch gives E_MEASURE_STALE: Result<{ cue: Cue; decision: Decision }>
 
 supersede(draft: Cue, replaced: Cue, actor: "human" | "system", options: TransitionOptions & { supersededDecisionId: string }): Result<{ cue: Cue; replaced: Cue; decisions: [Decision, Decision] }>
 measureHash(text: string, voiceId: string, speakingRate: number): string
 
-serializeVtt(placed: PlacedCue[], cues: Cue[]): string
+serializeVtt(placed: PlacedCue[], pauses: Pause[], cues: Cue[]): string
 parseVtt(text: string): Result<Array<{ start: Millis; end: Millis; text: string }>>
 validateVtt(text: string): Result<{ cueCount: number }>
 normalizeCueText(text: string): string
@@ -59,6 +60,8 @@ readingTimeMs(text: string, wordsPerMinute: number): Millis
 
 All functions are pure. `Result<T>` is `{ ok: true; value: T } | { ok: false; error: { code: ErrorCode; message: string } }`.
 
+`measureHash` is SHA-256 in lowercase hex over the UTF-8 string `v1|<voiceId>|<speakingRate formatted with exactly 3 decimals>|<normalizeCueText(text)>`. The fields keep this order, and `|` never appears inside a voice id. Hashing needs `node:crypto`, which `core/src` may not import (lint rule of PC-T01). So Booth computes the hash with that formula and passes it in. Core checks only that the value is present and equal to the stored one. `mergeCuts` keeps the first cut of each cluster (REQ-SHT-002).
+
 ## 3. Interval model
 
 All intervals are half-open `[start, end)` in integer milliseconds. Two intervals overlap when `a.start < b.end && b.start < a.end`. Touching intervals do not overlap. `intervals.ts` provides `mergeIntervals`, `complement(durationMs, intervals)`, `overlaps` and `containsWithMargin(gap, start, end, margin)`.
@@ -71,10 +74,10 @@ The scheduler follows umbrella section 6. This section records what a reviewer s
 2. The candidate window for a cue is `[anchor - tolerance, anchor + tolerance]` for its start.
 3. A cue fits gap `g` at start `s` when `g.start + margin <= s` and `s + duration <= g.end - margin`.
 4. The cursor `prevEnd + margin` prevents two cues from touching without a margin.
-5. Candidate algorithm 1 (greedy earliest-fit) places each cue at the earliest valid `s` in shot order.
+5. Candidate algorithm 1 (greedy nearest-fit) places each cue, in shot order, at the valid `s` nearest its anchor, the earlier start on a tie (REQ-SCH-005).
 6. Candidate algorithm 2 (dynamic program) chooses, over cues in shot order, a set of starts that maximizes the number of placed cues, breaking ties by smallest total displacement from anchors, then by earliest starts. It is still deterministic.
 7. The decision between 1 and 2 is made by running P4 and P8 on algorithm 1. If either fails, ship 2. Decision D-005, task PC-T05.
-8. Monotonicity of algorithm 2 is not proven. Enlarging a gap keeps every earlier feasible set feasible, so the maximum count of placed cues cannot fall. That argument gives a count property, not P4 as written, because several sets can share the maximum count and the tie-breaks may pick a different set after a gap grows. Therefore, before algorithm 2 is built, the owner chooses between restating P4 and REQ-SCH-011 as a count property and adding a rule that keeps P4 as written. Until then algorithm 2 is not claimed to satisfy P4 (GAP-018, decision D-009, owner confirmation needed). A hand written regression case where a gap grows and the placed set changes is added when algorithm 2 is built, and not before, because an example that was not run would be an unverified claim.
+8. Monotonicity of algorithm 2 is not proven. Enlarging a gap keeps every earlier feasible set feasible, so the maximum count of placed cues cannot fall. That argument gives a count property, not P4 as written, because several sets can share the maximum count and the tie-breaks may pick a different set after a gap grows. Assumption A-01: REQ-SCH-011 and P4 stay as written. Algorithm 2 ships only with a tie-break that keeps P4 true, and PC-T05 stops at a P4 failure until then. Owner decision needed: confirm that REQ-SCH-011 is not restated as a count property, and decide D-009 before PC-T05 ships algorithm 2. Until then algorithm 2 is not claimed to satisfy P4. A hand written regression case where a gap grows and the placed set changes is added when algorithm 2 is built, and not before, because an example that was not run would be an unverified claim.
 
 Complexity target: 200 cues and 400 gaps schedule in well under 100 ms in Node on a laptop-class machine. Nothing is claimed until measured (REQ-STU-003 needs a result within 2 seconds in the studio including network).
 
@@ -121,7 +124,9 @@ P1 to P3 and P6 state the honest claim in the umbrella design section 1. P4 and 
 
 - Header `WEBVTT`, blank line, then cue blocks. Each block has an optional identifier line (the cue id), a timing line `HH:MM:SS.mmm --> HH:MM:SS.mmm`, and one or more text lines.
 - `serializeVtt` escapes `&` as `&amp;`, `<` as `&lt;` and `>` as `&gt;`. The `-->` sequence becomes `--&gt;`.
-- `normalizeCueText` converts CRLF to LF, trims each line, removes blank lines inside the text, and collapses runs of spaces. It is idempotent.
+- `normalizeCueText` converts CRLF to LF, trims each line, removes blank lines inside the text, and collapses runs of spaces. It is idempotent. Cue text is normalized when it is saved (REQ-EXP-010), so the text approved is the text exported. On export, escaping runs after normalization.
+- Each approved cue is a timed cue block. Each extended cue is a `NOTE` block with its pause time and duration in milliseconds, and its escaped text (REQ-EXP-005). A `NOTE` block has no timing line, so `validateVtt` does not count it as a cue, and `parseVtt` skips it.
+- The sidecar is `<projectId>.extended.json`, with `schemaVersion: 1` and `pauses: [{ cueId, atMs, durationMs }]`, all in integer milliseconds (REQ-EXP-011).
 - `parseVtt` accepts `MM:SS.mmm` and `HH:MM:SS.mmm`, skips `NOTE` blocks, and unescapes the entities above.
 - `validateVtt` reports the first problem with a line number: missing header, malformed timestamp, start not before end, cues out of order, overlapping cues, empty text.
 - The `kind="descriptions"` attribute belongs to the HTML `<track>` element, not the file. The file is a plain WebVTT file. W3C H96 notes browsers do not natively support it, so the studio ships a fallback (REQ-EXP-007).
@@ -134,15 +139,15 @@ The worker uses `child_process.execFile` with argument arrays. Commands are buil
 |---|---|---|
 | probe | `ffprobe -v error -show_format -show_streams -of json <file>` | duration, streams |
 | scenes | `ffmpeg -i <file> -vf select='gt(scene,T)',showinfo -f null -` | cut times from `pts_time` |
-| black | `ffmpeg -i <file> -vf blackdetect=d=D:pix_th=P -an -f null -` | black spans for title cards |
-| silence | `ffmpeg -i <file> -af silencedetect=noise=N:d=D -f null -` | silence spans, complement is speech |
-| keyframes | `ffmpeg -ss <t> -i <file> -frames:v 1 <out>` | one image per shot |
+| black | `ffmpeg -i <file> -vf blackdetect=d=D:pix_th=P -an -f null -` | black spans for title cards. `D` is `blackMinMs` and `P` is the luma threshold (Assumption A-04) |
+| silence | `ffmpeg -i <file> -af silencedetect=noise=N:d=D -f null -` | silence spans. `N` is -30 dB and `D` is 500 ms (Assumption A-05). Speech spans are the complement over `[0, duration)` |
+| keyframes | `ffmpeg -ss <t> -i <file> -frames:v 1 <out>` | one image per shot, `t` is the shot midpoint (REQ-SHT-004) |
 
 Parsing of ffmpeg stderr is a pure function tested on recorded text fixtures that are small and original. Real runs on real clips happen at gate G1 and are recorded under `evidence/` only after they happen.
 
 ## 8. Error handling
 
-Codes come from the umbrella error taxonomy. `core/` returns `E_VALIDATION`, `E_STATE_ILLEGAL_TRANSITION` and `E_EXPORT_BLOCKED`. The worker returns `E_FFMPEG` and `E_INGEST_*`. The Booth API maps codes to HTTP statuses (see `booth-studio`).
+Codes come from the umbrella error taxonomy. `core/` returns `E_VALIDATION`, `E_STATE_ILLEGAL_TRANSITION`, `E_MEASURE_STALE`, `E_PAUSE_DOES_NOT_FIT` and `E_EXPORT_BLOCKED`. Each one is a typed `Result` error, never a thrown exception. The worker returns `E_FFMPEG` and `E_INGEST_*`. The Booth API maps codes to HTTP statuses (see `booth-studio`).
 
 ## 9. Open decisions
 
@@ -152,4 +157,6 @@ Defined in the umbrella design section 13. Listed here for the tasks that own th
 |---|---|---|
 | D-005 | Greedy or dynamic program | PC-T05 |
 | D-006 | Speech map beyond `silencedetect` | PC-T12 |
-| D-008 | Whether margin applies between two cues as well as at gap edges (current design: yes) | PC-T05 |
+| D-008 | Whether margin applies between two placed cues as well as at gap edges. Decided: yes (REQ-SCH-019) | PC-T05 |
+| D-009 | Algorithm 2 and P4 (Assumption A-01, owner decision needed) | PC-T05 |
+| D-014 | Authorization checks live in `core/src/authz.ts` | PC-T15 |

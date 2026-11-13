@@ -45,7 +45,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T04 WebVTT serializer, parser and validator
 
 - **Depends on:** PC-T01, PC-T14
-- **REQ:** REQ-EXP-001, REQ-EXP-002, REQ-EXP-005, REQ-EXP-008, REQ-EXP-004
+- **REQ:** REQ-EXP-001, REQ-EXP-002, REQ-EXP-005, REQ-EXP-008, REQ-EXP-004, REQ-EXP-010
 - **Files:** `core/src/webvtt/serialize.ts`, `core/src/webvtt/parse.ts`, `core/src/webvtt/validate.ts`, `core/src/webvtt/cli.ts`, `core/package.json` (script `validate:vtt`), root `package.json` (script `validate:vtt`), `core/test/webvtt.test.ts`
 - **Acceptance:** AC-VTT-1 to AC-VTT-4. P7 passes 10,000 runs. `npm run validate:vtt -- <file>` exits 0 for a valid file and non-zero with a line number for an invalid one. This task is the owner named by the Planned `validate-vtt` hook: when it lands, update `.kiro/hooks/validate-vtt.kiro.hook` to call the script.
 - **Verify:** `npm test -- core/test/webvtt.test.ts`, `npm run validate:vtt -- core/test/fixtures/valid.vtt`
@@ -53,7 +53,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T05 Scheduler
 
 - **Depends on:** PC-T02, PC-T03, PC-T14
-- **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002, REQ-SCH-015, REQ-SCH-016, REQ-SCH-018
+- **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002, REQ-SCH-015, REQ-SCH-016, REQ-SCH-018, REQ-SCH-019
 - **Files:** `core/src/scheduler.ts`, `core/test/scheduler.test.ts`
 - **Acceptance:** AC-SCH-1 to AC-SCH-4. P1 to P5 and P8 pass. P6 (pause budget) is owned by PC-T06, which builds pause placement; it cannot pass here. Record decision D-005 in `docs/adr/` with the P4 and P8 results that drove it. Any fast-check failure is recorded under `evidence/pbt/` with seed and shrunk case.
 - **Verify:** `npm test -- core/test/scheduler.test.ts core/test/properties.test.ts`
@@ -61,7 +61,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T06 Pause placement
 
 - **Depends on:** PC-T05
-- **REQ:** REQ-SCH-008, REQ-SCH-009, REQ-SCH-017
+- **REQ:** REQ-SCH-008, REQ-SCH-009, REQ-SCH-017, REQ-SCH-018, REQ-SCH-020, REQ-SCH-021
 - **Files:** `core/src/pauses.ts`, `core/test/pauses.test.ts`
 - **Acceptance:** AC-SCH-5. P6 passes (moved here from PC-T05, which has no pause placement). Over-budget pauses produce `unplaced` with reason `pause-budget`.
 - **Verify:** `npm test -- core/test/pauses.test.ts`
@@ -69,7 +69,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T07 Cue lifecycle
 
 - **Depends on:** PC-T01
-- **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002, REQ-TIT-005, REQ-REV-010, REQ-REV-011, REQ-REV-013, REQ-REV-014, REQ-REV-015, REQ-REV-016
+- **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002, REQ-TIT-005, REQ-REV-010, REQ-REV-011, REQ-REV-013, REQ-REV-014, REQ-REV-015, REQ-REV-016, REQ-REV-017, REQ-REV-018
 - **Files:** `core/src/lifecycle.ts`, `core/src/index.ts` (additive `Decision` fields and `restore`), `core/test/lifecycle.test.ts`
 - **Acceptance:** AC-LIFE-1 to AC-LIFE-3. Approve fails with `E_STATE_ILLEGAL_TRANSITION` when `measuredHash` differs from `currentMeasureHash` (REQ-REV-014). Supersession returns two decisions (REQ-REV-015). An exhaustive table test covers all 4 by 4 status pairs for human and system actors. Illegal transitions leave the input object unchanged.
 - **Verify:** `npm test -- core/test/lifecycle.test.ts`
@@ -77,7 +77,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T08 Export builder
 
 - **Depends on:** PC-T04, PC-T05, PC-T06
-- **REQ:** REQ-EXP-001, REQ-EXP-003, REQ-EXP-004, REQ-EXP-005, REQ-REV-007, REQ-PRD-003, REQ-SCH-010, REQ-EXP-009
+- **REQ:** REQ-EXP-001, REQ-EXP-003, REQ-EXP-004, REQ-EXP-005, REQ-REV-007, REQ-PRD-003, REQ-SCH-010, REQ-EXP-009, REQ-EXP-011
 - **Files:** `core/src/export.ts`, `core/test/export.test.ts`
 - **Acceptance:** AC-EXP-1, AC-EXP-2, AC-VTT-4. P9 and P10 pass. Sidecar contains no draft or rejected id.
 - **Verify:** `npm test -- core/test/export.test.ts core/test/properties.test.ts`
@@ -109,7 +109,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 ## PC-T12 Speech map corrections and VAD decision
 
 - **Depends on:** PC-T10
-- **REQ:** REQ-SPC-005, REQ-SPC-006
+- **REQ:** REQ-SPC-005, REQ-SPC-006, REQ-AUD-006
 - **Files:** `core/src/speech.ts`, `docs/adr/` (decision D-006)
 - **Acceptance:** Pure function applies human corrections (add, remove, resize span) with validation. Decision D-006 recorded after a comparison on at least two test clips. If no comparison is run, the decision stays "Decision pending".
 - **Verify:** `npm test -- core/test/speech.test.ts`
@@ -121,3 +121,11 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 - **Files:** `evidence/pbt/` (seeds, counterexamples, run log), `package.json` (script `test:props`)
 - **Acceptance:** P1, P2 and P7 run 10,000 times and pass. The run log records command, date, seed and commit hash. Nothing is written until the run happened.
 - **Verify:** `npm run test:props`
+
+## PC-T15 Authorization checks
+
+- **Depends on:** PC-T01
+- **REQ:** REQ-SEC-017, REQ-SEC-018, REQ-SEC-021, REQ-SEC-022, REQ-SEC-026
+- **Files:** `core/src/authz.ts` (exists), `core/test/authz.test.ts` (exists)
+- **Acceptance:** AC-AUTH-1. Pure functions only: session class to allowed routes, owner match, the `describer:` or `system` actor label format check, and a constant-time invite comparison written as an XOR loop over equal-length byte arrays. Core imports no `node:*` module (lint rule of PC-T01). Booth computes the SHA-256 session hash and owns the cookie.
+- **Verify:** `npm test -- core/test/authz.test.ts`

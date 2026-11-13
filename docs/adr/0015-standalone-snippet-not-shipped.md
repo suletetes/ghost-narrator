@@ -14,18 +14,48 @@ browser testing and the places where playback can go wrong.
 ## Decision
 
 Only the Booth player plays described audio. No standalone snippet ships in this build. The player is
-`apps/booth/components/player/`. It starts each cue at its scheduled start. For an extended cue it pauses
-the video, plays the cue audio, and resumes the video when the audio ends. Captions and a transcript are
+`apps/booth/components/player/`. A standard cue starts 250 ms before its scheduled start, so its audio is
+ready on time. An extended cue has no lead. It starts on the first time update at or after its pause time,
+then pauses the video, plays the cue audio, and resumes the video when the audio ends (REQ-STU-014). The
+pause therefore never comes before the pause time. Browsers fire `timeupdate` about 4 to 66 times a second
+([MDN, HTMLMediaElement: timeupdate event](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/timeupdate_event)),
+so the video can run up to about 250 ms past the pause time before it stops. Captions and a transcript are
 shown next to the video (REQ-A11Y-009).
 
 ## Consequences
 
 - REQ-EXP-007 is met by the player route. The export page (BS-T11) links to it as the fallback.
 - A viewer needs the Booth to hear the descriptions in this build.
-- The player relies on `timeupdate` and a 250 ms look-ahead. It has no native text track for
-  descriptions, because browsers do not support `<track kind="descriptions">` (W3C H96). The player
+- The player relies on `timeupdate` and a 250 ms look-ahead for standard cues. It has no native text track
+  for descriptions, because browsers do not support `<track kind="descriptions">` (W3C H96). The player
   shows the same text as a transcript, so the text does not depend on playback.
-- The sidecar format is the extended pause list written by the export (`serializeSidecar`).
+
+## Sidecar format
+
+The export writes a sidecar record for the extended cues, because standard players do not pause the video
+(REQ-EXP-005, REQ-EXP-011). The schema is `ExtendedSidecar` in the umbrella design, section 3.1, and in
+`core/src/webvtt/serialize.ts`.
+
+- `schemaVersion`: the number `1`.
+- `pauses`: one entry per extended cue, sorted by `atMs` and then by `cueId`. Each entry has:
+  - `cueId`: the cue id, as a string.
+  - `atMs`: the pause time, in integer milliseconds from the start of the video.
+  - `durationMs`: the length of the pause, in integer milliseconds.
+- The file is UTF-8 JSON.
+
+```json
+{
+  "schemaVersion": 1,
+  "pauses": [{ "cueId": "cue-12", "atMs": 6000, "durationMs": 2500 }]
+}
+```
+
+`toSidecar` in core builds this record from the schedule's pauses. The export route in
+`apps/booth/lib/export.ts` writes it as pretty-printed JSON to `projects/<projectId>/exports/export.sidecar.json`.
+`serializeSidecar` in core writes the same fields with a final newline, but the route does not call it.
+
+The umbrella design names the file `<projectId>.extended.json`. The route uses a different name. This ADR
+keeps the name the route writes. Choosing one name is a decision for the owner or for BS-T11.
 
 ## Not decided here
 

@@ -41,10 +41,10 @@ deriveGaps(durationMs: Millis, speech: SpeechSpan[], readAloud: ReadAloud[]): Re
 
 schedule(input: SchedulerInput): Result<Schedule>
 
-transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", options: { decisionId: string; at: string; newText?: string; note?: string; currentMeasureHash?: string; actorLabel?: string })  // approve requires currentMeasureHash: missing gives E_VALIDATION, a mismatch gives E_MEASURE_STALE: Result<{ cue: Cue; decision: Decision }>
+// approve requires currentMeasureHash: missing gives E_VALIDATION, a mismatch gives E_MEASURE_STALE
+transition(cue: Cue, action: DecisionAction | "restore", actor: "human" | "system", options: { decisionId: string; at: string; newText?: string; note?: string; currentMeasureHash?: string; actorLabel?: string }): Result<{ cue: Cue; decision: Decision }>
 
 supersede(draft: Cue, replaced: Cue, actor: "human" | "system", options: TransitionOptions & { supersededDecisionId: string }): Result<{ cue: Cue; replaced: Cue; decisions: [Decision, Decision] }>
-measureHash(text: string, voiceId: string, speakingRate: number): string
 
 serializeVtt(placed: PlacedCue[], pauses: Pause[], cues: Cue[]): string
 parseVtt(text: string): Result<Array<{ start: Millis; end: Millis; text: string }>>
@@ -60,7 +60,7 @@ readingTimeMs(text: string, wordsPerMinute: number): Millis
 
 All functions are pure. `Result<T>` is `{ ok: true; value: T } | { ok: false; error: { code: ErrorCode; message: string } }`.
 
-`measureHash` is SHA-256 in lowercase hex over the UTF-8 string `v1|<voiceId>|<speakingRate formatted with exactly 3 decimals>|<normalizeCueText(text)>`. The fields keep this order, and `|` never appears inside a voice id. Hashing needs `node:crypto`, which `core/src` may not import (lint rule of PC-T01). So Booth computes the hash with that formula and passes it in. Core checks only that the value is present and equal to the stored one. `mergeCuts` keeps the first cut of each cluster (REQ-SHT-002).
+The hash is `hashMeasurement`, SHA-256 in lowercase hex over the UTF-8 string `v1|<voiceId>|<speakingRate formatted with exactly 3 decimals>|<normalizeCueText(text)>`. The fields keep this order, and `|` never appears inside a voice id. The hash is not a core function. It lives in `worker/src/measure/hash.ts`, which the Worker stage 7 and the Booth both import, because hashing needs `node:crypto` and `core/src` may not import it (lint rule of PC-T01). Core receives the hash as a string and checks only that it is present and equal to the stored one. The current `measureHash` in `core/src/lifecycle.ts` is a non-cryptographic placeholder with a different input, and it is not the function defined here. PC-T07 removes it from core, and BS-T08 switches its callers to `hashMeasurement`. Pre-alpha measurements made with the placeholder are re-measured, not migrated. `mergeCuts` keeps the first cut of each cluster (REQ-SHT-002).
 
 ## 3. Interval model
 
@@ -75,8 +75,8 @@ The scheduler follows umbrella section 6. This section records what a reviewer s
 3. A cue fits gap `g` at start `s` when `g.start + margin <= s` and `s + duration <= g.end - margin`.
 4. The cursor `prevEnd + margin` prevents two cues from touching without a margin.
 5. Candidate algorithm 1 (greedy nearest-fit) places each cue, in shot order, at the valid `s` nearest its anchor, the earlier start on a tie (REQ-SCH-005).
-6. Candidate algorithm 2 (dynamic program) chooses, over cues in shot order, a set of starts that maximizes the number of placed cues, breaking ties by smallest total displacement from anchors, then by earliest starts. It is still deterministic.
-7. The decision between 1 and 2 is made by running P4 and P8 on algorithm 1. If either fails, ship 2. Decision D-005, task PC-T05.
+6. Candidate algorithm 2 (dynamic program) chooses, over cues in shot order, a set of starts that maximizes the number of placed cues, breaking ties by smallest total displacement, where a cue displacement is the distance from its start to its anchor (REQ-SCH-005), and then by earliest starts. It is still deterministic.
+7. If P4 fails on algorithm 1, PC-T05 stops. Algorithm 2 is built only after the owner decides D-009 (Assumption A-01), and only with a tie-break that keeps P4 true. Decision D-005, task PC-T05.
 8. Monotonicity of algorithm 2 is not proven. Enlarging a gap keeps every earlier feasible set feasible, so the maximum count of placed cues cannot fall. That argument gives a count property, not P4 as written, because several sets can share the maximum count and the tie-breaks may pick a different set after a gap grows. Assumption A-01: REQ-SCH-011 and P4 stay as written. Algorithm 2 ships only with a tie-break that keeps P4 true, and PC-T05 stops at a P4 failure until then. Owner decision needed: confirm that REQ-SCH-011 is not restated as a count property, and decide D-009 before PC-T05 ships algorithm 2. Until then algorithm 2 is not claimed to satisfy P4. A hand written regression case where a gap grows and the placed set changes is added when algorithm 2 is built, and not before, because an example that was not run would be an unverified claim.
 
 Complexity target: 200 cues and 400 gaps schedule in well under 100 ms in Node on a laptop-class machine. Nothing is claimed until measured (REQ-STU-003 needs a result within 2 seconds in the studio including network).
@@ -95,22 +95,22 @@ Shared generators (planned in `core/test/arbitraries.ts`, task PC-T02):
 
 | # | Property | REQ ids | Fast-check plan |
 |---|---|---|---|
-| P1 | No two scheduled blocks overlap. | REQ-SCH-002, REQ-PRD-004 | For any `arbProblem`, collect speech, read-aloud and placed cues, sort by start, assert each `end <= next.start`. Runs: 10000 (gate G4). |
-| P2 | Every standard cue lies fully inside a gap with at least the margin on both sides. | REQ-SCH-003, REQ-SCH-005 | For each placed cue assert there is a derived gap `g` with `g.start + margin <= start` and `end <= g.end - margin`. Also assert `abs(start - anchor) <= tolerance`. Runs: 10000 (gate G4). |
+| P1 | No two scheduled blocks overlap. | REQ-SCH-002, REQ-PRD-004 | For any `arbProblem`, collect speech, read-aloud and placed cues, sort by start, assert each `end <= next.start`. A title-card cue placed at its own read-aloud block (REQ-TIT-005, only if Assumption A-03 is confirmed) is one block and is counted once. Runs: 10000 (gate G4). |
+| P2 | Every standard cue lies fully inside a gap with at least the margin on both sides. | REQ-SCH-003, REQ-SCH-005 | For each placed cue assert there is a derived gap `g` with `g.start + margin <= start` and `end <= g.end - margin`. Also assert `abs(start - anchor) <= tolerance`. A title-card cue (REQ-TIT-005) is exempt from the gap check and is covered by P1 only. Runs: 10000 (gate G4). |
 | P3 | Cue order matches shot order. | REQ-SCH-004 | Map each placed cue to its shot index, sort by index, assert starts are non-decreasing. Runs: 1000. |
 | P4 | Enlarging a gap never turns a placed cue into an unplaced one. | REQ-SCH-011 | Schedule, then shrink or remove one speech span or read-aloud block (which enlarges adjacent gaps), schedule again, assert `placedIds(before)` is a subset of `placedIds(after)`. Positions may change. Runs: 1000. |
 | P5 | Scheduling twice gives the same result. | REQ-SCH-006 | Assert `schedule(p)` deep-equals `schedule(p)`, and equals `schedule(p')` where `p'` has the cue array shuffled. Runs: 1000. |
-| P6 | Total extended pause time stays under budget and each pause stays under its maximum. | REQ-SCH-008, REQ-SCH-009 | Assert `sum(pause.duration) <= budget`, each `pause.duration <= pauseMax`, and no pause `at` lies strictly inside a speech span or read-aloud block. Runs: 1000. |
+| P6 | Total extended pause time stays under budget and each pause stays under its maximum. | REQ-SCH-008, REQ-SCH-009 | Assert `sum(pause.duration) <= budget`, each `pause.duration <= pauseMax`, no pause `at` lies strictly inside a speech span or read-aloud block, and no pause `at` lies inside a placed cue or within its margin (REQ-SCH-020). Runs: 1000. |
 | P7 | WebVTT serialize then parse round-trips to millisecond precision. | REQ-EXP-001, REQ-EXP-002, REQ-EXP-008 | Generate cues with arbitrary text, including `&`, `<`, `-->` and newlines. Assert `parse(serialize(cues))` equals `cues` after `normalizeCueText`, with identical start and end. Runs: 10000 (gate G4). |
 | P8 | Shortening a cue never makes a feasible schedule infeasible. | REQ-SCH-012 | Keep problems whose `unplaced` is empty (use `fc.pre`), shorten one cue to a duration in `[1, old]`, assert `unplaced` is still empty. Runs: 1000. |
 | P9 | Rejected or draft cues never appear in the schedule or in any export. | REQ-SCH-010, REQ-EXP-004, REQ-PRD-003 | Assign random statuses. Assert no draft or rejected id appears in `placed`, `unplaced`, `pauses`, the WebVTT text, or the sidecar JSON. Runs: 1000. |
-| P10 | Exports contain exactly the approved and extended cues. | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | For feasible schedules assert the set of cue ids in the export equals the set of cues with status `approved` or `extended`. For infeasible schedules assert export returns `E_EXPORT_BLOCKED`. Runs: 1000. |
+| P10 | Exports contain exactly the approved and extended cues. | REQ-EXP-001, REQ-EXP-003, REQ-REV-007 | For feasible schedules assert that the ids of the timed cue blocks equal the approved ids, and that the ids in the NOTE blocks and in the sidecar `pauses` equal the extended ids. The NOTE block first line carries the cue id (section 6). For infeasible schedules assert export returns `E_EXPORT_BLOCKED`. Runs: 1000. |
 
 Gate G4 requires P1, P2 and P7 to pass 10,000 runs each, and every approved cue to be either placed or labeled (in `unplaced` with a reason or in `pauses`). See `docs/GATE.md`.
 
 Seed policy: when fast-check reports a failure, record the seed, path and shrunk counterexample under `evidence/pbt/`, fix the code, not the property, and keep the counterexample as an example-based regression test. No result is recorded here until it has been run.
 
-Known risk: a greedy earliest-fit placement may violate P4 or P8, because an early choice can block a later cue. If a counterexample appears, the scheduler moves to an order-preserving dynamic program over gaps (still pure and deterministic). This is why the properties are written before the algorithm is final. Owner: PC-T05.
+Known risk: a greedy nearest-fit placement may violate P4 or P8, because an early choice can block a later cue. If P4 fails on algorithm 1, PC-T05 stops. Algorithm 2 (an order-preserving dynamic program over gaps, pure and deterministic) is built only after the owner decides D-009 (Assumption A-01), and only with a tie-break that keeps P4 true. This is why the properties are written before the algorithm is final. Owner: PC-T05.
 
 ### 5.1 Why these ten
 
@@ -125,7 +125,7 @@ P1 to P3 and P6 state the honest claim in the umbrella design section 1. P4 and 
 - Header `WEBVTT`, blank line, then cue blocks. Each block has an optional identifier line (the cue id), a timing line `HH:MM:SS.mmm --> HH:MM:SS.mmm`, and one or more text lines.
 - `serializeVtt` escapes `&` as `&amp;`, `<` as `&lt;` and `>` as `&gt;`. The `-->` sequence becomes `--&gt;`.
 - `normalizeCueText` converts CRLF to LF, trims each line, removes blank lines inside the text, and collapses runs of spaces. It is idempotent. Cue text is normalized when it is saved (REQ-EXP-010), so the text approved is the text exported. On export, escaping runs after normalization.
-- Each approved cue is a timed cue block. Each extended cue is a `NOTE` block with its pause time and duration in milliseconds, and its escaped text (REQ-EXP-005). A `NOTE` block has no timing line, so `validateVtt` does not count it as a cue, and `parseVtt` skips it.
+- Each approved cue is a timed cue block. Each extended cue is a `NOTE` block (REQ-EXP-005). Its first line is `cueId <id>: pause <atMs> ms, duration <durationMs> ms`, and its escaped text follows on the next lines. A `NOTE` block has no timing line, so `validateVtt` does not count it as a cue, and `parseVtt` skips it.
 - The sidecar is `<projectId>.extended.json`, with `schemaVersion: 1` and `pauses: [{ cueId, atMs, durationMs }]`, all in integer milliseconds (REQ-EXP-011).
 - `parseVtt` accepts `MM:SS.mmm` and `HH:MM:SS.mmm`, skips `NOTE` blocks, and unescapes the entities above.
 - `validateVtt` reports the first problem with a line number: missing header, malformed timestamp, start not before end, cues out of order, overlapping cues, empty text.

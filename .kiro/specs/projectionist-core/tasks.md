@@ -55,7 +55,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 - **Depends on:** PC-T02, PC-T03, PC-T14
 - **REQ:** REQ-SCH-001, REQ-SCH-003, REQ-SCH-004, REQ-SCH-005, REQ-SCH-006, REQ-SCH-007, REQ-SCH-010, REQ-SCH-011, REQ-SCH-012, REQ-SCH-013, REQ-SCH-014, REQ-SCH-002, REQ-SCH-015, REQ-SCH-016, REQ-SCH-018, REQ-SCH-019
 - **Files:** `core/src/scheduler.ts`, `core/test/scheduler.test.ts`
-- **Acceptance:** AC-SCH-1 to AC-SCH-4. P1 to P5 and P8 pass. P6 (pause budget) is owned by PC-T06, which builds pause placement; it cannot pass here. Record decision D-005 in `docs/adr/` with the P4 and P8 results that drove it. Any fast-check failure is recorded under `evidence/pbt/` with seed and shrunk case.
+- **Acceptance:** AC-SCH-1 to AC-SCH-4. P1, P2, P3, P5 and P8 pass. P4 is a stop condition: a P4 failure on algorithm 1 stops this task, and algorithm 2 waits for decision D-009 (Assumption A-01). P6 (pause budget) is owned by PC-T06, which builds pause placement; it cannot pass here. Record decision D-005 in `docs/adr/` with the P4 and P8 results that drove it. Any fast-check failure is recorded under `evidence/pbt/` with seed and shrunk case.
 - **Verify:** `npm test -- core/test/scheduler.test.ts core/test/properties.test.ts`
 
 ## PC-T06 Pause placement
@@ -63,7 +63,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 - **Depends on:** PC-T05
 - **REQ:** REQ-SCH-008, REQ-SCH-009, REQ-SCH-017, REQ-SCH-018, REQ-SCH-020, REQ-SCH-021
 - **Files:** `core/src/pauses.ts`, `core/test/pauses.test.ts`
-- **Acceptance:** AC-SCH-5. P6 passes (moved here from PC-T05, which has no pause placement). Over-budget pauses produce `unplaced` with reason `pause-budget`.
+- **Acceptance:** AC-SCH-5 and AC-SCH-6. P6 passes (moved here from PC-T05, which has no pause placement). A pause over the per-pause maximum produces `unplaced` with reason `pause-max`, and a pause over the remaining budget produces `pause-budget` (REQ-SCH-018). A pause with no point inside tolerance produces `outside-tolerance` (REQ-SCH-021).
 - **Verify:** `npm test -- core/test/pauses.test.ts`
 
 ## PC-T07 Cue lifecycle
@@ -71,7 +71,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 - **Depends on:** PC-T01
 - **REQ:** REQ-REV-001, REQ-REV-002, REQ-REV-003, REQ-REV-004, REQ-REV-005, REQ-REV-009, REQ-AUD-001, REQ-AUD-002, REQ-TIT-005, REQ-REV-010, REQ-REV-011, REQ-REV-013, REQ-REV-014, REQ-REV-015, REQ-REV-016, REQ-REV-017, REQ-REV-018
 - **Files:** `core/src/lifecycle.ts`, `core/src/index.ts` (additive `Decision` fields and `restore`), `core/test/lifecycle.test.ts`
-- **Acceptance:** AC-LIFE-1 to AC-LIFE-3. Approve fails with `E_STATE_ILLEGAL_TRANSITION` when `measuredHash` differs from `currentMeasureHash` (REQ-REV-014). Supersession returns two decisions (REQ-REV-015). An exhaustive table test covers all 4 by 4 status pairs for human and system actors. Illegal transitions leave the input object unchanged.
+- **Acceptance:** AC-LIFE-1 to AC-LIFE-6. Approve without `currentMeasureHash` returns `E_VALIDATION`. Approve with a hash that differs from `measuredHash` returns `E_MEASURE_STALE`. Both change nothing (AC-LIFE-4, REQ-REV-014). Approve in a shot that already holds another approved or extended cue returns `E_STATE_ILLEGAL_TRANSITION` (AC-LIFE-5, REQ-REV-018). An extend that leaves a pause unplaced returns `E_PAUSE_DOES_NOT_FIT` (AC-LIFE-6, REQ-REV-017). Supersession returns two decisions (REQ-REV-015). An exhaustive table test covers all 4 by 4 status pairs for human and system actors. Illegal transitions leave the input object unchanged.
 - **Verify:** `npm test -- core/test/lifecycle.test.ts`
 
 ## PC-T08 Export builder
@@ -79,7 +79,7 @@ Verification commands run from the repo root: `npm run typecheck`, `npm test`, `
 - **Depends on:** PC-T04, PC-T05, PC-T06
 - **REQ:** REQ-EXP-001, REQ-EXP-003, REQ-EXP-004, REQ-EXP-005, REQ-REV-007, REQ-PRD-003, REQ-SCH-010, REQ-EXP-009, REQ-EXP-011
 - **Files:** `core/src/export.ts`, `core/test/export.test.ts`
-- **Acceptance:** AC-EXP-1, AC-EXP-2, AC-VTT-4. P9 and P10 pass. Sidecar contains no draft or rejected id.
+- **Acceptance:** AC-EXP-1, AC-EXP-2, AC-EXP-3, AC-VTT-4. P9 and P10 pass. Sidecar contains no draft or rejected id. With no approved or extended cue, export returns `E_VALIDATION` and writes nothing (REQ-EXP-001, Assumption A-09).
 - **Verify:** `npm test -- core/test/export.test.ts core/test/properties.test.ts`
 
 ## PC-T09 Shot and title-card logic

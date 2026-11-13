@@ -41,7 +41,7 @@ Out of scope here: UI (see `booth-studio`), the CLI (see `usher-cli`), the MCP s
 - AC-SCH-4: Invalid input (negative time, start not before end, unsorted speech) returns `E_VALIDATION` (REQ-SCH-014).
 - AC-SCH-5: An `extended` cue yields a pause whose `at` is not inside speech or a read-aloud block, and whose duration respects the max and the budget (REQ-SCH-008, REQ-SCH-017, REQ-SCH-009).
 - AC-SCH-6: A pause `at` is not inside a placed cue or within the margin of one (REQ-SCH-020). A pause with no point inside tolerance of its anchor returns the cue as `unplaced` with `outside-tolerance` (REQ-SCH-021). A pause over the maximum returns `pause-max` (REQ-SCH-018).
-- AC-SCH-7: Two placed cues in one gap keep the margin between them (REQ-SCH-019). The unplaced reason for an approved cue that does not fit is one of the four values in REQ-SCH-018.
+- AC-SCH-7: Two placed cues in one gap keep the margin between them (REQ-SCH-019). The unplaced reason for an approved cue that does not fit is `no-gap`, `outside-tolerance` or `order-conflict` (REQ-SCH-018). `pause-budget` and `pause-max` apply only to extended cues.
 
 **Lifecycle**
 
@@ -69,7 +69,7 @@ Out of scope here: UI (see `booth-studio`), the CLI (see `usher-cli`), the MCP s
 **Shots and title cards**
 
 - AC-SHT-1: A cluster of cuts (consecutive cuts each closer than the merge window to the one before) collapses to its first cut. Shots cover `[0, duration)` with no gap or overlap (REQ-SHT-002, REQ-SHT-003).
-- AC-TIT-1: A 35-word card at 160 words per minute has a reading time of about 13 s and sets `flagged` on the block when the block length (its on-screen time) is shorter than the reading time (REQ-TIT-004, REQ-TIT-008).
+- AC-TIT-1: A 35-word card at 160 words per minute has a reading time of about 13 s and sets `ReadAloud.flagged` on the block when the block length (its on-screen time) is shorter than the reading time (REQ-TIT-004, REQ-TIT-008).
 
 **Worker**
 

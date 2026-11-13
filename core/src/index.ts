@@ -53,8 +53,13 @@ export interface Cue {
   text: string;
   /** Preferred start time for this cue. */
   anchor: Millis;
-  /** Measured spoken length (from Polly speech marks or rendered audio), not an estimate. */
-  duration: Millis;
+  /**
+   * Measured spoken length (from Polly speech marks or rendered audio), not an estimate. Required
+   * for approved and extended cues. The scheduler checks it only for those statuses.
+   */
+  duration?: Millis;
+  /** Where `duration` came from, when it was measured from rendered audio. */
+  durationSource?: "rendered-audio";
   status: CueStatus;
   /** Drafter confidence in [0, 1]. */
   confidence: number;
@@ -122,7 +127,8 @@ export interface Project {
   cast?: string[];
 }
 
-export type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore";
+/** `flag` marks a cue for later review and keeps its status (PC-T07). */
+export type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore" | "flag";
 
 /** One human decision on one cue. Every approval is recorded. */
 export interface Decision {
@@ -137,6 +143,8 @@ export interface Decision {
   to: CueStatus;
   /** Optional reject reason or supersession note, at most 280 characters. */
   note?: string;
+  /** Client-supplied key that makes a retried decision recognizable. */
+  idempotencyKey?: string;
   /** Text before an edit, for the audit diff. */
   previousText?: string;
 }

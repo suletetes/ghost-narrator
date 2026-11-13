@@ -47,8 +47,10 @@ function validate(input: SchedulerInput): string | null {
     if (cueIds.has(c.id)) return `Cue id ${c.id} is repeated.`;
     cueIds.add(c.id);
     if (!isMillis(c.anchor)) return `Cue ${c.id} anchor must be a non-negative integer.`;
-    if (!isMillis(c.duration) || c.duration === 0)
-      return `Cue ${c.id} duration must be a positive integer.`;
+    if (c.status === "approved" || c.status === "extended") {
+      if (!isMillis(c.duration) || c.duration === 0)
+        return `Cue ${c.id} duration must be a positive integer.`;
+    }
     if (!shotIds.has(c.shotId)) return `Cue ${c.id} names an unknown shot.`;
   }
   return null;
@@ -113,33 +115,35 @@ export function schedule(input: SchedulerInput): Result<Schedule> {
   let pauseTotal = 0;
 
   for (const cue of active) {
+    // validate() requires a duration for every approved and extended cue.
+    const duration = cue.duration as Millis;
     if (cue.status === "extended") {
-      if (cue.duration > config.pauseMaxMs || pauseTotal + cue.duration > config.pauseBudgetMs) {
+      if (duration > config.pauseMaxMs || pauseTotal + duration > config.pauseBudgetMs) {
         unplaced.push(cue.id);
         reasons[cue.id] = "pause-budget";
         continue;
       }
-      pauseTotal += cue.duration;
+      pauseTotal += duration;
       pauses.push({
         cueId: cue.id,
         at: clampOutsideBlocks(cue.anchor, blocks, durationMs),
-        duration: cue.duration,
+        duration: duration,
       });
       continue;
     }
 
     const low = Math.max(cue.anchor - tol, 0);
     const high = cue.anchor + tol;
-    const start = earliestFit(gaps, cue.duration, margin, Math.max(low, cursor), high);
+    const start = earliestFit(gaps, duration, margin, Math.max(low, cursor), high);
     if (start !== null) {
-      placed.push({ cueId: cue.id, start, end: start + cue.duration });
-      cursor = start + cue.duration + margin;
+      placed.push({ cueId: cue.id, start, end: start + duration });
+      cursor = start + duration + margin;
       continue;
     }
     unplaced.push(cue.id);
-    if (earliestFit(gaps, cue.duration, margin, low, high) !== null) {
+    if (earliestFit(gaps, duration, margin, low, high) !== null) {
       reasons[cue.id] = "order-conflict";
-    } else if (earliestFit(gaps, cue.duration, margin, 0, Number.MAX_SAFE_INTEGER) !== null) {
+    } else if (earliestFit(gaps, duration, margin, 0, Number.MAX_SAFE_INTEGER) !== null) {
       reasons[cue.id] = "outside-tolerance";
     } else {
       reasons[cue.id] = "no-gap";

@@ -134,7 +134,7 @@ describe("handleTransition", () => {
   it("blocks approval of a cue whose duration is stale after an edit (REQ-REV-014)", async () => {
     const { deps, store, writes } = setup([cue("c1", "draft", { text: "Edited line." })]);
     const r = await handleTransition(deps, req({}));
-    expect(r).toMatchObject({ ok: false, error: { code: "E_STATE_ILLEGAL_TRANSITION" } });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_MEASURE_STALE" } });
     expect(writes).toEqual([]);
     expect(store.get("c1")?.status).toBe("draft");
   });

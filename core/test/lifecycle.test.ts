@@ -25,6 +25,7 @@ const opts = {
   at: "2026-01-01T00:00:00Z",
   currentMeasureHash: HASH,
   newText: "New text.",
+  extendFits: true,
 };
 
 // Allowed (from, action) -> to, from umbrella design section 5.
@@ -94,22 +95,28 @@ describe("edit (AC-LIFE-3, REQ-REV-004)", () => {
   });
 });
 
-describe("approve guard (REQ-REV-014)", () => {
-  it("fails when the measured hash differs from the current hash", () => {
-    const r = transition(cue("draft"), "approve", "human", {
-      ...opts,
-      currentMeasureHash: "other",
-    });
-    expect(r).toMatchObject({ ok: false, error: { code: "E_STATE_ILLEGAL_TRANSITION" } });
+describe("approve guard (AC-LIFE-4, REQ-REV-014)", () => {
+  it("returns E_MEASURE_STALE when the measured hash differs, and changes nothing", () => {
+    const input = cue("draft");
+    const snapshot = structuredClone(input);
+    const r = transition(input, "approve", "human", { ...opts, currentMeasureHash: "other" });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_MEASURE_STALE" } });
+    expect(input).toEqual(snapshot);
   });
-  it("fails when the cue was never measured", () => {
+  it("returns E_VALIDATION when no current hash is supplied, and changes nothing", () => {
+    const input = cue("draft");
+    const snapshot = structuredClone(input);
+    const r = transition(input, "approve", "human", { decisionId: "d1", at: "t" });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    expect(input).toEqual(snapshot);
+  });
+  it("returns E_MEASURE_STALE when the cue was never measured", () => {
     const c = cue("draft");
     delete c.measuredHash;
-    expect(transition(c, "approve", "human", opts)).toMatchObject({ ok: false });
-  });
-  it("fails when no current hash is supplied", () => {
-    const o = { decisionId: "d1", at: "t" };
-    expect(transition(cue("draft"), "approve", "human", o)).toMatchObject({ ok: false });
+    expect(transition(c, "approve", "human", opts)).toMatchObject({
+      ok: false,
+      error: { code: "E_MEASURE_STALE" },
+    });
   });
   it("fails on empty text", () => {
     const r = transition(cue("draft", { text: " " }), "approve", "human", opts);
@@ -118,6 +125,71 @@ describe("approve guard (REQ-REV-014)", () => {
   it("does not apply the guard when reverting an extended cue", () => {
     const r = transition(cue("extended"), "approve", "human", { decisionId: "d", at: "t" });
     expect(r.ok).toBe(true);
+  });
+});
+
+describe("other active cue in the shot (AC-LIFE-5, REQ-REV-018)", () => {
+  it("returns E_STATE_ILLEGAL_TRANSITION when another approved or extended cue is in the shot", () => {
+    const input = cue("draft");
+    const snapshot = structuredClone(input);
+    const r = transition(input, "approve", "human", { ...opts, otherActiveInShot: true });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_STATE_ILLEGAL_TRANSITION" } });
+    expect(input).toEqual(snapshot);
+  });
+  it("approves when no other active cue is in the shot", () => {
+    const r = transition(cue("draft"), "approve", "human", { ...opts, otherActiveInShot: false });
+    expect(r.ok).toBe(true);
+  });
+  it("lets a draft approve in place of the cue it replaces", () => {
+    const old = cue("approved", { id: "old" });
+    const draft = cue("draft", { id: "new", replacesCueId: "old" });
+    const r = supersede(draft, old, "human", {
+      ...opts,
+      supersededDecisionId: "d0",
+      otherActiveInShot: false,
+    });
+    expect(r.ok).toBe(true);
+  });
+});
+
+describe("extend fit (AC-LIFE-6, REQ-REV-017)", () => {
+  it("returns E_PAUSE_DOES_NOT_FIT when the pause does not fit, and changes nothing", () => {
+    const input = cue("approved");
+    const snapshot = structuredClone(input);
+    const r = transition(input, "extend", "human", { ...opts, extendFits: false });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_PAUSE_DOES_NOT_FIT" } });
+    expect(input).toEqual(snapshot);
+  });
+  it("extends when the pause fits", () => {
+    const r = transition(cue("approved"), "extend", "human", { ...opts, extendFits: true });
+    expect(r.ok && r.value.cue.status).toBe("extended");
+  });
+  it("extends when the caller gives no fit result, and the scheduler labels the pause later", () => {
+    const unanswered = { ...opts, extendFits: undefined };
+    expect(transition(cue("approved"), "extend", "human", unanswered).ok).toBe(true);
+  });
+});
+
+describe("flag (PC-T07 d)", () => {
+  for (const from of STATUSES) {
+    it(`human flag on ${from} keeps the status`, () => {
+      const r = transition(cue(from), "flag", "human", opts);
+      expect(r.ok && r.value.cue.status).toBe(from);
+      expect(r.ok && r.value.decision).toMatchObject({ action: "flag", from, to: from });
+    });
+    it(`system flag on ${from} is illegal`, () => {
+      expect(transition(cue(from), "flag", "system", opts)).toMatchObject({
+        ok: false,
+        error: { code: "E_STATE_ILLEGAL_TRANSITION" },
+      });
+    });
+  }
+});
+
+describe("decision idempotency key", () => {
+  it("is copied onto the decision when given", () => {
+    const r = transition(cue("draft"), "reject", "human", { ...opts, idempotencyKey: "k-1" });
+    expect(r.ok && r.value.decision.idempotencyKey).toBe("k-1");
   });
 });
 
@@ -153,7 +225,7 @@ describe("supersession (REQ-REV-015)", () => {
 
   it("fails without changing anything when the new cue is not measured", () => {
     const r = supersede(draft, old, "human", { ...o, currentMeasureHash: "stale" });
-    expect(r).toMatchObject({ ok: false, error: { code: "E_STATE_ILLEGAL_TRANSITION" } });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_MEASURE_STALE" } });
   });
 
   it("fails when replacesCueId does not name the replaced cue", () => {

@@ -31,6 +31,34 @@ function run(i: SchedulerInput) {
 }
 
 describe("schedule", () => {
+  it("accepts a draft cue with no measured duration (PC-T07 f)", () => {
+    const draft: Cue = {
+      id: "d",
+      shotId: "s0",
+      text: "d",
+      anchor: 100,
+      status: "draft",
+      confidence: 1,
+    };
+    const r = schedule(input({ cues: [draft] }));
+    expect(r.ok).toBe(true);
+  });
+
+  it("rejects an approved cue with no duration as E_VALIDATION", () => {
+    const approved: Cue = {
+      id: "a",
+      shotId: "s0",
+      text: "a",
+      anchor: 100,
+      status: "approved",
+      confidence: 1,
+    };
+    expect(schedule(input({ cues: [approved] }))).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+
   it("places a cue at its anchor when the gap is open and respects the margin", () => {
     const s = run(input({ cues: [cue("a", "s0", 100, 1000)] }));
     // margin 250 at the clip start moves the cue from 100 to 250.

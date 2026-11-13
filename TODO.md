@@ -41,9 +41,8 @@ Other open items:
 
 - **Approve test-only switches for end-to-end journeys (owner decision).** The four browser journeys (create, review, schedule, export) run now with the `/api` calls and the upload answered by the test (`apps/booth/e2e/journeys.spec.ts`). They do not run the real server. To run them through the server, the Booth needs an in-memory upload store and a fake drafter, enabled only by an environment variable that the test run sets. The production build must refuse to start with that variable set. Approve or decline. Until then, the browser gate for the server path stays open.
 - **Real keyboard pass and screen reader pass** for the create, review, schedule and export journeys. Owner items (T-032). The browser run used focus and Enter, not a full Tab order.
-- **Worker wiring for the timeline** (T-025): the Lambda entry point and a DynamoDB analysis repository, so shots, read-aloud blocks and speech spans reach the timeline. Until then the studio timeline stays empty after analysis.
+- **Worker output to the timeline** (T-025): the Lambda entry point (`worker/src/lambda.ts`) and the DynamoDB analysis repository (`worker/src/repository.ts`) exist. The worker saves its artifacts to the bucket, but it does not yet write cues, the timeline or the speech map into the Booth table. Until that step exists, the studio timeline stays empty after analysis.
 - **Shortening action route** (REQ-CRT-003): the critic shortening cap is a helper only. The route that calls the critic is not built.
 - **Export page player:** the export page does not mount the player. Listen mode in the studio does. Decide whether the export page needs it.
 - **Audio mix runner:** the worker mix arguments are built and tested (`worker/src/ffmpeg/mix.ts`), but nothing runs them. ffmpeg is not installed in this sandbox.
 - **Demo bundle (T-026, owner):** AC-DEMO-2 and AC-DEMO-3 wait for the recorded bundle.
-- **`src/hash-placeholder.ts`** stays until the demo no longer computes hashes in the browser (BS-T13 follow-up).

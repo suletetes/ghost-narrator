@@ -9,16 +9,18 @@ import type { PlayableCue } from "./player-logic";
  * The Booth player for described video (REQ-EXP-007, decision D-004). It plays each cue at its
  * scheduled start, pauses the video for extended cues, and shows captions and a full transcript
  * (REQ-A11Y-009). The transcript is a list, so it can be read without the video. A parent that
- * needs the video element (Listen mode controls) passes `mediaRef`.
+ * needs the video element or the cue audio controls (Listen mode) passes `mediaRef` and `playerRef`.
  */
 export function Player({
   videoUrl,
   cues,
   mediaRef,
+  playerRef,
 }: {
   videoUrl: string;
   cues: PlayableCue[];
   mediaRef?: RefObject<HTMLVideoElement | null>;
+  playerRef?: RefObject<DescriptionPlayer | null>;
 }) {
   const ownRef = useRef<HTMLVideoElement | null>(null);
   const video = mediaRef ?? ownRef;
@@ -32,15 +34,18 @@ export function Player({
   useEffect(() => {
     const el = video.current;
     if (!el || !controller) return;
-    player.current = new DescriptionPlayer(cues, el, controller.audio);
-    controller.audio.onended = () => player.current?.audioEnded();
-    controller.audio.onerror = () => player.current?.audioFailed();
+    const described = new DescriptionPlayer(cues, el, controller.audio);
+    player.current = described;
+    if (playerRef) playerRef.current = described;
+    controller.audio.onended = () => described.audioEnded();
+    controller.audio.onerror = () => described.audioFailed();
     return () => {
+      if (playerRef) playerRef.current = null;
       controller.audio.onended = null;
       controller.audio.onerror = null;
       controller.audio.pause();
     };
-  }, [cues, controller]);
+  }, [cues, controller, playerRef]);
 
   const caption = captionAt(cues, timeMs);
 

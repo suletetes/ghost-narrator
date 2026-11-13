@@ -36,12 +36,35 @@ export const LOOK_AHEAD_MS = 250;
 export class DescriptionPlayer {
   private started = new Set<string>();
   private playing: PlayableCue | null = null;
+  /** True after the listener pauses. The end of an extended cue's audio then keeps the video paused. */
+  private userPaused = false;
 
   constructor(
     private readonly cues: readonly PlayableCue[],
     private readonly video: VideoLike,
     private readonly audio: AudioLike,
   ) {}
+
+  /** The listener's Pause: stops the video and the cue audio that is playing. */
+  pause(): void {
+    this.userPaused = true;
+    this.video.pause();
+    if (this.playing) this.audio.pause();
+  }
+
+  /**
+   * The listener's Play. A playing cue resumes its audio, and a standard cue also resumes the video.
+   * An extended cue keeps the video paused until its audio ends. Without a playing cue the video plays.
+   */
+  resume(): Promise<unknown> {
+    this.userPaused = false;
+    const cue = this.playing;
+    if (cue) {
+      Promise.resolve(this.audio.play()).catch(() => this.audioFailed(cue.id));
+      if (cue.extended) return Promise.resolve();
+    }
+    return Promise.resolve(this.video.play());
+  }
 
   /** Call on every time update with the video position in milliseconds. */
   tick(timeMs: number): void {
@@ -58,7 +81,7 @@ export class DescriptionPlayer {
   audioEnded(): void {
     const cue = this.playing;
     this.playing = null;
-    if (cue?.extended) void this.video.play();
+    if (cue?.extended && !this.userPaused) void this.video.play();
   }
 
   /**
@@ -82,6 +105,8 @@ export class DescriptionPlayer {
   }
 
   private start(cue: PlayableCue): void {
+    // A cue that starts on its own after a pause is not a user pause, so the flag is cleared here.
+    this.userPaused = false;
     if (cue.extended) this.video.pause();
     this.audio.src = cue.audioUrl;
     this.playing = cue;

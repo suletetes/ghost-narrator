@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { announce } from "../../src/announce";
 import { Player } from "../player/Player";
-import type { PlayableCue } from "../player/player-logic";
+import type { DescriptionPlayer, PlayableCue } from "../player/player-logic";
 import { Button } from "../ui/Button";
 import { nextCue, previousCue } from "./listen-logic";
 
@@ -26,11 +26,19 @@ export function ListenMode({
   onFlag: (cueId: string) => void;
 }) {
   const media = useRef<HTMLVideoElement | null>(null);
+  const described = useRef<DescriptionPlayer | null>(null);
 
+  /** Play and Pause act on the cue audio too, so narration stops and starts with the video. */
   function play() {
-    media.current
-      ?.play()
-      .catch(() => announce("The video could not start. Use the video controls."));
+    const attempt = described.current ? described.current.resume() : media.current?.play();
+    Promise.resolve(attempt).catch(() =>
+      announce("The video could not start. Use the video controls."),
+    );
+  }
+
+  function pause() {
+    if (described.current) described.current.pause();
+    else media.current?.pause();
   }
 
   function skipTo(cue: PlayableCue | null) {
@@ -50,11 +58,11 @@ export function ListenMode({
         <>
           <div className="gn-row" role="group" aria-label="Listen mode controls">
             <Button onClick={play}>Play</Button>
-            <Button onClick={() => media.current?.pause()}>Pause</Button>
+            <Button onClick={pause}>Pause</Button>
             <Button onClick={() => skipTo(previousCue(cues, positionMs()))}>Previous cue</Button>
             <Button onClick={() => skipTo(nextCue(cues, positionMs()))}>Next cue</Button>
           </div>
-          <Player videoUrl={videoUrl} cues={cues} mediaRef={media} />
+          <Player videoUrl={videoUrl} cues={cues} mediaRef={media} playerRef={described} />
         </>
       ) : (
         <p>No video is stored for this project yet.</p>

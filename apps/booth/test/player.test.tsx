@@ -114,6 +114,56 @@ describe("DescriptionPlayer (REQ-STU-014)", () => {
   });
 });
 
+describe("Pause and Play (AC-STU-7, REQ-STU-014)", () => {
+  it("Pause stops the video and the cue audio that is playing", () => {
+    const f = fakes();
+    const p = new DescriptionPlayer([normal], f.video, f.audio);
+    p.tick(2000);
+    p.pause();
+    expect(f.calls.slice(-2)).toEqual(["video.pause", "audio.pause"]);
+  });
+
+  it("Play after a pause resumes a standard cue's audio and the video", () => {
+    const f = fakes();
+    const p = new DescriptionPlayer([normal], f.video, f.audio);
+    p.tick(2000);
+    p.pause();
+    void p.resume();
+    expect(f.calls.slice(-2)).toEqual(["audio.play https://cdn.test/n1.mp3", "video.play"]);
+  });
+
+  it("Play during an extended cue resumes only its audio, and the video resumes when it ends", () => {
+    const f = fakes();
+    const p = new DescriptionPlayer([extended], f.video, f.audio);
+    p.tick(6000);
+    p.pause();
+    void p.resume();
+    expect(f.calls.at(-1)).toBe("audio.play https://cdn.test/e1.mp3");
+    expect(f.calls.filter((c) => c === "video.play")).toEqual([]);
+    p.audioEnded();
+    expect(f.calls.at(-1)).toBe("video.play");
+  });
+
+  it("the end of an extended cue's audio does not resume the video after the listener paused", () => {
+    const f = fakes();
+    const p = new DescriptionPlayer([extended], f.video, f.audio);
+    p.tick(6000);
+    p.pause();
+    p.audioEnded();
+    expect(f.calls.filter((c) => c === "video.play")).toEqual([]);
+  });
+
+  it("a cue that starts after a pause does not inherit the pause", () => {
+    const f = fakes();
+    const p = new DescriptionPlayer([normal, extended], f.video, f.audio);
+    p.tick(2000);
+    p.pause();
+    p.tick(6000);
+    p.audioEnded();
+    expect(f.calls.at(-1)).toBe("video.play");
+  });
+});
+
 describe("captions", () => {
   it("returns the cue whose spoken span covers the time", () => {
     expect(captionAt([normal, extended], 2500)?.id).toBe("n1");

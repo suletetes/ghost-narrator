@@ -58,6 +58,33 @@ describe("Listen mode controls (AC-STU-7, AC-STU-8)", () => {
     expect(onFlag).toHaveBeenCalledWith("a");
   });
 
+  it("Pause stops the cue audio that is playing, not only the video", () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockImplementation(() => Promise.resolve());
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    try {
+      const { container } = render(
+        <ListenMode
+          videoUrl="https://cdn.test/clip.mp4"
+          cues={cues}
+          missing={0}
+          onFlag={() => {}}
+        />,
+      );
+      const video = container.querySelector("video") as HTMLVideoElement;
+      fireEvent.timeUpdate(video, { target: { currentTime: 1.5 } });
+      const audio = play.mock.contexts.find((el) => el !== video);
+      expect((audio as HTMLMediaElement | undefined)?.src).toBe("https://cdn.test/a.mp3");
+      fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+      expect(pause.mock.contexts).toContain(audio);
+      expect(pause.mock.contexts).toContain(video);
+    } finally {
+      play.mockRestore();
+      pause.mockRestore();
+    }
+  });
+
   it("says when no video is stored and offers no playback controls", () => {
     render(<ListenMode videoUrl={null} cues={cues} missing={0} onFlag={() => {}} />);
     expect(screen.getByText("No video is stored for this project yet.")).toBeTruthy();

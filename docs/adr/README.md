@@ -19,5 +19,6 @@ Format: status, date, owner, related ids, context, decision, consequences. File 
 | 0011 | [Competition category and deadline tasks (owner confirmation needed)](0011-category-and-deadline-tasks.md) | Proposed |
 | 0012 | [Identity, ownership and review lifecycle (owner confirmation needed)](0012-identity-and-review-lifecycle.md) | Proposed |
 | 0013 | [Defer Tailwind, shadcn and base-ui (owner confirmation needed)](0013-defer-tailwind-shadcn-base-ui.md) | Proposed |
+| 0014 | [Scheduler algorithm, owner choice A](0014-scheduler-algorithm.md) | Accepted |
 
 Open decisions (D-004 to D-009) are listed in `.kiro/specs/ghost-narrator/design.md` section 13. They get an ADR when settled.

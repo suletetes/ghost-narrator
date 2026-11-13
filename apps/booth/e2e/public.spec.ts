@@ -32,7 +32,7 @@ test("reflow: the about page has no horizontal scroll at 320 CSS pixels", async 
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test("keyboard only: the demo reset takes focus and runs with Enter", async ({ page }) => {
+test("keyboard check: the demo reset takes focus and runs with Enter", async ({ page }) => {
   await page.goto("/demo");
   await page.getByRole("button", { name: "Reset the demo" }).focus();
   await page.keyboard.press("Enter");

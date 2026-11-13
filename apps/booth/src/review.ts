@@ -155,61 +155,6 @@ export function keyToAction(input: KeyInput, status: CueStatus): DecisionAction 
   return null;
 }
 
-/** Words per second used for the labelled estimate. A real voice measurement replaces it. */
-const ESTIMATE_MS_PER_WORD = 400;
-
-/**
- * Stand-in for a voice measurement. The Booth has no voice here, so a stale duration is
- * refreshed with a word-count estimate. Callers must label the result as an estimate.
- */
-export function estimateDurationMs(text: string): number {
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return words * ESTIMATE_MS_PER_WORD;
-}
-
-/** Record an estimated duration and the matching hash so the cue can be approved again. */
-export function remeasureEstimate(state: ReviewState, cueId: string): Result<ReviewState> {
-  const cue = state.cues.find((c) => c.id === cueId);
-  if (!cue) return err("E_VALIDATION", `Cue ${cueId} is not in this bundle.`);
-  if (cue.text.trim() === "") return err("E_VALIDATION", "A cue with no text cannot be measured.");
-  const { voiceId, speakingRate } = state.bundle;
-  const next: Cue = {
-    ...cue,
-    duration: estimateDurationMs(cue.text),
-    measuredHash: measureHash(cue.text, voiceId, speakingRate),
-  };
-  return ok({ ...state, cues: state.cues.map((c) => (c.id === cueId ? next : c)) });
-}
-
-export interface ApproveAllPlan {
-  /** Draft cues that the core lifecycle accepts for approval right now. */
-  eligible: string[];
-  /** Draft cues the lifecycle refuses, with the reason. They stay Draft. */
-  blocked: { cueId: string; reason: string }[];
-}
-
-/** What "Approve all" would do. It only ever touches Draft cues, never Rejected ones. */
-export function approveAllPlan(state: ReviewState, at: string): ApproveAllPlan {
-  const plan: ApproveAllPlan = { eligible: [], blocked: [] };
-  for (const cue of state.cues) {
-    if (cue.status !== "draft") continue;
-    const r = applyDecision(state, cue.id, "approve", at);
-    if (r.ok) plan.eligible.push(cue.id);
-    else plan.blocked.push({ cueId: cue.id, reason: r.error.message });
-  }
-  return plan;
-}
-
-/** Approve every eligible Draft cue, one decision each, so the audit log stays per cue. */
-export function approveAll(state: ReviewState, at: string): ReviewState {
-  let next = state;
-  for (const id of approveAllPlan(state, at).eligible) {
-    const r = applyDecision(next, id, "approve", at);
-    if (r.ok) next = r.value;
-  }
-  return next;
-}
-
 export const REJECT_REASONS = [
   { code: "inaccurate", label: "Inaccurate for the shot" },
   { code: "too-long", label: "Too long for the gap" },

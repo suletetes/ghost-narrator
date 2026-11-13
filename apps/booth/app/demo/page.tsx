@@ -60,7 +60,7 @@ export default function DemoPage() {
       </div>
 
       {/* S05 Studio instance key-reset on demand */}
-      <Studio key={resetKey} bundle={FIXTURE_BUNDLE} isDemo />
+      <Studio key={resetKey} bundle={FIXTURE_BUNDLE} />
     </div>
   );
 }

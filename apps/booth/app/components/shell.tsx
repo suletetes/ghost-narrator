@@ -6,8 +6,7 @@ import { TOAST_EVENT } from "../../src/announce";
 import { listIndex } from "../../src/focus-trap";
 import { filterRoutes, isPaletteShortcut } from "../../src/palette";
 import { ROUTES } from "../../src/routes";
-import { loadSettings } from "../../src/settings";
-import { browserStore } from "../../src/storage";
+import { DEFAULT_SETTINGS } from "../../lib/settings";
 import { Dialog } from "../../components/ui/Dialog";
 
 export function applyDocumentSettings(theme: string, reducedMotion: boolean) {
@@ -151,7 +150,7 @@ export function SiteHeader() {
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
-    const s = loadSettings(browserStore());
+    const s = DEFAULT_SETTINGS;
     applyDocumentSettings(s.theme, s.reducedMotion);
   }, []);
 

@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURE_BUNDLE } from "./fixture-bundle";
 import { clampTime, cuesStartingBetween, currentCue, listenCues } from "./listen";
-import { applyDecision, approveAll, initialReview } from "./review";
+import { applyDecision, initialReview } from "./review";
+import type { ReviewState } from "./review";
+
+/** Approve every Draft cue the lifecycle accepts, one decision each (test helper). */
+function approveAll(state: ReviewState, at: string): ReviewState {
+  let next = state;
+  for (const c of state.cues) {
+    if (c.status !== "draft") continue;
+    const r = applyDecision(next, c.id, "approve", at);
+    if (r.ok) next = r.value;
+  }
+  return next;
+}
 
 const AT = "2026-01-01T00:00:00.000Z";
 

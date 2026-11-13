@@ -119,7 +119,7 @@ export function exportApprovedVtt(state: ReviewState): { vtt: string; cueCount: 
   const s = scheduleFor(state);
   const approved = new Set(state.cues.filter((c) => c.status === "approved").map((c) => c.id));
   const placed = (s?.placed ?? []).filter((p) => approved.has(p.cueId));
-  return { vtt: serializeVtt(placed, state.cues), cueCount: placed.length };
+  return { vtt: serializeVtt(placed, [], state.cues), cueCount: placed.length };
 }
 
 export interface KeyInput {

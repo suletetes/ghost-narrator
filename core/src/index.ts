@@ -86,6 +86,12 @@ export interface Pause {
   duration: Millis;
 }
 
+/** Sidecar file for extended cues. Times are integer milliseconds (ghost-narrator design, section 3). */
+export interface ExtendedSidecar {
+  schemaVersion: 1;
+  pauses: { cueId: string; atMs: Millis; durationMs: Millis }[];
+}
+
 /** Machine-readable reason a cue is unplaced (REQ-SCH-018). */
 export type UnplacedReason = "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget";
 

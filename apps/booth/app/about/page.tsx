@@ -134,7 +134,7 @@ export default function AboutPage() {
                   <td className="gn-mono">Studio team</td>
                 </tr>
                 <tr>
-                  <td>Vision worker</td>
+                  <td>T-021 vision worker</td>
                   <td>Automated server-side keyframe analysis</td>
                   <td>
                     <span className="gn-badge gn-badge--draft">Planned</span>
@@ -144,7 +144,7 @@ export default function AboutPage() {
                   </td>
                 </tr>
                 <tr>
-                  <td>Audio mix worker</td>
+                  <td>T-021 audio mix worker</td>
                   <td>Cloud synthesizer pipeline (AWS Polly Neural)</td>
                   <td>
                     <span className="gn-badge gn-badge--draft">Planned</span>
@@ -205,7 +205,7 @@ export default function AboutPage() {
                     <strong>Property tests</strong>
                   </td>
                   <td>Core scheduler and lifecycle pure functions</td>
-                  <td className="gn-mono">1,000 runs, 0 counterexamples</td>
+                  <td>Randomized property-based tests</td>
                   <td>
                     <span className="gn-badge gn-badge--approved">Verified</span>
                   </td>

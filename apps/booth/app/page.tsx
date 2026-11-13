@@ -75,8 +75,7 @@ export default function HomePage() {
               }}
               className="gn-mono"
             >
-              <span>Frame from Nosferatu (1922), public domain</span>
-              <span>24 fps</span>
+              <span>Frame from Nosferatu, public domain</span>
             </div>
             <div style={{ textAlign: "center", color: "var(--gn-text-secondary)" }}>
               <div
@@ -311,8 +310,8 @@ export default function HomePage() {
                 lineHeight: "1.5",
               }}
             >
-              1,000 property test runs pass with 0 counterexamples across randomized speech, title
-              card, and cue collision scenarios.
+              Property-based tests check the scheduler against randomized speech, title card, and
+              cue collision scenarios.
             </p>
           </div>
 
@@ -371,8 +370,8 @@ export default function HomePage() {
                 lineHeight: "1.5",
               }}
             >
-              Polly Neural rendering estimated at $0.003 per two-minute clip based on character
-              volume. See docs/COST.md for calculations.
+              Polly Neural rendering cost is estimated from character volume. See docs/COST.md for
+              calculations.
             </p>
           </div>
         </div>
@@ -444,11 +443,11 @@ export default function HomePage() {
               }}
             >
               <li>
-                Automated video vision worker (
+                Automated video vision worker, T-021 (
                 <span style={{ color: "var(--gn-danger)" }}>No owner yet</span>)
               </li>
               <li>
-                AWS Polly Neural voice synthesis mixer (
+                AWS Polly Neural voice synthesis mixer, T-021 (
                 <span style={{ color: "var(--gn-danger)" }}>No owner yet</span>)
               </li>
               <li>

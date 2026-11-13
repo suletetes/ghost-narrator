@@ -179,7 +179,22 @@ The older estimate of $5 to $30 lean and under $150 comfortable is consistent wi
 
 ### Workload at the current limits
 
-The clip limit is 180 seconds (REQ-ING-003, Assumption A-10). Model cost is modeled as linear in film minutes, so a 3 minute film costs 0.3 times a 10 minute film. That gives about $0.35 per job on Claude Sonnet 4.5 (0.3 x $1.1655) and about $0.07 on Nova 2 Lite (0.3 x $0.23). Five 3 minute demo films cost about $1.75 and $0.35 at those rates. The totals in the sections above use 10 minute films and do not apply at the current limit. Status: Assumption (linear scaling, not measured).
+Inputs: the REQ-PRD-007 target is 60 to 180 seconds. The REQ-ING-003 hard limit used here is 180 seconds (Assumption A-10). Each figure is the Bedrock cost (shots times the per-shot cost in the table above) plus the other services, which are $0.0115 per film minute: Polly $0.0096, Lambda $0.0010 plus requests, S3 $0.0008, DynamoDB $0.0001. The per-minute figures use 7.5 shots per film minute, the workload assumption above.
+
+| Clip length | Shots | Nova 2 Lite | Claude Haiku 4.5 | Claude Sonnet 4.5 |
+|---|---|---|---|---|
+| 60 s (bottom of the REQ-PRD-007 target) | 7.5 | $0.0229 | $0.0465 | $0.1166 |
+| 180 s (top of the target and the REQ-ING-003 limit) | 22.5 | $0.0686 | $0.1395 | $0.3497 |
+
+Worked line for 180 s on Claude Sonnet 4.5: 22.5 x $0.014012 = $0.3153 for Bedrock, plus $0.0344 for other services, is $0.3497. Five 180 s demo films cost $0.34 on Nova 2 Lite, $0.70 on Claude Haiku 4.5 and $1.75 on Claude Sonnet 4.5. Status of every figure in this subsection: Assumption (verified unit prices times the workload assumptions; the cost per minute is not measured, see below).
+
+Sizes above 180 s are sensitivity figures only. The worked models and project totals in the sections above use 10 minute films, which lie outside the REQ-PRD-007 target. SA-070 records that mismatch, and the owner decides whether those sections change.
+
+Owner items, not done by the coder:
+
+- Cost per video minute, measured from a real run: not measured, owner item (gate G6). The table row above stays blank.
+- Plan to keep the app online until 2027-01-29: decision D-012, pending, owner item (T-030).
+- REQ-ING-003 limit: SA-031 says REQ-ING-003 accepts up to 300 seconds by default, while Assumption A-10 uses 180 seconds. The owner decides which limit applies. This table follows A-10 until then.
 
 ### Plan decision
 

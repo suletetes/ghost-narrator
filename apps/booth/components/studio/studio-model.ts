@@ -30,6 +30,21 @@ export interface StudioData {
   videoUrl: string | null;
 }
 
+/**
+ * True when an approved cue is neither placed nor paused in the schedule. The studio offers the
+ * shorter-version action for such a cue (REQ-CRT-003, action A12). No schedule means nothing is unplaced.
+ */
+export function isUnplaced(
+  cue: { id: string; status: string },
+  schedule: StudioData["schedule"],
+): boolean {
+  if (cue.status !== "approved" || schedule === null) return false;
+  return (
+    !schedule.placed.some((p) => p.cueId === cue.id) &&
+    !schedule.pauses.some((p) => p.cueId === cue.id)
+  );
+}
+
 /** The frame rate of the project, or 30/1 with `assumed` set when none is recorded. */
 export function frameRateOf(
   project: Pick<StudioData["project"], "frameRateNumerator" | "frameRateDenominator">,

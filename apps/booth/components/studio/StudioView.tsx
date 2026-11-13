@@ -11,7 +11,7 @@ import { Button } from "../ui/Button";
 import { ListenMode } from "../listen/ListenMode";
 import type { PlayableCue } from "../player/player-logic";
 import { announce } from "../../src/announce";
-import { frameRateOf, playableCues, timelineBlocks } from "./studio-model";
+import { frameRateOf, isUnplaced, playableCues, timelineBlocks } from "./studio-model";
 import type { StudioData } from "./studio-model";
 
 type LoadState =
@@ -198,6 +198,7 @@ export function StudioView({ projectId }: { projectId: string }) {
               <ReviewPanel
                 projectId={projectId}
                 cue={selected}
+                unplaced={isUnplaced(selected, load.schedule)}
                 instructionFlagged={(load.instructionFlaggedCueIds ?? []).includes(selected.id)}
                 onChanged={() => void reload()}
               />

@@ -35,11 +35,14 @@ async function failureText(res: Response): Promise<string> {
 export function ReviewPanel({
   projectId,
   cue,
+  unplaced = false,
   instructionFlagged = false,
   onChanged,
 }: {
   projectId: string;
   cue: CueView;
+  /** The scheduler could not place this approved cue. The shorter-version action is offered (A12). */
+  unplaced?: boolean;
   /** The server flagged this cue's text for an instruction phrase. The text is shown as written. */
   instructionFlagged?: boolean;
   onChanged: () => void;
@@ -82,6 +85,29 @@ export function ReviewPanel({
       onChanged();
     } catch {
       setError("The change could not be sent. Check the connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Asks the server for a shorter draft (A12). The new draft shows in the cue list after the refresh. */
+  async function askShorter() {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/projects/${projectId}/cues/${cue.id}/shorten`, {
+        method: "POST",
+      });
+      if (!res.ok) {
+        const message = await failureText(res);
+        setError(message);
+        announce(message);
+        return;
+      }
+      announce("A shorter version was added as a new draft. Review it in the cue list.");
+      onChanged();
+    } catch {
+      setError("The request could not be sent. Check the connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -159,6 +185,11 @@ export function ReviewPanel({
             {ACTION_LABEL[action]}
           </Button>
         ))}
+        {unplaced && cue.status === "approved" && (
+          <Button disabled={busy} onClick={() => void askShorter()}>
+            Ask for a shorter version
+          </Button>
+        )}
       </div>
       {actions.includes("reject") && (
         <div className="gn-field">

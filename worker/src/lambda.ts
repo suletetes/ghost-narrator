@@ -1,0 +1,218 @@
+import { randomUUID } from "node:crypto";
+import { mkdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { BedrockRuntimeClient } from "@aws-sdk/client-bedrock-runtime";
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { PollyClient } from "@aws-sdk/client-polly";
+import { S3Client } from "@aws-sdk/client-s3";
+import { err, ok, type Result } from "../../core/src/result";
+import { objectDescriptionCache } from "./cache";
+import { BedrockDrafter, converseClientFrom, modelIdFromEnv } from "./drafter/bedrock";
+import { createFfmpegMedia } from "./ffmpeg/media";
+import { ffprobeDurationArgs, parseMediaDurationMs } from "./ffmpeg/probe";
+import { runFfmpeg } from "./ffmpeg/run";
+import {
+  DEFAULT_ANALYSIS_CONFIG,
+  runAnalysis,
+  type AnalysisDeps,
+  type AnalysisResult,
+  type RetryRequest,
+  type RunOutcome,
+} from "./handler";
+import { PollyMeasurer, synthesizeClientFrom } from "./measure/polly";
+import { DynamoAnalysisRepository } from "./repository";
+import { createS3ObjectStore, type ObjectStore } from "./store";
+
+/**
+ * Lambda entry point for the Worker image (T-025). The Booth invokes it asynchronously with
+ * `{ kind: "analysis", projectId, retry? }` (apps/booth/lib/analysis.ts). Configuration comes from
+ * the environment: S3_BUCKET and DDB_TABLE (set by the worker stack), BEDROCK_MODEL_ID and
+ * POLLY_VOICE_IDS (set by the owner at deploy time). Only names are logged, never values.
+ */
+
+const PROJECT_ID_PATTERN = /^[0-9a-f]{32}$/;
+
+export interface AnalysisEvent {
+  kind: "analysis";
+  projectId: string;
+  retry?: RetryRequest;
+}
+
+/** Checks the event the Booth sends. Anything else is refused before any AWS call. */
+export function parseAnalysisEvent(event: unknown): Result<AnalysisEvent> {
+  if (typeof event !== "object" || event === null) {
+    return err("E_VALIDATION", "The event is not an object.");
+  }
+  const body = event as Record<string, unknown>;
+  if (body.kind !== "analysis") return err("E_VALIDATION", "The event kind is not analysis.");
+  if (typeof body.projectId !== "string" || !PROJECT_ID_PATTERN.test(body.projectId)) {
+    return err("E_VALIDATION", "The project id is not valid.");
+  }
+  if (body.retry === undefined) return ok({ kind: "analysis", projectId: body.projectId });
+  if (typeof body.retry !== "object" || body.retry === null) {
+    return err("E_VALIDATION", "The retry request is not an object.");
+  }
+  const retry = body.retry as Record<string, unknown>;
+  const retryOut: RetryRequest = {};
+  if (retry.resume !== undefined) {
+    if (typeof retry.resume !== "boolean") return err("E_VALIDATION", "resume must be a boolean.");
+    retryOut.resume = retry.resume;
+  }
+  for (const field of ["cardIds", "shotIds"] as const) {
+    const ids = retry[field];
+    if (ids === undefined) continue;
+    if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) {
+      return err("E_VALIDATION", `${field} must be a list of strings.`);
+    }
+    retryOut[field] = ids;
+  }
+  return ok({ kind: "analysis", projectId: body.projectId, retry: retryOut });
+}
+
+export interface WorkerSettings {
+  bucket: string;
+  table: string;
+  modelId: string;
+  voiceIds: string[];
+}
+
+/** Reads the worker settings from the environment. Returns a message that names the missing variable. */
+export function workerSettingsFrom(
+  env: Record<string, string | undefined>,
+): Result<WorkerSettings> {
+  const bucket = env.S3_BUCKET?.trim();
+  if (!bucket) return err("E_VALIDATION", "S3_BUCKET is not set.");
+  const table = env.DDB_TABLE?.trim();
+  if (!table) return err("E_VALIDATION", "DDB_TABLE is not set.");
+  const model = modelIdFromEnv(env);
+  if (!model.ok) return err("E_VALIDATION", "BEDROCK_MODEL_ID is not set.");
+  const voiceIds = (env.POLLY_VOICE_IDS ?? "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter((v) => v !== "");
+  if (voiceIds.length === 0) return err("E_VALIDATION", "POLLY_VOICE_IDS is not set.");
+  return ok({ bucket, table, modelId: model.value, voiceIds });
+}
+
+export interface WorkerClients {
+  s3: S3Client;
+  dynamo: DynamoDBClient;
+  bedrock: BedrockRuntimeClient;
+  polly: PollyClient;
+}
+
+/** Runs ffprobe on the rendered audio bytes and returns its duration in milliseconds. */
+async function audioDurationMs(audio: Uint8Array, workDir: string): Promise<Result<number>> {
+  const path = join(workDir, `audio-${randomUUID()}.mp3`);
+  await writeFile(path, audio);
+  try {
+    const out = await runFfmpeg({
+      binary: "ffprobe",
+      args: ffprobeDurationArgs(path),
+      stage: "measure",
+    });
+    if (!out.ok) return out;
+    return parseMediaDurationMs(out.value.stdout);
+  } finally {
+    await rm(path, { force: true });
+  }
+}
+
+/** Builds the pipeline adapters from settings and AWS clients. `workDir` is local scratch space. */
+export function analysisDepsFrom(
+  settings: WorkerSettings,
+  clients: WorkerClients,
+  workDir: string,
+): AnalysisDeps {
+  const store: ObjectStore = createS3ObjectStore(clients.s3, settings.bucket);
+  const drafter = new BedrockDrafter({
+    modelId: settings.modelId,
+    client: converseClientFrom(clients.bedrock),
+    loadImage: async (key) => {
+      const bytes = await store.getBytes(key);
+      if (bytes === null) throw new Error("The image object is missing.");
+      return bytes;
+    },
+  });
+  const measurer = new PollyMeasurer({
+    client: synthesizeClientFrom(clients.polly),
+    store,
+    voiceIds: settings.voiceIds,
+    durationOf: (audio) => audioDurationMs(audio, workDir),
+  });
+  return {
+    repo: new DynamoAnalysisRepository(clients.dynamo, settings.table, store),
+    store,
+    media: createFfmpegMedia(),
+    drafter,
+    measurer,
+    cache: objectDescriptionCache(store),
+    modelId: settings.modelId,
+    voiceIds: settings.voiceIds,
+    newId: () => randomUUID(),
+    workDir,
+    now: () => new Date(),
+    monotonicMs: () => performance.now(),
+  };
+}
+
+/** Runs one analysis event with the given adapters. This is the function tests call with fakes. */
+export async function runAnalysisEvent(
+  deps: AnalysisDeps,
+  event: unknown,
+): Promise<Result<AnalysisResult>> {
+  const parsed = parseAnalysisEvent(event);
+  if (!parsed.ok) return parsed;
+  return runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, parsed.value.projectId, parsed.value.retry);
+}
+
+export interface HandlerResult {
+  outcome: RunOutcome | "rejected";
+  code?: string;
+}
+
+let sharedClients: WorkerClients | undefined;
+
+function clientsFor(region: string | undefined): WorkerClients {
+  if (sharedClients === undefined) {
+    const config = region ? { region } : {};
+    sharedClients = {
+      s3: new S3Client(config),
+      dynamo: new DynamoDBClient(config),
+      bedrock: new BedrockRuntimeClient(config),
+      polly: new PollyClient(config),
+    };
+  }
+  return sharedClients;
+}
+
+/**
+ * The Lambda handler. The Booth invokes it asynchronously, so the return value is not read by the
+ * caller. A run that fails returns its outcome. A bad event returns `rejected` and makes no AWS call.
+ * A missing setting throws, so Lambda reports the invocation as failed.
+ */
+export async function handler(event: unknown): Promise<HandlerResult> {
+  const parsed = parseAnalysisEvent(event);
+  if (!parsed.ok) {
+    console.error(`analysis event rejected: ${parsed.error.code}`);
+    return { outcome: "rejected", code: parsed.error.code };
+  }
+  const settings = workerSettingsFrom(process.env);
+  if (!settings.ok) throw new Error(settings.error.message);
+
+  const workDir = join(tmpdir(), "ghost-narrator", parsed.value.projectId);
+  await mkdir(workDir, { recursive: true });
+  try {
+    const deps = analysisDepsFrom(settings.value, clientsFor(process.env.AWS_REGION), workDir);
+    const result = await runAnalysisEvent(deps, parsed.value);
+    if (!result.ok) {
+      console.error(`analysis not started: ${result.error.code}`);
+      return { outcome: "rejected", code: result.error.code };
+    }
+    console.info(`analysis ${result.value.outcome}`);
+    return { outcome: result.value.outcome };
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+}

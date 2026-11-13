@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { collectFiles, isValidGlob, parseArgs } from "../src/cli.ts";
+import { collectFiles, isValidGlob, main, parseArgs } from "../src/cli.ts";
+import { CLEAN_MESSAGE, MARKUP_ONLY_NOTE } from "../src/report.ts";
 
 // REQ-USH-002, REQ-USH-004, REQ-USH-001, REQ-USH-008, REQ-USH-009. AC-USH-6, AC-USH-8, AC-USH-13.
 
@@ -153,5 +154,98 @@ describe("collectFiles", () => {
   it("lints an explicit file that has a selected extension", () => {
     const result = collectFiles(["src/page.html"], root, { extensions: all, ignore: undefined });
     expect(result).toEqual({ ok: true, files: [join(root, "src", "page.html")] });
+  });
+});
+
+describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
+  let root: string;
+  const captured = () => {
+    const out = { stdout: "", stderr: "" };
+    return {
+      out,
+      io: {
+        stdout: (text: string) => {
+          out.stdout += text;
+        },
+        stderr: (text: string) => {
+          out.stderr += text;
+        },
+      },
+    };
+  };
+
+  beforeAll(() => {
+    root = mkdtempSync(join(tmpdir(), "usher-main-"));
+    mkdirSync(join(root, "clean"), { recursive: true });
+    mkdirSync(join(root, "failing"), { recursive: true });
+    writeFileSync(
+      join(root, "clean", "ok.html"),
+      '<video src="a.mp4"><track kind="descriptions" src="a.vtt"></video>',
+    );
+    writeFileSync(join(root, "failing", "page.html"), '<p>x</p>\n<video src="a.mp4"></video>');
+  });
+
+  afterAll(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("exits 2 with usage on stderr for a usage error", () => {
+    const { out, io } = captured();
+    expect(main(["fix"], root, io)).toBe(2);
+    expect(out.stderr).toContain("usage: usher lint");
+    expect(out.stdout).toBe("");
+  });
+
+  it("exits 0 and prints help for --help", () => {
+    const { out, io } = captured();
+    expect(main(["--help"], root, io)).toBe(0);
+    expect(out.stdout).toContain("usage: usher lint");
+  });
+
+  it("exits 2 for a path that does not exist", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "missing"], root, io)).toBe(2);
+    expect(out.stderr).toContain("no such path");
+  });
+
+  it("exits 0 and prints the clean message and the markup-only note when nothing fails", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "clean"], root, io)).toBe(0);
+    expect(out.stdout).toContain(CLEAN_MESSAGE);
+    expect(out.stdout).toContain(MARKUP_ONLY_NOTE);
+    expect(out.stdout).toContain("Checked 1 file(s).");
+  });
+
+  it("exits 1 and prints path, line, column, rule and hint for a failing video", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "failing"], root, io)).toBe(1);
+    expect(out.stdout).toContain(
+      "failing/page.html:2:1  error  video-description-track  video has no <track",
+    );
+    expect(out.stdout).toContain("  hint: Add <track kind=");
+    expect(out.stdout).toContain("1 video(s) without a description track");
+  });
+
+  it("prints a JSON array of findings with the documented fields for --json (AC-USH-7)", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "failing", "--json"], root, io)).toBe(1);
+    const findings = JSON.parse(out.stdout) as Record<string, unknown>[];
+    expect(findings).toHaveLength(1);
+    expect(Object.keys(findings[0] ?? {}).sort()).toEqual(
+      ["column", "file", "hint", "line", "message", "rule", "severity"].sort(),
+    );
+    expect(findings[0]).toMatchObject({
+      file: "failing/page.html",
+      line: 2,
+      column: 1,
+      rule: "video-description-track",
+      severity: "error",
+    });
+  });
+
+  it("prints an empty JSON array for a clean run", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "clean", "--json"], root, io)).toBe(0);
+    expect(JSON.parse(out.stdout)).toEqual([]);
   });
 });

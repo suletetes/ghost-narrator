@@ -1,5 +1,10 @@
-import { existsSync, readdirSync, statSync } from "node:fs";
+#!/usr/bin/env node
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { basename, extname, matchesGlob, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { lintSource } from "./lint.ts";
+import { EXIT_USAGE, exitCodeFor, formatJson, formatText } from "./report.ts";
+import type { Finding } from "./types.ts";
 
 /** File extensions the lint reads. Anything else is not scanned (REQ-USH-001, AC-USH-13). */
 export const LINT_EXTENSIONS = ["html", "jsx", "tsx"] as const;
@@ -187,4 +192,59 @@ export function collectFiles(
     return { ok: false, message: "cannot read a path: permission or I/O error" };
   }
   return { ok: true, files: [...found].sort() };
+}
+
+export interface Output {
+  stdout(text: string): void;
+  stderr(text: string): void;
+}
+
+/**
+ * Runs the CLI and returns the exit code: 0 clean, 1 when a video fails, 2 for a usage error or an
+ * unreadable path. The only file operation is a read (AC-USH-8).
+ */
+export function main(argv: readonly string[], cwd: string, output: Output): number {
+  const parsed = parseArgs(argv);
+  if (parsed.kind === "help") {
+    output.stdout(`${USAGE}\n`);
+    return 0;
+  }
+  if (parsed.kind === "usage-error") {
+    output.stderr(`usher: ${parsed.message}\n${USAGE}\n`);
+    return EXIT_USAGE;
+  }
+
+  const collected = collectFiles(parsed.options.paths, cwd, parsed.options);
+  if (!collected.ok) {
+    output.stderr(`usher: ${collected.message}\n`);
+    return EXIT_USAGE;
+  }
+
+  const findings: Finding[] = [];
+  for (const file of collected.files) {
+    let source: string;
+    try {
+      source = readFileSync(file, "utf8");
+    } catch {
+      output.stderr(`usher: cannot read "${relative(cwd, file)}"\n`);
+      return EXIT_USAGE;
+    }
+    const displayPath = relative(cwd, file).split(sep).join("/");
+    findings.push(...lintSource(displayPath, source, extname(file).slice(1) as LintExtension));
+  }
+
+  const text = parsed.options.json
+    ? formatJson(findings)
+    : formatText(findings, collected.files.length);
+  output.stdout(text);
+  return exitCodeFor(findings);
+}
+
+// Run as a program only when this file is the entry point. Imports from tests do not start it.
+const entry = process.argv[1];
+if (entry !== undefined && import.meta.url === pathToFileURL(realpathSync(entry)).href) {
+  process.exitCode = main(process.argv.slice(2), process.cwd(), {
+    stdout: (text) => process.stdout.write(text),
+    stderr: (text) => process.stderr.write(text),
+  });
 }

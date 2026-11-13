@@ -1,0 +1,45 @@
+2026-11-13T13:02:30Z
+e6fb660
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.0 [39m[90m/projects/sandbox/ghost-narrator[39m
+
+ [32m✓[39m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP1 no two scheduled blocks overlap[33m 562[2mms[22m[39m
+ [32m✓[39m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP2 every standard cue lies fully inside a gap with the margin on both sides[33m 426[2mms[22m[39m
+ [2m[90m↓[39m[22m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP3 cue order matches shot order
+ [2m[90m↓[39m[22m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP4 enlarging a gap never unplaces a placed cue
+ [2m[90m↓[39m[22m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP5 scheduling is deterministic and ignores cue array order
+ [2m[90m↓[39m[22m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP8 shortening a cue keeps a feasible schedule feasible
+ [2m[90m↓[39m[22m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP6 pauses respect max, budget and blocks
+ [2m[90m↓[39m[22m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP9 draft and rejected cues never appear in the schedule
+ [2m[90m↓[39m[22m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mevery active cue is placed, unplaced with a reason, or in a pause
+ [2m[90m□[39m[22m core/test/properties.test.ts[2m > [22mscheduler properties[2m > [22mP10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007), needs PC-T08
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mserializeVtt (AC-VTT-1)[2m > [22mstarts with WEBVTT, uses HH:MM:SS.mmm and separates cues with a blank line
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mserializeVtt (AC-VTT-1)[2m > [22mformats hours past 99
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mescaping (AC-VTT-2, REQ-EXP-008)[2m > [22mescapes &, < and --> and parses back to the same normalized text
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mescaping (AC-VTT-2, REQ-EXP-008)[2m > [22mdoes not double-unescape text that already looks escaped
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mnormalizeCueText[2m > [22mhandles CRLF, blank lines, edge spaces and runs of spaces
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mnormalizeCueText[2m > [22mis idempotent
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mparseVtt[2m > [22maccepts MM:SS.mmm and skips NOTE blocks
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mparseVtt[2m > [22mrejects a missing header with line 1
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidateVtt (AC-VTT-3)[2m > [22maccepts touching cues
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidateVtt (AC-VTT-3)[2m > [22mreports overlapping cues with Line 6
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidateVtt (AC-VTT-3)[2m > [22mreports start not before end with Line 3
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidateVtt (AC-VTT-3)[2m > [22mreports missing header with Line 1
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidateVtt (AC-VTT-3)[2m > [22mreports malformed timestamp with Line 3
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidateVtt (AC-VTT-3)[2m > [22mreports cues out of order with Line 6
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidateVtt (AC-VTT-3)[2m > [22mreports empty text with Line 3
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidate:vtt command (AC-VTT-3)[2m > [22mexits 0 for a valid fixture
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidate:vtt command (AC-VTT-3)[2m > [22mexits non-zero with a line number for an overlapping fixture
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidate:vtt command (AC-VTT-3)[2m > [22mexits non-zero for a file with a missing header
+ [2m[90m↓[39m[22m core/test/webvtt.test.ts[2m > [22mvalidate:vtt command (AC-VTT-3)[2m > [22mexits 2 without an argument
+ [32m✓[39m core/test/webvtt.test.ts[2m > [22mP7 round trip[2m > [22mP7 WebVTT serialize then parse round-trips to millisecond precision[33m 1086[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[2m | [22m[33m26 skipped[39m[2m | [22m[90m1 todo[39m[90m (30)[39m
+[2m   Start at [22m 13:02:30
+[2m   Duration [22m 1.27s[2m (tests 92%, import 6%, transform 2%)[22m
+
+EXIT=0

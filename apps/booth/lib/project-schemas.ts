@@ -52,3 +52,28 @@ export const patchProjectSchema = z
   })
   .strict()
   .refine((v) => Object.keys(v).length > 0, { message: "At least one setting is required." });
+
+/** Body of `POST schedule`: `{}` only (booth design 6.2). */
+export const scheduleSchema = z.object({}).strict();
+
+/**
+ * Body of `PATCH speech` (booth design 6.2: 16 KB, at most 500 spans, integer milliseconds). A span
+ * with an id is an existing span. A span without one is new.
+ */
+export const speechSchema = z
+  .object({
+    version: z.number().int().min(0),
+    spans: z
+      .array(
+        z
+          .object({
+            id: z.string().min(1).max(64).optional(),
+            start: z.number().int().min(0),
+            end: z.number().int().min(0),
+          })
+          .strict()
+          .refine((s) => s.end > s.start, { message: "end must be after start" }),
+      )
+      .max(500),
+  })
+  .strict();

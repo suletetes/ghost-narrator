@@ -1,4 +1,13 @@
-import type { Cue, Decision, Project, SessionClass } from "@ghost-narrator/core";
+import type {
+  Cue,
+  Decision,
+  IdentifiedSpeechSpan,
+  Project,
+  ReadAloud,
+  SessionClass,
+  Shot,
+  SpeechCorrection,
+} from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 
 /**
@@ -20,6 +29,26 @@ export interface IdempotencyRecord {
   response: unknown;
   expiresAt: string;
 }
+
+/**
+ * The timeline inputs of one project: speech spans, read-aloud blocks and shots. `version` changes
+ * with each speech edit (REQ-SPC-005). `corrections` is the append-only speech audit (REQ-AUD-006).
+ */
+export interface Timeline {
+  version: number;
+  speech: IdentifiedSpeechSpan[];
+  readAloud: ReadAloud[];
+  shots: Shot[];
+  corrections: SpeechCorrection[];
+}
+
+export const EMPTY_TIMELINE: Timeline = {
+  version: 0,
+  speech: [],
+  readAloud: [],
+  shots: [],
+  corrections: [],
+};
 
 /** One server-side session. `idHash` is the SHA-256 of the session cookie token (never the raw token). */
 export interface SessionRecord {
@@ -66,6 +95,9 @@ export interface BoothRepository {
    * at the limit or `limit` is 0 or less. Used for the write rate limit (A-20). It is atomic.
    */
   claimCounter(key: string, limit: number): Promise<boolean>;
+
+  getTimeline(projectId: string): Promise<Timeline | null>;
+  putTimeline(projectId: string, timeline: Timeline): Promise<void>;
 
   getIdempotency(scope: string): Promise<IdempotencyRecord | null>;
   putIdempotency(scope: string, record: IdempotencyRecord): Promise<void>;

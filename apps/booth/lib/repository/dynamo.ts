@@ -17,6 +17,7 @@ import type {
   RunRecord,
   SessionRecord,
   StoredCue,
+  Timeline,
 } from "./types";
 
 /**
@@ -244,6 +245,25 @@ export class DynamoRepository implements BoothRepository {
       if (error instanceof ConditionalCheckFailedException) return false;
       throw error;
     }
+  }
+
+  async getTimeline(projectId: string): Promise<Timeline | null> {
+    const out = await this.client.send(
+      new GetItemCommand({
+        TableName: this.table,
+        Key: toKey({ pk: projectPartition(projectId), sk: "TIMELINE" }),
+      }),
+    );
+    return readBody<Timeline>(out.Item as Item | undefined);
+  }
+
+  async putTimeline(projectId: string, timeline: Timeline): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: projectPartition(projectId), sk: "TIMELINE" }, timeline),
+      }),
+    );
   }
 
   async getIdempotency(scope: string): Promise<IdempotencyRecord | null> {

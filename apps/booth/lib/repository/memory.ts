@@ -7,6 +7,7 @@ import type {
   RunRecord,
   SessionRecord,
   StoredCue,
+  Timeline,
 } from "./types";
 
 /**
@@ -17,6 +18,7 @@ export class MemoryRepository implements BoothRepository {
   private readonly projects = new Map<string, Project>();
   private readonly cues = new Map<string, Map<string, StoredCue>>();
   private readonly counters = new Map<string, number>();
+  private readonly timelines = new Map<string, Timeline>();
   private readonly idempotency = new Map<string, IdempotencyRecord>();
   private readonly decisions = new Map<string, Decision[]>();
   private readonly decisionIds = new Set<string>();
@@ -45,6 +47,7 @@ export class MemoryRepository implements BoothRepository {
     this.decisions.delete(id);
     this.runs.delete(id);
     this.stages.delete(id);
+    this.timelines.delete(id);
   }
 
   async putCue(projectId: string, cue: StoredCue): Promise<void> {
@@ -114,6 +117,15 @@ export class MemoryRepository implements BoothRepository {
     if (limit <= 0 || taken >= limit) return false;
     this.counters.set(key, taken + 1);
     return true;
+  }
+
+  async getTimeline(projectId: string): Promise<Timeline | null> {
+    const found = this.timelines.get(projectId);
+    return found ? structuredClone(found) : null;
+  }
+
+  async putTimeline(projectId: string, timeline: Timeline): Promise<void> {
+    this.timelines.set(projectId, structuredClone(timeline));
   }
 
   async getIdempotency(scope: string): Promise<IdempotencyRecord | null> {

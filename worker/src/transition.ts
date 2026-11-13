@@ -1,13 +1,6 @@
-import {
-  actorLabel,
-  authorizeProject,
-  err,
-  measureHash,
-  ok,
-  supersede,
-  transition,
-} from "../../core/src/index";
+import { actorLabel, authorizeProject, err, ok, supersede, transition } from "../../core/src/index";
 import type { Cue, Decision, DecisionAction, Project, Result, Session } from "../../core/src/index";
+import { hashMeasurement } from "./measure/hash";
 
 /** Storage the transition needs. DynamoDB in production, in memory in tests (design 3.2). */
 export interface ProjectRepository {
@@ -63,7 +56,7 @@ export async function handleTransition(
     decisionId: deps.newId(),
     at: deps.now(),
     actorLabel: actorLabel(req.session),
-    currentMeasureHash: measureHash(cue.text, project.voiceId ?? "", project.speakingRate ?? 1),
+    currentMeasureHash: hashMeasurement(cue.text, project.voiceId ?? "", project.speakingRate ?? 1),
     ...(req.newText !== undefined ? { newText: req.newText } : {}),
     ...(req.note !== undefined ? { note: req.note } : {}),
   };

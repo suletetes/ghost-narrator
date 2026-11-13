@@ -1,4 +1,5 @@
-import { err, ok, measureHash, schedule, serializeVtt, transition } from "@ghost-narrator/core";
+import { err, ok, schedule, serializeVtt, transition } from "@ghost-narrator/core";
+import { measureHash } from "./hash-placeholder";
 import type {
   Cue,
   CueStatus,

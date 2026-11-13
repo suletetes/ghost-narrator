@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { measureHash, supersede, transition } from "../src/lifecycle";
+import { supersede, transition } from "../src/lifecycle";
 import type { Cue, CueStatus, DecisionAction } from "../src/index";
 
 const STATUSES: CueStatus[] = ["draft", "approved", "rejected", "extended"];
 const ACTIONS: Array<DecisionAction> = ["approve", "reject", "edit", "extend", "restore"];
-const HASH = measureHash("A door opens.", "Joanna", 1);
+const HASH = "fixture-measured-hash";
 
 function cue(status: CueStatus, over: Partial<Cue> = {}): Cue {
   return {
@@ -85,7 +85,7 @@ describe("edit (AC-LIFE-3, REQ-REV-004)", () => {
     if (!r.ok) return;
     expect(r.value.cue.text).toBe("New text.");
     expect(r.value.cue.measuredHash).toBe(HASH);
-    expect(measureHash("New text.", "Joanna", 1)).not.toBe(HASH);
+    expect("other-hash").not.toBe(HASH);
     expect(r.value.decision.previousText).toBe("A door opens.");
   });
 
@@ -233,17 +233,5 @@ describe("supersession (REQ-REV-015)", () => {
 
   it("is refused for the system actor", () => {
     expect(supersede(draft, old, "system", o)).toMatchObject({ ok: false });
-  });
-});
-
-describe("measureHash", () => {
-  it("is stable and changes with text, voice and rate", () => {
-    expect(measureHash("a", "v", 1)).toBe(measureHash("a", "v", 1));
-    expect(measureHash("a", "v", 1)).not.toBe(measureHash("b", "v", 1));
-    expect(measureHash("a", "v", 1)).not.toBe(measureHash("a", "w", 1));
-    expect(measureHash("a", "v", 1)).not.toBe(measureHash("a", "v", 1.25));
-  });
-  it("does not collide when fields are shifted", () => {
-    expect(measureHash("a|b", "c", 1)).not.toBe(measureHash("a", "b|c", 1));
   });
 });

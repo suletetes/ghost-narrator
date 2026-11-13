@@ -1,4 +1,5 @@
-import { DEFAULT_SCHEDULER_CONFIG, measureHash } from "@ghost-narrator/core";
+import { DEFAULT_SCHEDULER_CONFIG } from "@ghost-narrator/core";
+import { measureHash } from "./hash-placeholder";
 import type { Cue, ReadAloud, SchedulerConfig, Shot, SpeechSpan } from "@ghost-narrator/core";
 
 /** Shown wherever the bundle is shown. No recorded run exists, so this must not say otherwise. */

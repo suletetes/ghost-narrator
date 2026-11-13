@@ -62,7 +62,7 @@ export interface Cue {
   source?: CueSource;
   /**
    * Hash of the text, voice id and speaking rate that `duration` was measured for
-   * (see `measureHash`). A mismatch with the current hash means the duration is stale.
+   * (see `hashMeasurement` in the worker). A mismatch with the current hash means the duration is stale.
    */
   measuredHash?: string;
   /** Set on a shorter draft that replaces an unplaced cue (REQ-CRT-006, REQ-REV-015). */

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { formatTimestamp, measureHash } from "@ghost-narrator/core";
+import { formatTimestamp } from "@ghost-narrator/core";
+import { measureHash } from "../../src/hash-placeholder";
 import type { CueStatus, DecisionAction } from "@ghost-narrator/core";
 import { announce, notify } from "../../src/announce";
 import type { StoredBundle } from "../../src/fixture-bundle";

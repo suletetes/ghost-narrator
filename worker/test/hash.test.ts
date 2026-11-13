@@ -35,3 +35,17 @@ describe("hashMeasurement (REQ-REV-014)", () => {
     expect(hashMeasurement("A door opens.", "Joanna", 1.1)).not.toBe(base);
   });
 });
+
+// Moved from core/test/lifecycle.test.ts when the placeholder left core (BS-T08).
+describe("hashMeasurement stability (moved from core)", () => {
+  it("is stable and changes with text, voice and rate", () => {
+    expect(hashMeasurement("a", "v", 1)).toBe(hashMeasurement("a", "v", 1));
+    expect(hashMeasurement("a", "v", 1)).not.toBe(hashMeasurement("b", "v", 1));
+    expect(hashMeasurement("a", "v", 1)).not.toBe(hashMeasurement("a", "w", 1));
+    expect(hashMeasurement("a", "v", 1)).not.toBe(hashMeasurement("a", "v", 1.25));
+  });
+
+  it("does not collide when fields are shifted", () => {
+    expect(hashMeasurement("a|b", "c", 1)).not.toBe(hashMeasurement("a", "b|c", 1));
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { measureHash } from "../../core/src/index";
+import { hashMeasurement } from "../src/measure/hash";
 import type { Cue, Decision, Project, Session } from "../../core/src/index";
 import { handleTransition } from "../src/transition";
 import type { ProjectRepository, TransitionRequest } from "../src/transition";
@@ -31,7 +31,7 @@ function cue(id: string, status: Cue["status"], over: Partial<Cue> = {}): Cue {
     duration: 1500,
     status,
     confidence: 0.9,
-    measuredHash: measureHash("A door opens.", "Joanna", 1),
+    measuredHash: hashMeasurement("A door opens.", "Joanna", 1),
     ...over,
   };
 }
@@ -140,7 +140,9 @@ describe("handleTransition", () => {
   });
 
   it("uses the project voice and rate to decide whether the measurement is current", async () => {
-    const stale = cue("c1", "draft", { measuredHash: measureHash("A door opens.", "Matthew", 1) });
+    const stale = cue("c1", "draft", {
+      measuredHash: hashMeasurement("A door opens.", "Matthew", 1),
+    });
     const { deps } = setup([stale]);
     expect(await handleTransition(deps, req({}))).toMatchObject({ ok: false });
   });

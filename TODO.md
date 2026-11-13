@@ -36,3 +36,14 @@ Other open items:
 - The exact dynamic program (algorithm 2) is slower than the greedy scheduler was. P1, P2 and P7 at 10000 runs take about 2.5 s each, under the 5 s default timeout. Re-check on the gate machine (`evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`).
 - `apps/booth` still exports approved cues without pauses (`exportApprovedVtt`). The export builder in `core/src/export.ts` is ready for it. Wiring it in is Booth work (BS-T tasks).
 - FEAT-002 to FEAT-005 are pending. They depend on FEAT-001 being completed.
+
+## Booth browser journeys and open Booth work (FEAT-003)
+
+- **Approve test-only switches for end-to-end journeys (owner decision).** The four browser journeys (create, review, schedule, export) run now with the `/api` calls and the upload answered by the test (`apps/booth/e2e/journeys.spec.ts`). They do not run the real server. To run them through the server, the Booth needs an in-memory upload store and a fake drafter, enabled only by an environment variable that the test run sets. The production build must refuse to start with that variable set. Approve or decline. Until then, the browser gate for the server path stays open.
+- **Real keyboard pass and screen reader pass** for the create, review, schedule and export journeys. Owner items (T-032). The browser run used focus and Enter, not a full Tab order.
+- **Worker wiring for the timeline** (T-025): the Lambda entry point and a DynamoDB analysis repository, so shots, read-aloud blocks and speech spans reach the timeline. Until then the studio timeline stays empty after analysis.
+- **Shortening action route** (REQ-CRT-003): the critic shortening cap is a helper only. The route that calls the critic is not built.
+- **Export page player:** the export page does not mount the player. Listen mode in the studio does. Decide whether the export page needs it.
+- **Audio mix runner:** the worker mix arguments are built and tested (`worker/src/ffmpeg/mix.ts`), but nothing runs them. ffmpeg is not installed in this sandbox.
+- **Demo bundle (T-026, owner):** AC-DEMO-2 and AC-DEMO-3 wait for the recorded bundle.
+- **`src/hash-placeholder.ts`** stays until the demo no longer computes hashes in the browser (BS-T13 follow-up).

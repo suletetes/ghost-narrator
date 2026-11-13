@@ -32,6 +32,11 @@ apps/booth/
       projects/[id]/cues/[cueId]/transition/route.ts
       projects/[id]/schedule/route.ts
       projects/[id]/export/route.ts
+      projects/[id]/route.ts                         GET project, PATCH settings, DELETE
+      projects/[id]/speech/route.ts                  speech spans (BS-T09)
+      projects/[id]/audit/route.ts                   redacted audit read
+      projects/[id]/cues/[cueId]/audio/route.ts      audio URL for the current measuredHash
+      projects/[id]/cues/[cueId]/flag/route.ts      flag decision (Assumption A-02)
   components/
     timeline/             Timeline, TimelineList (text equivalent), Playhead
     cues/                 CueList, CueRow, ReviewPanel
@@ -69,7 +74,7 @@ Shows cue text (editable), measured duration, placement window, confidence, sour
 |---|---|
 | Validation | Zod schemas with explicit bounds on every body (REQ-SEC-005, REQ-SEC-015) |
 | Errors | `{ error: { code, message, correlationId } }`. Code from the umbrella taxonomy |
-| Status mapping | `E_VALIDATION` 400, `E_AUTH_INVITE` 401, `E_SESSION_EXPIRED` 401, `E_NOT_FOUND` 404, `E_STATE_ILLEGAL_TRANSITION` 409, `E_EXPORT_BLOCKED` 409, `E_MEASURE_STALE` 409, `E_PAUSE_DOES_NOT_FIT` 409, `E_VERSION_CONFLICT` 409, `E_CAP_EXCEEDED` 429, `E_AUDIO_UNAVAILABLE` 503, `E_FFMPEG`, `E_VISION_*`, `E_POLLY` and `E_RUN_TIMEOUT` 502, `E_INGEST_*` 422 |
+| Status mapping | `E_VALIDATION` 400, `E_AUTH_INVITE` 401, `E_SESSION_EXPIRED` 401, `E_NOT_FOUND` 404, `E_STATE_ILLEGAL_TRANSITION` 409, `E_EXPORT_BLOCKED` 409, `E_MEASURE_STALE` 409, `E_PAUSE_DOES_NOT_FIT` 409, `E_VERSION_CONFLICT` 409, `E_CAP_EXCEEDED` 429 (daily cap only), `E_RATE_LIMITED` 429, `E_AUDIO_UNAVAILABLE` 503, `E_FFMPEG`, `E_VISION_*`, `E_POLLY` and `E_RUN_TIMEOUT` 502, `E_INGEST_*` 422 |
 | Generation gate | `lib/gate.ts` runs before any Bedrock, Polly or Lambda call (REQ-SEC-007). `DAILY_GENERATION_CAP` defaults to 20 per UTC day, and the count resets at 00:00 UTC (Assumption A-15). `INVITE_CODE` is compared in constant time (REQ-SEC-026) |
 | Upload | Presigned PUT, one key, content type and size limits, short expiry (REQ-SEC-006) |
 | Headers | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` in `next.config` (REQ-SEC-008) |
@@ -84,17 +89,17 @@ Every route returns the error object of section 6 on failure. Request bodies are
 | `POST /api/projects` | `{ title, catalogId?, cast? }`. Invite cookie required when a clip is processed | `201 { project }` | 201, 400, 401, 429 | REQ-ING-001, REQ-ING-005, REQ-ING-007, REQ-STU-020 | BS-T05 |
 | `POST /api/projects/[id]/upload-url` | `{ contentType, sizeBytes }` | `{ url, key, expiresInSeconds: 300 }` | 200, 400, 404 | REQ-SEC-006, REQ-ING-001 | BS-T05 |
 | `GET /api/projects/[id]` | No body | `{ project, cues, schedule, stages }` | 200, 404 | REQ-STU-001, REQ-SEC-018, REQ-SEC-022 | BS-T05 |
-| `DELETE /api/projects/[id]` | No body | `204` | 204, 404 (not owner or repeated delete), 409 (published or demo project, or run active) | REQ-SEC-010, REQ-SEC-019, REQ-STU-024 | BS-T05 |
+| `DELETE /api/projects/[id]` | No body | `204` | 204, 404 (not owner, repeated delete, or published or demo project), 409 (run active, `E_STATE_ILLEGAL_TRANSITION`) | REQ-SEC-010, REQ-SEC-019, REQ-STU-024 | BS-T05 |
 | `PATCH /api/projects/[id]` | `{ voiceId?, speakingRate?, cast? }`. `voiceId` must be in `POLLY_VOICE_IDS` | `{ project, schedule }`. Re-measures every cue first | 200, 400, 401, 404, 429 | REQ-STU-012, REQ-STU-018, REQ-STU-019, REQ-STU-020, REQ-SCH-001, REQ-SEC-007 | BS-T08 |
 | `POST /api/projects/[id]/analyze` | `{ retry?, shotIds? }` | `202 { run }` | 202, 400, 401, 404, 409 (run already active, `E_STATE_ILLEGAL_TRANSITION`), 429 | REQ-STU-023, REQ-DRF-013, REQ-SEC-007 | BS-T06 |
 | `POST /api/projects/[id]/analyze/cancel` | No body | `202 { run }` with `cancelRequested` | 202, 404, 409 (no active run) | REQ-STU-025 | BS-T06 |
 | `GET /api/projects/[id]/analysis` | No body | `{ stages: StageRecord[] }`, one per stage with state, error code, failed shot ids and times | 200, 404 | REQ-STU-006, REQ-A11Y-007 | BS-T06 |
-| `POST /api/projects/[id]/cues/[cueId]/transition` | `{ action, version, idempotencyKey, text?, note?, currentMeasureHash? }` | `{ cue, decisions, schedule }` | 200, 400, 404, 409 (`E_STATE_ILLEGAL_TRANSITION`, `E_MEASURE_STALE`, `E_PAUSE_DOES_NOT_FIT`, `E_VERSION_CONFLICT`) | REQ-REV-003, REQ-REV-014, REQ-REV-017, REQ-REV-018, REQ-STU-005, REQ-STU-027 | BS-T08 |
+| `POST /api/projects/[id]/cues/[cueId]/transition` | `{ action, version, idempotencyKey, text?, note?, currentMeasureHash? }` | `{ cue, decisions, schedule }` | 200, 400, 401 (`E_AUTH_INVITE` for a visitor), 404, 409 (`E_STATE_ILLEGAL_TRANSITION`, `E_MEASURE_STALE`, `E_PAUSE_DOES_NOT_FIT`, `E_VERSION_CONFLICT`), 429 (`E_RATE_LIMITED`, and the paid re-measure of an edit) | REQ-REV-003, REQ-REV-014, REQ-REV-017, REQ-REV-018, REQ-STU-005, REQ-STU-027 | BS-T08 |
 | `PATCH /api/projects/[id]/speech` | `{ version, spans: { id?, start, end }[] }` | `{ speech, schedule }` | 200, 400, 404, 409 (`E_VERSION_CONFLICT`) | REQ-SPC-005, REQ-SPC-006, REQ-AUD-006 | BS-T09 |
 | `POST /api/projects/[id]/schedule` | `{}` | `{ schedule }` | 200, 404 | REQ-STU-003, REQ-SCH-013 | BS-T09 |
-| `GET /api/projects/[id]/cues/[cueId]/audio` | No body | `{ url, expiresInSeconds: 300 }` for the object whose key matches the cue's `measuredHash` | 200, 404, 503 (`E_AUDIO_UNAVAILABLE`) | REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016, REQ-SEC-006, REQ-EXP-006 | BS-T11 |
+| `GET /api/projects/[id]/cues/[cueId]/audio` | No body | `{ url, expiresInSeconds: 300 }` for the object whose key matches the cue's `measuredHash`. The route never renders and makes no paid call | 200, 404, 503 (`E_AUDIO_UNAVAILABLE`) | REQ-STU-010, REQ-STU-014, REQ-STU-015, REQ-STU-016, REQ-SEC-006, REQ-EXP-006 | BS-T11 |
 | `POST /api/projects/[id]/cues/[cueId]/flag` | `{ idempotencyKey }` | `201 { decision }` with action `flag` | 201, 404, 429 | REQ-STU-011, REQ-STU-017, REQ-AUD-001, REQ-SEC-021 | BS-T11 |
-| `POST /api/projects/[id]/export` | `{ includeMix: boolean }` (mix adds the gated Polly render) | `{ vtt, sidecar, mix }`, each a presigned URL or `null` | 200, 404, 409 (`E_EXPORT_BLOCKED`), 400 (`E_VALIDATION` when no approved or extended cue exists) | REQ-EXP-001, REQ-EXP-003, REQ-EXP-006, REQ-EXP-011, REQ-SEC-007 | BS-T11 |
+| `POST /api/projects/[id]/export` | `{ includeMix: boolean }` (mix adds the gated Polly render) | `{ vtt, sidecar, mix }`, each a presigned URL or `null` | 200, 400 (`E_VALIDATION` when no approved or extended cue exists, or a body error), 401 (`E_AUTH_INVITE`, when `includeMix` is true), 404, 409 (`E_EXPORT_BLOCKED`), 429 (`E_CAP_EXCEEDED` or `E_RATE_LIMITED`, when `includeMix` is true) | REQ-EXP-001, REQ-EXP-003, REQ-EXP-006, REQ-EXP-011, REQ-SEC-007 | BS-T11 |
 | `GET /api/projects/[id]/audit` | Query `format=json` for the redacted download | `{ decisions }` (redacted when `format=json`) | 200, 404 | REQ-AUD-001, REQ-AUD-004, REQ-AUD-005 | BS-T12 |
 
 All endpoints use the conventions in section 6. Audio URLs expire after 300 seconds (REQ-SEC-006, Assumption A-16) and are never stored in the project record. A repeated delete returns `E_NOT_FOUND` (404), because the project no longer exists, and so does a delete by a non-owner.
@@ -113,10 +118,16 @@ Every value below is a starting bound to be measured. Requests above a bound ret
 | `PATCH .../speech` | 16 KB | `spans` at most 500 entries, `start` and `end` integers in milliseconds | not a list |
 | `POST .../flag` | 1 KB | `idempotencyKey` at most 64 characters | not a list |
 | `GET /api/projects`, `GET .../audit` | no body | `limit` default 50, maximum 100 | 50 per page |
+| `GET /api/projects/[id]` | No body. Any body returns `E_VALIDATION` (400) | none | not a list |
+| `DELETE /api/projects/[id]` | No body. Any body returns `E_VALIDATION` (400) | none | not a list |
+| `POST .../analyze/cancel` | No body. Any body returns `E_VALIDATION` (400) | none | not a list |
+| `POST .../schedule` | `{}` only. Any other body returns `E_VALIDATION` (400) | none | not a list |
+| `GET .../analysis` and `GET .../cues/[cueId]/audio` | No body. Any body returns `E_VALIDATION` (400) | none | not a list |
+| `POST .../export` | `includeMix` boolean. Body at most 1 KB | none | not a list |
 
 ### 6.3 Write rate limit
 
-Every write route accepts 30 requests per minute per session (REQ-SEC-024, Assumption A-20). A request over the limit returns `E_CAP_EXCEEDED` with status 429 and the message "Too many requests. Wait a minute."
+Every write route accepts 30 requests per minute per session (REQ-SEC-024, Assumption A-20). A request over the limit returns `E_RATE_LIMITED` with status 429, a retry after 60 seconds, and the message "Too many requests. Wait a minute." The daily generation cap uses `E_CAP_EXCEEDED` only (section 6, generation gate).
 
 ## 7. Demo mode
 

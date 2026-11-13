@@ -27,7 +27,7 @@ UI tasks read `ghost-narrator-ui/ui.md` first (version 0.2, task T-019). Verific
 - **Depends on:** BS-T01, PC-T07, PC-T15
 - **REQ:** REQ-AUD-001, REQ-AUD-002, REQ-SEC-010, REQ-SEC-016, REQ-SEC-017, REQ-SEC-018, REQ-SEC-019, REQ-SEC-020, REQ-SEC-021, REQ-SEC-022, REQ-SEC-025
 - **Files:** `apps/booth/lib/repository/{types,memory,dynamo}.ts`, `apps/booth/lib/session.ts`, tests
-- **Acceptance:** `MemoryRepository` and `DynamoRepository` pass the same contract test. `appendDecision` has no update or delete path. Delete project removes cues and audit records (documented retention). Every project has an owner session. A test shows that a client-supplied actor is ignored and that the stored actor comes from the session.
+- **Acceptance:** `MemoryRepository` and `DynamoRepository` pass the same contract test. `appendDecision` has no update or delete path. Deleting a project removes its cues, audit records and audio (REQ-SEC-010). A test shows that no other route updates or deletes an audit record (REQ-AUD-002). Every project has an owner session. A test shows that a client-supplied actor is ignored and that the stored actor comes from the session.
 - **Verify:** `npm test -- apps/booth/test/repository.test.ts`
 
 ## BS-T04 Generation gate
@@ -49,9 +49,9 @@ UI tasks read `ghost-narrator-ui/ui.md` first (version 0.2, task T-019). Verific
 ## BS-T06 Analysis progress
 
 - **Depends on:** BS-T05, PC-T11
-- **REQ:** REQ-STU-006, REQ-A11Y-007, REQ-STU-023, REQ-STU-025, REQ-STU-026
+- **REQ:** REQ-STU-006, REQ-A11Y-007, REQ-STU-023, REQ-STU-024, REQ-STU-025, REQ-STU-026
 - **Files:** `apps/booth/components/progress/StageList.tsx`, `apps/booth/app/api/projects/[id]/analyze/route.ts`
-- **Acceptance:** AC-STU-5. Stage changes are announced politely without focus change.
+- **Acceptance:** AC-STU-5 and AC-STU-11. Stage changes are announced politely without focus change. A second analyze start while a run is active returns `E_STATE_ILLEGAL_TRANSITION` and starts nothing. A delete during a run is refused (REQ-STU-024). A cancel keeps the finished stage output and marks the running stage `cancelled`, and a retry resumes from the first stage that is `failed` or `cancelled` (design section 10.1).
 - **Verify:** `npm test -- apps/booth/test/progress.test.tsx`
 
 ## BS-T07 Timeline and text equivalent
@@ -107,7 +107,7 @@ UI tasks read `ghost-narrator-ui/ui.md` first (version 0.2, task T-019). Verific
 - **Depends on:** BS-T09, T-026
 - **REQ:** REQ-DEM-001, REQ-DEM-002, REQ-DEM-003, REQ-CST-004, REQ-ING-005, REQ-DEM-007
 - **Files:** `apps/booth/app/demo/page.tsx`, `apps/booth/demo-data/*`
-- **Acceptance:** AC-DEMO-1, AC-DEMO-2. Bundle comes from a real run and records the commit hash and date. Sample content is labeled.
+- **Acceptance:** AC-DEMO-1, AC-DEMO-2, AC-DEMO-3. Bundle comes from a real run and records the commit hash and date. Sample content is labeled. AC-DEMO-3: the judge edits one speech span in memory with the speech editor, the scheduler re-runs in the browser, and nothing is saved (REQ-DEM-003, Assumption A-18).
 - **Verify:** `npm test -- apps/booth/test/demo.test.tsx`
 
 ## BS-T14 Accessibility and end-to-end tests

@@ -11,7 +11,13 @@ import type { AttributeValue } from "@aws-sdk/client-dynamodb";
 import type { Cue, Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { DuplicateDecisionError, compareDecisions } from "./types";
-import type { BoothRepository, RunRecord, SessionRecord } from "./types";
+import type {
+  BoothRepository,
+  IdempotencyRecord,
+  RunRecord,
+  SessionRecord,
+  StoredCue,
+} from "./types";
 
 /**
  * One DynamoDB table (`DDB_TABLE`) with a string partition key `pk` and sort key `sk`. Each item
@@ -121,7 +127,7 @@ export class DynamoRepository implements BoothRepository {
     );
   }
 
-  async putCue(projectId: string, cue: Cue): Promise<void> {
+  async putCue(projectId: string, cue: StoredCue): Promise<void> {
     await this.client.send(
       new PutItemCommand({
         TableName: this.table,
@@ -130,9 +136,9 @@ export class DynamoRepository implements BoothRepository {
     );
   }
 
-  async listCues(projectId: string): Promise<Cue[]> {
+  async listCues(projectId: string): Promise<StoredCue[]> {
     const items = await queryAll(this.client, this.table, projectPartition(projectId), "CUE#");
-    return items.map((i) => readBody<Cue>(i)).filter((c): c is Cue => c !== null);
+    return items.map((i) => readBody<StoredCue>(i)).filter((c): c is StoredCue => c !== null);
   }
 
   async appendDecision(projectId: string, decision: Decision): Promise<void> {
@@ -217,16 +223,20 @@ export class DynamoRepository implements BoothRepository {
 
   /** One counter item per UTC day. The condition stops the add once the cap is reached. */
   async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {
-    if (cap <= 0) return false;
+    return this.claimCounter(`CAP#${utcDay}`, cap);
+  }
+
+  async claimCounter(key: string, limit: number): Promise<boolean> {
+    if (limit <= 0) return false;
     try {
       await this.client.send(
         new UpdateItemCommand({
           TableName: this.table,
-          Key: toKey({ pk: `CAP#${utcDay}`, sk: "GENERATION" }),
+          Key: toKey({ pk: "COUNTER", sk: key }),
           UpdateExpression: "ADD #n :one",
           ConditionExpression: "attribute_not_exists(#n) OR #n < :cap",
           ExpressionAttributeNames: { "#n": "count" },
-          ExpressionAttributeValues: { ":one": { N: "1" }, ":cap": { N: String(cap) } },
+          ExpressionAttributeValues: { ":one": { N: "1" }, ":cap": { N: String(limit) } },
         }),
       );
       return true;
@@ -234,5 +244,21 @@ export class DynamoRepository implements BoothRepository {
       if (error instanceof ConditionalCheckFailedException) return false;
       throw error;
     }
+  }
+
+  async getIdempotency(scope: string): Promise<IdempotencyRecord | null> {
+    const out = await this.client.send(
+      new GetItemCommand({ TableName: this.table, Key: toKey({ pk: "IDEMPOTENCY", sk: scope }) }),
+    );
+    return readBody<IdempotencyRecord>(out.Item as Item | undefined);
+  }
+
+  async putIdempotency(scope: string, record: IdempotencyRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: "IDEMPOTENCY", sk: scope }, record),
+      }),
+    );
   }
 }

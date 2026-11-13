@@ -1,12 +1,12 @@
 // @vitest-environment node
 import type { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import type { Cue, Decision, Project } from "@ghost-narrator/core";
+import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { describe, expect, it } from "vitest";
 import { DynamoRepository } from "../lib/repository/dynamo";
 import { MemoryRepository } from "../lib/repository/memory";
 import { DuplicateDecisionError } from "../lib/repository/types";
-import type { BoothRepository } from "../lib/repository/types";
+import type { BoothRepository, StoredCue } from "../lib/repository/types";
 import {
   SESSION_COOKIE,
   hashSessionToken,
@@ -29,7 +29,7 @@ function project(id: string, overrides: Partial<Project> = {}): Project {
   };
 }
 
-function cue(id: string, shotId = "s1"): Cue {
+function cue(id: string, shotId = "s1"): StoredCue {
   return {
     id,
     shotId,
@@ -38,6 +38,7 @@ function cue(id: string, shotId = "s1"): Cue {
     duration: 800,
     status: "draft",
     confidence: 0.9,
+    version: 1,
   };
 }
 
@@ -176,6 +177,23 @@ describe.each(backends)("repository contract: %s", (_name, make) => {
     await repo.deleteProject("p1");
     expect(await repo.getRun("p1")).toBeNull();
     expect(await repo.getStages("p1")).toEqual([]);
+  });
+
+  it("counts up to a limit and refuses after it, for each counter name separately", async () => {
+    const repo = make();
+    expect(await repo.claimCounter("WRITE#s1#m1", 2)).toBe(true);
+    expect(await repo.claimCounter("WRITE#s1#m1", 2)).toBe(true);
+    expect(await repo.claimCounter("WRITE#s1#m1", 2)).toBe(false);
+    expect(await repo.claimCounter("WRITE#s2#m1", 2)).toBe(true);
+    expect(await repo.claimCounter("WRITE#s3#m1", 0)).toBe(false);
+  });
+
+  it("stores an idempotency record by scope and returns it unchanged", async () => {
+    const repo = make();
+    expect(await repo.getIdempotency("s1|c1|approve|k1")).toBeNull();
+    const record = { response: { ok: 1 }, expiresAt: "2026-11-14T00:00:00.000Z" };
+    await repo.putIdempotency("s1|c1|approve|k1", record);
+    expect(await repo.getIdempotency("s1|c1|approve|k1")).toEqual(record);
   });
 
   it("stores and reads a session record by its hash", async () => {

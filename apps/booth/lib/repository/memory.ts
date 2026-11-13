@@ -1,7 +1,13 @@
 import type { Cue, Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { DuplicateDecisionError, compareDecisions } from "./types";
-import type { BoothRepository, RunRecord, SessionRecord } from "./types";
+import type {
+  BoothRepository,
+  IdempotencyRecord,
+  RunRecord,
+  SessionRecord,
+  StoredCue,
+} from "./types";
 
 /**
  * In-memory repository for tests and the demo bundle. Values are copied on the way in and out, so a
@@ -9,7 +15,9 @@ import type { BoothRepository, RunRecord, SessionRecord } from "./types";
  */
 export class MemoryRepository implements BoothRepository {
   private readonly projects = new Map<string, Project>();
-  private readonly cues = new Map<string, Map<string, Cue>>();
+  private readonly cues = new Map<string, Map<string, StoredCue>>();
+  private readonly counters = new Map<string, number>();
+  private readonly idempotency = new Map<string, IdempotencyRecord>();
   private readonly decisions = new Map<string, Decision[]>();
   private readonly decisionIds = new Set<string>();
   private readonly sessions = new Map<string, SessionRecord>();
@@ -39,16 +47,16 @@ export class MemoryRepository implements BoothRepository {
     this.stages.delete(id);
   }
 
-  async putCue(projectId: string, cue: Cue): Promise<void> {
+  async putCue(projectId: string, cue: StoredCue): Promise<void> {
     let byId = this.cues.get(projectId);
     if (!byId) {
-      byId = new Map<string, Cue>();
+      byId = new Map<string, StoredCue>();
       this.cues.set(projectId, byId);
     }
     byId.set(cue.id, structuredClone(cue));
   }
 
-  async listCues(projectId: string): Promise<Cue[]> {
+  async listCues(projectId: string): Promise<StoredCue[]> {
     return [...(this.cues.get(projectId)?.values() ?? [])].map((c) => structuredClone(c));
   }
 
@@ -98,9 +106,22 @@ export class MemoryRepository implements BoothRepository {
   }
 
   async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {
-    const taken = this.generationSlots.get(utcDay) ?? 0;
-    if (cap <= 0 || taken >= cap) return false;
-    this.generationSlots.set(utcDay, taken + 1);
+    return this.claimCounter(`CAP#${utcDay}`, cap);
+  }
+
+  async claimCounter(key: string, limit: number): Promise<boolean> {
+    const taken = this.counters.get(key) ?? 0;
+    if (limit <= 0 || taken >= limit) return false;
+    this.counters.set(key, taken + 1);
     return true;
+  }
+
+  async getIdempotency(scope: string): Promise<IdempotencyRecord | null> {
+    const found = this.idempotency.get(scope);
+    return found ? structuredClone(found) : null;
+  }
+
+  async putIdempotency(scope: string, record: IdempotencyRecord): Promise<void> {
+    this.idempotency.set(scope, structuredClone(record));
   }
 }

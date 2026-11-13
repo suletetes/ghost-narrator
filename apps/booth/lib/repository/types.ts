@@ -12,6 +12,15 @@ export interface RunRecord {
   updatedAt: string;
 }
 
+/** A cue with the version the review gate checks. Every write increments `version` (REQ-STU-027). */
+export type StoredCue = Cue & { version: number };
+
+/** A stored response for one idempotency key, kept for 24 hours (Assumption A-22). */
+export interface IdempotencyRecord {
+  response: unknown;
+  expiresAt: string;
+}
+
 /** One server-side session. `idHash` is the SHA-256 of the session cookie token (never the raw token). */
 export interface SessionRecord {
   idHash: string;
@@ -35,8 +44,8 @@ export interface BoothRepository {
   deleteProject(id: string): Promise<void>;
 
   /** Insert or replace one cue. Cues are the only mutable project records besides the project. */
-  putCue(projectId: string, cue: Cue): Promise<void>;
-  listCues(projectId: string): Promise<Cue[]>;
+  putCue(projectId: string, cue: StoredCue): Promise<void>;
+  listCues(projectId: string): Promise<StoredCue[]>;
 
   /** Append one decision. A decision id that is already stored is refused (DuplicateDecisionError). */
   appendDecision(projectId: string, decision: Decision): Promise<void>;
@@ -51,6 +60,15 @@ export interface BoothRepository {
    * when the day already has `cap` slots taken or `cap` is 0 or less. It is atomic.
    */
   claimGenerationSlot(utcDay: string, cap: number): Promise<boolean>;
+
+  /**
+   * Add one to a named counter if it is below `limit`. Returns false, and changes nothing, when it is
+   * at the limit or `limit` is 0 or less. Used for the write rate limit (A-20). It is atomic.
+   */
+  claimCounter(key: string, limit: number): Promise<boolean>;
+
+  getIdempotency(scope: string): Promise<IdempotencyRecord | null>;
+  putIdempotency(scope: string, record: IdempotencyRecord): Promise<void>;
 
   /** The current analysis run, or null when none was ever started. */
   getRun(projectId: string): Promise<RunRecord | null>;

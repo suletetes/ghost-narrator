@@ -1,8 +1,9 @@
-import type { ExtendedSidecar, Schedule } from "./index";
+import type { Schedule } from "./index";
 import type { SchedulerInput } from "./scheduler";
 import { err, ok } from "./result";
 import type { Result } from "./result";
 import { serializeVtt, toSidecar } from "./webvtt";
+import type { ExtendedSidecar } from "./webvtt";
 
 export interface ExportResult {
   vtt: string;

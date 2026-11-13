@@ -15,7 +15,7 @@ export * from "./webvtt/index.ts";
 /** Milliseconds from the start of the video. */
 export type Millis = number;
 
-export type GapKind = "silence" | "no-speech";
+export type GapKind = "silence" | "no-speech" | "pause";
 
 /** A span of time where a description may be placed. */
 export interface Gap {
@@ -53,13 +53,8 @@ export interface Cue {
   text: string;
   /** Preferred start time for this cue. */
   anchor: Millis;
-  /**
-   * Measured spoken length (from Polly speech marks or rendered audio), not an estimate. Required
-   * for approved and extended cues. The scheduler checks it only for those statuses.
-   */
-  duration?: Millis;
-  /** Where `duration` came from, when it was measured from rendered audio. */
-  durationSource?: "rendered-audio";
+  /** Measured spoken length (from Polly speech marks or rendered audio), not an estimate. */
+  duration: Millis;
   status: CueStatus;
   /** Drafter confidence in [0, 1]. */
   confidence: number;
@@ -84,12 +79,6 @@ export interface Pause {
   cueId: string;
   at: Millis;
   duration: Millis;
-}
-
-/** Sidecar file for extended cues. Times are integer milliseconds (ghost-narrator design, section 3). */
-export interface ExtendedSidecar {
-  schemaVersion: 1;
-  pauses: { cueId: string; atMs: Millis; durationMs: Millis }[];
 }
 
 /** Machine-readable reason a cue is unplaced (REQ-SCH-018). */
@@ -134,8 +123,7 @@ export interface Project {
   cast?: string[];
 }
 
-/** `flag` marks a cue for later review and keeps its status (PC-T07). */
-export type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore" | "flag";
+export type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore";
 
 /** One human decision on one cue. Every approval is recorded. */
 export interface Decision {

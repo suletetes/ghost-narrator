@@ -1,5 +1,11 @@
-import type { Cue, ExtendedSidecar, Millis, Pause, PlacedCue } from "../index.ts";
+import type { Cue, Millis, Pause, PlacedCue } from "../index.ts";
 import { escapeCueText, normalizeCueText } from "./parse.ts";
+
+/** Sidecar file for extended cues. Times are integer milliseconds (ghost-narrator design, section 3). */
+export interface ExtendedSidecar {
+  schemaVersion: 1;
+  pauses: { cueId: string; atMs: Millis; durationMs: Millis }[];
+}
 
 export function formatTimestamp(ms: Millis): string {
   const h = Math.floor(ms / 3600000);

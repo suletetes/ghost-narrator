@@ -17,3 +17,30 @@ export function success(value: Record<string, unknown>): CallToolResult {
   const body = { schemaVersion: RESULT_SCHEMA_VERSION, ...value };
   return { content: [{ type: "text", text: JSON.stringify(body) }] };
 }
+
+/**
+ * Runs one tool call under a deadline (AC-MCP-12). A call that runs past the deadline returns
+ * `E_FFMPEG`. The work itself cannot be cancelled here, but its ffmpeg children are bounded by the
+ * per-process timeout. A thrown error returns `E_FFMPEG` with a fixed message, so no stack trace,
+ * error text or path reaches the client (AC-MCP-11).
+ */
+export async function guardCall(
+  work: () => Promise<CallToolResult>,
+  timeoutMs: number,
+): Promise<CallToolResult> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<CallToolResult>((resolve) => {
+    timer = setTimeout(
+      () => resolve(failure("E_FFMPEG", "The tool call took longer than its time limit.")),
+      timeoutMs,
+    );
+  });
+  const attempt = Promise.resolve()
+    .then(work)
+    .catch(() => failure("E_FFMPEG", "The media step failed."));
+  try {
+    return await Promise.race([attempt, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

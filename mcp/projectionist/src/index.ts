@@ -13,7 +13,7 @@ import {
 import { runProcess, type CardReader, type ProcessRunner } from "@ghost-narrator/worker";
 import type { ToolContext } from "./context";
 import { TOOL_TIMEOUT_MS } from "./context";
-import { failure } from "./errors";
+import { failure, guardCall } from "./errors";
 import { cardReaderFromEnv } from "./ocr";
 import { TOOL_DESCRIPTIONS, TOOL_INPUT_SCHEMAS } from "./schemas";
 import { TOOLS, type ToolSpec } from "./tools";
@@ -70,7 +70,8 @@ export function createServer(context: ToolContext): Server {
   server.setRequestHandler(CallToolRequestSchema, async (request): Promise<CallToolResult> => {
     const spec: ToolSpec | undefined = TOOLS[request.params.name];
     if (spec === undefined) return failure("E_NOT_FOUND", "There is no tool with that name.");
-    return spec.execute(request.params.arguments ?? {}, context);
+    const args = request.params.arguments ?? {};
+    return guardCall(() => spec.execute(args, context), context.toolTimeoutMs);
   });
 
   return server;

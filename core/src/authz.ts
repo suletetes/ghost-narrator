@@ -11,14 +11,56 @@ export interface Session {
   class: SessionClass;
 }
 
-/** Compare an invite code in time that depends only on the expected length. Empty codes never match. */
+/**
+ * Compare an invite code over UTF-8 bytes. Both arrays are read to the same length and the length
+ * difference is folded into the XOR, so there is no early return on length. Empty codes never match.
+ */
 export function verifyInvite(provided: unknown, expected: string): boolean {
   if (typeof provided !== "string" || expected === "") return false;
-  let diff = provided.length ^ expected.length;
-  for (let i = 0; i < expected.length; i++) {
-    diff |= (provided.charCodeAt(i % Math.max(provided.length, 1)) || 0) ^ expected.charCodeAt(i);
+  const encoder = new TextEncoder();
+  const a = encoder.encode(provided);
+  const b = encoder.encode(expected);
+  const length = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < length; i++) {
+    diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
   }
   return diff === 0;
+}
+
+/** Accepts `describer:` or `visitor:` plus six lower-case hex characters, or `system` (N-01). */
+export function validateActorLabel(label: unknown): Result<string> {
+  if (
+    typeof label === "string" &&
+    (label === "system" || /^(describer|visitor):[0-9a-f]{6}$/.test(label))
+  ) {
+    return ok(label);
+  }
+  return err("E_VALIDATION", "Actor label must be describer:<6 hex>, visitor:<6 hex> or system.");
+}
+
+/** Route classes from the route matrix in ghost-narrator design 9.1. */
+export type RouteClass = "read" | "create" | "analyze" | "cancel" | "owner-write" | "flag";
+
+/** Route classes a session may reach. Ownership is still checked per project by the other functions. */
+export function allowedRoutes(session: Session): RouteClass[] {
+  if (session.class === "visitor") return ["read", "flag"];
+  return ["read", "create", "analyze", "cancel", "owner-write", "flag"];
+}
+
+/**
+ * Flag rule (N-02, design 9.1). A visitor may flag an unowned published or demo project. A visitor
+ * on an owned project gets `E_NOT_FOUND`. The owning describer may flag its project. Any other
+ * describer, including one on a published project, gets `E_NOT_FOUND`.
+ */
+export function authorizeFlag(session: Session, project: Project | null): Result<Project> {
+  const notFound = () => err<Project>("E_NOT_FOUND", "Project not found.");
+  if (!project) return notFound();
+  const owned = project.ownerSessionId !== undefined;
+  if (session.class === "visitor") {
+    return owned ? notFound() : ok(project);
+  }
+  return owned && project.ownerSessionId === session.id ? ok(project) : notFound();
 }
 
 /**

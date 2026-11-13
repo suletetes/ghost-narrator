@@ -1,12 +1,13 @@
 import type { NextConfig } from "next";
-import { securityHeaders } from "./src/security-headers";
+import { staticSecurityHeaders } from "./src/security-headers";
 
 const nextConfig: NextConfig = {
   // core ships TypeScript source (main is src/index.ts), so Next compiles it.
   transpilePackages: ["@ghost-narrator/core", "@ghost-narrator/worker"],
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders(process.env.NODE_ENV !== "production") }];
+    // The Content-Security-Policy is set per request in proxy.ts, with a nonce.
+    return [{ source: "/:path*", headers: staticSecurityHeaders() }];
   },
 };
 

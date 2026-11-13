@@ -10,7 +10,8 @@ Status: pre-alpha. The shell and a review screen over a built-in sample bundle e
 | --- | --- | --- |
 | Shell: skip link, banner, navigation, main, footer, one polite live region | `app/layout.tsx` | `announce()` in `src/announce.ts` writes to the live region |
 | Not found and error pages | `app/not-found.tsx`, `app/error.tsx` | |
-| Security headers | `next.config.ts`, `src/security-headers.ts` | CSP allows inline scripts until a per-request nonce is added; HSTS applies on HTTPS only |
+| Security headers | `proxy.ts`, `src/security-headers.ts`, `next.config.ts` | `proxy.ts` sets a fresh CSP nonce on each response; scripts run only with that nonce (no `unsafe-inline` for scripts). Styles still allow `unsafe-inline`. Pages that read the nonce render per request, not at build time. `next.config.ts` sets the other headers. HSTS applies on HTTPS only |
+| API helpers | `lib/http.ts` | Error object `{ error: { code, message, correlationId } }`, status codes of booth design 6, zod body parsing with byte bounds |
 | Studio review at `/studio` | `app/studio/`, `src/review.ts` | Labelled "Fixture data, not a recorded run". Approve, reject and restore use the core lifecycle. Placement comes from the core scheduler. Export writes approved, placed cues through the core WebVTT serializer |
 | Review keys | `src/review.ts` `keyToAction` | A approves a Draft or restores a Rejected cue, R rejects, Up and Down move. They work only inside the review region, not in text fields, not with a modifier, not on key repeat, and not when the switch is off. Every action is also a button |
 

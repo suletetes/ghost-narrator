@@ -212,6 +212,22 @@ test("keyboard only: the cue is approved and the voice and rate are saved with T
   await expect(page.locator("#gn-live")).toContainText("Settings saved. Cues were measured again.");
 });
 
+test("studio: the export link is reached by Tab with a visible focus style and opens the export page", async ({
+  page,
+}) => {
+  const mock = freshMock();
+  mock.cue.status = "approved";
+  await mockApi(page, mock);
+  await page.goto(`/app/${PROJECT}`);
+  const link = page.getByRole("link", { name: "Export", exact: true });
+  await expect(link).toHaveAttribute("href", `/app/${PROJECT}/export`);
+  await tabTo(page, link);
+  expect(await link.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/app/${PROJECT}/export$`));
+  await expect(page.getByRole("button", { name: "Export WebVTT and sidecar" })).toBeVisible();
+});
+
 test("export: the WebVTT and sidecar links appear after the export", async ({ page }) => {
   const mock = freshMock();
   mock.cue.status = "approved";

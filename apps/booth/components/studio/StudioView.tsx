@@ -118,6 +118,9 @@ export function StudioView({ projectId }: { projectId: string }) {
       <p>
         <a href="/app" className="gn-link">
           Back to projects
+        </a>{" "}
+        <a href={`/app/${projectId}/export`} className="gn-link gn-studio-export-link">
+          Export
         </a>
       </p>
       {load.status === "loading" && <p>Loading project.</p>}

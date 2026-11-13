@@ -138,6 +138,11 @@
   text-decoration: underline;
 }
 
+.gn-studio-export-link:focus-visible {
+  outline: 2px solid var(--gn-focus-color);
+  outline-offset: 2px;
+}
+
 .gn-nav a[aria-current="page"] {
   color: var(--gn-text-primary);
   font-weight: 600;

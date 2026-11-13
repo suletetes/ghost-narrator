@@ -10,7 +10,7 @@ The scheduler in `core/` is the heart of the product. These rules protect it.
 
 - All times are integer milliseconds in code. Seconds appear only in UI text and WebVTT output.
 - A `Gap` is a span of the timeline with no speech and no read-aloud block (umbrella design section 4). Placed cues are fitted into gaps with the margin on each side, including between two placed cues (REQ-SCH-019).
-- A cue has a measured duration from Polly (audio length or speech marks). Never estimate from word count in the scheduler. Word count is allowed only for a pre-check in the UI, labeled as an estimate.
+- A cue has a measured duration: the rendered Amazon Polly audio length (REQ-SCH-001). Speech marks give word timing only. Never estimate from word count in the scheduler. Word count is allowed only for a pre-check in the UI, labeled as an estimate.
 
 ## Reading time reference
 

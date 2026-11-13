@@ -8,7 +8,7 @@ import {
   UpdateItemCommand,
 } from "@aws-sdk/client-dynamodb";
 import type { AttributeValue } from "@aws-sdk/client-dynamodb";
-import type { Cue, Decision, Project } from "@ghost-narrator/core";
+import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { DuplicateDecisionError, compareDecisions } from "./types";
 import type {

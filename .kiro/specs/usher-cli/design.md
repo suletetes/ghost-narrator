@@ -17,7 +17,7 @@
 
 ## 2. Parsing
 
-- HTML and Markdown with inline HTML: parse with `parse5` using source locations.
+- HTML: parse with `parse5` using source locations. Markdown is not scanned in this release, because REQ-USH-001 names HTML, JSX and TSX only.
 - JSX and TSX: parse with the TypeScript compiler API (`ts.createSourceFile`) and walk `JsxElement` and `JsxSelfClosingElement` nodes. No code from the file is executed.
 - A `<video>` element is a finding unless one of its descendant `<track>` elements has `kind="descriptions"` as a string literal, or the video has a non-empty `data-usher-alt` marker (AC-USH-4). `aria-describedby` is not an alternative.
 - Spread attributes and non-literal `kind` values produce an "unknown" finding with severity `info`, not a failure, because the rule cannot prove either way.
@@ -36,13 +36,15 @@ The rule reports markup facts. The hint is advice and does not assert that the p
 ## 4. CLI
 
 ```text
-usher lint [paths...] [--json] [--ext html,jsx,tsx,md] [--ignore <glob>]
+usher lint [paths...] [--json] [--ext html,jsx,tsx] [--ignore <glob>]
 ```
 
 - Default paths: current directory. Default ignores: `node_modules`, `.next`, `dist`, `.git`.
 - Output (text): `path:line:col  error  video-description-track  message`, then the hint on the next line.
-- Exit codes: 0 clean, 1 findings of severity `error`, 2 usage or I/O error.
-- Suppression: a comment `usher-disable-next-line video-description-track` on the preceding line.
+- Exit codes: 0 clean, 1 findings of severity `error`, 2 usage error or unreadable file (AC-USH-6).
+- A file that cannot be parsed is skipped and reported as a `parse-error` finding with severity `info`. That finding does not change the exit code (AC-USH-12).
+- Suppression: the comment `usher-disable-next-line video-description-track` on the line before the element. In HTML the form is `<!-- usher-disable-next-line video-description-track -->`. In JSX and TSX the form is `{/* usher-disable-next-line video-description-track */}`.
+- `data-usher-alt` accepts any non-empty value. The CLI prints the value and does not check that the alternative exists (AC-USH-4).
 
 ## 5. Hook and Power
 

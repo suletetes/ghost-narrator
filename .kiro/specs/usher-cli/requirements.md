@@ -1,7 +1,7 @@
 # Requirements: Usher CLI, hook and Power
 
 **Version:** 0.1
-**Status:** Pre-alpha. Specification only. `apps/usher` is a placeholder package.
+**Status:** Pre-alpha. The prototype files `apps/usher/src/alternative.ts` and `apps/usher/src/index.ts` exist. Each requirement below is Planned until its task is accepted.
 **Parent:** `.kiro/specs/ghost-narrator/requirements.md` defines every REQ id. This file selects the ids that Usher must satisfy and adds acceptance criteria. It does not define new ids.
 
 ## 1. Scope
@@ -24,14 +24,15 @@ Usher finds `<video>` elements that have no description track. It ships as three
 - AC-USH-1: `<video src="a.mp4"></video>` with no child `<track>` is reported with file, line, column and a fix hint (REQ-USH-001, REQ-USH-002, REQ-USH-008).
 - AC-USH-2: `<video><track kind="descriptions" src="a.vtt"></video>` passes (REQ-USH-001).
 - AC-USH-3: `<track kind="captions">` alone does not satisfy the rule, because captions are not descriptions (REQ-USH-001).
-- AC-USH-4: A `<video>` with a non-empty `data-usher-alt` attribute naming a documented alternative is reported as "alternative present, not verified" and does not fail the run. An `aria-describedby` attribute is ordinary hint text, so it is reported as information and never satisfies the rule (REQ-USH-001, REQ-USH-007, REQ-USH-012).
+- AC-USH-4: A `<video>` with a non-empty `data-usher-alt` attribute is reported as "alternative present, not verified" with its value printed, and does not fail the run. The value is not checked, so any non-empty value counts, and nothing confirms that the alternative exists. An `aria-describedby` attribute is ordinary hint text, so it is reported as information and never satisfies the rule (REQ-USH-001, REQ-USH-007, REQ-USH-012).
 - AC-USH-5: JSX `<video>` and `<track kind="descriptions" />` are handled in `.jsx` and `.tsx` files, including self-closing tags and spread props reported as "unknown" rather than guessed (REQ-USH-001).
-- AC-USH-6: The exit code is 1 when at least one video lacks a track or alternative, and 0 otherwise. A usage or file error exits 2 (REQ-USH-002, REQ-USH-008).
+- AC-USH-6: The exit code is 1 when at least one video lacks a track or alternative, and 0 otherwise. A usage error or an unreadable file exits 2 (REQ-USH-002, REQ-USH-008).
 - AC-USH-7: `--json` prints an array of findings with `file`, `line`, `column`, `rule`, `severity` and `hint` (REQ-USH-003).
 - AC-USH-8: The CLI never writes to a scanned file. No `--fix` option exists in the first release (REQ-USH-004, REQ-USH-009).
 - AC-USH-9: Output never says "compliant", "conformant" or "passes WCAG". A clean run prints "No videos without a description track or documented alternative found" and a note that this checks markup only (REQ-USH-007, REQ-USH-012, REQ-PRD-002, REQ-PRD-008).
 - AC-USH-10: File contents are treated as data. Comments or text that look like instructions have no effect (REQ-SEC-003, REQ-SEC-013).
 - AC-USH-11: The hint text mentions that browsers do not natively support `<track kind="descriptions">` and suggests a playback fallback (REQ-EXP-007).
+- AC-USH-12: A file that cannot be parsed is skipped and reported as a `parse-error` finding with severity `info`. It does not change the exit code (REQ-USH-008).
 
 ## 4. Non-functional
 

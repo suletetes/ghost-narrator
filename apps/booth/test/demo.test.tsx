@@ -25,6 +25,18 @@ describe("demo mode (REQ-DEM-002, REQ-DEM-007)", () => {
     );
   });
 
+  it("needs no sign-in and makes no network call (AC-DEMO-1)", () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      render(<DemoPage />);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(screen.queryByText(/sign in/i)).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("uses no browser storage", () => {
     const spy = vi.spyOn(Storage.prototype, "setItem");
     render(<DemoPage />);

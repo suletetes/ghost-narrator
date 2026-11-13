@@ -11,6 +11,7 @@ export interface StudioData {
     speakingRate?: number | undefined;
     frameRateNumerator?: number | undefined;
     frameRateDenominator?: number | undefined;
+    cast?: string[] | undefined;
   };
   cues: Array<{
     id: string;

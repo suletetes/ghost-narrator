@@ -139,6 +139,14 @@ export function StudioView({ projectId }: { projectId: string }) {
                   : "Known after analysis"}
               </dd>
             </div>
+            <div>
+              <dt>Cast</dt>
+              <dd>
+                {load.project.cast && load.project.cast.length > 0
+                  ? load.project.cast.join(", ")
+                  : "None listed"}
+              </dd>
+            </div>
           </dl>
           <AnalysisProgress projectId={projectId} />
 

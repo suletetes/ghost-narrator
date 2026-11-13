@@ -18,6 +18,13 @@ function cue(id: string, text: string): Cue {
 // Design: .kiro/specs/projectionist-core/design.md section 5 (same table as the umbrella design section 7).
 // A failing run is recorded under evidence/pbt/ with seed and shrunk case; the property is not weakened.
 
+/**
+ * Runs per property. `FC_NUM_RUNS` overrides the default of 1000. The gate command `npm run test:props`
+ * sets 10000 for P1, P2 and P7. `FC_SEED` pins the fast-check seed so a run can be repeated.
+ */
+const RUNS = Number.parseInt(process.env.FC_NUM_RUNS ?? "1000", 10) || 1000;
+if (process.env.FC_SEED) fc.configureGlobal({ seed: Number.parseInt(process.env.FC_SEED, 10) });
+
 function must(input: SchedulerInput) {
   const r = schedule(input);
   if (!r.ok) throw new Error(`generator produced invalid input: ${r.error.message}`);
@@ -43,7 +50,7 @@ describe("scheduler properties", () => {
           );
         }
       }),
-      { numRuns: 10000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -67,7 +74,7 @@ describe("scheduler properties", () => {
           );
         }
       }),
-      { numRuns: 10000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -89,7 +96,7 @@ describe("scheduler properties", () => {
           );
         }
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -113,7 +120,7 @@ describe("scheduler properties", () => {
         const after = placedIds(q);
         for (const id of before) expect(after.has(id)).toBe(true);
       }),
-      { numRuns: 1000, seed: 1 },
+      { numRuns: RUNS, seed: 1 },
     );
   });
 
@@ -131,7 +138,7 @@ describe("scheduler properties", () => {
           : { ...p, readAloud: removed as typeof p.readAloud };
         expect(placedIds(q).size).toBeGreaterThanOrEqual(before);
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -152,7 +159,7 @@ describe("scheduler properties", () => {
         }
         expect(must({ ...p, cues: shuffled })).toEqual(first);
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -173,7 +180,7 @@ describe("scheduler properties", () => {
           expect(must({ ...p, cues }).unplaced).toEqual([]);
         },
       ),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -191,7 +198,7 @@ describe("scheduler properties", () => {
           expect(inside).toBe(false);
         }
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -212,7 +219,7 @@ describe("scheduler properties", () => {
         ];
         for (const id of seen) expect(ids.has(id)).toBe(false);
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -232,7 +239,7 @@ describe("scheduler properties", () => {
         expect([...where].sort()).toEqual([...active].sort());
         for (const id of s.unplaced) expect(s.reasons[id]).toBeDefined();
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 });
@@ -286,7 +293,7 @@ describe("export properties", () => {
         );
         for (const id of [...timed, ...notes]) expect(excluded.has(id)).toBe(false);
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 });
@@ -330,7 +337,7 @@ describe("P7 round trip", () => {
         );
         expect(validateVtt(serializeVtt(placed, [], cues)).ok).toBe(true);
       }),
-      { numRuns: 10000 },
+      { numRuns: RUNS },
     );
   });
 });

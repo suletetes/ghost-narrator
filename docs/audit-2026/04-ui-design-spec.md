@@ -38,6 +38,8 @@ The existing documents define a palette and rules. They do not define a signatur
 
 ### 1.3 Fidelity: no Stitch exports exist
 
+Status: true on 2026-11-12. Since then `stitch_ghostnarrator/` has been added. It holds 15 exported screen folders (`s01_landing` to `s15_mobile_review`), each with a `code.html`, plus a copy of the prompt pack. This part does not review those exports.
+
 Facts. No Google Stitch export of any kind exists in the repository: no `code.html`, no screenshot, no CSS and no per-screen folder. The only Stitch-related material is the written prompt pack `ghost-narrator-ui/STITCH_PROMPT.md`, plus `DESIGN.md`, `tokens.css` and `ui.md` it points to. Nothing was generated from the prompts and nothing here claims it was. Fidelity of this spec is therefore to the written prompts and tokens, not to a rendered design. The first drawn screens will come from whoever implements this spec, and the acceptance checklist in 04d section 19 is how they are judged.
 
 ### 1.4 Where the written Stitch material is weak

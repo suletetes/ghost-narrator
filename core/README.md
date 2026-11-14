@@ -7,8 +7,8 @@ Status: pre-alpha. Types, lifecycle, authorization checks, gap derivation, the s
 ## What exists
 
 - `src/index.ts`: domain types (`Cue`, `Schedule`, `Project`, `Decision` and the rest) and re-exports.
-- `src/lifecycle.ts`: `transition`, `supersede`, `measureHash`. Approving a draft needs a duration measured for the current text, voice and rate. An extend transition takes an `extendFits` flag that the caller computes from the schedule.
-- `src/authz.ts`: `verifyInvite`, `actorLabel`, `authorizeProject`.
+- `src/lifecycle.ts`: `transition`, `supersede`, `allowedActions`. Approving a draft, or reverting an extended cue, needs the hash the caller computed for the current text, voice and rate. Core compares the two strings and never hashes; `hashMeasurement` in `worker/src/measure/hash.ts` makes the hash. An extend transition takes an `extendFits` flag that the caller computes from the schedule.
+- `src/authz.ts`: `verifyInvite`, `validateActorLabel`, `actorLabel`, `allowedRoutes`, `authorizeProject`, `authorizeFlag`.
 - `src/gaps.ts`, `src/intervals.ts`: gap derivation from speech and read-aloud blocks.
 - `src/scheduler.ts`: `schedule`, a pure scheduler. It places standard cues with algorithm 2, an exact dynamic program over every integer start (ADR 0014). Earliest fit is used only to give the reason an unplaced cue was not placed. Extended cues are handled by `src/pauses.ts`.
 - `src/pauses.ts`: pause placement for extended cues. A pause that fails reports `pause-max` or `pause-budget`.

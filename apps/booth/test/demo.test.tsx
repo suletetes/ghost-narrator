@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatTimestamp } from "@ghost-narrator/core";
 import { RECORDED_DEMO_BUNDLE_AVAILABLE } from "../lib/demo-bundle";
+import { FIXTURE_BUNDLE } from "../src/fixture-bundle";
 
 vi.mock("../src/announce", () => ({ announce: vi.fn(), announceAlert: vi.fn(), notify: vi.fn() }));
 
@@ -165,6 +166,14 @@ describe("sample timing controls (AC-DEMO-2, AC-DEMO-3, Assumption A-18)", () =>
     expect(speechSpanCount()).toBe(2);
     fireEvent.click(screen.getByRole("button", { name: "Reset the demo" }));
     expect(speechSpanCount()).toBe(3);
+  });
+});
+
+describe("demo video header", () => {
+  it("shows the sample title and no frame rate", () => {
+    render(<DemoPage />);
+    expect(screen.getAllByText(FIXTURE_BUNDLE.title).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/fps/)).toBeNull();
   });
 });
 

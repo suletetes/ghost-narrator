@@ -491,7 +491,7 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
                 }}
                 className="gn-mono"
               >
-                <span>{bundle.title} · 24 fps</span>
+                <span>{bundle.title}</span>
                 <span className="gn-tag">{selected?.shotId ?? "Shot 01"}</span>
               </div>
 

@@ -587,7 +587,7 @@ Coverage is judged against `ghost-narrator-ui/ui.md`. Specified means the docume
 
 ### GAP-041: Usher treats aria-describedby as a documented alternative, which will hide real gaps
 
-- **Status:** Fixed. Fixed (1725f94): apps/usher/src/alternative.ts with tests, data-usher-alt only. The Usher CLI itself is still a stub.
+- **Status:** Fixed. Fixed (1725f94): apps/usher/src/alternative.ts with tests, data-usher-alt only. The Usher CLI was still a stub on 2026-11-12. Status note, added 2026-11-14 (DOC-75): `apps/usher/src/cli.ts` is now the `usher` bin in `apps/usher/package.json`, and the root `usher:lint` script runs it.
 - **Severity:** Medium
 - **Area:** Spec contradiction
 - **Location:** `.kiro/specs/usher-cli/requirements.md` line 27 (AC-USH-4); `.kiro/specs/usher-cli/design.md` lines 23, 30 (note severity), 49 (`npx usher lint`); `.kiro/specs/usher-cli/tasks.md` lines 47 to 53 (UC-T06).

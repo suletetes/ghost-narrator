@@ -108,7 +108,7 @@ COMPONENT RULES
 
 INTERACTION RULES
 - Command palette: Not planned (UD-014). Single-key shortcuts only inside the cue list, inspector and player.
-- Keys: Space play or pause, J back 5 s, K pause, L forward 5 s, Up and Down between cues, [ and ] previous and next shot, A approve, R reject, E edit, X extend, Shift+A approve all in view (after a confirmation dialog), M mute original audio, Esc closes dialogs or leaves Listen mode, ? shows the keyboard map.
+- Keys: Space play or pause, J back 5 s, K pause, L forward 5 s, Up and Down between cues, [ and ] previous and next shot, A approve, R reject, E edit, X extend, M mute original audio, Esc closes dialogs or leaves Listen mode, ? shows the keyboard map.
 - Status changes are never optimistic: the row shows "Saving" and then the server result.
 - Skeletons only for waits over 200 ms. Under 200 ms show nothing.
 - Hover reveals timing handles on timeline blocks. Visible focus on every interactive element.
@@ -299,7 +299,7 @@ KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, k
 Single-key shortcuts work only while focus is in the cue list, the inspector buttons or the player. They are off in text fields.
 
 INTERACTIONS
-Pressing A on cue 3 changes the row to "Saving", then to Approved and Placed after the server answers, and the schedule summary updates in the live region: "Cue 3 moved to 00:00:34:06, fits." The cue block on the timeline slides into its gap in 280 ms. A toast reads "Cue 3 approved. Reject then Restore to Draft, or Edit, changes it." bottom center for 6 seconds and has no Undo button. Under reduced motion the block jumps and the timecode gets a static outline. The command palette (Ctrl or Cmd+K) is a dialog with a search field and a listbox of commands with their shortcuts.
+Pressing A on cue 3 changes the row to "Saving", then to Approved and Placed after the server answers, and the schedule summary updates in the live region: "Cue 3 moved to 00:00:34:06, fits." The cue block on the timeline slides into its gap in 280 ms. A toast reads "Cue 3 approved. Reject then Restore to Draft, or Edit, changes it." bottom center for 6 seconds and has no Undo button. Under reduced motion the block jumps and the timecode gets a static outline. The command palette is Not planned (UD-014), so this screen has no palette dialog.
 Do not add a stat dashboard, a chat panel, an "AI assistant" sparkle button, or a score.
 ```
 
@@ -334,7 +334,7 @@ Do not add emoji reactions, a smiley feedback widget, or an AI rewrite sparkle b
 Route `/app/[projectId]`, dialog.
 
 ```text
-Design the Ghost Narrator review gate dialog that opens on Shift+A (Approve all Draft cues in view), desktop 1440 by 900, dark theme. The cue review workspace is visible behind a flat dimmed backdrop.
+Design the Ghost Narrator review gate dialog for approving all Draft cues in view. The Shift+A shortcut is Not planned (UD-015), so the dialog opens from its button only. Desktop 1440 by 900, dark theme. The cue review workspace is visible behind a flat dimmed backdrop.
 
 TOKENS
 Dark: page #121110, panel #1b1917, dialog #2b2825, hairline #34302b, strong border #7a7266, text #ede6d6, secondary #b5ad9d, tertiary #948c7d. Light: page #fbf8f1, dialog #ffffff, hairline #d6cfbf, strong border #857c6b, text #1d1a16, secondary #4f483e.
@@ -352,7 +352,7 @@ Required control: a checkbox labeled "I read these 2 cues." The primary button "
 After confirm: the dialog closes, the summary bar announces "2 cues approved by you at 14:32", and a toast without an Undo button shows for 6 seconds. It says each cue can be rejected and restored to Draft one at a time.
 
 STATES
-Zero Draft cues in view: the command does not appear in the palette. Partial failure: the dialog stays open and says "1 of 2 cues was approved. Cue 7 failed with E_VALIDATION." with a Retry button and the failed row marked in red with icon and word.
+Zero Draft cues in view: the approve-all command is not shown. Partial failure: the dialog stays open and says "1 of 2 cues was approved. Cue 7 failed with E_VALIDATION." with a Retry button and the failed row marked in red with icon and word.
 KEYBOARD: Tab cycles inside the dialog, Esc closes, Space toggles the checkbox, Enter activates the focused button only.
 Do not add a progress ring, confetti, or the phrase "AI-approved".
 ```
@@ -458,7 +458,7 @@ Tabs: Voice, Timing, Appearance, Keyboard.
 Voice tab (shown): labeled select "Voice" with Matthew (Standard) and Joanna (Standard); a "Play sample" secondary button; a labeled slider "Speaking rate" 0.8 to 1.4, value "1.0x" in mono, with the explanation "Changing the rate re-measures every cue and may change which cues fit."
 Timing tab (describe in a second frame): number input "Placement tolerance" with value "2.0 s" (default), number input "Pause budget per pause" with value "8 s", number input "Pause budget per project" with value "60 s", each with helper text and the error text "Enter a value between 0 and 60." on invalid input. Banner: "Automatic speech detection can miss quiet speech, music or effects. You remain responsible for checking placement."
 Appearance tab: radio group Theme (Dark, Light, System), a checkbox "Reduce motion" with the note "Follows your system setting by default."
-Keyboard tab: a checkbox "Single-key shortcuts" with the note "Turn off if keys conflict with your assistive technology. The command palette reaches every command." and a link "Show the keyboard map".
+Keyboard tab: a checkbox "Single-key shortcuts" with the note "Turn off if keys conflict with your assistive technology." and a link "Show the keyboard map".
 Footer: secondary "Cancel" (Esc), primary "Save settings", and a text status "Saved" in a polite live region after saving.
 
 STATES: Dirty state shows "Unsaved changes" beside the buttons. Invalid values block saving with the field-level error and focus moves to the first invalid field.

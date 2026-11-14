@@ -162,6 +162,12 @@ describe("validate:vtt command (AC-VTT-3)", () => {
     writeFileSync(f, "00:00:01.000 --> 00:00:02.000\nA\n");
     expect(run(f).status).toBe(1);
   });
+  it("exits 2 with a one-line message, not a stack trace, for a file that cannot be read", () => {
+    const r = run(join(tmpdir(), "ghost-narrator-missing-file.vtt"));
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("cannot read file");
+    expect(r.stderr).not.toContain("    at ");
+  });
   it("exits 2 without an argument", () => {
     const r = execFileSyncStatus();
     expect(r).toBe(2);

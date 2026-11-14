@@ -8,8 +8,12 @@ import type { Construct } from "constructs";
 /** Name the Booth uses as WORKER_FUNCTION_NAME. */
 export const WORKER_FUNCTION_NAME = "ghost-narrator-worker";
 
-/** Timeout is provisional until the G1 measurement is recorded (A-28). */
-export const WORKER_TIMEOUT_SECONDS = 300;
+/**
+ * The Lambda limit for one Worker invocation, from umbrella design section 10.1 (900 s). The handler
+ * invocation budget (worker/src/handler.ts) uses the same value. The stage budgets stay provisional
+ * until the G1 measurement (A-28).
+ */
+export const WORKER_TIMEOUT_SECONDS = 900;
 
 export type WorkerStackProps = cdk.StackProps & {
   readonly bucket: s3.Bucket;

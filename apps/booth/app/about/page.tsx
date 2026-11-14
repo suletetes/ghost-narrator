@@ -71,9 +71,9 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        {/* Section: What is not built yet (The Planned list) */}
+        {/* Section: Build status. Each row names its task id and a status that matches the code. */}
         <section className="gn-panel">
-          <h2 className="gn-subtitle">What is not built yet</h2>
+          <h2 className="gn-subtitle">Build status</h2>
           <div className="gn-table-container">
             <table className="gn-table">
               <thead>
@@ -134,24 +134,27 @@ export default function AboutPage() {
                   <td className="gn-mono">Studio team</td>
                 </tr>
                 <tr>
-                  <td>T-021 vision worker</td>
-                  <td>Automated server-side keyframe analysis</td>
+                  <td className="gn-mono">T-021</td>
                   <td>
-                    <span className="gn-badge gn-badge--draft">Planned</span>
+                    Vision worker: keyframe analysis and Bedrock drafter, built in worker/src. Gate
+                    G5 records one Bedrock test call. The end-to-end run on a clip (G1) is not
+                    measured.
                   </td>
-                  <td className="gn-mono" style={{ color: "var(--gn-danger)" }}>
-                    No owner yet
+                  <td>
+                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
                   </td>
+                  <td className="gn-mono">Repository owner</td>
                 </tr>
                 <tr>
-                  <td>T-021 audio mix worker</td>
-                  <td>Cloud synthesizer pipeline (AWS Polly Neural)</td>
+                  <td className="gn-mono">T-021</td>
                   <td>
-                    <span className="gn-badge gn-badge--draft">Planned</span>
+                    Audio mix worker: Polly measurer and audio mix, built in worker/src. No Polly run
+                    is recorded in evidence/.
                   </td>
-                  <td className="gn-mono" style={{ color: "var(--gn-danger)" }}>
-                    No owner yet
+                  <td>
+                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
                   </td>
+                  <td className="gn-mono">Repository owner</td>
                 </tr>
               </tbody>
             </table>
@@ -304,7 +307,7 @@ export default function AboutPage() {
           </h2>
           <div className="gn-row">
             <a href="/usher" className="gn-button">
-              Usher output format (Planned)
+              Usher output format
             </a>
             <a href="/states" className="gn-button">
               System states

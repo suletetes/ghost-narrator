@@ -55,7 +55,7 @@ export const ROUTES: BoothRoute[] = [
     path: "/usher",
     label: "Usher output",
     screens: ["S14"],
-    hint: "Terminal output format (Planned)",
+    hint: "Terminal output format",
   },
 ];
 

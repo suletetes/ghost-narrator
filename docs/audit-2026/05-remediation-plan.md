@@ -42,6 +42,8 @@ Sum of hours: 93. GAP-043 appears in both R04 and R12 on purpose: R04 plans the 
 
 Statuses use the same words as [`02-findings.md`](02-findings.md). Hours were not tracked, so none is reported. Commit hashes exist on this branch.
 
+Status note, added 2026-11-14. The R07 row below says the export builder and Listen mode are not built. That is out of date. `core/src/export.ts` and `apps/booth/components/export/ExportPanel.tsx` exist, `apps/booth/components/listen/ListenMode.tsx` exists, and `apps/booth/components/player/player-logic.ts` holds the extended cue pause. A grep of `apps/booth` for gap editing found no code, so the gap editing part of R07 still holds. The other rows were not re-checked for this note.
+
 | Item | Status | What was done and what remains |
 |---|---|---|
 | R01 | Partially done | ADR 0010 records the gate date options as Proposed (1ea1a62) and PC-T14 breaks the loop (0662ce8). No dated owner decision, and no Result cell is filled. |

@@ -11,6 +11,7 @@ import { Button } from "../ui/Button";
 import { ListenMode } from "../listen/ListenMode";
 import type { PlayableCue } from "../player/player-logic";
 import { announce, announceAlert } from "../../src/announce";
+import { requestCueFlag } from "./flag-request";
 import { frameRateOf, isUnplaced, playableCues, timelineBlocks } from "./studio-model";
 import type { StudioData } from "./studio-model";
 
@@ -99,16 +100,9 @@ export function StudioView({ projectId }: { projectId: string }) {
   }
 
   async function flagCue(cueId: string) {
-    const res = await fetch(`/api/projects/${projectId}/cues/${cueId}/flag`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idempotencyKey: globalThis.crypto.randomUUID() }),
-    });
-    if (!res.ok) {
-      announceAlert(await failureText(res));
-      return;
-    }
-    announce("Cue flagged for review. Its status did not change.");
+    const result = await requestCueFlag(projectId, cueId);
+    if (result.ok) announce(result.message);
+    else announceAlert(result.message);
   }
 
   const rateInfo = load.status === "ready" ? frameRateOf(load.project) : null;

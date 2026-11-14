@@ -22,7 +22,7 @@ Before any edit, read:
 
 ## Goal
 
-Fill `docs/GATE.md` from saved evidence only, apply the decision rule exactly as written, and record the decision as ADR 0013.
+Fill `docs/GATE.md` from saved evidence only, apply the decision rule exactly as written, and record the decision as an ADR under the next free number (0016 or later).
 
 ## Gate item
 
@@ -36,7 +36,7 @@ G1 to G7 (decision). Thresholds are fixed in `docs/GATE.md` and are not changed 
 ## Files to create or edit
 
 - `docs/GATE.md` (edit result columns, the result summary and the Status line).
-- `docs/adr/0013-gate-decision.md` (create) and the row in `docs/adr/README.md`.
+- `docs/adr/NNNN-gate-decision.md` (create, NNNN the next free ADR number, 0016 or later) and the row in `docs/adr/README.md`.
 - `README.md` status section (one sentence naming the decision and linking the ADR).
 - `.kiro/specs/ghost-narrator/tasks.md` T-018 Done note.
 
@@ -46,7 +46,7 @@ G1 to G7 (decision). Thresholds are fixed in `docs/GATE.md` and are not changed 
 2. Each Result cell must be reproducible from a file named in the Evidence path column. Open the file and compare; do not copy figures from chat.
 3. Apply the decision rule: if G1, G2, G3, G4 and G5 all pass, build Ghost Narrator; if any fails, switch to the fallback The Ferryman per `docs/strategy/the-ferryman.md`. G6 and G7 do not block, but G6 must be written down and G7 messages must be sent.
 4. Fill the Result summary table: date, commit hash (`git rev-parse HEAD` at the time), G1 to G5 all pass yes or no, decision, decided by.
-5. Write ADR 0013 using the format of the existing ADRs (status, date, owner, related, context, decision, consequences). Related ids: T-018 and the evidence paths. Include the numbers and their evidence paths. Add the row to `docs/adr/README.md`.
+5. Write the gate ADR under the next free number using the format of the existing ADRs (status, date, owner, related, context, decision, consequences). Related ids: T-018 and the evidence paths. Include the numbers and their evidence paths. Add the row to `docs/adr/README.md`.
 6. Update the README status with one factual sentence. Update `docs/KNOWN-LIMITATIONS.md` and `KIRO_USAGE.md` only where a fact changed. Keep traceability statuses as they are; rows change only with code and a passing test.
 7. If the decision is to fall back, do not start any code. Record the next step as Planned with an owner task id.
 
@@ -54,7 +54,7 @@ G1 to G7 (decision). Thresholds are fixed in `docs/GATE.md` and are not changed 
 
 - Every Result cell in `docs/GATE.md` traces to a saved file; Not run items are stated.
 - The decision follows the rule with no threshold changes (`git diff` on the Threshold column is empty).
-- `docs/adr/0013-gate-decision.md` exists with all required fields and appears in the ADR index with status Accepted.
+- The gate ADR file exists with all required fields and appears in the ADR index with status Accepted.
 - `npm test` passes (the ADR tests check numbering and the index).
 
 ## Verification commands
@@ -82,14 +82,14 @@ Also run before the last commit: `npm test`, `npm run typecheck`, `npm run lint`
 
 Evidence goes under `evidence/` with the paths below, and file names start with the run date (`YYYY-MM-DD`) where a run is involved. Save raw files, redacted per `evidence/README.md`.
 
-- The edited `docs/GATE.md` and ADR 0013. Evidence folders from earlier packets are only referenced.
+- The edited `docs/GATE.md` and the gate ADR. Evidence folders from earlier packets are only referenced.
 
 ## Commit suggestions
 
 One concern per commit. Suggested subjects, in order:
 
 - `docs: fill gate scorecard from saved evidence`
-- `docs: add ADR 0013 for the gate decision`
+- `docs: add the ADR for the gate decision`
 
 Commit command (identity is passed per command, never stored in git config):
 

@@ -65,7 +65,7 @@ The umbrella ids are the ones `spec:check` validates. The T-GATE ids are packet 
 | T-GATE-07 | T-014 | none | G1 half of T-014. |
 | T-GATE-08 | T-017 | none | G6 half of T-017. Feeds T-030. |
 | T-GATE-09 | T-016 | none | G7. |
-| T-GATE-10 | T-018 | none | Applies the decision rule, writes ADR 0014. |
+| T-GATE-10 | T-018 | none | Applies the decision rule, writes the gate ADR under the next free number (0016 or later). |
 | T-GATE-11 | T-019 (follow-up) | BS-T01 (token wiring) later | Review only. Nothing is built from the screens before this log exists. |
 
 Traceability: every row in `.kiro/specs/ghost-narrator/traceability.md` stays Not started. A row changes only in the commit that adds the code and a passing test for it, and the evidence column then names the commit.
@@ -152,8 +152,8 @@ Every file in `docs/kiro-prompts/` has these sections, and `scripts/check-gate-t
 ### T-GATE-10 Fill the scorecard, apply the decision rule, record the ADR
 
 - **Gate item:** G1 to G7 (decision). **Time box:** 1 hours. **Depends on:** T-GATE-04, T-GATE-05, T-GATE-06, T-GATE-07, T-GATE-08, T-GATE-09.
-- **Goal:** Fill `docs/GATE.md` from saved evidence only, apply the decision rule exactly as written, and record the decision as ADR 0014.
-- **Pass rule:** Every Result cell traces to a saved file, the decision follows the rule with unchanged thresholds, and ADR 0014 is indexed.
+- **Goal:** Fill `docs/GATE.md` from saved evidence only, apply the decision rule exactly as written, and record the decision as an ADR under the next free number (0016 or later).
+- **Pass rule:** Every Result cell traces to a saved file, the decision follows the rule with unchanged thresholds, and the gate ADR is indexed.
 - **Prompt:** [`docs/kiro-prompts/T-GATE-10.md`](kiro-prompts/T-GATE-10.md)
 
 ### T-GATE-11 Review generated Stitch screens against the UI audit prompt

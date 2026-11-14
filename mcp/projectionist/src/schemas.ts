@@ -60,7 +60,7 @@ export const readTitleCardsInput = withTarget({
 });
 
 const targetSchema = {
-  path: { type: "string", maxLength: 1024 },
+  path: { type: "string", minLength: 1, maxLength: 1024 },
   catalogId: { type: "string", pattern: CATALOG_ID_PATTERN },
 };
 

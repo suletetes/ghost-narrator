@@ -50,6 +50,14 @@ describe("projectionist server", () => {
     }
   });
 
+  it("gives every path property the minimum length the zod schema enforces", async () => {
+    const { tools } = await client.listTools();
+    for (const tool of tools) {
+      const properties = tool.inputSchema.properties as Record<string, { minLength?: number }>;
+      expect(properties.path?.minLength, tool.name).toBe(1);
+    }
+  });
+
   it("states that the output is an automatic measurement in every tool description", async () => {
     const { tools } = await client.listTools();
     for (const tool of tools.filter((t) => t.name !== "read_title_cards")) {

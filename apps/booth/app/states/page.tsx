@@ -79,8 +79,15 @@ export default function StatesPage() {
               type="button"
               className="gn-button gn-button--sm"
               onClick={() => {
-                void navigator.clipboard?.writeText("E_FFMPEG at Shots (sample)");
-                notify("Details copied.");
+                const copy = navigator.clipboard?.writeText("E_FFMPEG at Shots (sample)");
+                if (!copy) {
+                  notify("Details could not be copied.");
+                  return;
+                }
+                copy.then(
+                  () => notify("Details copied."),
+                  () => notify("Details could not be copied."),
+                );
               }}
             >
               Copy details

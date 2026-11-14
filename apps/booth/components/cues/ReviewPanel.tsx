@@ -54,6 +54,7 @@ export function ReviewPanel({
   const [busy, setBusy] = useState(false);
   const textId = useId();
   const noteId = useId();
+  const errorId = useId();
   // Flag is a table entry but has no label here: it is a separate route, shown in Listen mode.
   const actions = allowedActions(cue.status).filter((a) => ACTION_LABEL[a] !== undefined);
 
@@ -146,6 +147,7 @@ export function ReviewPanel({
             rows={3}
             maxLength={500}
             value={text}
+            aria-describedby={error ? errorId : undefined}
             onChange={(e) => setText(e.target.value)}
           />
           <div className="gn-row">
@@ -158,7 +160,11 @@ export function ReviewPanel({
       ) : (
         <p>{cue.text}</p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p id={errorId} role="alert">
+          {error}
+        </p>
+      )}
       {actions.length === 0 && <p className="gn-hint">No action is open for this cue.</p>}
       <div className="gn-row">
         {actions.map((action) => (

@@ -50,6 +50,7 @@ export function SpeechMap({
   onSaved: () => void;
 }) {
   const headingId = useId();
+  const errorId = useId();
   const [draft, setDraft] = useState<DraftSpan[]>(() => draftFrom(data.timeline.speech));
   const [version, setVersion] = useState(data.timeline.version);
   const [error, setError] = useState<string | null>(null);
@@ -175,6 +176,7 @@ export function SpeechMap({
                   inputMode="numeric"
                   min={0}
                   step={1}
+                  aria-describedby={error ? errorId : undefined}
                   value={Number.isNaN(span.start) ? "" : span.start}
                   onChange={(e) => editSpan(index, "start", e.target.value)}
                   onBlur={announceIfChanged}
@@ -188,6 +190,7 @@ export function SpeechMap({
                   inputMode="numeric"
                   min={0}
                   step={1}
+                  aria-describedby={error ? errorId : undefined}
                   value={Number.isNaN(span.end) ? "" : span.end}
                   onChange={(e) => editSpan(index, "end", e.target.value)}
                   onBlur={announceIfChanged}
@@ -208,7 +211,11 @@ export function SpeechMap({
           Save speech map
         </Button>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p id={errorId} role="alert">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

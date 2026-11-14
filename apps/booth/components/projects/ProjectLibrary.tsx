@@ -202,7 +202,7 @@ export function ProjectLibrary() {
               ref={fileInput}
               type="file"
               accept="video/mp4,video/webm"
-              aria-describedby={limitsId}
+              aria-describedby={formError ? `${limitsId} ${errorId}` : limitsId}
             />
           </div>
           {formError && (

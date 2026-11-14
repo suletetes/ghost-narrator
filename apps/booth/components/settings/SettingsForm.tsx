@@ -38,6 +38,7 @@ export function SettingsForm({
   const [busy, setBusy] = useState(false);
   const voiceFieldId = useId();
   const rateFieldId = useId();
+  const errorId = useId();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,6 +80,7 @@ export function SettingsForm({
           id={voiceFieldId}
           className="gn-select"
           value={voice}
+          aria-describedby={error ? errorId : undefined}
           onChange={(e) => setVoice(e.target.value)}
         >
           {voices.map((v) => (
@@ -100,10 +102,15 @@ export function SettingsForm({
           max={2}
           step={0.1}
           value={rate}
+          aria-describedby={error ? errorId : undefined}
           onChange={(e) => setRate(e.target.value)}
         />
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p id={errorId} role="alert">
+          {error}
+        </p>
+      )}
       <div>
         <Button type="submit" variant="primary" disabled={busy || voices.length === 0}>
           Save voice and rate

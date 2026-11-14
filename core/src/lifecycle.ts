@@ -115,7 +115,7 @@ export function transition(
     // measuredHash is kept on purpose: it no longer matches the hash of the new text.
   }
 
-  if (action === "approve" && cue.status === "draft") {
+  if (action === "approve") {
     if (cue.text.trim() === "")
       return illegal(cue, action, "A cue with no text cannot be approved.");
     if (options.currentMeasureHash === undefined) {

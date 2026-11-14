@@ -122,9 +122,26 @@ describe("approve guard (AC-LIFE-4, REQ-REV-014)", () => {
     const r = transition(cue("draft", { text: " " }), "approve", "human", opts);
     expect(r).toMatchObject({ ok: false });
   });
-  it("does not apply the guard when reverting an extended cue", () => {
-    const r = transition(cue("extended"), "approve", "human", { decisionId: "d", at: "t" });
-    expect(r.ok).toBe(true);
+  it("applies the measure guard when reverting an extended cue (table row extended to approved)", () => {
+    const input = cue("extended");
+    const snapshot = structuredClone(input);
+    const r = transition(input, "approve", "human", { ...opts, currentMeasureHash: "other" });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_MEASURE_STALE" } });
+    expect(input).toEqual(snapshot);
+  });
+  it("applies the shot rule when reverting an extended cue (REQ-REV-018)", () => {
+    const input = cue("extended");
+    const snapshot = structuredClone(input);
+    const r = transition(input, "approve", "human", { ...opts, otherActiveInShot: true });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_STATE_ILLEGAL_TRANSITION" } });
+    expect(input).toEqual(snapshot);
+  });
+  it("reverts an extended cue when the hash matches and the shot is free", () => {
+    const r = transition(cue("extended"), "approve", "human", {
+      ...opts,
+      otherActiveInShot: false,
+    });
+    expect(r.ok && r.value.cue.status).toBe("approved");
   });
 });
 

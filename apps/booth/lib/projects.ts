@@ -236,6 +236,22 @@ export async function requestUpload(
 }
 
 /**
+ * The schedule for a project as it is stored now, with the same rule as readProject: null when the
+ * project has no duration yet. Cue changes return it so the studio gets the new placement (booth design 6.1).
+ */
+export async function storedSchedule(
+  repo: BoothRepository,
+  projectId: string,
+): Promise<Schedule | null> {
+  const project = await repo.getProject(projectId);
+  if (!project || project.durationMs <= 0) return null;
+  const cues = await repo.listCues(projectId);
+  const timeline = (await repo.getTimeline(projectId)) ?? EMPTY_TIMELINE;
+  const scheduled = schedule(scheduleInput(project.durationMs, timeline, cues));
+  return scheduled.ok ? scheduled.value : null;
+}
+
+/**
  * Delete an owned project. Published and demo projects have no owner, so they answer `E_NOT_FOUND`.
  * Storage goes first, one prefix at a time: if a delete fails, the project record stays and the
  * delete can be repeated.

@@ -1,4 +1,9 @@
-import { PROJECT_ID_PATTERN, deleteProject, readProject } from "../../../../lib/projects";
+import {
+  PROJECT_ID_PATTERN,
+  deleteProject,
+  readProject,
+  storedSchedule,
+} from "../../../../lib/projects";
 import { openRoute, requireDescriber } from "../../../../lib/api";
 import { patchProject } from "../../../../lib/project-settings";
 import { dailyCapFrom } from "../../../../lib/gate";
@@ -81,5 +86,8 @@ export async function PATCH(request: Request, { params }: Params): Promise<Respo
     if (updated.error.code === "E_RATE_LIMITED") response.headers.set("Retry-After", "60");
     return finish(response);
   }
-  return finish(Response.json(updated.value, { headers: { "Cache-Control": "no-store" } }));
+  const schedule = await storedSchedule(repo, id);
+  return finish(
+    Response.json({ ...updated.value, schedule }, { headers: { "Cache-Control": "no-store" } }),
+  );
 }

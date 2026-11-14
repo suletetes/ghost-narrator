@@ -85,6 +85,12 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
     setSingleKeys(DEFAULT_SETTINGS.singleKeyShortcuts);
   }, []);
 
+  // The demo page can change the sample speech spans (AC-DEMO-2, AC-DEMO-3). Read the new bundle
+  // and keep the review decisions, so the placements re-run without losing a decision.
+  useEffect(() => {
+    setReview((r) => (r.bundle === bundle ? r : { ...r, bundle }));
+  }, [bundle]);
+
   const dialogOpen = rejectOpen || showKeyboardMap;
   const summary = reviewSummary(review);
   const selected = review.cues.find((c) => c.id === selectedId);

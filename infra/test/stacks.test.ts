@@ -147,7 +147,7 @@ describe("worker Polly permission and the Booth invoke grant (REQ-SCH-001, least
 });
 
 describe("worker S3 grant (least privilege)", () => {
-  it("allows only get and put, and only under the prefixes the worker uses", () => {
+  it("allows get and put only under the worker prefixes, and list only on the media bucket", () => {
     const worker = Template.fromStack(
       buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
     );
@@ -160,13 +160,21 @@ describe("worker S3 grant (least privilege)", () => {
         ).Properties.PolicyDocument.Statement,
     );
     const s3 = statements.filter((statement) => JSON.stringify(statement.Action).includes("s3:"));
-    expect(s3).toHaveLength(1);
-    expect(s3[0]?.Action).toEqual(["s3:GetObject", "s3:PutObject"]);
-    const resources = JSON.stringify(s3[0]?.Resource);
+    expect(s3).toHaveLength(2);
+
+    const objects = s3.find((statement) => statement.Action !== "s3:ListBucket");
+    expect(objects?.Action).toEqual(["s3:GetObject", "s3:PutObject"]);
+    const objectResources = JSON.stringify(objects?.Resource);
     for (const prefix of WORKER_OBJECT_PREFIXES) {
-      expect(resources).toContain(`/${prefix}*"`);
+      expect(objectResources).toContain(`/${prefix}*"`);
     }
-    expect(resources).not.toContain('"/*"');
+    expect(objectResources).not.toContain('"/*"');
+
+    const list = s3.find((statement) => statement.Action === "s3:ListBucket");
+    expect(list).toMatchObject({ Effect: "Allow" });
+    expect(list?.Condition).toBeUndefined();
+    expect(JSON.stringify(list?.Resource)).toContain("MediaBucket");
+    expect(JSON.stringify(s3)).not.toMatch(/s3:(Delete|Abort|\*)/);
   });
 });
 

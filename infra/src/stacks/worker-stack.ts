@@ -59,11 +59,20 @@ export class WorkerStack extends cdk.Stack {
         iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AWSLambdaBasicExecutionRole"),
       ],
     });
-    // The worker only gets and puts objects under its own prefixes. It never lists or deletes (worker/src/store.ts).
+    // The worker only gets and puts objects under its own prefixes. It never deletes (worker/src/store.ts).
     role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         actions: ["s3:GetObject", "s3:PutObject"],
         resources: WORKER_OBJECT_PREFIXES.map((prefix) => props.bucket.arnForObjects(`${prefix}*`)),
+      }),
+    );
+    // s3:ListBucket makes S3 answer a GetObject on a missing key with 404 NoSuchKey. Without it S3 answers
+    // 403 AccessDenied, and worker/src/store.ts would fail a normal cache miss. The trade-off: the role can
+    // list object key names in the bucket. No prefix condition, because it may not apply to GetObject.
+    role.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        actions: ["s3:ListBucket"],
+        resources: [props.bucket.bucketArn],
       }),
     );
     // The worker reads and writes items with GetItem, PutItem and Query only (worker/src/repository.ts).

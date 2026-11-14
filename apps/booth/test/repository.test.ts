@@ -1,5 +1,5 @@
 // @vitest-environment node
-import type { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { PutItemCommand, type DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { describe, expect, it } from "vitest";
@@ -391,6 +391,59 @@ describe("sessions", () => {
     const repo = new MemoryRepository();
     const r = await markDescriber(repo, { id: "unknown", class: "visitor" });
     expect(r.ok).toBe(false);
+  });
+});
+
+// B-01 (booth gate): the Worker writes cues and the timeline with a top-level `version` equal to the
+// version in the body (worker/src/repository.ts). These seeds use that shape, through the same put
+// command the Worker sends, and the Booth's conditional writes must accept them.
+describe("items the Worker writes (B-01)", () => {
+  it("accepts a versioned cue and timeline write on Worker-written items", async () => {
+    const fake = new FakeDynamo();
+    const client = fake as unknown as DynamoDBClient;
+    const repo = new DynamoRepository(client, "test-table");
+    await client.send(
+      new PutItemCommand({
+        TableName: "test-table",
+        Item: {
+          pk: { S: "PROJECT#p1" },
+          sk: { S: "CUE#c1" },
+          body: { S: JSON.stringify(cue("c1")) },
+          version: { N: "1" },
+        },
+      }),
+    );
+    await client.send(
+      new PutItemCommand({
+        TableName: "test-table",
+        Item: {
+          pk: { S: "PROJECT#p1" },
+          sk: { S: "TIMELINE" },
+          body: {
+            S: JSON.stringify({
+              version: 1,
+              speech: [],
+              readAloud: [],
+              shots: [],
+              corrections: [],
+            }),
+          },
+          version: { N: "1" },
+        },
+      }),
+    );
+
+    await repo.writeCues("p1", [
+      { cue: { ...cue("c1"), status: "approved", version: 2 }, expectedVersion: 1 },
+    ]);
+    await repo.writeTimeline(
+      "p1",
+      { version: 2, speech: [], readAloud: [], shots: [], corrections: [] },
+      1,
+    );
+
+    expect(await repo.listCues("p1")).toEqual([{ ...cue("c1"), status: "approved", version: 2 }]);
+    expect((await repo.getTimeline("p1"))?.version).toBe(2);
   });
 });
 

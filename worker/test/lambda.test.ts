@@ -11,7 +11,8 @@ import { FakeDrafter } from "../src/drafter/fake";
 import { handler, parseAnalysisEvent, runAnalysisEvent, workerSettingsFrom } from "../src/lambda";
 import type { AnalysisDeps } from "../src/handler";
 import { FakeMeasurer } from "../src/measure/fake";
-import { DynamoAnalysisRepository } from "../src/repository";
+import { DynamoAnalysisRepository, DynamoBoothPublisher } from "../src/repository";
+import type { BoothCue, BoothTimeline } from "../src/publish";
 import { STAGE_NAMES, type StageRecord } from "../src/stages";
 import { dynamoFake, memoryPublisher } from "./support/booth";
 import { fakeMedia, memoryRepository, memoryStore } from "./support/memory";
@@ -306,5 +307,40 @@ describe("DynamoAnalysisRepository", () => {
     await repo.putArtifacts(PROJECT_ID, artifacts);
     expect(store.objects.has(`artifacts/${PROJECT_ID}.json`)).toBe(true);
     expect(await repo.getArtifacts(PROJECT_ID)).toEqual(artifacts);
+  });
+});
+
+describe("DynamoBoothPublisher", () => {
+  const cue: BoothCue = {
+    id: "c1",
+    shotId: "s1",
+    text: "A ship rocks at anchor.",
+    anchor: 1000,
+    duration: 800,
+    status: "approved",
+    confidence: 0.9,
+    version: 3,
+  };
+  const timeline: BoothTimeline = {
+    version: 2,
+    speech: [],
+    readAloud: [],
+    shots: [],
+    corrections: [],
+  };
+
+  it("writes the version as a top-level attribute that matches the body (REQ-STU-027, REQ-SPC-005)", async () => {
+    const { client, fake } = dynamoFake();
+    const publisher = new DynamoBoothPublisher(client, "table");
+    await publisher.putCue(PROJECT_ID, cue);
+    await publisher.putTimeline(PROJECT_ID, timeline);
+
+    const storedCue = fake.items.get(`PROJECT#${PROJECT_ID}|CUE#c1`);
+    expect(storedCue?.version).toEqual({ N: "3" });
+    expect(JSON.parse(storedCue?.body?.S ?? "{}")).toMatchObject({ version: 3 });
+
+    const storedTimeline = fake.items.get(`PROJECT#${PROJECT_ID}|TIMELINE`);
+    expect(storedTimeline?.version).toEqual({ N: "2" });
+    expect(JSON.parse(storedTimeline?.body?.S ?? "{}")).toMatchObject({ version: 2 });
   });
 });

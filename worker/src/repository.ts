@@ -81,6 +81,14 @@ function itemOf(pk: string, sk: string, record: unknown): Item {
   return { ...keyOf(pk, sk), body: { S: JSON.stringify(record) } };
 }
 
+/**
+ * A Booth item that a versioned write checks. The Booth's conditions read the top-level `version`
+ * attribute, so the Worker writes it too, equal to the version in the body.
+ */
+function versionedItemOf(pk: string, sk: string, record: { version: number }): Item {
+  return { ...itemOf(pk, sk, record), version: { N: String(record.version) } };
+}
+
 /** DynamoDB adapter for the analysis pipeline. */
 export class DynamoAnalysisRepository implements AnalysisRepository {
   constructor(
@@ -225,7 +233,7 @@ export class DynamoBoothPublisher implements BoothPublisher {
     await this.client.send(
       new PutItemCommand({
         TableName: this.table,
-        Item: itemOf(partition(projectId), `CUE#${cue.id}`, cue),
+        Item: versionedItemOf(partition(projectId), `CUE#${cue.id}`, cue),
       }),
     );
   }
@@ -241,7 +249,7 @@ export class DynamoBoothPublisher implements BoothPublisher {
     await this.client.send(
       new PutItemCommand({
         TableName: this.table,
-        Item: itemOf(partition(projectId), "TIMELINE", timeline),
+        Item: versionedItemOf(partition(projectId), "TIMELINE", timeline),
       }),
     );
   }

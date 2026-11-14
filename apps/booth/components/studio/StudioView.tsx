@@ -193,7 +193,12 @@ export function StudioView({ projectId }: { projectId: string }) {
             <h2 id="cues-heading" className="gn-headline" style={{ margin: 0 }}>
               Cues
             </h2>
-            <CueList cues={load.cues} selectedId={selectedId} onSelect={setSelectedId} />
+            <CueList
+              cues={load.cues}
+              selectedId={selectedId}
+              onSelect={setSelectedId}
+              schedule={load.schedule}
+            />
             {selected && (
               <ReviewPanel
                 projectId={projectId}

@@ -131,6 +131,67 @@ describe("ReviewPanel actions (lifecycle table)", () => {
   });
 });
 
+describe("CueList placement (AC-STU-2)", () => {
+  const SCHEDULE = {
+    placed: [{ cueId: "c1", start: 1200, end: 2400 }],
+    pauses: [{ cueId: "c3", at: 3000, duration: 800 }],
+    reasons: { c2: "no-gap" as const },
+  };
+
+  it("AC-STU-2: shows the window a placed cue occupies", () => {
+    render(
+      <CueList
+        cues={[cue({ id: "c1", status: "approved", duration: 1200 })]}
+        selectedId={null}
+        onSelect={() => {}}
+        schedule={SCHEDULE}
+      />,
+    );
+    expect(screen.getByText("Window 1200 to 2400 ms.")).toBeTruthy();
+  });
+
+  it("AC-STU-2: shows the pause window for an extended cue", () => {
+    render(
+      <CueList
+        cues={[cue({ id: "c3", status: "extended" })]}
+        selectedId={null}
+        onSelect={() => {}}
+        schedule={SCHEDULE}
+      />,
+    );
+    expect(screen.getByText("Pause window 3000 to 3800 ms.")).toBeTruthy();
+  });
+
+  it("AC-STU-2: shows the reason for an approved cue the scheduler did not place", () => {
+    render(
+      <CueList
+        cues={[cue({ id: "c2", status: "approved" })]}
+        selectedId={null}
+        onSelect={() => {}}
+        schedule={SCHEDULE}
+      />,
+    );
+    expect(
+      screen.getByText("Not placed: No gap near this shot is long enough for the cue."),
+    ).toBeTruthy();
+  });
+
+  it("AC-STU-2: says a draft has no window yet, and says so when there is no schedule", () => {
+    render(
+      <CueList
+        cues={[cue({ id: "c4", status: "draft" })]}
+        selectedId={null}
+        onSelect={() => {}}
+        schedule={SCHEDULE}
+      />,
+    );
+    expect(screen.getByText("No window yet.")).toBeTruthy();
+    cleanup();
+    render(<CueList cues={[cue({ status: "approved" })]} selectedId={null} onSelect={() => {}} />);
+    expect(screen.getByText("No window yet.")).toBeTruthy();
+  });
+});
+
 describe("ReviewPanel instruction flag (REQ-SEC-023)", () => {
   it("shows the flag as text and says the status did not change", () => {
     render(<ReviewPanel projectId="p1" cue={cue()} instructionFlagged onChanged={() => {}} />);

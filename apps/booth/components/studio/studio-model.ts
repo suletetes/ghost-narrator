@@ -1,4 +1,4 @@
-import type { Cue, ReadAloud, Shot } from "@ghost-narrator/core";
+import type { Cue, ReadAloud, Shot, UnplacedReason } from "@ghost-narrator/core";
 import type { TimelineBlock, FrameRate } from "../timeline/model";
 import type { PlayableCue } from "../player/player-logic";
 
@@ -26,6 +26,8 @@ export interface StudioData {
   schedule: {
     placed: Array<{ cueId: string; start: number; end: number }>;
     pauses: Array<{ cueId: string; at: number; duration: number }>;
+    /** Why each approved cue is unplaced, keyed by cue id (REQ-SCH-018). Absent in older responses. */
+    reasons?: Record<string, UnplacedReason> | undefined;
   } | null;
   videoUrl: string | null;
 }

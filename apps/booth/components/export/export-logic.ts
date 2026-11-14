@@ -12,7 +12,8 @@ export interface BlockedCue {
   reason: string;
 }
 
-const REASON_TEXT: Record<UnplacedReason, string> = {
+/** Plain text for each reason a cue is unplaced (REQ-SCH-018). Shared by the export and the cue list. */
+export const REASON_TEXT: Record<UnplacedReason, string> = {
   "no-gap": "No gap near this shot is long enough for the cue.",
   "outside-tolerance": "The nearest gap is more than the allowed distance from the shot.",
   "order-conflict": "Placing this cue would put it after a cue from a later shot.",

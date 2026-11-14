@@ -43,7 +43,7 @@ function isWholeMs(value: number): boolean {
 }
 
 /**
- * Checks a full speech map: unique ids, whole milliseconds, each span inside `[0, durationMs)` with
+ * Checks a full speech map: unique ids, whole milliseconds, each span inside `[0, durationMs]` with
  * start before end, sorted by start, and no span overlapping the one before it. Touching spans do
  * not overlap. Returns the first problem, or null.
  */
@@ -146,7 +146,7 @@ function applyOne(
 /**
  * Applies speech-map corrections in order and returns the new map with one audit record per change
  * (REQ-SPC-005, REQ-AUD-006). The input is not changed. A problem in any change returns an error
- * and no partial result. Times are integer milliseconds inside `[0, durationMs)`.
+ * and no partial result. Times are integer milliseconds inside `[0, durationMs]`.
  */
 export function applySpeechCorrections(
   spans: readonly IdentifiedSpeechSpan[],

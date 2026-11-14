@@ -17,7 +17,7 @@ import type { Interval } from "./intervals";
 import { err, ok } from "./result";
 import type { Result } from "./result";
 
-/** The single argument of `schedule` (and later `buildExport`). */
+/** The single argument of `schedule`, and the input part of `buildExport`. */
 export interface SchedulerInput {
   durationMs: Millis;
   speech: SpeechSpan[];

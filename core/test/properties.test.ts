@@ -204,7 +204,7 @@ describe("scheduler properties", () => {
   });
 
   // P9 schedule part, REQ-SCH-010: draft and rejected cues never appear in the schedule. 1000 runs.
-  // The export part (WebVTT text, sidecar) waits for the export builder (PC-T08).
+  // The export part (WebVTT text, sidecar) is P10 below.
   it("P9 draft and rejected cues never appear in the schedule", () => {
     fc.assert(
       fc.property(arbProblem, (p) => {

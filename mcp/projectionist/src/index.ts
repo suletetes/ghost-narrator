@@ -68,7 +68,9 @@ export function createServer(context: ToolContext): Server {
   }));
 
   server.setRequestHandler(CallToolRequestSchema, async (request): Promise<CallToolResult> => {
-    const spec: ToolSpec | undefined = TOOLS[request.params.name];
+    const name = request.params.name;
+    // Own keys only: a name such as "constructor" must not reach Object.prototype.
+    const spec: ToolSpec | undefined = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
     if (spec === undefined) return failure("E_NOT_FOUND", "There is no tool with that name.");
     const args = request.params.arguments ?? {};
     return guardCall(() => spec.execute(args, context), context.toolTimeoutMs);

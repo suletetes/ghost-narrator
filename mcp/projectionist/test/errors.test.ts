@@ -111,6 +111,26 @@ describe("ffmpeg failures (AC-MCP-12)", () => {
     }
   });
 
+  it("answers an inherited object key such as constructor with E_NOT_FOUND, not a media error", async () => {
+    const context = await createContext({ workdir });
+    const server = createServer(context);
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverSide);
+    const client = new Client({ name: "inherited-test", version: "0.0.0" });
+    await client.connect(clientSide);
+    try {
+      for (const name of ["constructor", "toString", "__proto__"]) {
+        const result = await client.callTool({ name, arguments: {} });
+        expect(result.isError).toBe(true);
+        expect(JSON.parse((result.content as { text: string }[])[0]?.text ?? "{}")).toMatchObject({
+          error: { code: "E_NOT_FOUND" },
+        });
+      }
+    } finally {
+      await client.close();
+    }
+  });
+
   it("answers an unknown tool name with E_NOT_FOUND and does not throw", async () => {
     const context = await createContext({ workdir });
     const server = createServer(context);

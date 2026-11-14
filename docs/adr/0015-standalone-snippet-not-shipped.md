@@ -25,7 +25,7 @@ shown next to the video (REQ-A11Y-009).
 
 ## Consequences
 
-- The Booth player is mounted in studio Listen mode (`apps/booth/components/studio/StudioView.tsx`). REQ-EXP-007
+- The Booth player is mounted by Listen mode (`apps/booth/components/listen/ListenMode.tsx`), which the studio view (`apps/booth/components/studio/StudioView.tsx`) renders. REQ-EXP-007
   also needs the export page to explain the H96 limit and to mount or link the player. The export page does not do
   that yet (BS-T11), so REQ-EXP-007 is not met in full.
 - A viewer needs the Booth to hear the descriptions in this build.

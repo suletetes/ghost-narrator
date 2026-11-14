@@ -49,6 +49,8 @@ Part of the UI design specification. Tokens: [`04a-ui-tokens.md`](04a-ui-tokens.
 
 Titles put the page first and the product last, separated by a colon. The title changes on every route change and is announced.
 
+Status note, added 2026-11-14 (DOC-73). The Status column above is the 2026-11-12 plan and is out of date. `apps/booth/app` now has page files for `/` (`app/page.tsx`), `/about`, `/demo`, `/app`, `/app/[projectId]`, `/app/[projectId]/export` and `/app/[projectId]/audit`. It also has `/states` and `/usher`, which this table does not list, and `not-found.tsx`, `error.tsx` and `loading.tsx` files at the app root. `/settings` has no page. `apps/booth/src/flat-routes.ts` answers it with a permanent redirect to `/app`. This note does not check the rows for S00, S09, S10, S12 and S13 against the code.
+
 The settings page `/settings`, the launch screen and the Access needed screen are additions of this spec. They have no owner task in `booth-studio/tasks.md` (GAP-033), and an owner must be assigned before they are built. The identity model behind sign-in does not exist (GAP-005, GAP-006). Everything on S13 and the Account section in S09 describes the interface that model needs, not a model.
 
 ### 1.4 Rules that remove dead ends
@@ -149,7 +151,7 @@ Full viewport on `--gn-surface-0`. The mark at 64px centered horizontally, posit
 
 ### 3.5 Accessibility and platform notes
 
-The launch screen is a region with the status text only. No sound. Reduced motion removes the sweep. The theme is resolved before the first paint (04a section 15.1). A future native shell reuses the static version only (04a section 14). Nothing in the launch screen is claimed to exist in the repository today: the Booth page is a single static page (GAP-002).
+The launch screen is a region with the status text only. No sound. Reduced motion removes the sweep. The theme is resolved before the first paint (04a section 15.1). A future native shell reuses the static version only (04a section 14). Nothing in the launch screen is claimed to exist in the repository today. On 2026-11-12 the Booth page was a single static page (GAP-002). Section 1.3 has the page files that exist now.
 
 ## 4. Screen specifications
 

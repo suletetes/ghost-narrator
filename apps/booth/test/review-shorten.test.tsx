@@ -56,6 +56,19 @@ describe("shorter version action (A12)", () => {
     expect(announceMock).toHaveBeenCalledWith(expect.stringContaining("new draft"));
   });
 
+  it("announces a saved change without naming the cue's old status", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ cue: {} }, { status: 200 })),
+    );
+    const onChanged = vi.fn();
+    render(<ReviewPanel projectId="p1" cue={cue({ status: "draft" })} onChanged={onChanged} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await waitFor(() => expect(onChanged).toHaveBeenCalledTimes(1));
+    expect(announceMock).toHaveBeenCalledWith("Approve saved. The cue list is refreshing.");
+    expect(announceMock).not.toHaveBeenCalledWith(expect.stringContaining("Cue is now"));
+  });
+
   it("shows the coded error when the server refuses, and does not refresh", async () => {
     vi.stubGlobal(
       "fetch",

@@ -79,9 +79,7 @@ export function ReviewPanel({
       }
       setEditing(false);
       setNote("");
-      announce(
-        `${ACTION_LABEL[action] ?? action} done. Cue is now ${CUE_STATUS_TEXT[cue.status]} until the list refreshes.`,
-      );
+      announce(`${ACTION_LABEL[action] ?? action} saved. The cue list is refreshing.`);
       onChanged();
     } catch {
       setError("The change could not be sent. Check the connection and try again.");

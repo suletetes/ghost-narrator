@@ -111,6 +111,12 @@ export class MemoryRepository implements BoothRepository {
     this.runs.set(projectId, { ...run });
   }
 
+  async claimRun(projectId: string, run: RunRecord): Promise<boolean> {
+    if (this.runs.get(projectId)?.active) return false;
+    this.runs.set(projectId, { ...run });
+    return true;
+  }
+
   async getStages(projectId: string): Promise<StageRecord[]> {
     return [...(this.stages.get(projectId)?.values() ?? [])].map((s) => structuredClone(s));
   }

@@ -103,6 +103,20 @@ describe("start a run", () => {
     expect(launcher.calls).toHaveLength(1);
   });
 
+  it("REQ-STU-023: two starts that overlap launch the worker once", async () => {
+    const { repo, owner } = await setup();
+    const launcher = new SpyLauncher();
+    // Both calls read "no run" before either writes, so the atomic claim must decide the winner.
+    const [a, b] = await Promise.all([
+      startRun(deps(repo, launcher), owner, PROJECT, {}),
+      startRun(deps(repo, launcher), owner, PROJECT, {}),
+    ]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+    const refused = a.ok ? b : a;
+    expect(refused).toMatchObject({ ok: false, error: { code: "E_STATE_ILLEGAL_TRANSITION" } });
+    expect(launcher.calls).toHaveLength(1);
+  });
+
   it("ends a run with no write for 900 seconds, marks its running stage E_RUN_TIMEOUT, and allows a start", async () => {
     const { repo, owner } = await setup();
     const old = new Date(NOW.getTime() - RUN_LIVENESS_MS - 1000).toISOString();

@@ -121,6 +121,23 @@ describe.each(backends)("repository contract: %s", (_name, make) => {
     expect((await repo.listCues("p1"))[0]).toMatchObject({ status: "draft", version: 3 });
   });
 
+  it("claims a run only when no run is active (REQ-STU-023)", async () => {
+    const repo = make();
+    const run = {
+      active: true,
+      cancelRequested: false,
+      startedAt: "2026-11-13T10:00:00.000Z",
+      updatedAt: "2026-11-13T10:00:00.000Z",
+    };
+    expect(await repo.claimRun("p1", run)).toBe(true);
+    expect(await repo.claimRun("p1", { ...run, startedAt: "2026-11-13T10:05:00.000Z" })).toBe(
+      false,
+    );
+    expect((await repo.getRun("p1"))?.startedAt).toBe("2026-11-13T10:00:00.000Z");
+    await repo.putRun("p1", { ...run, active: false });
+    expect(await repo.claimRun("p1", run)).toBe(true);
+  });
+
   it("creates a timeline at version 0 and replaces it only at the version the caller read", async () => {
     const repo = make();
     const timeline = (version: number) => ({

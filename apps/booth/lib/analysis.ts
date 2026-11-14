@@ -139,9 +139,6 @@ export async function startRun(
     );
   }
 
-  const gate = await claimGeneration({ repo: deps.repo, session, now: deps.now, cap: deps.cap });
-  if (!gate.ok) return gate;
-
   const nowIso = deps.now.toISOString();
   const run: RunRecord = {
     active: true,
@@ -149,7 +146,15 @@ export async function startRun(
     startedAt: nowIso,
     updatedAt: nowIso,
   };
-  await deps.repo.putRun(projectId, run);
+  // The claim is atomic, so two starts that both read "no run" cannot both launch (REQ-STU-023).
+  if (!(await deps.repo.claimRun(projectId, run))) {
+    return err("E_STATE_ILLEGAL_TRANSITION", "An analysis run is already active.");
+  }
+  const gate = await claimGeneration({ repo: deps.repo, session, now: deps.now, cap: deps.cap });
+  if (!gate.ok) {
+    await deps.repo.putRun(projectId, { ...run, active: false, updatedAt: nowIso });
+    return gate;
+  }
   const launched = await deps.launcher.start({
     projectId,
     ...(input.retry === true ? { retry: { resume: true } } : {}),

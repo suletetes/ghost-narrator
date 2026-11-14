@@ -232,13 +232,36 @@ export class DynamoRepository implements BoothRepository {
     return readBody<RunRecord>(out.Item as Item | undefined);
   }
 
+  /** A run item. `active` is also a top-level boolean, so a condition can test it (REQ-STU-023). */
+  private runItem(projectId: string, run: RunRecord): Item {
+    return {
+      ...writeItem({ pk: projectPartition(projectId), sk: "RUN" }, run),
+      active: { BOOL: run.active },
+    };
+  }
+
   async putRun(projectId: string, run: RunRecord): Promise<void> {
     await this.client.send(
-      new PutItemCommand({
-        TableName: this.table,
-        Item: writeItem({ pk: projectPartition(projectId), sk: "RUN" }, run),
-      }),
+      new PutItemCommand({ TableName: this.table, Item: this.runItem(projectId, run) }),
     );
+  }
+
+  async claimRun(projectId: string, run: RunRecord): Promise<boolean> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: this.runItem(projectId, run),
+          ConditionExpression: "attribute_not_exists(sk) OR #a = :inactive",
+          ExpressionAttributeNames: { "#a": "active" },
+          ExpressionAttributeValues: { ":inactive": { BOOL: false } },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
   }
 
   async getStages(projectId: string): Promise<StageRecord[]> {

@@ -140,6 +140,11 @@ export interface BoothRepository {
   /** The current analysis run, or null when none was ever started. */
   getRun(projectId: string): Promise<RunRecord | null>;
   putRun(projectId: string, run: RunRecord): Promise<void>;
+  /**
+   * Store `run` only when no run is active for the project. Returns false and changes nothing when one
+   * is. Two starts that read "no run" both call this, and only one returns true (REQ-STU-023). It is atomic.
+   */
+  claimRun(projectId: string, run: RunRecord): Promise<boolean>;
   /** Stage records the Worker writes. One record per stage name; the newest write wins. */
   getStages(projectId: string): Promise<StageRecord[]>;
   putStage(record: StageRecord): Promise<void>;

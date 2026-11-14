@@ -67,7 +67,7 @@ If credit runs low, lower `DAILY_GENERATION_CAP` first. Turn the site off last.
 
 ## Teardown (after 2027-01-29)
 
-The judging period ends 2027-01-29 (REQ-CST-006). The time of day in earlier drafts, 1:00 PM PT, is not sourced and is an Assumption (A-24). Tear down after the judging period. Keep the repository public and the README honest about the app being offline.
+The judging period ends 2027-01-29 at 1:00 PM Pacific Time (`kiroween.md`, Judging Period; REQ-CST-006). Tear down after that. Keep the repository public and the README honest about the app being offline.
 
 1. Export anything worth keeping to `evidence/`.
 2. `cdk destroy` all stacks. Empty the S3 bucket first. Also delete the ECR repository images, CloudWatch log groups, the OIDC provider and role, and any Polly lexicons.

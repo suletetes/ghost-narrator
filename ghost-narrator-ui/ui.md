@@ -86,11 +86,9 @@ Components use the `--gn-*` CSS variables (ADR 0013, Assumption A-25). No hex va
 | `/app/[projectId]/export` | Export | WebVTT, sidecar, optional audio mix | AC-EXP-1, AC-EXP-2 |
 | `/app/[projectId]/audit` | Audit log | Append-only decision history | AC-AUD-1 |
 
-### Booth route map (current build, prototype)
+### Booth route map (2026-11-12 prototype record)
 
-The routes of the specs are `/app` and `/app/[projectId]` (decision D-016). The rows below describe the prototype. The flat routes are replaced by BS-T16.
-
-The Booth build uses flat routes over fixture data until the service exists (`apps/booth/src/routes.ts` is the source, and `routes.test.ts` fails when a route has no page or a link points nowhere).
+The routes of the specs are `/app` and `/app/[projectId]` (decision D-016). The pages in `apps/booth/app` now are `/`, `/about`, `/demo`, `/app`, `/app/[projectId]`, `/app/[projectId]/export`, `/app/[projectId]/audit`, `/states` and `/usher`. The flat paths in the table below answer a permanent redirect (308) to `/app` (`apps/booth/src/flat-routes.ts`, BS-T16). The table is kept as the prototype record only. The route list source is `apps/booth/src/routes.ts`, and `apps/booth/src/routes.test.ts` checks that every route has a page and that internal links point at known routes.
 
 | Route | Stitch screens | Notes |
 |---|---|---|

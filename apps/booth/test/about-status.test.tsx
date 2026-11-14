@@ -59,4 +59,12 @@ describe("about page build status (AC-ABOUT-1)", () => {
       expect(row.owner, row.task).not.toBe("");
     }
   });
+
+  it("reads BS-T11 and BS-T13 as built, not deployed (tasks.md keeps them Planned until accepted)", () => {
+    const { container } = render(<AboutPage />);
+    const rows = buildStatusRows(container);
+    for (const task of ["BS-T11", "BS-T13"]) {
+      expect(rows.find((row) => row.task === task)?.status, task).toBe("Built, not deployed");
+    }
+  });
 });

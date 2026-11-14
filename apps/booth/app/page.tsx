@@ -415,7 +415,6 @@ export default function HomePage() {
               }}
             >
               <li>Home and About screens (BS-T15, Engine team)</li>
-              <li>Demo mode and review runner (BS-T13, Engine team)</li>
               <li>Projects library and upload panel (BS-T05, Studio team)</li>
             </ul>
           </div>
@@ -446,6 +445,8 @@ export default function HomePage() {
                 Vision worker: keyframe analysis and Bedrock drafter (T-021, Repository owner)
               </li>
               <li>Audio mix worker: Polly measurer and audio mix (T-021, Repository owner)</li>
+              <li>Demo mode and review runner (BS-T13, Engine team)</li>
+              <li>Export deliverables and sidecar (BS-T11, Studio team)</li>
             </ul>
           </div>
         </div>

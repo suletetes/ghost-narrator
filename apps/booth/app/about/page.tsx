@@ -95,9 +95,12 @@ export default function AboutPage() {
                 </tr>
                 <tr>
                   <td>BS-T13</td>
-                  <td>Demo mode and review runner</td>
                   <td>
-                    <span className="gn-badge gn-badge--approved">Done</span>
+                    Demo mode and review runner (sample clip only; the recorded bundle is owner step
+                    T-026)
+                  </td>
+                  <td>
+                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
                   </td>
                   <td className="gn-mono">Engine team</td>
                 </tr>
@@ -119,9 +122,11 @@ export default function AboutPage() {
                 </tr>
                 <tr>
                   <td>BS-T11</td>
-                  <td>Export deliverables and sidecar</td>
                   <td>
-                    <span className="gn-badge gn-badge--approved">Done</span>
+                    Export deliverables and sidecar (the audio mix is not run here, see T-021)
+                  </td>
+                  <td>
+                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
                   </td>
                   <td className="gn-mono">Studio team</td>
                 </tr>

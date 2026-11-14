@@ -132,7 +132,14 @@ export function ProjectLibrary() {
       announce("Upload finished. The project is ready for analysis.");
       await reload();
     } catch (error) {
-      const message = error instanceof Error ? error.message : "The project could not be created.";
+      // A TypeError here is fetch failing to send (for example "Failed to fetch"). Show a plain message
+      // instead of the browser's wording. Errors the page wrote itself already read as plain text.
+      const message =
+        error instanceof TypeError
+          ? "The request could not be sent. Check the connection and try again."
+          : error instanceof Error
+            ? error.message
+            : "The project could not be created.";
       setFormError(message);
       announceAlert(message);
     } finally {

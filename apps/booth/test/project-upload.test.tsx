@@ -79,4 +79,19 @@ describe("rejected upload (AC-LIST-2)", () => {
     expect(alert.textContent).toBe("Request failed with status 500.");
     expect(alert.textContent).not.toMatch(/<html|server\.js/);
   });
+
+  it("shows a plain message, not the browser's text, when the request cannot be sent", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) === "/api/projects" && init?.method === "POST") {
+        throw new TypeError("Failed to fetch");
+      }
+      return Response.json({ projects: [] });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await submitClip(new File(["x"], "clip.mp4", { type: "video/mp4" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe(
+      "The request could not be sent. Check the connection and try again.",
+    );
+  });
 });

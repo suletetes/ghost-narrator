@@ -30,7 +30,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Identity
 
-The hackathon build has no user accounts. A session cookie shows that a project belongs to one browser session, and the invite code makes a session a describer. The audit log names a session, not a person. This is the design in `.kiro/specs/ghost-narrator/design.md` section 9.1, and none of it is built yet.
+The hackathon build has no user accounts. A session cookie (`gn_session`, stored as a SHA-256 hash) ties a project to one browser session, and a correct invite code makes that session a describer (`apps/booth/lib/session.ts`, `apps/booth/app/api/session/invite/route.ts`). The audit log names a session, not a person. The design in `.kiro/specs/ghost-narrator/design.md` section 9.1 is the reference for owner checks, and the owner check on the project routes is built.
 
 ## Accepted deviations
 

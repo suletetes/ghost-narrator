@@ -74,7 +74,9 @@ export function lambdaCaller(client: LambdaClient, functionName: string): Worker
 }
 
 /** The Worker caller for this server, or null when WORKER_FUNCTION_NAME is unset. */
-export function workerFromEnv(env: NodeJS.ProcessEnv = process.env): WorkerCaller | null {
+export function workerFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): WorkerCaller | null {
   const name = env.WORKER_FUNCTION_NAME?.trim();
   if (!name) return null;
   return lambdaCaller(new LambdaClient(env.AWS_REGION ? { region: env.AWS_REGION } : {}), name);

@@ -56,4 +56,4 @@ The hackathon build has no user accounts. A session cookie (`gn_session`, stored
 - **Booth app folder is outside Vitest.** Booth tests run from `apps/booth/lib`, `src`, `components` and `test` (`vitest.config.ts`). Route handlers are tested from `apps/booth/test`. `apps/booth/app` is not in the Vitest include list.
 - **Markdown is gated by `style:check` and `links:check`, not Prettier.** Prettier covers code only.
 - **Loose files (AUD-006).** The audit named `defined.txt`, `gc.sh`, `intrace.txt`, `tdef.txt`, `tused.txt` and `used.txt`. None is at the repository root, and `defined.txt` and `gc.sh` are not at `.git/defined.txt` or `.git/gc.sh`. The other four were not searched for inside `.git`. The owner decides whether to delete any of them.
-- **Commit count is high.** `main` has 169 commits, above the 25 to 45 target. History is not rewritten without the maintainer's say (AUD-005).
+- **Commit count is high.** `main` has 282 commits (`git rev-list --count main`, counted at `main` 210720f), above the 25 to 45 target. History is not rewritten without the maintainer's say (AUD-005).

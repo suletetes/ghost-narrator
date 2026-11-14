@@ -108,7 +108,7 @@ Sources compared: the source of truth `ghost-narrator-ui/tokens.css`, the Booth 
 | Focus ring | 2 px, 2 px offset | Same | Same | Same | No drift |
 | Row height, target sizes | 56 px, 24 px, 44 px | Same | Same | Same | No drift |
 | Contrast pair coverage | Surfaces 3 and 4 not covered for meaning colors | Same | Not stated | 58 pairs recorded | Coverage gap, all computed pairs pass: GAP-045 |
-| Booth stylesheet | Not applicable | Global element selectors, weights 400 and 500 only in the layout imports | Cue text is 400, headings 600, micro-labels 600 | Same weights listed | Contradicted: weight 600 is never loaded: `apps/booth/app/layout.tsx`, GAP-046 |
+| Booth stylesheet | Not applicable | Global element selectors, weights 400 and 500 only in the layout imports | Cue text is 400, headings 600, micro-labels 600 | Same weights listed | Contradicted on 2026-11-12: weight 600 was never loaded: `apps/booth/app/layout.tsx`, GAP-046. Since 2026-11-14 `layout.tsx` imports Plex Sans 600 (line 3), so that part of the row no longer holds. |
 
 ## 5. Findings that follow from this report
 

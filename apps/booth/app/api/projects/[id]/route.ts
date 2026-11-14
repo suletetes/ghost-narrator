@@ -4,7 +4,7 @@ import {
   readProject,
   storedSchedule,
 } from "../../../../lib/projects";
-import { openRoute, requireDescriber } from "../../../../lib/api";
+import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../lib/api";
 import { patchProject } from "../../../../lib/project-settings";
 import { dailyCapFrom } from "../../../../lib/gate";
 import { measurerFromEnv, voiceIdsFrom } from "../../../../lib/cue-measure";
@@ -45,9 +45,11 @@ export async function DELETE(request: Request, { params }: Params): Promise<Resp
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
-  const { correlationId, session, repo, storage, finish } = ctx.value;
+  const { correlationId, session, repo, storage, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   const empty = await requireEmptyBody(request);
   if (!empty.ok) return finish(failureResponse(empty, correlationId));
   if (!PROJECT_ID_PATTERN.test(id)) return finish(notFound(correlationId));

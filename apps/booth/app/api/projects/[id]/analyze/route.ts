@@ -1,6 +1,6 @@
 import { dailyCapFrom } from "../../../../../lib/gate";
 import { launcherFromEnv, startRun } from "../../../../../lib/analysis";
-import { openRoute, requireDescriber } from "../../../../../lib/api";
+import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../lib/api";
 import { errorResponse, failureResponse, parseBody } from "../../../../../lib/http";
 import { ANALYZE_MAX_BYTES, analyzeSchema } from "../../../../../lib/project-schemas";
 import { PROJECT_ID_PATTERN } from "../../../../../lib/projects";
@@ -18,6 +18,8 @@ export async function POST(
   const { correlationId, session, repo, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   if (!PROJECT_ID_PATTERN.test(id)) {
     return finish(errorResponse("E_NOT_FOUND", "Project not found.", correlationId));
   }

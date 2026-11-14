@@ -1,5 +1,5 @@
 import { cancelRun } from "../../../../../../lib/analysis";
-import { openRoute, requireDescriber } from "../../../../../../lib/api";
+import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../../lib/api";
 import { errorResponse, failureResponse, requireEmptyBody } from "../../../../../../lib/http";
 import { PROJECT_ID_PATTERN } from "../../../../../../lib/projects";
 
@@ -16,6 +16,8 @@ export async function POST(
   const { correlationId, session, repo, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   const empty = await requireEmptyBody(request);
   if (!empty.ok) return finish(failureResponse(empty, correlationId));
   if (!PROJECT_ID_PATTERN.test(id)) {

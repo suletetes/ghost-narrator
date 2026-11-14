@@ -2,11 +2,13 @@ import type { Session } from "@ghost-narrator/core";
 import { err, ok } from "@ghost-narrator/core";
 import type { ErrorCode, Result } from "@ghost-narrator/core";
 import { errorResponse, newCorrelationId } from "./http";
+import { RETRY_AFTER_SECONDS } from "./limits";
 import { getRepository } from "./repository";
 import type { BoothRepository } from "./repository/types";
 import { resolveSession, sessionCookie } from "./session";
 import { getStorage } from "./storage";
 import type { ObjectStorage } from "./storage";
+import { WRITES_PER_MINUTE } from "./transition";
 
 export interface RouteContext {
   repo: BoothRepository;
@@ -58,6 +60,27 @@ export function fail(
   correlationId: string,
 ): Response {
   return errorResponse(failure.error.code, failure.error.message, correlationId);
+}
+
+/**
+ * The per-session write limit (REQ-SEC-024, booth design 6.3) for a write route whose library code
+ * does not count writes itself. Each call takes one slot of the current minute. Returns the 429 response
+ * when the session is over the limit, and null when the write may go on.
+ */
+export async function refuseOverWriteLimit(
+  repo: BoothRepository,
+  session: Session,
+  now: Date,
+  correlationId: string,
+): Promise<Response | null> {
+  const minute = now.toISOString().slice(0, 16);
+  if (await repo.claimCounter(`WRITE#${session.id}#${minute}`, WRITES_PER_MINUTE)) return null;
+  const response = fail(
+    { error: { code: "E_RATE_LIMITED", message: "Too many requests. Wait a minute." } },
+    correlationId,
+  );
+  response.headers.set("Retry-After", String(RETRY_AFTER_SECONDS));
+  return response;
 }
 
 /** Refuse a write from a visitor before any body is read (ghost-narrator design 9.1, check order 1). */

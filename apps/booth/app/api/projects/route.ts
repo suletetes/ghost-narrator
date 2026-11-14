@@ -1,6 +1,6 @@
 import { createProject, listProjects, PROJECT_PAGE_MAX, newProjectId } from "../../../lib/projects";
 import { CREATE_PROJECT_MAX_BYTES, createProjectSchema } from "../../../lib/project-schemas";
-import { fail, openRoute, requireDescriber } from "../../../lib/api";
+import { fail, openRoute, refuseOverWriteLimit, requireDescriber } from "../../../lib/api";
 import { failureResponse, parseBody } from "../../../lib/http";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +34,8 @@ export async function POST(request: Request): Promise<Response> {
   const { correlationId, session, repo, storage, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   const body = await parseBody(createProjectSchema, request, CREATE_PROJECT_MAX_BYTES);
   if (!body.ok) return finish(failureResponse(body, correlationId));
   const created = await createProject(

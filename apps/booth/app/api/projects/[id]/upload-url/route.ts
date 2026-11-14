@@ -1,7 +1,7 @@
 import { PROJECT_ID_PATTERN, requestUpload } from "../../../../../lib/projects";
 import { UPLOAD_URL_MAX_BYTES, uploadUrlSchema } from "../../../../../lib/project-schemas";
 import { errorResponse, failureResponse, parseBody } from "../../../../../lib/http";
-import { openRoute, requireDescriber } from "../../../../../lib/api";
+import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -16,9 +16,11 @@ export async function POST(
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
-  const { correlationId, session, repo, storage, finish } = ctx.value;
+  const { correlationId, session, repo, storage, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   if (!PROJECT_ID_PATTERN.test(id)) {
     return finish(errorResponse("E_NOT_FOUND", "Project not found.", correlationId));
   }

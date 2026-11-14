@@ -1,5 +1,5 @@
 import { dailyCapFrom } from "../../../../../../../lib/gate";
-import { openRoute, requireDescriber } from "../../../../../../../lib/api";
+import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../../../lib/api";
 import { errorResponse, failureResponse } from "../../../../../../../lib/http";
 import { CUE_ID_PATTERN } from "../../../../../../../lib/cue-ids";
 import { PROJECT_ID_PATTERN } from "../../../../../../../lib/projects";
@@ -21,6 +21,8 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
   const { correlationId, session, repo, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   if (!PROJECT_ID_PATTERN.test(id) || !CUE_ID_PATTERN.test(cueId)) {
     return finish(errorResponse("E_NOT_FOUND", "Cue not found.", correlationId));
   }

@@ -1,6 +1,6 @@
 import { exportProject } from "../../../../../lib/export";
 import { mixerFromEnv } from "../../../../../lib/export";
-import { openRoute } from "../../../../../lib/api";
+import { openRoute, refuseOverWriteLimit } from "../../../../../lib/api";
 import { dailyCapFrom } from "../../../../../lib/gate";
 import { failureResponse, errorResponse, parseBody } from "../../../../../lib/http";
 import { exportSchema } from "../../../../../lib/project-schemas";
@@ -17,6 +17,8 @@ export async function POST(
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
   const { correlationId, session, repo, storage, now, finish } = ctx.value;
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   if (!PROJECT_ID_PATTERN.test(id)) {
     return finish(errorResponse("E_NOT_FOUND", "Project not found.", correlationId));
   }

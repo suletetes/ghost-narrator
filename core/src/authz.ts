@@ -87,13 +87,14 @@ export function authorizeProject(
   access: "read" | "mutate",
 ): Result<Project> {
   const notFound = () => err<Project>("E_NOT_FOUND", "Project not found.");
+  // Session class is checked first, before existence (design 9.1, check order step 1).
+  if (access === "mutate" && session.class !== "describer") {
+    return err("E_AUTH_INVITE", "A describer session is required for this action.");
+  }
   if (!project) return notFound();
   const owned = project.ownerSessionId !== undefined;
   if (access === "read") {
     return !owned || project.ownerSessionId === session.id ? ok(project) : notFound();
-  }
-  if (session.class !== "describer") {
-    return err("E_AUTH_INVITE", "A describer session is required for this action.");
   }
   return owned && project.ownerSessionId === session.id ? ok(project) : notFound();
 }

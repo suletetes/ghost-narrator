@@ -89,6 +89,12 @@ describe("authorizeProject mutate (REQ-SEC-018, REQ-SEC-019, REQ-SEC-021)", () =
       error: { code: "E_NOT_FOUND" },
     });
   });
+  it("checks the session class before existence, so a visitor cannot tell a missing project apart", () => {
+    expect(authorizeProject(visitorA, null, "mutate")).toMatchObject({
+      ok: false,
+      error: { code: "E_AUTH_INVITE" },
+    });
+  });
 });
 
 describe("validateActorLabel (N-01)", () => {

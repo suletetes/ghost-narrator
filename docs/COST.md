@@ -76,7 +76,7 @@ Notes on the table:
 |---|---|
 | AWS Budgets alarms at $25 and $50 | REQ-CST-001 |
 | Cache frame descriptions by image hash | REQ-CST-007, REQ-DRF-004, REQ-DRF-011 |
-| Cheap model while developing (`BEDROCK_CHEAP_MODEL_ID`) | REQ-CST-003 |
+| Cheap model while developing (set `BEDROCK_MODEL_ID` to it; no code reads `BEDROCK_CHEAP_MODEL_ID`) | REQ-CST-003 |
 | Judge path uses pre-processed clips | REQ-CST-004 |
 | Public generation behind an invite code or daily cap | REQ-CST-005, REQ-SEC-007 |
 | Keep the app online until 2027-01-29, then tear down | REQ-CST-006 |

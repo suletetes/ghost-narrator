@@ -24,7 +24,7 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 - Project docs: architecture, cost, runbook, accessibility, security model, testing, demo script, submission checklist.
 - Architecture decision records 0001 to 0009.
 - Audit report (`docs/AUDIT.md`) and known limitations (`docs/KNOWN-LIMITATIONS.md`).
-- Booth routes for the remaining Stitch screens: `/projects/new` (S03), `/projects/new/analysis` (S04), `/states` (S12) and `/usher` (S14), plus `loading.tsx` and an offline banner. A route map test fails when a page is missing or a link points nowhere.
+- Booth routes for the remaining Stitch screens: `/projects/new` (S03) and `/projects/new/analysis` (S04), which later redirected to `/app` (BS-T16), and `/states` (S12) and `/usher` (S14), plus `loading.tsx` and an offline banner. A route map test fails when a page is missing or a link points nowhere.
 - Booth interactivity: a focus-trapped `Dialog` (Escape, focus return), a Ctrl K command menu over every route, visible toasts with the live region, a reject dialog with a reason kept in the audit log, and Cues, Player and Inspector tabs below 1024 px. The approve-all gate (Shift+A) is not built (UD-015 in `ghost-narrator-ui/ui.md`).
 - Booth saved state: settings in localStorage (`gn:` keys only), and a review session that Export, Listen and the audit log read. Download WebVTT, sidecar JSON and audit CSV from fixture data.
 - On-demand responsive tooling: `scripts/measure-responsive.mjs` and `scripts/measure-focus.mjs` (need a browser, not part of `npm test`), with results and screenshots in `evidence/ui-responsive/`. 154 runs across every route and studio state at 320 to 1920 px show no horizontal overflow and no target under 44 px up to 1024 px.

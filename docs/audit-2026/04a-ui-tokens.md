@@ -134,6 +134,8 @@ Elevation order differs by theme and that is deliberate. In dark, a higher numbe
 
 Steering (`.kiro/steering/frontend.md`) says green means only Approved and red means only Rejected and errors. DESIGN.md and ADR 0009 also use them for Placed, Fits and Unplaced. This spec follows DESIGN.md. Placed is a result of an approved cue, Unplaced is an error state of an approved cue, so the colors stay inside the steering intent. The steering sentence should be reworded to match (GAP-049).
 
+Status note, added 2026-11-14. The steering sentence quoted above is out of date. `.kiro/steering/frontend.md` line 26 now gives green to Approved, Placed and fits, and red to Rejected, errors and Unplaced (UD-033). That matches this spec and DESIGN.md, so the rewording this paragraph asks for is done in the steering file. The paragraph above is the 2026-11-12 record.
+
 ### 4.3 Allowed pairs: text on surfaces
 
 Every row passes in both themes. These are the only text colors allowed on each surface.

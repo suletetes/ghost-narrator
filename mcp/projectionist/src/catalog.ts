@@ -40,7 +40,7 @@ export async function resolveCatalogId(
     return notFound;
   }
   const catalog = catalogSchema.safeParse(parsed);
-  if (!catalog.success) return notFound;
+  if (!catalog.success || !Object.hasOwn(catalog.data, catalogId)) return notFound;
   const relative = catalog.data[catalogId];
   if (relative === undefined) return notFound;
 

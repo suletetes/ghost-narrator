@@ -146,4 +146,16 @@ describe("catalog ids (AC-MCP-14)", () => {
     const result = await resolveCatalogId(workdir, "demo-clip");
     expect(result.ok ? "" : result.error.code).toBe("E_NOT_FOUND");
   });
+
+  it("returns E_NOT_FOUND for an inherited object key such as constructor", async () => {
+    writeFileSync(
+      join(workdir, "published", "CATALOG.json"),
+      JSON.stringify({ "demo-clip": "clips/demo.mp4" }),
+    );
+    const result = await resolveCatalogId(workdir, "constructor");
+    expect(result).toEqual({
+      ok: false,
+      error: { code: "E_NOT_FOUND", message: "The catalog id was not found." },
+    });
+  });
 });

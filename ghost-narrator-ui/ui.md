@@ -468,7 +468,7 @@ Applies to every UI change. Reviewing against this list is a diagnostic aid, not
 
 ## 12. Frontend and backend stitch table
 
-Each row ties a UI element to its endpoint and requirement. Status: Planned means not built. Owner is the task id from `booth-studio/tasks.md` unless noted.
+Each row ties a UI element to its endpoint and requirement. Status: Planned means not built. Owner is the task id from `booth-studio/tasks.md` unless noted. The Status column is the 2026-11-12 plan. `apps/booth` now has the nine pages and 15 API route files that these rows name, so this column does not give the current build state. `docs/KNOWN-LIMITATIONS.md` describes that state.
 
 | UI element | Route | Endpoint | Requirement | Owner | Status |
 |---|---|---|---|---|---|
@@ -650,6 +650,8 @@ UD-013 and UD-021 are the wording for the serif, uppercase labels and amber. Gre
 ## 14. Page and action map
 
 ### Pages
+
+The Status column is the 2026-11-12 plan, not the build state. The routes in the Route column exist in `apps/booth/app` (section 4 lists them).
 
 | Id | Page | Route | Status |
 |---|---|---|---|

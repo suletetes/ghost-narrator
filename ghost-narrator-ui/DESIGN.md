@@ -1,6 +1,6 @@
 # Ghost Narrator design tokens
 
-**Status:** Pre-alpha. Design only. The studio (`apps/booth`) is Planned (task BS-T01).
+**Status:** Pre-alpha. The studio (`apps/booth`) exists in the repository. Its status is in `docs/KNOWN-LIMITATIONS.md`.
 **Machine-readable source:** `ghost-narrator-ui/tokens.css`. This file explains the choices.
 **Behavior:** `ghost-narrator-ui/ui.md` holds layout, components, interaction and flows. `ghost-narrator-ui/STITCH_PROMPT.md` turns this file and `ui.md` into prompts for Google Stitch.
 **Decision:** `docs/adr/0009-visual-identity.md`.

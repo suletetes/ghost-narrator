@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Schedule } from "@ghost-narrator/core";
 import { scheduleInputFrom } from "../../lib/schedule-input";
 import { useSchedule } from "../../lib/useSchedule";
-import { announce } from "../../src/announce";
+import { announce, announceAlert } from "../../src/announce";
 import type { StudioData } from "../studio/studio-model";
 import { Button } from "../ui/Button";
 import {
@@ -107,7 +107,7 @@ export function SpeechMap({
     const problem = draftProblem(draft, durationMs);
     if (problem) {
       setError(problem);
-      announce(problem);
+      announceAlert(problem);
       return;
     }
     setBusy(true);
@@ -128,7 +128,7 @@ export function SpeechMap({
       if (!res.ok) {
         const message = await failureText(res);
         setError(message);
-        announce(message);
+        announceAlert(message);
         return;
       }
       const body = (await res.json()) as SavedSpeech;

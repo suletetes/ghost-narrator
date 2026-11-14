@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { announce } from "../../src/announce";
+import { announce, announceAlert } from "../../src/announce";
 import { Button } from "../ui/Button";
 import { blockedCues } from "./export-logic";
 import type { ExportView } from "./export-logic";
@@ -68,7 +68,7 @@ export function ExportPanel({ projectId }: { projectId: string }) {
       if (!res.ok) {
         const message = await failureText(res);
         setError(message);
-        announce(message);
+        announceAlert(message);
         return;
       }
       setLinks((await res.json()) as Links);

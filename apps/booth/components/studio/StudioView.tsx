@@ -10,7 +10,7 @@ import { Timeline } from "../timeline/Timeline";
 import { Button } from "../ui/Button";
 import { ListenMode } from "../listen/ListenMode";
 import type { PlayableCue } from "../player/player-logic";
-import { announce } from "../../src/announce";
+import { announce, announceAlert } from "../../src/announce";
 import { frameRateOf, isUnplaced, playableCues, timelineBlocks } from "./studio-model";
 import type { StudioData } from "./studio-model";
 
@@ -105,7 +105,7 @@ export function StudioView({ projectId }: { projectId: string }) {
       body: JSON.stringify({ idempotencyKey: globalThis.crypto.randomUUID() }),
     });
     if (!res.ok) {
-      announce(await failureText(res));
+      announceAlert(await failureText(res));
       return;
     }
     announce("Cue flagged for review. Its status did not change.");

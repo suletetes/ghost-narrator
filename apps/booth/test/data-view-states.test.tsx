@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../src/announce", () => ({ announce: vi.fn(), notify: vi.fn() }));
+vi.mock("../src/announce", () => ({ announce: vi.fn(), announceAlert: vi.fn(), notify: vi.fn() }));
 
 import { ProjectLibrary } from "../components/projects/ProjectLibrary";
 import { StudioView } from "../components/studio/StudioView";

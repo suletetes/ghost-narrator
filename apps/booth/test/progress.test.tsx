@@ -4,7 +4,11 @@ import type { StageRecord } from "@ghost-narrator/worker";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const announceMock = vi.hoisted(() => vi.fn());
-vi.mock("../src/announce", () => ({ announce: announceMock, notify: vi.fn() }));
+vi.mock("../src/announce", () => ({
+  announce: announceMock,
+  announceAlert: vi.fn(),
+  notify: vi.fn(),
+}));
 
 import { AnalysisProgress } from "../components/progress/AnalysisProgress";
 import { StageList } from "../components/progress/StageList";

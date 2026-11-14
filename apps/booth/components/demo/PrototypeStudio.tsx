@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { formatTimestamp } from "@ghost-narrator/core";
 import type { CueStatus, DecisionAction } from "@ghost-narrator/core";
-import { announce, notify } from "../../src/announce";
+import { announceAlert, notify } from "../../src/announce";
 import type { StoredBundle } from "../../src/fixture-bundle";
 import {
   REJECT_REASONS,
@@ -117,7 +117,7 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
     const result = applyDecision(review, cueId, action, new Date().toISOString(), options);
     if (!result.ok) {
       setError(result.error.message);
-      announce(`Not done. ${result.error.message}`);
+      announceAlert(`Not done. ${result.error.message}`);
       return false;
     }
     setError("");

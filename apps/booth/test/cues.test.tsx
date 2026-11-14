@@ -3,7 +3,11 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const announceMock = vi.hoisted(() => vi.fn());
-vi.mock("../src/announce", () => ({ announce: announceMock, notify: vi.fn() }));
+vi.mock("../src/announce", () => ({
+  announce: announceMock,
+  announceAlert: vi.fn(),
+  notify: vi.fn(),
+}));
 
 import { CueList } from "../components/cues/CueList";
 import type { CueView } from "../components/cues/CueList";

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatTimestamp } from "@ghost-narrator/core";
 import type { SpeechSpan } from "@ghost-narrator/core";
-import { announce } from "../../src/announce";
+import { announce, announceAlert } from "../../src/announce";
 import type { StoredBundle } from "../../src/fixture-bundle";
 import {
   SAMPLE_STEP_MS,
@@ -36,7 +36,7 @@ export function SampleTiming({ bundle, speech, onChange }: SampleTimingProps) {
   function apply(candidate: SpeechSpan[], done: string) {
     const checked = checkSampleTiming(bundle, candidate);
     if (!checked.ok) {
-      announce(`Not changed. ${checked.error.message}`);
+      announceAlert(`Not changed. ${checked.error.message}`);
       setError(checked.error.message);
       return;
     }

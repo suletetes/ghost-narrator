@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { announce } from "../../src/announce";
+import { announce, announceAlert } from "../../src/announce";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 
@@ -134,7 +134,7 @@ export function ProjectLibrary() {
     } catch (error) {
       const message = error instanceof Error ? error.message : "The project could not be created.";
       setFormError(message);
-      announce(message);
+      announceAlert(message);
     } finally {
       setBusy(false);
     }

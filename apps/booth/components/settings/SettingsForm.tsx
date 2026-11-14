@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
-import { announce } from "../../src/announce";
+import { announce, announceAlert } from "../../src/announce";
 import { Button } from "../ui/Button";
 
 async function failureText(res: Response): Promise<string> {
@@ -57,7 +57,7 @@ export function SettingsForm({
       if (!res.ok) {
         const message = await failureText(res);
         setError(message);
-        announce(message);
+        announceAlert(message);
         return;
       }
       announce("Settings saved. Cues were measured again.");

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { POLL_INTERVAL_MS } from "../../lib/limits";
-import { announce } from "../../src/announce";
+import { announce, announceAlert } from "../../src/announce";
 import { Button } from "../ui/Button";
 import { StageList } from "./StageList";
 
@@ -76,7 +76,7 @@ export function AnalysisProgress({ projectId }: { projectId: string }) {
       if (!res.ok) {
         const message = await failureText(res);
         setError(message);
-        announce(message);
+        announceAlert(message);
         return;
       }
       const data = (await res.json()) as { run: RunView };

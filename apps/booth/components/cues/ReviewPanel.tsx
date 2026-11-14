@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import { allowedActions } from "@ghost-narrator/core";
 import type { DecisionAction } from "@ghost-narrator/core";
-import { announce } from "../../src/announce";
+import { announce, announceAlert } from "../../src/announce";
 import { Button } from "../ui/Button";
 import { CUE_STATUS_TEXT } from "./CueList";
 import type { CueView } from "./CueList";
@@ -74,7 +74,7 @@ export function ReviewPanel({
       if (!res.ok) {
         const message = await failureText(res);
         setError(message);
-        announce(message);
+        announceAlert(message);
         return;
       }
       setEditing(false);
@@ -101,7 +101,7 @@ export function ReviewPanel({
       if (!res.ok) {
         const message = await failureText(res);
         setError(message);
-        announce(message);
+        announceAlert(message);
         return;
       }
       announce("A shorter version was added as a new draft. Review it in the cue list.");

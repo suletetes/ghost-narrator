@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { announce } from "../../src/announce";
+import { announceAlert } from "../../src/announce";
 import { Player } from "../player/Player";
 import type { DescriptionPlayer, PlayableCue } from "../player/player-logic";
 import { Button } from "../ui/Button";
@@ -32,7 +32,7 @@ export function ListenMode({
   function play() {
     const attempt = described.current ? described.current.resume() : media.current?.play();
     Promise.resolve(attempt).catch(() =>
-      announce("The video could not start. Use the video controls."),
+      announceAlert("The video could not start. Use the video controls."),
     );
   }
 

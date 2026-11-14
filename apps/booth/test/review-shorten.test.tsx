@@ -3,7 +3,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const announceMock = vi.hoisted(() => vi.fn());
-vi.mock("../src/announce", () => ({ announce: announceMock, notify: vi.fn() }));
+const alertMock = vi.hoisted(() => vi.fn());
+vi.mock("../src/announce", () => ({
+  announce: announceMock,
+  announceAlert: alertMock,
+  notify: vi.fn(),
+}));
 
 import { ReviewPanel } from "../components/cues/ReviewPanel";
 import type { CueView } from "../components/cues/CueList";
@@ -71,6 +76,9 @@ describe("shorter version action (A12)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask for a shorter version" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toContain("E_CAP_EXCEEDED");
+    // REQ-A11Y-016: the error is also sent to the assertive alert region.
+    expect(alertMock).toHaveBeenCalledWith(expect.stringContaining("E_CAP_EXCEEDED"));
+    expect(announceMock).not.toHaveBeenCalledWith(expect.stringContaining("E_CAP_EXCEEDED"));
     expect(onChanged).not.toHaveBeenCalled();
   });
 });

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatTimestamp } from "@ghost-narrator/core";
 import { RECORDED_DEMO_BUNDLE_AVAILABLE } from "../lib/demo-bundle";
 
-vi.mock("../src/announce", () => ({ announce: vi.fn(), notify: vi.fn() }));
+vi.mock("../src/announce", () => ({ announce: vi.fn(), announceAlert: vi.fn(), notify: vi.fn() }));
 
 import DemoPage from "../app/demo/page";
 

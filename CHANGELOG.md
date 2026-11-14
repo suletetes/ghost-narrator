@@ -33,7 +33,7 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 - Strategy research under `docs/strategy/` and the official Kiroween rules in `kiroween.md`.
 - Issue templates, pull request template and code owners.
 - Core library in `core/`: contracts and Result, cue lifecycle with fresh-measurement guard and supersession, invite check and project authorization, gap derivation and greedy scheduler with property tests, WebVTT serializer, parser and validator with `npm run validate:vtt` (f61297d, 9e06d79, 91c0907, 3f267d1, 3b07425).
-- Worker review transition handler in `worker/src/transition.ts` (b471b44).
+- Worker review transition handler in `worker/src/transition.ts` (b471b44). Later moved to `apps/booth/lib/transition.ts` (79c00e8).
 - Booth app shell with skip link, landmarks, live region, not-found and error pages and security headers (0b1e75f).
 - Booth Studio review page at `/studio` over a labelled fixture bundle, with keyboard review and approved-only export (6baa5b5). It is not a recorded run.
 - Usher `data-usher-alt` alternative check (1725f94).

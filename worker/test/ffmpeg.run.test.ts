@@ -1,5 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { FFMPEG_TIMEOUT_MS, runFfmpeg, type ProcessRunner } from "../src/ffmpeg/run";
+import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { delimiter, join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  binaryAvailable,
+  FFMPEG_TIMEOUT_MS,
+  runFfmpeg,
+  type ProcessRunner,
+} from "../src/ffmpeg/run";
 
 // AC-WRK-1 and AC-WRK-2. The runner is injected, so these tests do not start a program.
 
@@ -53,5 +61,39 @@ describe("runFfmpeg (AC-WRK-1, AC-WRK-2, REQ-SEC-009, REQ-SHT-006)", () => {
     const { runner, calls } = scripted(["fail", "fail", "ok"]);
     await runFfmpeg({ binary: "ffmpeg", args: [], stage: "silence" }, runner);
     expect(calls).toHaveLength(2);
+  });
+});
+
+describe("binaryAvailable probe (AC-WRK-1, REQ-SEC-009)", () => {
+  let dir = "";
+  let savedPath = "";
+
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), "gn-probe-"));
+    savedPath = process.env.PATH ?? "";
+    // The stub directory goes first, so its program is the one found.
+    process.env.PATH = `${dir}${delimiter}${savedPath}`;
+  });
+
+  afterEach(async () => {
+    process.env.PATH = savedPath;
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  async function stub(name: string, script: string): Promise<void> {
+    await writeFile(join(dir, name), script);
+    await chmod(join(dir, name), 0o755);
+  }
+
+  it("reports a program that answers -version with exit 0 as available", async () => {
+    await stub("ffmpeg", "#!/bin/sh\nexit 0\n");
+    expect(binaryAvailable("ffmpeg")).toBe(true);
+  });
+
+  it("gives up on a program that does not answer in time, and reports it missing", async () => {
+    await stub("ffprobe", "#!/bin/sh\nsleep 3\n");
+    const started = Date.now();
+    expect(binaryAvailable("ffprobe", 200)).toBe(false);
+    expect(Date.now() - started).toBeLessThan(2500);
   });
 });

@@ -78,8 +78,14 @@ export function secondsToMs(seconds: number): number {
   return Math.round(seconds * 1000);
 }
 
-/** True when the named binary runs and exits 0 on `-version`. */
-export function binaryAvailable(binary: FfmpegBinary): boolean {
-  const result = spawnSync(binary, ["-version"], { stdio: "ignore" });
+/** Longest wait for `-version`. A program that does not answer in time counts as missing. */
+export const PROBE_TIMEOUT_MS = 10_000;
+
+/** True when the named binary runs and exits 0 on `-version` within the probe timeout. */
+export function binaryAvailable(
+  binary: FfmpegBinary,
+  timeoutMs: number = PROBE_TIMEOUT_MS,
+): boolean {
+  const result = spawnSync(binary, ["-version"], { stdio: "ignore", timeout: timeoutMs });
   return result.status === 0;
 }

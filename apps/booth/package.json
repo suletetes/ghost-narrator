@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The Booth: studio web app (Next.js 16 on Vercel). App shell only; the studio is Planned.",
+  "description": "The Booth: studio web app (Next.js 16, hosted on Vercel). Pre-alpha, not deployed.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

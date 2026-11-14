@@ -1,9 +1,18 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 const root = path.resolve(__dirname, "..");
 const read = (rel: string): string => readFileSync(path.join(root, rel), "utf8");
+
+/** Source files that a tsconfig type-checks, relative to the repository root. */
+function typecheckedFiles(tsconfig: string): Set<string> {
+  const abs = path.join(root, tsconfig);
+  const { config } = ts.readConfigFile(abs, ts.sys.readFile);
+  const parsed = ts.parseJsonConfigFileContent(config, ts.sys, path.dirname(abs));
+  return new Set(parsed.fileNames.map((f) => path.relative(root, f).split(path.sep).join("/")));
+}
 
 /** npm lines inside fenced code blocks, with any trailing comment removed. */
 function fencedNpmCommands(markdown: string): string[] {
@@ -23,6 +32,20 @@ const ciCommands = [...read(".github/workflows/ci.yml").matchAll(/^\s+run:\s*(np
   .map((m) => (m[1] as string).trim())
   .filter(isGate);
 const rootScripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
+
+describe("typecheck coverage", () => {
+  it("type-checks scripts/ and vitest.config.ts from the typecheck script", () => {
+    expect(rootScripts.typecheck).toContain("tsc -p scripts/tsconfig.json");
+    const covered = typecheckedFiles("scripts/tsconfig.json");
+    const files = readdirSync(path.join(root, "scripts"))
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => `scripts/${f}`);
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of [...files, "vitest.config.ts"]) {
+      expect(covered.has(f), `${f} is not type-checked`).toBe(true);
+    }
+  });
+});
 
 describe("CI parity", () => {
   it("runs every gate that the contributor docs list", () => {

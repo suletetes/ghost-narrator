@@ -125,7 +125,7 @@ export interface Project {
   cast?: string[];
 }
 
-export type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore";
+export type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore" | "flag";
 
 /** One human decision on one cue. Every approval is recorded. */
 export interface Decision {

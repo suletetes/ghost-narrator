@@ -17,14 +17,16 @@ export const EXIT_USAGE = 2;
 
 /**
  * Shows a file name or a value as text that cannot change the terminal. Control characters become
- * `\xNN` escapes. File names are untrusted (REQ-SEC-003), so a newline or an escape sequence in one
- * must not forge or hide a line of output.
+ * `\xNN` escapes: C0 (U+0000 to U+001F), DEL (U+007F) and C1 (U+0080 to U+009F, which includes the
+ * single-character CSI at U+009B). File names are untrusted (REQ-SEC-003), so a newline or an escape
+ * sequence in one must not forge or hide a line of output.
  */
 export function printable(text: string): string {
   let out = "";
   for (const ch of text) {
     const code = ch.codePointAt(0) ?? 0;
-    out += code < 0x20 || code === 0x7f ? `\\x${code.toString(16).padStart(2, "0")}` : ch;
+    const control = code < 0x20 || (code >= 0x7f && code <= 0x9f);
+    out += control ? `\\x${code.toString(16).padStart(2, "0")}` : ch;
   }
   return out;
 }

@@ -201,6 +201,13 @@ describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
     writeFileSync(join(root, "failing", "page.html"), '<p>x</p>\n<video src="a.mp4"></video>');
     mkdirSync(join(root, "named"), { recursive: true });
     writeFileSync(join(root, "named", "odd\u0007name.html"), "<video></video>");
+    mkdirSync(join(root, "c1"), { recursive: true });
+    writeFileSync(join(root, "c1", "odd\u009bname.html"), "<video></video>");
+    mkdirSync(join(root, "c1-alt"), { recursive: true });
+    writeFileSync(
+      join(root, "c1-alt", "page.html"),
+      '<video src="a.mp4" data-usher-alt="\u009b2K"></video>',
+    );
   });
 
   afterAll(() => {
@@ -266,6 +273,20 @@ describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
     expect(main(["lint", "named"], root, io)).toBe(1);
     expect(out.stdout).toContain("named/odd\\x07name.html:1:1  error");
     expect(out.stdout).not.toContain("\u0007");
+  });
+
+  it("prints a C1 control character (U+009B) in a file name as an escape", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "c1"], root, io)).toBe(1);
+    expect(out.stdout).toContain("c1/odd\\x9bname.html:1:1  error");
+    expect(out.stdout).not.toContain("\u009b");
+  });
+
+  it("prints a C1 control character in a data-usher-alt value as an escape", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "c1-alt"], root, io)).toBe(0);
+    expect(out.stdout).toContain('data-usher-alt="\\x9b2K"');
+    expect(out.stdout).not.toContain("\u009b");
   });
 
   it("keeps the real file name in the JSON file field, control character included", () => {

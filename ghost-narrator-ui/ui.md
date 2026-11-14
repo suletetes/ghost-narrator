@@ -88,7 +88,7 @@ Components use the `--gn-*` CSS variables (ADR 0013, Assumption A-25). No hex va
 
 ### Booth route map (2026-11-12 prototype record)
 
-The routes of the specs are `/app` and `/app/[projectId]` (decision D-016). The pages in `apps/booth/app` now are `/`, `/about`, `/demo`, `/app`, `/app/[projectId]`, `/app/[projectId]/export`, `/app/[projectId]/audit`, `/states` and `/usher`. The flat paths in the table below answer a permanent redirect (308) to `/app` (`apps/booth/src/flat-routes.ts`, BS-T16). The table is kept as the prototype record only. The route list source is `apps/booth/src/routes.ts`, and `apps/booth/src/routes.test.ts` checks that every route has a page and that internal links point at known routes.
+The routes of the specs are `/app` and `/app/[projectId]` (decision D-016). The pages in `apps/booth/app` now are `/`, `/about`, `/demo`, `/app`, `/app/[projectId]`, `/app/[projectId]/export`, `/app/[projectId]/audit`, `/states` and `/usher`. The eight flat paths `/projects`, `/projects/new`, `/projects/new/analysis`, `/studio`, `/studio/listen`, `/studio/export`, `/studio/audit` and `/settings` answer a permanent redirect (308) to `/app` (`apps/booth/src/flat-routes.ts`, wired in `apps/booth/next.config.ts`, BS-T16). `/`, `/demo`, `/about`, `/states` and `/usher` are pages, not redirects. The table is kept as the prototype record only. The route list source is `apps/booth/src/routes.ts`, and `apps/booth/src/routes.test.ts` checks that every route has a page and that internal links point at known routes.
 
 | Route | Stitch screens | Notes |
 |---|---|---|

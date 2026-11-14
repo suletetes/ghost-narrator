@@ -2,7 +2,10 @@ import type { Decision, Project, Result, Session } from "@ghost-narrator/core";
 import { authorizeProject, err, ok } from "@ghost-narrator/core";
 import type { BoothRepository, FlagRecord } from "./repository/types";
 
-/** One audit entry as a browser may see it. Free text (reject notes, previous text) is removed when redacted. */
+/**
+ * One audit entry as a browser may see it. When redacted, free text (reject notes, previous text) is
+ * removed and the actor keeps only its class (REQ-AUD-004).
+ */
 export interface AuditEntry {
   id: string;
   cueId: string;
@@ -26,12 +29,20 @@ export function isRedacted(session: Session, project: Project, format: "view" | 
   return session.class !== "describer" || project.ownerSessionId !== session.id;
 }
 
+/**
+ * The actor as a redacted read shows it: the class (`describer`, `visitor` or `system`), without the
+ * hash after the colon (REQ-AUD-004). A full read keeps the label as stored.
+ */
+export function redactedActor(actor: string): string {
+  return actor.split(":")[0] ?? actor;
+}
+
 function toEntry(d: Decision, redacted: boolean): AuditEntry {
   const entry: AuditEntry = {
     id: d.id,
     cueId: d.cueId,
     action: d.action,
-    actor: d.actor,
+    actor: redacted ? redactedActor(d.actor) : d.actor,
     at: d.at,
     from: d.from,
     to: d.to,
@@ -43,12 +54,12 @@ function toEntry(d: Decision, redacted: boolean): AuditEntry {
   return entry;
 }
 
-function flagEntry(f: FlagRecord): AuditEntry {
+function flagEntry(f: FlagRecord, redacted: boolean): AuditEntry {
   return {
     id: f.id,
     cueId: f.cueId,
     action: f.action,
-    actor: f.actor,
+    actor: redacted ? redactedActor(f.actor) : f.actor,
     at: f.at,
     from: f.from,
     to: f.to,
@@ -71,7 +82,10 @@ export async function readAudit(
   const redacted = isRedacted(session, auth.value, format);
   const decisions = await deps.repo.listDecisions(projectId);
   const flags = await deps.repo.listFlags(projectId);
-  const entries = [...decisions.map((d) => toEntry(d, redacted)), ...flags.map(flagEntry)];
+  const entries = [
+    ...decisions.map((d) => toEntry(d, redacted)),
+    ...flags.map((f) => flagEntry(f, redacted)),
+  ];
   entries.sort((a, b) =>
     a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
   );

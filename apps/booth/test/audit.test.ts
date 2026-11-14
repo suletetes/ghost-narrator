@@ -98,6 +98,29 @@ describe("audit read (REQ-AUD-001, REQ-AUD-004, N-13)", () => {
     ).toBe(false);
   });
 
+  it("REQ-AUD-004: the JSON download keeps the actor class and drops the hash, for decisions and flags", async () => {
+    const { repo, owner } = await world();
+    const r = await readAudit({ repo }, owner, PROJECT, "json");
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.decisions.map((e) => e.actor)).toEqual(
+      r.value.decisions.map((e) => e.actor.split(":")[0]),
+    );
+    expect(r.value.decisions.every((e) => !/:[0-9a-f]{6}$/.test(e.actor))).toBe(true);
+  });
+
+  it("REQ-AUD-004: the owner's studio view keeps the full actor label", async () => {
+    const { repo, owner } = await world();
+    const r = await readAudit({ repo }, owner, PROJECT, "view");
+    expect(r.ok && r.value.decisions[0]?.actor).toBe("describer:ab12cd");
+  });
+
+  it("REQ-AUD-004: a read of a published project shows the actor class only", async () => {
+    const { repo, owner } = await world(true);
+    const r = await readAudit({ repo }, owner, PROJECT, "view");
+    expect(r.ok && r.value.decisions.every((e) => !e.actor.includes(":"))).toBe(true);
+  });
+
   it("isRedacted follows the rules in one place", () => {
     const owned = { id: PROJECT, ownerSessionId: "o" } as never;
     const describer: Session = { id: "o", class: "describer" };

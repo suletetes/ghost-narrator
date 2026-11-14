@@ -601,6 +601,7 @@ export async function runAnalysis(
         const scope = draftCacheScope(deps.modelId);
         const cached = hash === null ? null : await deps.cache.get(projectId, hash, scope);
         if (cached !== null && cached.confidence !== undefined) {
+          unavailableInRow = 0;
           pushDraft(shot, cached.text, cached.confidence);
           continue;
         }

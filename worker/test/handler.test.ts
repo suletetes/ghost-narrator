@@ -434,6 +434,38 @@ describe("drafting stop rule (N-03, A-06, REQ-DRF-018)", () => {
     expect(r.artifacts.cues).toHaveLength(1);
   });
 
+  it("counts a cached description as a success, so failures on both sides of it never stop the stage (REQ-DRF-018, REQ-DRF-011)", async () => {
+    // Keyframes sit at 500, 1500, 2500, 3500 and 5000 ms. Shot 1 (500 ms) and shot 3 (2500 ms)
+    // share bytes, so shot 3 is answered from the cache.
+    const sharedBytes = new Set([500, 2500]);
+    const s = setup({
+      media: {
+        cuts: ok(FIVE_SHOT_CUTS),
+        frame: async (timeMs, outPath) => {
+          await writeFile(outPath, sharedBytes.has(timeMs) ? "same-frame" : `frame@${timeMs}`);
+          return ok(undefined);
+        },
+      },
+      drafter: {
+        draft: (_i, call) =>
+          call === 1
+            ? ok({ text: "Shot one.", confidence: 0.9 })
+            : err("E_VISION_UNAVAILABLE", "x"),
+      },
+    });
+    const r = await run(s);
+    const drafts = stage(r.stages, "drafts");
+    expect(drafts.state).toBe("done");
+    expect(drafts.errorCode).toBeUndefined();
+    expect(drafts.failedShots).toEqual([
+      { shotId: "shot-2", errorCode: "E_VISION_UNAVAILABLE" },
+      { shotId: "shot-4", errorCode: "E_VISION_UNAVAILABLE" },
+      { shotId: "shot-5", errorCode: "E_VISION_UNAVAILABLE" },
+    ]);
+    expect(s.drafter.draftCalls).toHaveLength(4);
+    expect(r.artifacts.cues.map((c) => c.shotId)).toEqual(["shot-1", "shot-3"]);
+  });
+
   it("passes the previous cues, the cast list and the read-aloud blocks to each draft call (REQ-DRF-002, REQ-DRF-015)", async () => {
     const s = setup({ cast: ["Ada"], media: { cuts: ok([2000]) } });
     await run(s);

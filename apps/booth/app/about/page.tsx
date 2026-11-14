@@ -148,8 +148,8 @@ export default function AboutPage() {
                 <tr>
                   <td className="gn-mono">T-021</td>
                   <td>
-                    Audio mix worker: Polly measurer and audio mix, built in worker/src. No Polly run
-                    is recorded in evidence/.
+                    Audio mix worker: Polly measurer and audio mix, built in worker/src. No Polly
+                    run is recorded in evidence/.
                   </td>
                   <td>
                     <span className="gn-badge gn-badge--draft">Built, not deployed</span>

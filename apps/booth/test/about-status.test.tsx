@@ -20,7 +20,9 @@ afterEach(() => {
   cleanup();
 });
 
-function buildStatusRows(container: HTMLElement): { task: string; status: string; owner: string }[] {
+function buildStatusRows(
+  container: HTMLElement,
+): { task: string; status: string; owner: string }[] {
   const section = [...container.querySelectorAll("section")].find(
     (s) => s.querySelector("h2")?.textContent === "Build status",
   );

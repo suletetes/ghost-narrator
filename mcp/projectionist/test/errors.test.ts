@@ -111,6 +111,29 @@ describe("ffmpeg failures (AC-MCP-12)", () => {
     }
   });
 
+  it("starts no ffmpeg retry once the tool call's time limit has passed (AC-MCP-12, REQ-MCP-009)", async () => {
+    writeFileSync(join(workdir, "late.mp4"), "x");
+    let runs = 0;
+    const failsLate: ProcessRunner = () => {
+      runs += 1;
+      return new Promise((_resolve, reject) => {
+        setTimeout(() => reject(new Error("exit 1")), 150);
+      });
+    };
+    const context: ToolContext = { workdir, runner: failsLate, toolTimeoutMs: 100 };
+    const result = await guardCall(
+      (signal) =>
+        runDetectShots(
+          { path: "late.mp4", threshold: 0.25, mergeWindowMs: 1000 },
+          { ...context, signal },
+        ),
+      100,
+    );
+    expect(bodyOf(result)).toMatchObject({ error: { code: "E_FFMPEG" } });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(runs).toBe(1);
+  });
+
   it("answers an inherited object key such as constructor with E_NOT_FOUND, not a media error", async () => {
     const context = await createContext({ workdir });
     const server = createServer(context);

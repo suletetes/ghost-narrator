@@ -20,6 +20,7 @@ Status: stacks are written and `cdk synth` works. Nothing is deployed, no AWS re
 | --- | --- |
 | `WORKER_IMAGE_URI` | Image URI for the worker Lambda. The image is built and pushed outside CDK. |
 | `BUDGET_ALERT_EMAIL` | Budget alert recipient. |
+| `GITHUB_REPOSITORY` | Repository allowed to assume the deploy role, as `owner/name`. Read from the environment, not from context. |
 
 CDK context keys (no defaults; pass with `-c` at synth time):
 
@@ -27,7 +28,6 @@ CDK context keys (no defaults; pass with `-c` at synth time):
 |---|---|
 | `BEDROCK_MODEL_ID` | Model id the worker calls. Set as `BEDROCK_MODEL_ID` on the worker function. |
 | `POLLY_VOICE_IDS` | Comma separated Neural voice ids. Set as `POLLY_VOICE_IDS` on the worker function. |
-| `GITHUB_REPOSITORY` | Repository allowed to assume the deploy role, as `owner/name`. |
 | `BOOTH_ROLE_NAME` (optional) | Name of the existing IAM role the Booth runs as. The Booth grant is made only when this is set. The role is not created here, because its OIDC trust belongs to the Booth host (ADR 0003). |
 
 `buildApp` in `src/app.ts` reads these through `readConfig` in `src/config.ts`. A missing or malformed value stops the synth and names the variable, never its value. The worker context keys `BEDROCK_MODEL_ID` and `POLLY_VOICE_IDS` are read in the same way with `readWorkerContext`, and a missing key stops the synth and names the key.

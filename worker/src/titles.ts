@@ -36,14 +36,14 @@ export interface TitleOcrDeps {
  */
 export function validateRetryIds(cardIds: readonly string[]): Result<string[]> {
   if (cardIds.length === 0 || cardIds.length > MAX_RETRY_CARD_IDS) {
-    return err("E_VALIDATION", `A retry takes from 1 to ${MAX_RETRY_CARD_IDS} card ids.`);
+    return err("E_VALIDATION", `A retry takes from 1 to ${MAX_RETRY_CARD_IDS} ids.`);
   }
   const seen = new Set<string>();
   for (const id of cardIds) {
     if (id.length === 0 || id.length > MAX_CARD_ID_LENGTH) {
-      return err("E_VALIDATION", `Each card id is 1 to ${MAX_CARD_ID_LENGTH} characters.`);
+      return err("E_VALIDATION", `Each id is 1 to ${MAX_CARD_ID_LENGTH} characters.`);
     }
-    if (seen.has(id)) return err("E_VALIDATION", "Card ids must be unique.");
+    if (seen.has(id)) return err("E_VALIDATION", "Ids must be unique.");
     seen.add(id);
   }
   return ok([...seen]);

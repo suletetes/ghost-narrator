@@ -155,6 +155,11 @@ describe("readAllCards and the card retry bounds (N-08, REQ-TIT-012)", () => {
     expect(validateRetryIds(["a".repeat(64)])).toEqual(ok(["a".repeat(64)]));
   });
 
+  it("names ids, not cards, in the refusal, because shot and card retries share this check", () => {
+    expect(validateRetryIds([])).toEqual(err("E_VALIDATION", "A retry takes from 1 to 500 ids."));
+    expect(validateRetryIds(["x", "x"])).toEqual(err("E_VALIDATION", "Ids must be unique."));
+  });
+
   it("refuses an empty list, more than 500 ids, an id over 64 characters, an empty id and duplicates", () => {
     expect(validateRetryIds([])).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
     expect(validateRetryIds(Array.from({ length: 501 }, (_, i) => `c${i}`))).toMatchObject({

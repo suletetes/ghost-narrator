@@ -3,6 +3,7 @@ import type { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { describe, expect, it } from "vitest";
+import { getRepository } from "../lib/repository";
 import { DynamoRepository } from "../lib/repository/dynamo";
 import { MemoryRepository } from "../lib/repository/memory";
 import { DuplicateDecisionError } from "../lib/repository/types";
@@ -316,5 +317,23 @@ describe("sessions", () => {
     const repo = new MemoryRepository();
     const r = await markDescriber(repo, { id: "unknown", class: "visitor" });
     expect(r.ok).toBe(false);
+  });
+});
+
+// VR-04 (review finding) and the production-only rule chosen by the owner: a missing DDB_TABLE
+// throws in production, and outside production the in-memory store is used.
+describe("getRepository without DDB_TABLE (VR-04)", () => {
+  it("throws in production, so projects and decisions are never kept in memory", () => {
+    expect(() => getRepository({ NODE_ENV: "production" })).toThrow(/DDB_TABLE is not set/);
+  });
+
+  it("treats a blank DDB_TABLE as missing in production", () => {
+    expect(() => getRepository({ NODE_ENV: "production", DDB_TABLE: "   " })).toThrow(
+      /DDB_TABLE is not set/,
+    );
+  });
+
+  it("uses the in-memory store in development", () => {
+    expect(getRepository({ NODE_ENV: "development" })).toBeInstanceOf(MemoryRepository);
   });
 });

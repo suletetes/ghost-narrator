@@ -234,6 +234,13 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
+  it("sets the worker timeout to the 900 s Lambda limit and 2048 MB of memory", () => {
+    stacks.GhostNarratorWorker!.hasResourceProperties("AWS::Lambda::Function", {
+      Timeout: 900,
+      MemorySize: 2048,
+    });
+  });
+
   it("creates two budget alarms at 25 and 50 USD", () => {
     stacks.GhostNarratorBudgets!.resourceCountIs("AWS::Budgets::Budget", 2);
     for (const limit of [25, 50]) {

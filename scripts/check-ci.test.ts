@@ -33,7 +33,28 @@ const ciCommands = [...read(".github/workflows/ci.yml").matchAll(/^\s+run:\s*(np
   .filter(isGate);
 const rootScripts = JSON.parse(read("package.json")).scripts as Record<string, string>;
 
+/** TypeScript files under a folder, relative to the repository root. */
+function tsFiles(dir: string): string[] {
+  const out: string[] = [];
+  const walk = (rel: string): void => {
+    for (const entry of readdirSync(path.join(root, rel), { withFileTypes: true })) {
+      const child = `${rel}/${entry.name}`;
+      if (entry.isDirectory()) walk(child);
+      else if (entry.name.endsWith(".ts")) out.push(child);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
 describe("typecheck coverage", () => {
+  it("type-checks the infra test files through infra/tsconfig.json", () => {
+    const covered = typecheckedFiles("infra/tsconfig.json");
+    const files = tsFiles("infra/test");
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) expect(covered.has(f), `${f} is not type-checked`).toBe(true);
+  });
+
   it("type-checks scripts/ and vitest.config.ts from the typecheck script", () => {
     expect(rootScripts.typecheck).toContain("tsc -p scripts/tsconfig.json");
     const covered = typecheckedFiles("scripts/tsconfig.json");

@@ -26,7 +26,6 @@ export class MemoryRepository implements BoothRepository {
   private readonly decisions = new Map<string, Decision[]>();
   private readonly decisionIds = new Set<string>();
   private readonly sessions = new Map<string, SessionRecord>();
-  private readonly generationSlots = new Map<string, number>();
   private readonly runs = new Map<string, RunRecord>();
   private readonly stages = new Map<string, Map<string, StageRecord>>();
 

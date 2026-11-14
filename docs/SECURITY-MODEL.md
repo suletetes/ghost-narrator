@@ -33,17 +33,17 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 
 | Threat | Mitigation | Status |
 |---|---|---|
-| Prompt injection through OCR text or file names | Treat as data. Schema-validate output. Test cases in T-031 | Planned |
+| Prompt injection through OCR text or file names | Treat as data. Model output is schema-checked (`worker/src/drafter/schemas.ts`). Instruction phrases are flagged, not acted on (`apps/booth/lib/instruction-text.ts`). Full test cases are T-031 | Partly built |
 | Oversized or malformed upload | Duration and size limits, decode check with ffprobe | Planned |
-| Shell injection into ffmpeg | Argument arrays | Planned |
-| Cost abuse | Invite code, daily cap, Budgets alarms | Planned |
+| Shell injection into ffmpeg | Argument arrays only. `execFile` in `worker/src/ffmpeg/run.ts` never starts a shell | Built |
+| Cost abuse | Invite code and daily cap in `apps/booth/lib/gate.ts`. Budget alarms are owner item T-013 | Partly built |
 | Leaked credentials | No keys in repo, OIDC, names-only `.env.example` | Partly done: `.env.example` is names only |
 | Tampering with the audit log | Append-only, no update or delete API | Planned |
 | A client posts an approve action with a made-up actor | The server derives the actor from the session class and ignores a client value | Planned (REQ-SEC-017) |
 | One visitor lists, reads, exports or deletes another visitor's project | Owner session on every project, owner check on every `[id]` route, unguessable ids | Planned (REQ-SEC-018 to REQ-SEC-020) |
 | A visitor deletes or changes the demo or published project | Published and demo projects are read-only and not deletable | Planned (REQ-SEC-018 to REQ-SEC-020) |
 | Anyone with the invite code can approve | Accepted limit of the hackathon build: the invite code grants the describer class. No named identity | Accepted for the hackathon build, stated in `docs/KNOWN-LIMITATIONS.md` |
-| Missing browser protections | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` set in server config | Planned |
+| Missing browser protections | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` and HSTS set in `apps/booth/src/security-headers.ts` | Built |
 
 ## Data retention
 

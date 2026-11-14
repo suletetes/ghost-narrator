@@ -72,12 +72,13 @@ function allStagesDone(stages: StageRecord[]): boolean {
 
 /**
  * The retry the Worker receives (REQ-DRF-013). The Worker takes exactly one of `resume`, `cardIds` or
- * `shotIds`, so the Booth sends one. Undefined means a full run. Two kinds at once are refused.
+ * `shotIds`, so the Booth sends one. A list of ids wins over `retry: true`, which the spec allows
+ * (`{ retry: true, shotIds }` redoes only the listed shots). Undefined means a full run. Both id
+ * lists at once, or an empty list, are refused.
  */
 export function retryRequestFor(input: AnalyzeInput): Result<RetryRequest | undefined> {
-  const kinds = [input.retry === true, input.shotIds !== undefined, input.cardIds !== undefined];
-  if (kinds.filter(Boolean).length > 1) {
-    return err("E_VALIDATION", "A retry takes one of resume, cardIds or shotIds.");
+  if (input.shotIds !== undefined && input.cardIds !== undefined) {
+    return err("E_VALIDATION", "A retry takes one of cardIds or shotIds.");
   }
   if (input.shotIds !== undefined) {
     if (input.shotIds.length === 0)

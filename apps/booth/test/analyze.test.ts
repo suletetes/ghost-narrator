@@ -196,13 +196,33 @@ describe("start a run", () => {
     expect(launcher.calls).toHaveLength(1);
   });
 
-  it("refuses a retry that asks for resume and shot ids together, and starts nothing", async () => {
+  it("REQ-DRF-013: retry with shot ids sends only the shot list, and the retry flag is ignored", async () => {
     const { repo, owner } = await setup();
+    for (const name of ALL_STAGES) await repo.putStage(stage(name, "done", NOW.toISOString()));
     const launcher = new SpyLauncher();
     const r = await startRun(deps(repo, launcher), owner, PROJECT, {
       retry: true,
       shotIds: ["s4"],
     });
+    expect(r.ok).toBe(true);
+    expect(launcher.calls).toEqual([{ projectId: PROJECT, retry: { shotIds: ["s4"] } }]);
+  });
+
+  it("refuses a retry that names both shot ids and card ids, and starts nothing", async () => {
+    const { repo, owner } = await setup();
+    const launcher = new SpyLauncher();
+    const r = await startRun(deps(repo, launcher), owner, PROJECT, {
+      shotIds: ["s4"],
+      cardIds: ["c1"],
+    });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    expect(launcher.calls).toHaveLength(0);
+  });
+
+  it("refuses an empty shot list, and starts nothing", async () => {
+    const { repo, owner } = await setup();
+    const launcher = new SpyLauncher();
+    const r = await startRun(deps(repo, launcher), owner, PROJECT, { shotIds: [] });
     expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
     expect(launcher.calls).toHaveLength(0);
   });

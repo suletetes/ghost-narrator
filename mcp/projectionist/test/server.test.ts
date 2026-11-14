@@ -57,6 +57,15 @@ describe("projectionist server", () => {
     }
   });
 
+  it("states in the extract_frames JSON Schema that exactly one of times or shotIds is given", async () => {
+    const { tools } = await client.listTools();
+    const extract = tools.find((tool) => tool.name === "extract_frames");
+    const constraints = (extract?.inputSchema.allOf ?? []) as unknown[];
+    expect(constraints).toContainEqual({
+      oneOf: [{ required: ["times"] }, { required: ["shotIds"] }],
+    });
+  });
+
   it("names the provider and the cost in the read_title_cards description", async () => {
     const { tools } = await client.listTools();
     const card = tools.find((tool) => tool.name === "read_title_cards");

@@ -107,6 +107,7 @@ export const TOOL_INPUT_SCHEMAS: Record<string, Record<string, unknown>> = {
       maxWidth: { type: "integer", minimum: 160, maximum: 1920, default: 640 },
     },
     oneOf: oneOfTarget,
+    allOf: [{ oneOf: [{ required: ["times"] }, { required: ["shotIds"] }] }],
     additionalProperties: false,
   },
   read_title_cards: {

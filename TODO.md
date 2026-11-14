@@ -34,7 +34,7 @@ Other open items:
 
 - `ghost-narrator-ui/STITCH_PROMPT.md` still mentions the command palette or the Shift+A dialog outside the keyboard table, at lines 302, 337, 355 and 461. Align them with `ghost-narrator-ui/ui.md` section 16.
 - The exact dynamic program (algorithm 2) is slower than the greedy scheduler was. P1, P2 and P7 at 10000 runs take about 2.5 s each, under the 5 s default timeout. Re-check on the gate machine (`evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`).
-- `apps/booth` still exports approved cues without pauses (`exportApprovedVtt`). The export builder in `core/src/export.ts` is ready for it. Wiring it in is Booth work (BS-T tasks).
+- The demo page's prototype studio (`apps/booth/components/demo/PrototypeStudio.tsx`) exports approved cues without pauses, through `exportApprovedVtt` in `apps/booth/src/review.ts`. The studio export route uses core's `buildExport` (`apps/booth/lib/export.ts`). Adding pauses to the demo export is Booth work (BS-T tasks).
 - FEAT-002 to FEAT-005 are pending. They depend on FEAT-001 being completed.
 
 ## Booth browser journeys and open Booth work (FEAT-003)

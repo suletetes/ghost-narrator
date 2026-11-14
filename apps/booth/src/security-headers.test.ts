@@ -47,6 +47,13 @@ describe("securityHeaders", () => {
     expect(scriptSrc).not.toContain("unsafe-inline");
   });
 
+  it("lets the video and cue audio play from the S3 links the server signs (REQ-STU-010)", () => {
+    const media = contentSecurityPolicy(false, NONCE)
+      .split("; ")
+      .find((d) => d.startsWith("media-src "));
+    expect(media).toBe("media-src 'self' blob: https://*.amazonaws.com");
+  });
+
   it("generates a different nonce for each call", () => {
     const a = generateNonce();
     const b = generateNonce();

@@ -19,7 +19,7 @@ export function contentSecurityPolicy(isDev: boolean, nonce: string): string {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self' https://*.amazonaws.com",
-    "media-src 'self' blob:",
+    "media-src 'self' blob: https://*.amazonaws.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

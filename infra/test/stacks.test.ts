@@ -215,7 +215,9 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
   });
 
   it("outputs the media bucket name, the value of the Booth S3_BUCKET setting", () => {
-    stacks.GhostNarratorStorage!.hasOutput("MediaBucketName", { Value: Match.anyValue() });
+    stacks.GhostNarratorStorage!.hasOutput("MediaBucketName", {
+      Value: { Ref: Match.stringLikeRegexp("^MediaBucket") },
+    });
   });
 
   it("expires uploads and frames after 30 days and nothing else (A-17)", () => {

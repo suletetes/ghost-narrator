@@ -8,6 +8,7 @@ import { cardReaderFromEnv, ocrConfigured } from "../src/ocr";
 import { FRAME_ROOT } from "../src/tools/extractFrames";
 import { runReadTitleCards } from "../src/tools/readTitleCards";
 import { TOOLS } from "../src/tools/index";
+import { guardCall } from "../src/errors";
 
 // REQ-TIT-001, REQ-TIT-002, REQ-TIT-006, REQ-TIT-007, REQ-MCP-005, REQ-MCP-006, REQ-MCP-010, REQ-MCP-011.
 // AC-MCP-7, AC-MCP-8, AC-MCP-9, AC-MCP-13.
@@ -236,6 +237,37 @@ describe("read_title_cards", () => {
     );
     expect(bodyOf(result ?? { content: [] })).toMatchObject({ error: { code: "E_VALIDATION" } });
     expect(calls).toHaveLength(0);
+  });
+
+  it("starts no OCR call after the tool call has timed out (AC-MCP-12)", async () => {
+    const threeCards = [
+      "[blackdetect @ 0x1] black_start:0 black_end:2.5 black_duration:2.5",
+      "[blackdetect @ 0x1] black_start:3 black_end:5.5 black_duration:2.5",
+      "[blackdetect @ 0x1] black_start:6 black_end:8.5 black_duration:2.5",
+    ].join("\n");
+    const darkAll = lumaLog(Array.from({ length: 18 }, (_, i) => ({ seconds: i * 0.5, yavg: 5 })));
+    let calls = 0;
+    const reader: CardReader = {
+      readCard: () => {
+        calls += 1;
+        return new Promise((resolve) =>
+          setTimeout(() => resolve({ ok: true, value: { text: "CARD" } }), 200),
+        );
+      },
+    };
+    const { runner } = fakeRunner({ black: threeCards, luma: darkAll });
+    const result = await guardCall(
+      (signal) =>
+        runReadTitleCards(
+          { path: "media/clip.mp4", blackMinMs: 1000 },
+          { ...contextWith(workdir, runner, reader), signal },
+        ),
+      300,
+    );
+    expect(bodyOf(result)).toMatchObject({ error: { code: "E_FFMPEG" } });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    // The first card reads inside the limit. Cards after the deadline must not reach the reader.
+    expect(calls).toBeLessThanOrEqual(2);
   });
 
   it("refuses a path outside the working directory", async () => {

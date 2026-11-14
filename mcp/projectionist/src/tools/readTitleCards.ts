@@ -78,6 +78,7 @@ export async function runReadTitleCards(
 
   const cards: TitleCardResult[] = [];
   for (const candidate of candidates) {
+    if (context.signal?.aborted) break;
     cards.push(await readCandidate(candidate, file.value, context));
   }
   return success({ durationMs, blackMinMs: input.blackMinMs, cards });
@@ -126,6 +127,15 @@ async function readCandidate(
     };
   }
 
+  if (context.signal?.aborted) {
+    return {
+      ...base,
+      text: "",
+      provider: OCR_PROVIDER,
+      status: CARD_STATUS.ocrFailed,
+      errorCode: "E_FFMPEG",
+    };
+  }
   const answer = await reader.readCard(ref);
   if (!answer.ok) {
     return {

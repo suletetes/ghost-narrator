@@ -25,18 +25,19 @@ export function success(value: Record<string, unknown>): CallToolResult {
  * error text or path reaches the client (AC-MCP-11).
  */
 export async function guardCall(
-  work: () => Promise<CallToolResult>,
+  work: (signal: AbortSignal) => Promise<CallToolResult>,
   timeoutMs: number,
 ): Promise<CallToolResult> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<CallToolResult>((resolve) => {
-    timer = setTimeout(
-      () => resolve(failure("E_FFMPEG", "The tool call took longer than its time limit.")),
-      timeoutMs,
-    );
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve(failure("E_FFMPEG", "The tool call took longer than its time limit."));
+    }, timeoutMs);
   });
   const attempt = Promise.resolve()
-    .then(work)
+    .then(() => work(controller.signal))
     .catch(() => failure("E_FFMPEG", "The media step failed."));
   try {
     return await Promise.race([attempt, deadline]);

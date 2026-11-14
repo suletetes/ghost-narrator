@@ -73,7 +73,7 @@ export function createServer(context: ToolContext): Server {
     const spec: ToolSpec | undefined = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
     if (spec === undefined) return failure("E_NOT_FOUND", "There is no tool with that name.");
     const args = request.params.arguments ?? {};
-    return guardCall(() => spec.execute(args, context), context.toolTimeoutMs);
+    return guardCall((signal) => spec.execute(args, { ...context, signal }), context.toolTimeoutMs);
   });
 
   return server;

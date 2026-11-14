@@ -5,7 +5,7 @@ import {
   type ProbeResult,
   type ProcessOutput,
 } from "@ghost-narrator/worker";
-import type { Result } from "@ghost-narrator/core";
+import { err, type Result } from "@ghost-narrator/core";
 import type { ToolContext } from "./context";
 
 /** Runs one ffmpeg or ffprobe stage with the tool timeout and one retry (AC-MCP-12). */
@@ -15,6 +15,9 @@ export function runStage(
   args: readonly string[],
   stage: string,
 ): Promise<Result<ProcessOutput>> {
+  if (context.signal?.aborted) {
+    return Promise.resolve(err("E_FFMPEG", `${stage} was not run: the tool call timed out.`));
+  }
   return runFfmpeg({ binary, args, stage }, context.runner, context.toolTimeoutMs);
 }
 

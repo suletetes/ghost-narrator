@@ -1,6 +1,6 @@
 import { dailyCapFrom } from "../../../../../../../lib/gate";
 import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../../../lib/api";
-import { errorResponse, failureResponse } from "../../../../../../../lib/http";
+import { errorResponse, failureResponse, requireEmptyBody } from "../../../../../../../lib/http";
 import { CUE_ID_PATTERN } from "../../../../../../../lib/cue-ids";
 import { PROJECT_ID_PATTERN } from "../../../../../../../lib/projects";
 import { shortenCue } from "../../../../../../../lib/shorten";
@@ -26,6 +26,8 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
   if (!PROJECT_ID_PATTERN.test(id) || !CUE_ID_PATTERN.test(cueId)) {
     return finish(errorResponse("E_NOT_FOUND", "Cue not found.", correlationId));
   }
+  const empty = await requireEmptyBody(request);
+  if (!empty.ok) return finish(failureResponse(empty, correlationId));
   const result = await shortenCue(
     {
       repo,

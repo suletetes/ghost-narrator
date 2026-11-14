@@ -18,7 +18,7 @@ The Booth reads and writes AWS through its server routes. It needs AWS credentia
 1. Create a Vercel project from the GitHub repository. Set the root directory to `apps/booth`. Vercel reads the Node version from `.nvmrc` (22).
 2. Set these environment variables in the Vercel project settings, for the Production environment. Use the names from `.env.example`:
    - `AWS_REGION`
-   - `BEDROCK_MODEL_ID`, `BEDROCK_CHEAP_MODEL_ID`, `POLLY_VOICE_ID`
+   - `BEDROCK_MODEL_ID`, `BEDROCK_CHEAP_MODEL_ID`, `POLLY_VOICE_IDS`
    - `S3_BUCKET`, `DDB_TABLE`, `WORKER_FUNCTION_NAME`
    - `INVITE_CODE`, `DAILY_GENERATION_CAP`
    - AWS credentials for the Booth runtime. Use a role with the least permissions the Booth needs, and never a long-lived access key in the repository.

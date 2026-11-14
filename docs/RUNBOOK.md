@@ -22,7 +22,7 @@ Names only. These are in `.env.example`. Values live in `.env.local` (ignored), 
 | `AWS_REGION` | Region for all AWS calls |
 | `BEDROCK_MODEL_ID` | Vision model id. Decision pending, task T-013 |
 | `BEDROCK_CHEAP_MODEL_ID` | Model used while developing and for public generation |
-| `POLLY_VOICE_ID` | Neural voice id |
+| `POLLY_VOICE_IDS` | Comma separated list of Neural voice ids. A cue is measured only when the list names a voice (Assumption A-12) |
 | `S3_BUCKET` | Bucket for video, frames, exports |
 | `DDB_TABLE` | DynamoDB table name |
 | `INVITE_CODE` | Gate for generation endpoints, compared in constant time (REQ-SEC-026) |

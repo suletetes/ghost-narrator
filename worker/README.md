@@ -2,7 +2,7 @@
 
 A Lambda container image that runs ffmpeg for media analysis on short clips.
 
-Status: pre-alpha. The pipeline is in `src/` and is tested with fakes and scripted clients. No image is built, no Lambda entry point exists, no DynamoDB repository adapter exists, and nothing is deployed. No real Bedrock, Polly or ffmpeg call has been made.
+Status: pre-alpha. The pipeline, the Lambda entry point and the DynamoDB adapter are in `src/` and are tested with fakes and scripted clients. No image is built, and nothing is deployed. No real Bedrock, Polly, S3, DynamoDB or ffmpeg call has been made.
 
 ## Modules
 
@@ -18,7 +18,8 @@ Status: pre-alpha. The pipeline is in `src/` and is tested with fakes and script
 | Measure: Polly | `src/measure/` | Built. Voices from `POLLY_VOICE_IDS`. Real call not made. |
 | Frame description cache | `src/cache.ts` | Built, kept in the object store |
 | Analysis handler (stages 1 to 8) | `src/handler.ts` | Built. Tested with fakes. |
-| Lambda entry point and DynamoDB repository | not present | Not built (task T-025) |
+| Lambda entry point (analysis, mix, shorten, measure events) | `src/lambda.ts`, `src/mix.ts`, `src/shorten.ts` | Built (task T-025). Tested with fakes. Not deployed. |
+| DynamoDB repository and Booth publisher | `src/repository.ts`, `src/publish.ts` | Built (task T-025). Tested with a fake DynamoDB client. |
 | Container image | `Dockerfile` | Written, not built. `FFMPEG_IMAGE` must be supplied by the owner. |
 
 The worker imports the core package, so the image build uses the repository root as its context.

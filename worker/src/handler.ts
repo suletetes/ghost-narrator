@@ -499,6 +499,23 @@ export async function runAnalysis(
     state.artifacts.cards = read;
   }
 
+  /**
+   * Extracts the frame of a card that has none, so a card whose frame failed can be read on retry
+   * (REQ-TIT-012). The frame is taken at the midpoint of the card, as in the first pass.
+   */
+  async function ensureCardFrame(card: CardRecord): Promise<CardRecord> {
+    if (card.frameKey !== undefined) return card;
+    await ensureSource();
+    const id = card.readAloud.id;
+    const outPath = join(deps.workDir, `${id}.jpg`);
+    const midpoint = Math.floor((card.readAloud.start + card.readAloud.end) / 2);
+    const frame = await deps.media.frameAt(state.source, midpoint, outPath, "title-cards");
+    if (!frame.ok) return { ...card, errorCode: frame.error.code };
+    const key = frameKey(projectId, id);
+    await deps.store.upload(key, outPath, "image/jpeg");
+    return { ...card, frameKey: key, errorCode: undefined };
+  }
+
   function cardsRetryStage(ids: Set<string>): StageWork {
     return async (ctx) => {
       await ctx.checkpoint();
@@ -509,7 +526,7 @@ export async function runAnalysis(
           continue;
         }
         await ctx.checkpoint();
-        next.push(await readCardText(titles(), card));
+        next.push(await readCardText(titles(), await ensureCardFrame(card)));
       }
       state.artifacts.cards = next;
     };

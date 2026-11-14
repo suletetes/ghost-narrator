@@ -540,6 +540,29 @@ describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
     expect(touched).toEqual(["title-cards"]);
   });
 
+  it("extracts the frame of a card whose frame failed, then reads it on retry (REQ-TIT-012)", async () => {
+    let frameFails = true;
+    const s = setup({
+      media: {
+        frame: async (timeMs, outPath) => {
+          if (timeMs === 5500 && frameFails) return err("E_FFMPEG", "title-cards failed");
+          await writeFile(outPath, "x");
+          return ok(undefined);
+        },
+      },
+      drafter: { readCard: () => ok({ text: "THE END" }) },
+    });
+    const first = await run(s);
+    expect(first.artifacts.cards[0]?.errorCode).toBe("E_FFMPEG");
+    frameFails = false;
+    const second = await run(s, { cardIds: ["card-1"] });
+    expect(second.artifacts.cards[0]).toMatchObject({
+      frameKey: "frames/p1/card-1.jpg",
+      readAloud: { text: "THE END", textNotRead: false },
+    });
+    expect(second.artifacts.cards[0]?.errorCode).toBeUndefined();
+  });
+
   it("returns E_NOT_FOUND for a card id that is not in the project", async () => {
     const s = setup();
     await run(s);

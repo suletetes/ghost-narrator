@@ -1,6 +1,6 @@
 # Cross-platform consistency report
 
-Status: describes the repository on 2026-11-12. The cells that say a surface is Absent or Placeholder for the Booth, the worker, the CLI, the MCP server or infra are not current. Check the repository for the present state.
+Status: describes the repository on 2026-11-12. The surface rows in section 1 (lines 13 to 17, for the Booth, the CLI, the MCP server, the worker and infra) are the 2026-11-12 state. The repository has grown since: the Booth has nine pages, `apps/usher/src` has source modules, `worker/src` has 31 files, `mcp/projectionist/src/tools` has four tool modules and an index, and `infra/src/stacks` has five stacks. The section 2 cells that say a surface is Absent or Placeholder were written on the same date. Check each one against the repository before relying on it. Two of them still hold: the CLI cell in the terminology row (line 41) and the CLI and MCP cells in the idempotency and conflict row (line 53).
 
 Part 3 of the 2026 audit. It compares the surfaces of Ghost Narrator against one another and against the written specs. Gap ids (GAP-nnn) refer to [`02-findings.md`](02-findings.md). Everything here is a reading of files in the repository. Nothing was run in a browser, on a device or against AWS, because none of those exist yet.
 

@@ -561,7 +561,7 @@ The first palette (neon lime on charcoal, Inter and JetBrains Mono, themed vocab
 
 ### UD-012: Light theme is first-class
 
-The light theme is not an inversion. It has its own accent values and passes the same contrast checks (`npm run ui:contrast`). It follows the system setting (`prefers-color-scheme`). The theme switch is Not planned (A33). Date: 2026-11-12.
+The light theme is not an inversion. It has its own accent values and passes the same contrast checks (`npm run ui:contrast`). It follows the system setting (`prefers-color-scheme`). The theme switch is Not planned (A33). Current build: the Booth sets the dark theme on load and does not follow the system setting yet. The gap is recorded in `ghost-narrator-ui/DESIGN.md`. Date: 2026-11-12.
 
 ### UD-013: Serif is display-only
 
@@ -585,7 +585,7 @@ Dragging a cue inside its allowed window shows live fit feedback computed by `co
 
 ### UD-018: Proof counter shows real runs or "not run yet"
 
-A small counter in the footer reads the property-test run count from a recorded run in `evidence/pbt/`. If no recorded run exists the counter reads "Property tests: not run yet". It never shows a number that was not produced by a run (REQ-PRD-005). Date: 2026-11-12.
+A small counter in the footer reads the property-test run count from a recorded run in `evidence/pbt/`. If no recorded run exists the counter reads "Property tests: not run yet". It never shows a number that was not produced by a run (REQ-PRD-005). Current build: the counter is not built. The Booth footer links to `core/test/properties.test.ts` and shows no count (`apps/booth/app/layout.tsx`). Section 15.6 marks the counter Not planned. Date: 2026-11-12.
 
 ### UD-019: Skeletons only above 200 ms
 

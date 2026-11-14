@@ -1,6 +1,6 @@
 # ADR 0014: Scheduler algorithm, owner choice 1 (exact DP)
 
-- **Status:** Accepted as the owner's choice of algorithm. The spec is kept as written, so REQ-SCH-011 (property P4) is not met by the shipped scheduler. This is open until the owner decides (see H2 in the verification review and the Decision pending note below).
+- **Status:** Accepted, owner choice 1. REQ-SCH-011 (property P4) is not met as written, and the owner accepted that. The spec is kept as written. The spec amendment is a separate open owner item (see below).
 - **Date:** 2026-11-13
 - **Owner:** suletetes
 - **Related:** decision D-009, D-005, GAP-018, PC-T05, property P4 (REQ-SCH-011), `evidence/pbt/2026-11-12-p4-greedy-counterexample.md`, `evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`
@@ -25,7 +25,7 @@ Consequences for the build:
 
 ## Spec amendment (owner only)
 
-The agent does not edit `.kiro/specs/`. Decision pending: the owner either amends REQ-SCH-011 in writing (for example, to the count property), or the scheduler is changed so that P4 holds for every seed. Until one of these happens, REQ-SCH-011 is not met as written.
+The agent does not edit `.kiro/specs/`. Open owner item, separate from the algorithm choice above: the owner either amends REQ-SCH-011 in writing (for example, to the count property), or the scheduler is changed so that P4 holds for every seed. The owner has not made this call. Until one of these happens, REQ-SCH-011 is not met as written.
 
 ## Consequences
 

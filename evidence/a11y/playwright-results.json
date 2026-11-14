@@ -137,12 +137,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 458,
+                  "duration": 437,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:24.968Z",
+                  "startTime": "2026-11-14T09:55:49.444Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -171,12 +171,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 428,
+                  "duration": 398,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:25.031Z",
+                  "startTime": "2026-11-14T09:55:49.444Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -205,12 +205,12 @@
                   "workerIndex": 2,
                   "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 352,
+                  "duration": 396,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:25.079Z",
+                  "startTime": "2026-11-14T09:55:49.429Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -239,12 +239,12 @@
                   "workerIndex": 3,
                   "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 732,
+                  "duration": 720,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:25.006Z",
+                  "startTime": "2026-11-14T09:55:49.435Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -270,15 +270,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
                   "status": "passed",
-                  "duration": 421,
+                  "duration": 413,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:25.542Z",
+                  "startTime": "2026-11-14T09:55:49.931Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -304,15 +304,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 2,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 267,
+                  "duration": 253,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:25.578Z",
+                  "startTime": "2026-11-14T09:55:49.957Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -343,15 +343,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 1,
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 826,
+                  "duration": 748,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:25.579Z",
+                  "startTime": "2026-11-14T09:55:49.997Z",
                   "annotations": [
                     {
                       "type": "axe",
@@ -387,15 +387,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 3,
-                  "parallelIndex": 3,
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
                   "status": "passed",
-                  "duration": 944,
+                  "duration": 906,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:25.843Z",
+                  "startTime": "2026-11-14T09:55:50.221Z",
                   "annotations": [
                     {
                       "type": "axe",
@@ -431,15 +431,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 2,
-                  "parallelIndex": 2,
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 761,
+                  "duration": 723,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:25.856Z",
+                  "startTime": "2026-11-14T09:55:50.261Z",
                   "annotations": [
                     {
                       "type": "axe",
@@ -478,15 +478,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 1,
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 152,
+                  "duration": 143,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:27.221Z",
+                  "startTime": "2026-11-14T09:55:51.581Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -512,15 +512,15 @@
               "projectName": "chromium",
               "results": [
                 {
-                  "workerIndex": 1,
-                  "parallelIndex": 1,
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
                   "status": "passed",
-                  "duration": 204,
+                  "duration": 442,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-14T09:48:27.382Z",
+                  "startTime": "2026-11-14T09:55:51.718Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -554,15 +554,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 23,
+                      "duration": 22,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:25.979Z",
+                      "startTime": "2026-11-14T09:55:50.362Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -588,15 +588,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 9,
+                      "duration": 11,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:26.015Z",
+                      "startTime": "2026-11-14T09:55:50.399Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -622,15 +622,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 15,
+                      "duration": 8,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:26.034Z",
+                      "startTime": "2026-11-14T09:55:50.417Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -656,15 +656,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
                       "duration": 6,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:26.059Z",
+                      "startTime": "2026-11-14T09:55:50.435Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -703,15 +703,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 713,
+                      "duration": 702,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:26.073Z",
+                      "startTime": "2026-11-14T09:55:50.451Z",
                       "annotations": [
                         {
                           "type": "axe",
@@ -747,15 +747,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 1,
-                      "parallelIndex": 1,
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 789,
+                      "duration": 807,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:26.422Z",
+                      "startTime": "2026-11-14T09:55:50.765Z",
                       "annotations": [
                         {
                           "type": "axe",
@@ -791,15 +791,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 2,
-                      "parallelIndex": 2,
+                      "workerIndex": 3,
+                      "parallelIndex": 3,
                       "status": "passed",
-                      "duration": 975,
+                      "duration": 708,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:26.631Z",
+                      "startTime": "2026-11-14T09:55:50.998Z",
                       "annotations": [
                         {
                           "type": "axe",
@@ -835,15 +835,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 3,
-                      "parallelIndex": 3,
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
                       "status": "passed",
-                      "duration": 712,
+                      "duration": 726,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:26.803Z",
+                      "startTime": "2026-11-14T09:55:51.144Z",
                       "annotations": [
                         {
                           "type": "axe",
@@ -879,15 +879,15 @@
                   "projectName": "chromium",
                   "results": [
                     {
-                      "workerIndex": 0,
-                      "parallelIndex": 0,
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
                       "status": "passed",
-                      "duration": 695,
+                      "duration": 738,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-14T09:48:26.800Z",
+                      "startTime": "2026-11-14T09:55:51.164Z",
                       "annotations": [
                         {
                           "type": "axe",
@@ -912,8 +912,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-14T09:48:23.410Z",
-    "duration": 4296.8730000000005,
+    "startTime": "2026-11-14T09:55:47.879Z",
+    "duration": 4366.686,
     "expected": 20,
     "skipped": 0,
     "unexpected": 0,

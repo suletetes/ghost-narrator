@@ -1,0 +1,28 @@
+date=2026-11-14 09:17 UTC (start time from vitest output)
+commit=1025147 (HEAD when the run started; core/ is unchanged since 264dd98)
+command=npm run test:props
+script=FC_NUM_RUNS=10000 FC_SEED=20261113 vitest --run core/test/properties.test.ts -t "P1|P2|P7"
+fast-check seed=20261113 (pinned by FC_SEED)
+numRuns=10000 for P1, P2, P7 (FC_NUM_RUNS)
+exit_code=0
+note=The -t filter also selects P10 (its name contains "P1"). ANSI color codes were removed from the copy. Output below is copied from the run.
+
+> ghost-narrator@0.1.0 test:props
+> FC_NUM_RUNS=10000 FC_SEED=20261113 vitest --run core/test/properties.test.ts -t "P1|P2|P7"
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v5.1.0 /projects/sandbox/ghost-narrator
+ ✓ core/test/properties.test.ts (14 tests | 8 skipped) 6173ms
+   ✓ scheduler properties (10)
+     ✓ P1 no two scheduled blocks overlap 1840ms
+     ✓ P2 every standard cue lies fully inside a gap with the margin on both sides 1707ms
+   ✓ export properties (1)
+     ✓ P10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007) 1817ms
+   ✓ P7 round trip (1)
+     ✓ P7 WebVTT serialize then parse round-trips to millisecond precision 806ms
+ Test Files  1 passed (1)
+      Tests  6 passed | 8 skipped (14)
+   Start at  09:17:29
+   Duration  6.34s (tests 99%, import 1%)

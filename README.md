@@ -71,7 +71,7 @@ flowchart LR
 | `evidence/` | Redacted logs, test seeds, Crew outputs | Script runs, property runs, a Bedrock vision call and a browser run exist. No Kiro hook or Crew run is recorded |
 | `docs/` | Architecture, cost, runbook, ADRs, gate | See below |
 | `.kiro/` | Specs, steering, hooks, agents, Crew, MCP settings | Present |
-| `ghost-narrator-ui/` | UI specification, design tokens, audit prompt, [Stitch prompt pack](ghost-narrator-ui/STITCH_PROMPT.md) | Present. The app that uses it is Planned (T-022) |
+| `ghost-narrator-ui/` | UI specification, design tokens, audit prompt, [Stitch prompt pack](ghost-narrator-ui/STITCH_PROMPT.md) | Present. The Booth reads a synced copy of `tokens.css` (`npm run tokens:sync`, checked by `npm run tokens:check`). Screen review against the UI prompt is open (T-022) |
 
 ## Quick start for contributors
 

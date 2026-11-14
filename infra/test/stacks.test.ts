@@ -2,7 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
-import { readConfig, REQUIRED_ENV } from "../src/config.ts";
+import { readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
 import { WORKER_FUNCTION_NAME } from "../src/stacks/worker-stack.ts";
 
@@ -55,6 +55,63 @@ describe("worker context (BEDROCK_MODEL_ID, POLLY_VOICE_IDS; no defaults)", () =
         }),
       },
     });
+  });
+});
+
+describe("worker Polly permission and the Booth invoke grant (REQ-SCH-001, least privilege)", () => {
+  it("lets the worker role call Polly SynthesizeSpeech, and nothing else in Polly", () => {
+    const worker = Template.fromStack(
+      buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
+    );
+    worker.hasResourceProperties("AWS::IAM::Policy", {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: "polly:SynthesizeSpeech",
+            Effect: "Allow",
+          }),
+        ]),
+      },
+    });
+  });
+
+  it("makes no Booth grant when BOOTH_ROLE_NAME is not set", () => {
+    const worker = Template.fromStack(
+      buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
+    );
+    const policies = worker.findResources("AWS::IAM::Policy");
+    for (const policy of Object.values(policies)) {
+      const statements = (policy as { Properties: { PolicyDocument: { Statement: unknown[] } } })
+        .Properties.PolicyDocument.Statement;
+      expect(JSON.stringify(statements)).not.toContain("lambda:InvokeFunction");
+    }
+  });
+
+  it("lets only the named Booth role invoke only the worker function", () => {
+    const worker = Template.fromStack(
+      buildApp(config, { ...CONTEXT, BOOTH_ROLE_NAME: "booth-oidc-role" }).node.findChild(
+        "GhostNarratorWorker",
+      ) as cdk.Stack,
+    );
+    worker.hasResourceProperties("AWS::IAM::Policy", {
+      PolicyDocument: {
+        Statement: [
+          {
+            Action: "lambda:InvokeFunction",
+            Effect: "Allow",
+            Resource: { "Fn::GetAtt": [Match.stringLikeRegexp("WorkerFunction"), "Arn"] },
+          },
+        ],
+      },
+      Roles: ["booth-oidc-role"],
+    });
+  });
+
+  it("refuses a BOOTH_ROLE_NAME that is not an IAM role name, and names the key", () => {
+    expect(() => readBoothRoleName(() => "bad name with spaces")).toThrow(/BOOTH_ROLE_NAME/);
+    expect(() => readBoothRoleName(() => "")).toThrow(/BOOTH_ROLE_NAME/);
+    expect(readBoothRoleName(() => undefined)).toBeUndefined();
+    expect(readBoothRoleName(() => " booth-role ")).toBe("booth-role");
   });
 });
 

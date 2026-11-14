@@ -54,6 +54,24 @@ export function readWorkerContext(get: (key: string) => unknown): WorkerContext 
   return { modelId, voiceIds };
 }
 
+const ROLE_NAME = /^[A-Za-z0-9+=,.@_-]{1,64}$/;
+
+/**
+ * Reads the optional CDK context key BOOTH_ROLE_NAME, the existing IAM role the Booth runs as. Unset
+ * means no Booth grant is made. A value that is not an IAM role name stops the synth, and the message
+ * names the key, never a value.
+ */
+export function readBoothRoleName(get: (key: string) => unknown): string | undefined {
+  const value = get("BOOTH_ROLE_NAME");
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !ROLE_NAME.test(value.trim())) {
+    throw new Error(
+      "CDK context BOOTH_ROLE_NAME is not an IAM role name. Pass it with -c BOOTH_ROLE_NAME=<name>.",
+    );
+  }
+  return value.trim();
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const IMAGE_URI = /^\S+$/;

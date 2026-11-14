@@ -1,5 +1,5 @@
 import * as cdk from "aws-cdk-lib";
-import { readWorkerContext, type InfraConfig } from "./config.ts";
+import { readBoothRoleName, readWorkerContext, type InfraConfig } from "./config.ts";
 import { BudgetStack } from "./stacks/budget-stack.ts";
 import { DataStack } from "./stacks/data-stack.ts";
 import { DeployStack } from "./stacks/deploy-stack.ts";
@@ -17,6 +17,7 @@ export function buildApp(
 ): cdk.App {
   const app = new cdk.App({ context });
   const workerContext = readWorkerContext((key) => app.node.tryGetContext(key));
+  const boothRoleName = readBoothRoleName((key) => app.node.tryGetContext(key));
 
   const storage = new StorageStack(app, "GhostNarratorStorage");
   const data = new DataStack(app, "GhostNarratorData");
@@ -26,6 +27,7 @@ export function buildApp(
     imageUri: config.workerImageUri,
     modelId: workerContext.modelId,
     voiceIds: workerContext.voiceIds,
+    ...(boothRoleName === undefined ? {} : { boothRoleName }),
   });
   new DeployStack(app, "GhostNarratorDeploy", {
     githubRepository: config.githubRepository,

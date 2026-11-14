@@ -10,7 +10,7 @@ Status: stacks are written and `cdk synth` works. Nothing is deployed, no AWS re
 | --- | --- | --- |
 | `GhostNarratorStorage` | Private S3 bucket. All four public access blocks on, SSL enforced, S3-managed encryption. Objects under `uploads/` and `frames/` expire after 30 days, and incomplete multipart uploads are aborted after 1 day. | A-17, REQ-SEC-001 |
 | `GhostNarratorData` | DynamoDB table `ghost-narrator`, on-demand, string keys `pk` and `sk`, point-in-time recovery on, retained on stack delete. | Matches `apps/booth/lib/repository/dynamo.ts` |
-| `GhostNarratorWorker` | Container Lambda `ghost-narrator-worker` (2048 MB, 300 s timeout). Its image URI comes from `WORKER_IMAGE_URI`. Its own execution role can read and write the bucket and the table. | Planner decision 11. Timeout is provisional until the G1 measurement (A-28). |
+| `GhostNarratorWorker` | Container Lambda `ghost-narrator-worker` (2048 MB, 300 s timeout). Its image URI comes from `WORKER_IMAGE_URI`. Its own execution role can read and write the bucket and the table, and call Polly `SynthesizeSpeech`. When `BOOTH_ROLE_NAME` is set, that existing role may invoke this one function (`lambda:InvokeFunction`, no other action or function). | Planner decision 11. Timeout is provisional until the G1 measurement (A-28). |
 | `GhostNarratorDeploy` | GitHub OIDC provider and one deploy role. The role may only update the worker function code, and only for pushes to `main` in the repository named by `GITHUB_REPOSITORY`. No access keys. | Least privilege |
 | `GhostNarratorBudgets` | Two AWS Budgets monthly USD limits, 25 and 50. Each emails `BUDGET_ALERT_EMAIL` when actual spend reaches 100% of its limit. | Budgets at 25 and 50 USD |
 
@@ -28,6 +28,7 @@ CDK context keys (no defaults; pass with `-c` at synth time):
 | `BEDROCK_MODEL_ID` | Model id the worker calls. Set as `BEDROCK_MODEL_ID` on the worker function. |
 | `POLLY_VOICE_IDS` | Comma separated Neural voice ids. Set as `POLLY_VOICE_IDS` on the worker function. |
 | `GITHUB_REPOSITORY` | Repository allowed to assume the deploy role, as `owner/name`. |
+| `BOOTH_ROLE_NAME` (optional) | Name of the existing IAM role the Booth runs as. The Booth grant is made only when this is set. The role is not created here, because its OIDC trust belongs to the Booth host (ADR 0003). |
 
 `buildApp` in `src/app.ts` reads these through `readConfig` in `src/config.ts`. A missing or malformed value stops the synth and names the variable, never its value. The worker context keys `BEDROCK_MODEL_ID` and `POLLY_VOICE_IDS` are read in the same way with `readWorkerContext`, and a missing key stops the synth and names the key.
 

@@ -20,11 +20,18 @@ export type WorkerStackProps = cdk.StackProps & {
   readonly modelId: string;
   /** From the POLLY_VOICE_IDS CDK context key. Passed to the Worker as a comma separated list. */
   readonly voiceIds: readonly string[];
+  /**
+   * Optional. From the BOOTH_ROLE_NAME CDK context key: the name of the existing IAM role the Booth
+   * runs as (its OIDC role, ADR 0003). When set, that role may invoke this worker function and no other.
+   */
+  readonly boothRoleName?: string;
 };
 
 /** Container Lambda for the ffmpeg worker, with its own execution role. */
 export class WorkerStack extends cdk.Stack {
   readonly functionArn: string;
+  /** The Booth invoke grant. Defined only when BOOTH_ROLE_NAME is set. */
+  readonly boothInvokePolicy?: iam.Policy;
 
   constructor(scope: Construct, id: string, props: WorkerStackProps) {
     super(scope, id, props);
@@ -37,6 +44,13 @@ export class WorkerStack extends cdk.Stack {
     });
     props.bucket.grantReadWrite(role);
     props.table.grantReadWriteData(role);
+    // The measurer renders each cue with Amazon Polly (REQ-SCH-001). Polly actions take no resource ARN.
+    role.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        actions: ["polly:SynthesizeSpeech"],
+        resources: ["*"],
+      }),
+    );
 
     const worker = new lambda.CfnFunction(this, "WorkerFunction", {
       functionName: WORKER_FUNCTION_NAME,
@@ -56,5 +70,19 @@ export class WorkerStack extends cdk.Stack {
     });
 
     this.functionArn = worker.attrArn;
+
+    if (props.boothRoleName !== undefined) {
+      // Least privilege: lambda:InvokeFunction on this one function only. IAM cannot limit an invoke to
+      // one event kind, so the worker refuses unknown events (worker/src/lambda.ts parseServiceEvent).
+      this.boothInvokePolicy = new iam.Policy(this, "BoothInvokeWorkerPolicy", {
+        roles: [iam.Role.fromRoleName(this, "BoothRole", props.boothRoleName)],
+        statements: [
+          new iam.PolicyStatement({
+            actions: ["lambda:InvokeFunction"],
+            resources: [worker.attrArn],
+          }),
+        ],
+      });
+    }
   }
 }

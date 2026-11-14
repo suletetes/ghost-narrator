@@ -8,7 +8,7 @@ describe("classifyAlternative", () => {
 
   it("accepts an explicit data-usher-alt marker as a documented alternative", () => {
     const r = classifyAlternative({ hasDescriptionsTrack: false, dataUsherAlt: "#transcript" });
-    expect(r).toEqual({ kind: "explicit", severity: "note", failsRun: false });
+    expect(r).toEqual({ kind: "explicit", failsRun: false });
   });
 
   it("does not let aria-describedby hide a missing description track", () => {
@@ -24,6 +24,6 @@ describe("classifyAlternative", () => {
 
   it("fails a video with nothing", () => {
     const r = classifyAlternative({ hasDescriptionsTrack: false });
-    expect(r).toEqual({ kind: "none", severity: "error", failsRun: true });
+    expect(r).toEqual({ kind: "none", failsRun: true });
   });
 });

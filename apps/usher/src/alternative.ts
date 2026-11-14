@@ -7,11 +7,8 @@
  */
 export type AlternativeKind = "explicit" | "info-only" | "none";
 
-export type AlternativeSeverity = "error" | "info" | "note";
-
 export interface AlternativeResult {
   readonly kind: AlternativeKind;
-  readonly severity: AlternativeSeverity;
   readonly failsRun: boolean;
 }
 
@@ -25,13 +22,13 @@ export interface VideoAttributes {
 
 export function classifyAlternative(video: VideoAttributes): AlternativeResult {
   if (video.hasDescriptionsTrack) {
-    return { kind: "none", severity: "note", failsRun: false };
+    return { kind: "none", failsRun: false };
   }
   if (video.dataUsherAlt !== undefined && video.dataUsherAlt.trim() !== "") {
-    return { kind: "explicit", severity: "note", failsRun: false };
+    return { kind: "explicit", failsRun: false };
   }
   if (video.ariaDescribedBy !== undefined && video.ariaDescribedBy.trim() !== "") {
-    return { kind: "info-only", severity: "error", failsRun: true };
+    return { kind: "info-only", failsRun: true };
   }
-  return { kind: "none", severity: "error", failsRun: true };
+  return { kind: "none", failsRun: true };
 }

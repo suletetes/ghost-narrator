@@ -3,12 +3,7 @@
  * entry in package.json.
  */
 export { classifyAlternative } from "./alternative.ts";
-export type {
-  AlternativeKind,
-  AlternativeResult,
-  AlternativeSeverity,
-  VideoAttributes,
-} from "./alternative.ts";
+export type { AlternativeKind, AlternativeResult, VideoAttributes } from "./alternative.ts";
 export { lintSource } from "./lint.ts";
 export { exitCodeFor, formatJson, formatText } from "./report.ts";
 export type { Finding, Severity } from "./types.ts";

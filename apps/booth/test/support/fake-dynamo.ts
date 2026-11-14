@@ -38,9 +38,12 @@ export class FakeDynamo {
           $metadata: {},
         });
       }
-      if (input.ConditionExpression === "attribute_not_exists(sk) OR #a = :inactive") {
+      if (
+        input.ConditionExpression ===
+        "attribute_not_exists(sk) OR attribute_not_exists(#a) OR #a = :inactive"
+      ) {
         const stored = this.items.get(id);
-        if (stored !== undefined && stored.active?.BOOL !== false) {
+        if (stored !== undefined && stored.active !== undefined && stored.active.BOOL !== false) {
           throw new ConditionalCheckFailedException({
             message: "The conditional request failed",
             $metadata: {},

@@ -252,7 +252,10 @@ export class DynamoRepository implements BoothRepository {
         new PutItemCommand({
           TableName: this.table,
           Item: this.runItem(projectId, run),
-          ConditionExpression: "attribute_not_exists(sk) OR #a = :inactive",
+          // A RUN item written without the top-level attribute (before it was added, or by the
+          // Worker from the body alone) counts as inactive.
+          ConditionExpression:
+            "attribute_not_exists(sk) OR attribute_not_exists(#a) OR #a = :inactive",
           ExpressionAttributeNames: { "#a": "active" },
           ExpressionAttributeValues: { ":inactive": { BOOL: false } },
         }),

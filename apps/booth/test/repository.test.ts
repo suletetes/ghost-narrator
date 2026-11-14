@@ -447,6 +447,44 @@ describe("items the Worker writes (B-01)", () => {
   });
 });
 
+describe("RUN items written without a top-level active attribute (R-04)", () => {
+  it("claims a run over an inactive RUN item that has no top-level active attribute", async () => {
+    const fake = new FakeDynamo();
+    const client = fake as unknown as DynamoDBClient;
+    const repo = new DynamoRepository(client, "test-table");
+    // Written as the pre-branch putRun and the Worker's clearCancelRequested wrote it: body only.
+    await client.send(
+      new PutItemCommand({
+        TableName: "test-table",
+        Item: {
+          pk: { S: "PROJECT#p1" },
+          sk: { S: "RUN" },
+          body: {
+            S: JSON.stringify({
+              active: false,
+              cancelRequested: false,
+              startedAt: "2026-11-13T10:00:00.000Z",
+              updatedAt: "2026-11-13T10:00:00.000Z",
+            }),
+          },
+        },
+      }),
+    );
+    const run = {
+      active: true,
+      cancelRequested: false,
+      startedAt: "2026-11-13T10:05:00.000Z",
+      updatedAt: "2026-11-13T10:05:00.000Z",
+    };
+
+    expect(await repo.claimRun("p1", run)).toBe(true);
+    expect(await repo.claimRun("p1", { ...run, startedAt: "2026-11-13T10:06:00.000Z" })).toBe(
+      false,
+    );
+    expect((await repo.getRun("p1"))?.startedAt).toBe("2026-11-13T10:05:00.000Z");
+  });
+});
+
 // VR-04 (review finding) and the production-only rule chosen by the owner: a missing DDB_TABLE
 // throws in production, and outside production the in-memory store is used.
 describe("getRepository without DDB_TABLE (VR-04)", () => {

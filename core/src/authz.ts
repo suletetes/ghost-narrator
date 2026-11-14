@@ -64,15 +64,12 @@ export function authorizeFlag(session: Session, project: Project | null): Result
 }
 
 /**
- * Audit actor label such as `describer:ab12cd`: the session class and a short, non-cryptographic
- * hash of the session id, so the raw id is not written to the audit log (REQ-SEC-017).
+ * Audit actor label such as `describer:ab12cd`. Booth passes the six hex characters that it
+ * computes as the first six of the SHA-256 hash of the session id, so the raw id is not written to
+ * the audit log (REQ-SEC-017, REQ-AUD-001). Core hashes nothing (AC-AUTH-1).
  */
-export function actorLabel(session: Session): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < session.id.length; i++) {
-    h = Math.imul(h ^ session.id.charCodeAt(i), 0x01000193);
-  }
-  return `${session.class}:${(h >>> 0).toString(16).padStart(8, "0").slice(0, 6)}`;
+export function actorLabel(sessionClass: SessionClass, sessionHash: string): Result<string> {
+  return validateActorLabel(`${sessionClass}:${sessionHash}`);
 }
 
 /**

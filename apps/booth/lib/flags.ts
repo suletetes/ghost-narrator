@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Result, Session } from "@ghost-narrator/core";
-import { actorLabel, authorizeFlag, err, ok } from "@ghost-narrator/core";
+import { authorizeFlag, err, ok } from "@ghost-narrator/core";
 import type { BoothRepository, FlagRecord } from "./repository/types";
+import { auditActorLabel } from "./session";
 import { WRITES_PER_MINUTE, IDEMPOTENCY_WINDOW_MS } from "./transition";
 
 /**
@@ -36,11 +37,13 @@ export async function flagCue(
   }
   const cue = (await repo.listCues(projectId)).find((c) => c.id === cueId);
   if (!cue) return err("E_NOT_FOUND", "Cue not found.");
+  const actor = auditActorLabel(session);
+  if (!actor.ok) return actor;
   const flag: FlagRecord = {
     id: (deps.newId ?? randomUUID)(),
     cueId,
     action: "flag",
-    actor: actorLabel(session),
+    actor: actor.value,
     at: deps.now.toISOString(),
     from: cue.status,
     to: cue.status,

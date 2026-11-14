@@ -1,7 +1,6 @@
 import type { Decision, DecisionAction, Project, Result, Session } from "@ghost-narrator/core";
 import { DEFAULT_SCHEDULER_CONFIG, schedule } from "@ghost-narrator/core";
 import {
-  actorLabel,
   allowedActions,
   authorizeProject,
   err,
@@ -17,6 +16,7 @@ import type { BoothCueMeasurer } from "./cue-measure";
 import { instructionPhrasesIn } from "./instruction-text";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { BoothRepository, StoredCue } from "./repository/types";
+import { auditActorLabel } from "./session";
 
 /** Write limit per session (REQ-SEC-024, Assumption A-20). */
 export const WRITES_PER_MINUTE = 30;
@@ -164,10 +164,12 @@ export async function applyTransition(
       c.id !== current.replacesCueId &&
       (c.status === "approved" || c.status === "extended"),
   );
+  const actor = auditActorLabel(session);
+  if (!actor.ok) return actor;
   const base = {
     decisionId: deps.newId(),
     at: deps.now.toISOString(),
-    actorLabel: actorLabel(session),
+    actorLabel: actor.value,
     currentMeasureHash: serverHash,
     otherActiveInShot,
     ...(input.action === "extend"

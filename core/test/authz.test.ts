@@ -36,13 +36,18 @@ describe("verifyInvite (REQ-SEC-007, AC-AUTH-1)", () => {
   });
 });
 
-describe("actorLabel (REQ-SEC-017)", () => {
-  it("is derived from the session class and a short hash of the session id", () => {
-    const label = actorLabel(describerA);
-    expect(label).toMatch(/^describer:[0-9a-f]{6}$/);
-    expect(label).toBe(actorLabel(describerA));
-    expect(label).not.toBe(actorLabel(describerB));
-    expect(label).not.toContain("sess-a");
+describe("actorLabel (REQ-SEC-017, AC-AUTH-1)", () => {
+  it("joins the session class and the six-hex hash that Booth computes", () => {
+    expect(actorLabel("describer", "ab12cd")).toEqual({ ok: true, value: "describer:ab12cd" });
+    expect(actorLabel("visitor", "000000")).toEqual({ ok: true, value: "visitor:000000" });
+  });
+  it("refuses a hash that is not exactly six lower-case hex characters", () => {
+    for (const bad of ["AB12CD", "ab12c", "ab12cdf", "ab12cg", ""]) {
+      expect(actorLabel("describer", bad)).toMatchObject({
+        ok: false,
+        error: { code: "E_VALIDATION" },
+      });
+    }
   });
 });
 
@@ -120,8 +125,9 @@ describe("validateActorLabel (N-01)", () => {
     }
   });
   it("accepts every label that actorLabel produces", () => {
-    expect(validateActorLabel(actorLabel(describerA)).ok).toBe(true);
-    expect(validateActorLabel(actorLabel(visitorA)).ok).toBe(true);
+    for (const label of [actorLabel("describer", "0a1b2c"), actorLabel("visitor", "0a1b2c")]) {
+      expect(label.ok && validateActorLabel(label.value).ok).toBe(true);
+    }
   });
 });
 

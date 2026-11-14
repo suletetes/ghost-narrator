@@ -5,14 +5,7 @@ import type {
   Session,
   SpeechCorrectionInput,
 } from "@ghost-narrator/core";
-import {
-  actorLabel,
-  applySpeechCorrections,
-  authorizeProject,
-  err,
-  ok,
-  schedule,
-} from "@ghost-narrator/core";
+import { applySpeechCorrections, authorizeProject, err, ok, schedule } from "@ghost-narrator/core";
 import type { IdentifiedSpeechSpan } from "@ghost-narrator/core";
 import { MAX_SHORTENED_DRAFTS } from "@ghost-narrator/worker/src/drafter/critic";
 import { SCHEDULE_MAX_CUES } from "./limits";
@@ -20,6 +13,7 @@ import { scheduleInputFrom } from "./schedule-input";
 import { WRITES_PER_MINUTE } from "./transition";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { BoothRepository, StoredCue, Timeline } from "./repository/types";
+import { auditActorLabel } from "./session";
 
 /** Speech spans per request (booth design 6.2: at most 500). */
 export const SPEECH_MAX_SPANS = 500;
@@ -102,7 +96,9 @@ export async function editSpeech(
   const seen = new Set<string>();
   const ops: SpeechCorrectionInput[] = [];
   const at = deps.now.toISOString();
-  const actor = actorLabel(session);
+  const actorResult = auditActorLabel(session);
+  if (!actorResult.ok) return actorResult;
+  const actor = actorResult.value;
   const keep = new Set<string>();
   for (const span of edit.spans) {
     if (span.id !== undefined) {

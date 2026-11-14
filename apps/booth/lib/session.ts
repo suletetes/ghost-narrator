@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Session } from "@ghost-narrator/core";
-import { err, ok } from "@ghost-narrator/core";
+import { actorLabel, err, ok } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
 import type { BoothRepository, SessionRecord } from "./repository/types";
 
@@ -20,6 +20,15 @@ export function newSessionToken(): string {
 /** SHA-256 in lowercase hex. This is the session id the server stores and the owner check compares. */
 export function hashSessionToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");
+}
+
+/**
+ * Audit actor label: the session class and the first six hex characters of the SHA-256 hash of the
+ * session id (REQ-AUD-001). Core checks the format. Booth computes the hash (AC-AUTH-1).
+ */
+export function auditActorLabel(session: Session): Result<string> {
+  const digest = createHash("sha256").update(session.id, "utf8").digest("hex");
+  return actorLabel(session.class, digest.slice(0, 6));
 }
 
 export function readCookie(request: Request, name: string): string | null {

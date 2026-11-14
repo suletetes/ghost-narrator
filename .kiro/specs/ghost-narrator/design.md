@@ -89,7 +89,7 @@ type Millis = number; // integer milliseconds from video start
 type GapKind = "silence" | "no-speech" | "pause";
 interface Gap { start: Millis; end: Millis; kind: GapKind }
 
-interface ReadAloud { id: string; text: string; start: Millis; end: Millis; flagged: boolean; textNotRead: boolean }
+interface ReadAloud { id: string; text: string; start: Millis; end: Millis }
 interface SpeechSpan { start: Millis; end: Millis }
 
 type CueStatus = "draft" | "approved" | "rejected" | "extended";
@@ -109,7 +109,7 @@ interface Cue {
 
 interface PlacedCue { cueId: string; start: Millis; end: Millis }
 interface Pause { cueId: string; at: Millis; duration: Millis }
-type UnplacedReason = "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget" | "pause-max";
+type UnplacedReason = "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget";
 interface Schedule {
   placed: PlacedCue[];
   unplaced: string[];

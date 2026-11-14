@@ -143,7 +143,7 @@ function OfflineBanner() {
   );
 }
 
-/** Header navigation, command menu, saved-settings boot and toasts. */
+/** Header navigation, command menu, the display defaults applied on load, and toasts. */
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);

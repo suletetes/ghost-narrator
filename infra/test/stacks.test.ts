@@ -160,6 +160,28 @@ describe("worker S3 grant (least privilege)", () => {
   });
 });
 
+describe("worker DynamoDB grant (least privilege)", () => {
+  it("allows only GetItem, PutItem and Query, on the app table", () => {
+    const worker = Template.fromStack(
+      buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
+    );
+    const statements = Object.values(worker.findResources("AWS::IAM::Policy")).flatMap(
+      (policy) =>
+        (
+          policy as {
+            Properties: { PolicyDocument: { Statement: Array<Record<string, unknown>> } };
+          }
+        ).Properties.PolicyDocument.Statement,
+    );
+    const ddb = statements.filter((statement) =>
+      JSON.stringify(statement.Action).includes("dynamodb:"),
+    );
+    expect(ddb).toHaveLength(1);
+    expect(ddb[0]?.Action).toEqual(["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query"]);
+    expect(JSON.stringify(ddb[0]?.Resource)).toContain("AppTable");
+  });
+});
+
 describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
   const stacks = templates();
 

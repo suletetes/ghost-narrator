@@ -66,7 +66,13 @@ export class WorkerStack extends cdk.Stack {
         resources: WORKER_OBJECT_PREFIXES.map((prefix) => props.bucket.arnForObjects(`${prefix}*`)),
       }),
     );
-    props.table.grantReadWriteData(role);
+    // The worker reads and writes items with GetItem, PutItem and Query only (worker/src/repository.ts).
+    role.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        actions: ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query"],
+        resources: [props.table.tableArn],
+      }),
+    );
     // The measurer renders each cue with Amazon Polly (REQ-SCH-001). Polly actions take no resource ARN.
     role.addToPrincipalPolicy(
       new iam.PolicyStatement({

@@ -65,6 +65,11 @@ describe("text output", () => {
     );
   });
 
+  it("states that a present descriptions track does not prove conformance (REQ-USH-007)", () => {
+    expect(formatText([], 1)).toContain("does not prove conformance");
+    expect(formatText([note], 1)).toContain("does not prove conformance");
+  });
+
   it("prints the clean message and the markup-only note when nothing was found", () => {
     const text = formatText([], 3);
     expect(text).toContain(CLEAN_MESSAGE);

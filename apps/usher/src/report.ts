@@ -4,9 +4,12 @@ import type { Finding } from "./types.ts";
 export const CLEAN_MESSAGE =
   "No videos without a description track or documented alternative found.";
 
-/** Printed on every run. A clean run is a markup check only (AC-USH-9, REQ-PRD-002). */
+/**
+ * Printed on every text run. A clean run is a markup check only, and a present track does not prove
+ * conformance (AC-USH-9, REQ-USH-007, REQ-PRD-002).
+ */
 export const MARKUP_ONLY_NOTE =
-  "This scan checks markup only. It does not judge whether a description is accurate or useful.";
+  "This scan checks markup only. A present descriptions track does not prove conformance, and the scan does not judge whether a description is accurate or useful.";
 
 export const EXIT_CLEAN = 0;
 export const EXIT_FINDINGS = 1;

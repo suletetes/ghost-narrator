@@ -85,6 +85,15 @@ describe("placePauses order of failures (N-14)", () => {
     expect(r.unplaced).toEqual([{ cueId: "p1", reason: "outside-tolerance" }]);
   });
 
+  it("stops the search at the clip edges, so a huge tolerance does not loop for billions of steps", () => {
+    // The placed cue covers the whole clip, so no point inside it is free.
+    const placed: PlacedCue[] = [{ cueId: "c1", start: 0, end: 20000 }];
+    const huge = { ...config, toleranceMs: 1_000_000_000 };
+    const r = placePauses({ ...base, config: huge }, placed, [extended("p1", 5000, 1200)]);
+    expect(r.pauses).toEqual([]);
+    expect(r.unplaced).toEqual([{ cueId: "p1", reason: "outside-tolerance" }]);
+  });
+
   it("keeps a pause clear of a placed cue's margin (AC-SCH-6)", () => {
     const placed: PlacedCue[] = [{ cueId: "c1", start: 4000, end: 6000 }];
     const r = placePauses(base, placed, [extended("p1", 5000, 1200)]);

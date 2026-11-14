@@ -41,7 +41,8 @@ function nearestFreePoint(
   durationMs: Millis,
   free: (t: Millis) => boolean,
 ): Millis | null {
-  for (let d = 0; d <= tolerance; d++) {
+  // Once anchor - d is below 0 and anchor + d is past the clip, no later d can give a point inside it.
+  for (let d = 0; d <= tolerance && (anchor - d >= 0 || anchor + d <= durationMs); d++) {
     const candidates = d === 0 ? [anchor] : [anchor - d, anchor + d];
     for (const t of candidates) {
       if (t >= 0 && t <= durationMs && free(t)) return t;

@@ -3,8 +3,8 @@
 This record follows REQ-A11Y-011. It is an automated run only. It makes no conformance claim (REQ-A11Y-008, REQ-A11Y-012).
 
 - Tool: Playwright 1.65.0 (`@playwright/test`), `@axe-core/playwright` 4.14.0, `axe-core` 4.14.0, Chromium headless shell 158.0.8127.18.
-- Date of run: 2026-11-13 (run start 23:10:38 UTC, `stats.startTime` in `playwright-results.json`). Run with `cd apps/booth && npx playwright test e2e` after `npm --workspace @ghost-narrator/booth run build` exited 0 in the same iteration.
-- Code under test: the working tree of the verification iteration, which is the commit that adds this README update and the fixes listed in its message (see git log).
+- Date of run: 2026-11-14 (run start 10:17:58 UTC, `stats.startTime` in `playwright-results.json`). Run with `cd apps/booth && npx playwright test e2e` after `npm --workspace @ghost-narrator/booth run build` exited 0 on the same commit. The run exited 0.
+- Code under test: commit b0c539d (`fix(booth): return the caller's failure code for a worker error the Booth does not define`). The run was made on that commit, and the tree was clean except for the evidence files.
 - Reference tags: WCAG 2.2 AA (`wcag2a`, `wcag2aa`, `wcag22aa`). The reference is not a claim.
 - Routes covered by axe: `/`, `/about`, `/demo`, `/states`, `/usher` (public routes), and `/app`, `/app/[projectId]`, `/app/[projectId]/export` (primary routes, with the `/api` responses mocked by the test).
 - Violations by impact, counted per violated rule. The counts are the `axe` annotation of each axe test in `playwright-results.json`. The tests assert zero serious and zero critical violations. Violations with no impact value are not in these counts.

@@ -15,6 +15,20 @@ export const EXIT_CLEAN = 0;
 export const EXIT_FINDINGS = 1;
 export const EXIT_USAGE = 2;
 
+/**
+ * Shows a file name or a value as text that cannot change the terminal. Control characters become
+ * `\xNN` escapes. File names are untrusted (REQ-SEC-003), so a newline or an escape sequence in one
+ * must not forge or hide a line of output.
+ */
+export function printable(text: string): string {
+  let out = "";
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    out += code < 0x20 || code === 0x7f ? `\\x${code.toString(16).padStart(2, "0")}` : ch;
+  }
+  return out;
+}
+
 function countOf(findings: readonly Finding[], severity: Finding["severity"]): number {
   return findings.filter((finding) => finding.severity === severity).length;
 }
@@ -31,13 +45,13 @@ export function formatJson(findings: readonly Finding[]): string {
 
 /**
  * Text output: one line per finding as `path:line:col  severity  rule  message`, with the hint on
- * the next line when there is one, then a summary.
+ * the next line when there is one, then a summary. The path and message are shown with `printable`.
  */
 export function formatText(findings: readonly Finding[], fileCount: number): string {
   const lines: string[] = [];
   for (const finding of findings) {
     lines.push(
-      `${finding.file}:${finding.line}:${finding.column}  ${finding.severity}  ${finding.rule}  ${finding.message}`,
+      `${printable(finding.file)}:${finding.line}:${finding.column}  ${finding.severity}  ${finding.rule}  ${printable(finding.message)}`,
     );
     if (finding.hint !== "") lines.push(`  hint: ${finding.hint}`);
   }

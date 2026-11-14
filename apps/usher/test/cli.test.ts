@@ -268,6 +268,13 @@ describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
     expect(out.stdout).not.toContain("\u0007");
   });
 
+  it("keeps the real file name in the JSON file field, control character included", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "named", "--json"], root, io)).toBe(1);
+    const findings = JSON.parse(out.stdout) as { file: string }[];
+    expect(findings[0]?.file).toBe("named/odd\u0007name.html");
+  });
+
   it("prints an empty JSON array for a clean run", () => {
     const { out, io } = captured();
     expect(main(["lint", "clean", "--json"], root, io)).toBe(0);

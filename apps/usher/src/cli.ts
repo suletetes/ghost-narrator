@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "n
 import { basename, extname, matchesGlob, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { lintSource } from "./lint.ts";
-import { EXIT_USAGE, exitCodeFor, formatJson, formatText } from "./report.ts";
+import { EXIT_USAGE, exitCodeFor, formatJson, formatText, printable } from "./report.ts";
 import type { Finding } from "./types.ts";
 
 /** File extensions the lint reads. Anything else is not scanned (REQ-USH-001, AC-USH-13). */
@@ -194,20 +194,6 @@ export function collectFiles(
   return { ok: true, files: [...found].sort() };
 }
 
-/**
- * Shows a file name as text that cannot change the terminal. Control characters become `\xNN`
- * escapes. File names are untrusted (REQ-SEC-003), so a newline or an escape sequence in one must
- * not forge or hide a line of output.
- */
-export function printable(text: string): string {
-  let out = "";
-  for (const ch of text) {
-    const code = ch.codePointAt(0) ?? 0;
-    out += code < 0x20 || code === 0x7f ? `\\x${code.toString(16).padStart(2, "0")}` : ch;
-  }
-  return out;
-}
-
 export interface Output {
   stdout(text: string): void;
   stderr(text: string): void;
@@ -243,7 +229,7 @@ export function main(argv: readonly string[], cwd: string, output: Output): numb
       output.stderr(`usher: cannot read "${printable(relative(cwd, file))}"\n`);
       return EXIT_USAGE;
     }
-    const displayPath = printable(relative(cwd, file).split(sep).join("/"));
+    const displayPath = relative(cwd, file).split(sep).join("/");
     findings.push(...lintSource(displayPath, source, extname(file).slice(1) as LintExtension));
   }
 

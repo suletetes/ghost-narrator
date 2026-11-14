@@ -75,6 +75,27 @@ describe("worker Polly permission and the Booth invoke grant (REQ-SCH-001, least
     });
   });
 
+  it("lets the worker role call Bedrock InvokeModel on the configured model only", () => {
+    const worker = Template.fromStack(
+      buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
+    );
+    const statements = Object.values(worker.findResources("AWS::IAM::Policy")).flatMap(
+      (policy) =>
+        (
+          policy as {
+            Properties: { PolicyDocument: { Statement: Array<Record<string, unknown>> } };
+          }
+        ).Properties.PolicyDocument.Statement,
+    );
+    const bedrock = statements.filter((statement) => statement.Action === "bedrock:InvokeModel");
+    expect(bedrock).toHaveLength(1);
+    expect(bedrock[0]).toMatchObject({ Effect: "Allow" });
+    const resources = JSON.stringify(bedrock[0]?.Resource);
+    expect(resources).toContain("foundation-model/test-model-id");
+    expect(resources).toContain("inference-profile/test-model-id");
+    expect(resources).not.toContain('"*"');
+  });
+
   it("makes no Booth grant when BOOTH_ROLE_NAME is not set", () => {
     const worker = Template.fromStack(
       buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,

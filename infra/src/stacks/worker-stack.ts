@@ -55,6 +55,18 @@ export class WorkerStack extends cdk.Stack {
         resources: ["*"],
       }),
     );
+    // The drafter and the title-card reader call Bedrock Converse, which needs bedrock:InvokeModel on the
+    // calling role. The grant names only the configured model. The inference profile ARN covers a model
+    // id that is an inference profile; the foundation model ARN covers a plain model id.
+    role.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        actions: ["bedrock:InvokeModel"],
+        resources: [
+          `arn:${this.partition}:bedrock:${this.region}::foundation-model/${props.modelId}`,
+          `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/${props.modelId}`,
+        ],
+      }),
+    );
 
     const worker = new lambda.CfnFunction(this, "WorkerFunction", {
       functionName: WORKER_FUNCTION_NAME,

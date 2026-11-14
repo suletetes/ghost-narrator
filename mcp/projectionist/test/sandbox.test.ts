@@ -78,6 +78,14 @@ describe("path sandbox (AC-MCP-10)", () => {
     expect(result.ok ? "" : result.error.code).toBe("E_VALIDATION");
   });
 
+  it("treats the working directory itself as inside, so a directory is refused as not a file", async () => {
+    const result = await resolveInside(workdir, ".");
+    expect(result).toEqual({
+      ok: false,
+      error: { code: "E_VALIDATION", message: "The path is not a file." },
+    });
+  });
+
   it("rejects a path with a NUL byte", async () => {
     const result = await resolveInside(workdir, "clips/a\0.mp4");
     expect(result.ok ? "" : result.error.code).toBe("E_VALIDATION");

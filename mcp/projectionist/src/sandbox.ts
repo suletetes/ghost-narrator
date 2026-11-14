@@ -5,7 +5,7 @@ import { err, ok, type Result } from "@ghost-narrator/core";
 /** True when `candidate` is `root` or a path below it. Both must be absolute and normalised. */
 export function isInside(root: string, candidate: string): boolean {
   const prefix = root.endsWith(sep) ? root : root + sep;
-  return candidate.startsWith(prefix);
+  return candidate === root || candidate.startsWith(prefix);
 }
 
 /**

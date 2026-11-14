@@ -32,6 +32,10 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 The hackathon build has no user accounts. A session cookie shows that a project belongs to one browser session, and the invite code makes a session a describer. The audit log names a session, not a person. This is the design in `.kiro/specs/ghost-narrator/design.md` section 9.1, and none of it is built yet.
 
+## Accepted deviations
+
+- **Worker run budget equals the Lambda timeout (FEAT-002).** `INVOCATION_TIMEOUT_MS` in `worker/src/handler.ts` is 900 000 ms, the same as the 900 s Lambda timeout in `infra/src/stacks/worker-stack.ts`. The worker therefore cannot write `E_RUN_TIMEOUT` itself before the platform stops it. The owner chose to keep this value. A budget of 840 000 ms would end runs that could finish between 840 s and 900 s. The Booth recovers a stopped run: a run with no write for 900 s is ended, and its running stage is marked `E_RUN_TIMEOUT` (`apps/booth/lib/analysis.ts`, rule N-11).
+
 ## Decisions pending
 
 - **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided, due 2026-11-20 (ADR 0011, owner confirmation needed). The fallback is The Ferryman.

@@ -93,10 +93,14 @@ export class DescriptionPlayer {
     this.audioEnded();
   }
 
-  /** Call after a seek. Cues that start at or after the new position will play again. */
+  /**
+   * Call after a seek. A cue that starts before the new position counts as passed, so a forward seek
+   * does not play the cues it skipped. A cue that starts at or after the new position plays again.
+   */
   seek(timeMs: number): void {
     for (const cue of this.cues) {
-      if (cue.start >= timeMs) this.started.delete(cue.id);
+      if (cue.start < timeMs) this.started.add(cue.id);
+      else this.started.delete(cue.id);
     }
     if (this.playing) {
       this.audio.pause();

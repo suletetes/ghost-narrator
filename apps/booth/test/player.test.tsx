@@ -105,6 +105,14 @@ describe("DescriptionPlayer (REQ-STU-014)", () => {
     expect(f.audio.played).toHaveLength(2);
   });
 
+  it("does not play cues that a forward seek passes over", () => {
+    const f = fakes();
+    const p = new DescriptionPlayer([normal, extended], f.video, f.audio);
+    p.seek(10_000);
+    p.tick(10_000);
+    expect(f.calls).toEqual([]);
+  });
+
   it("stops the playing audio on a seek", () => {
     const f = fakes();
     const p = new DescriptionPlayer([extended], f.video, f.audio);

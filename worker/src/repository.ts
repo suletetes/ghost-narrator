@@ -7,7 +7,7 @@ import {
 } from "@aws-sdk/client-dynamodb";
 import type { Project } from "../../core/src/index";
 import { emptyArtifacts, type Artifacts } from "./artifacts";
-import type { AnalysisRepository } from "./handler";
+import type { AnalysisRepository, ProjectPatch } from "./handler";
 import type { BoothCue, BoothPublisher, BoothTimeline } from "./publish";
 import type { ObjectStore } from "./store";
 import type { StageRecord } from "./stages";
@@ -28,6 +28,9 @@ import type { StageRecord } from "./stages";
 type Item = Record<string, AttributeValue>;
 
 const PROJECTS = "PROJECTS";
+
+/** Attempts at a project write when the Booth writes the same item in between. */
+const PATCH_ATTEMPTS = 3;
 
 function partition(projectId: string): string {
   return `PROJECT#${projectId}`;
@@ -93,13 +96,35 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
     return readBody<Project>(out.Item as Item | undefined);
   }
 
-  async putProject(project: Project): Promise<void> {
-    await this.client.send(
-      new PutItemCommand({
-        TableName: this.table,
-        Item: itemOf(PROJECTS, project.id, project),
-      }),
-    );
+  /**
+   * Writes the Worker's fields onto the stored project. The Booth writes the whole project item and
+   * keeps no version, so a write made from an old copy would drop the Booth's edits. This write is
+   * conditional on the body it read. On a conflict the item is read again and merged.
+   */
+  async patchProject(projectId: string, patch: ProjectPatch): Promise<Project> {
+    for (let attempt = 1; attempt <= PATCH_ATTEMPTS; attempt++) {
+      const out = await this.client.send(
+        new GetItemCommand({ TableName: this.table, Key: keyOf(PROJECTS, projectId) }),
+      );
+      const raw = (out.Item as Item | undefined)?.body?.S;
+      if (raw === undefined) throw new Error("The project is not stored.");
+      const merged: Project = { ...(JSON.parse(raw) as Project), ...patch };
+      try {
+        await this.client.send(
+          new PutItemCommand({
+            TableName: this.table,
+            Item: itemOf(PROJECTS, projectId, merged),
+            ConditionExpression: "#body = :seen",
+            ExpressionAttributeNames: { "#body": "body" },
+            ExpressionAttributeValues: { ":seen": { S: raw } },
+          }),
+        );
+        return merged;
+      } catch (error) {
+        if (!isConditionFailed(error)) throw error;
+      }
+    }
+    throw new Error("The project changed too often to update.");
   }
 
   async getArtifacts(projectId: string): Promise<Artifacts> {

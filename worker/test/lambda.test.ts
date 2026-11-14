@@ -31,6 +31,15 @@ const PROJECT: Project = {
   createdAt: "2026-01-01T00:00:00.000Z",
 };
 
+/** A project item as the Booth stores it: JSON in `body` under the PROJECTS key. */
+function projectItem(project: Project) {
+  return {
+    pk: { S: "PROJECTS" },
+    sk: { S: PROJECT_ID },
+    body: { S: JSON.stringify(project) },
+  };
+}
+
 /** A run record as the Booth stores it: JSON in `body` under the run key. */
 function runItem(run: Record<string, unknown>) {
   return {
@@ -196,13 +205,44 @@ describe("DynamoAnalysisRepository", () => {
     expect(fake.items.has(`PROJECT#${PROJECT_ID}|STAGE#probe`)).toBe(true);
   });
 
-  it("reads the Booth project item and writes it back under the same key", async () => {
+  it("reads the Booth project item and writes the worker fields under the same key", async () => {
     const { client, fake } = dynamoFake();
     const store = memoryStore();
     const repo = new DynamoAnalysisRepository(client, "table", store.store);
-    await repo.putProject(PROJECT);
+    fake.items.set(`PROJECTS|${PROJECT_ID}`, projectItem(PROJECT));
     expect(await repo.getProject(PROJECT_ID)).toEqual(PROJECT);
-    expect(fake.items.has(`PROJECTS|${PROJECT_ID}`)).toBe(true);
+    expect(await repo.patchProject(PROJECT_ID, { durationMs: 4000, state: "analyzed" })).toEqual({
+      ...PROJECT,
+      durationMs: 4000,
+      state: "analyzed",
+    });
+    expect(await repo.getProject(PROJECT_ID)).toMatchObject({ durationMs: 4000 });
+  });
+
+  it("keeps a project edit the Booth makes after the worker reads the project", async () => {
+    const { fake } = dynamoFake();
+    const store = memoryStore();
+    const key = `PROJECTS|${PROJECT_ID}`;
+    fake.items.set(key, projectItem(PROJECT));
+    let boothWrote = false;
+    // The Booth saves a new cast between the worker's read and the worker's write.
+    const racing = {
+      send(command: unknown) {
+        if (command instanceof PutItemCommand && !boothWrote) {
+          boothWrote = true;
+          fake.items.set(key, projectItem({ ...PROJECT, cast: ["Ada"] }));
+        }
+        return fake.send(command);
+      },
+    } as unknown as DynamoDBClient;
+    const repo = new DynamoAnalysisRepository(racing, "table", store.store);
+    const merged = await repo.patchProject(PROJECT_ID, { durationMs: 6000 });
+    expect(boothWrote).toBe(true);
+    expect(merged).toMatchObject({ durationMs: 6000, cast: ["Ada"] });
+    expect(JSON.parse(fake.items.get(key)?.body?.S ?? "{}")).toMatchObject({
+      durationMs: 6000,
+      cast: ["Ada"],
+    });
   });
 
   it("clears a cancel request and keeps the Booth run fields", async () => {

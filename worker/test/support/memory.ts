@@ -23,8 +23,10 @@ export function memoryRepository(initial: Project | null, cancelRequested = fals
     async getProject(projectId) {
       return state.project?.id === projectId ? state.project : null;
     },
-    async putProject(project) {
-      state.project = project;
+    async patchProject(_projectId, patch) {
+      if (state.project === null) throw new Error("The project is not stored.");
+      state.project = { ...state.project, ...patch };
+      return state.project;
     },
     async getArtifacts() {
       return structuredClone(state.artifacts);

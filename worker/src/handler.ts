@@ -58,10 +58,22 @@ export const DEFAULT_ANALYSIS_CONFIG: AnalysisConfig = {
   invocationTimeoutMs: INVOCATION_TIMEOUT_MS,
 };
 
+/** The project fields the Worker sets. */
+export type ProjectPatch = Partial<
+  Pick<
+    Project,
+    "durationMs" | "frameRateNumerator" | "frameRateDenominator" | "frameRateVariable" | "state"
+  >
+>;
+
 /** Storage for projects, run records and artifacts. The DynamoDB adapter implements it in production. */
 export interface AnalysisRepository {
   getProject(projectId: string): Promise<Project | null>;
-  putProject(project: Project): Promise<void>;
+  /**
+   * Writes the fields the Worker sets, and returns the project as stored. Other fields, which the
+   * Booth may have edited during the run, are kept.
+   */
+  patchProject(projectId: string, patch: ProjectPatch): Promise<Project>;
   getArtifacts(projectId: string): Promise<Artifacts>;
   putArtifacts(projectId: string, artifacts: Artifacts): Promise<void>;
   getStages(projectId: string): Promise<StageRecord[]>;
@@ -409,14 +421,12 @@ export async function runAnalysis(
       throw new StageError("E_INGEST_TOO_LARGE", "The clip is longer than the configured limit.");
     }
     state.artifacts.probe = probe;
-    state.project = {
-      ...state.project,
+    state.project = await deps.repo.patchProject(projectId, {
       durationMs: probe.durationMs,
       frameRateNumerator: probe.frameRateNumerator,
       frameRateDenominator: probe.frameRateDenominator,
       frameRateVariable: probe.frameRateVariable,
-    };
-    await deps.repo.putProject(state.project);
+    });
   }
 
   async function extractKeyframes(ctx: StageContext, shots: Shot[]): Promise<void> {
@@ -734,12 +744,10 @@ export async function runAnalysis(
   if (outcome === "done") {
     // Project state moves on when stages 1 to 4 and then 5 to 7 are done (design 5.1).
     if (planNames.has("speech-map") && state.project.state === "created") {
-      state.project = { ...state.project, state: "analyzed" };
-      await deps.repo.putProject(state.project);
+      state.project = await deps.repo.patchProject(projectId, { state: "analyzed" });
     }
     if (planNames.has("measure") && state.project.state === "analyzed") {
-      state.project = { ...state.project, state: "drafted" };
-      await deps.repo.putProject(state.project);
+      state.project = await deps.repo.patchProject(projectId, { state: "drafted" });
     }
   }
 

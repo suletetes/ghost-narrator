@@ -36,7 +36,7 @@ const DONE_VERB: Partial<Record<DecisionAction, string>> = {
   restore: "restored to Draft",
 };
 
-function describePlacement(p: Placement): string {
+export function describePlacement(p: Placement): string {
   switch (p.kind) {
     case "placed":
       return `Placed ${formatTimestamp(p.start)} to ${formatTimestamp(p.end)}`;

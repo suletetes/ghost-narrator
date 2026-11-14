@@ -102,7 +102,7 @@ Sources compared: the source of truth `ghost-narrator-ui/tokens.css`, the Booth 
 | Surface range | Five steps `#121110` to `#2b2825` | Same | "Five steps from `#121110` to `#2b2825`" | Same | No drift |
 | Surface range in the ADR | Not applicable | Not applicable | Not applicable | Not applicable | Drift: `docs/adr/0009-visual-identity.md` says neutrals run from `#121110` to `#1b1917` "and two more steps". The accepted record is stale against the five-step table: GAP-049 |
 | Forced colors rule order | Forced colors block precedes the base `:focus-visible` rule | Same | Not stated | Says the ring becomes `Highlight` | Contradicted by cascade order, behavior untested: GAP-047 |
-| Meaning color rule | Green, red used for fits and unplaced too | Same | Same | Same | Contradicted by `.kiro/steering/frontend.md` ("green only for Approved, red only for Rejected and errors"): GAP-049 |
+| Meaning color rule | Green, red used for fits and unplaced too | Same | Same | Same | Contradicted by `.kiro/steering/frontend.md` ("green only for Approved, red only for Rejected and errors"): GAP-049. Since 2026-11-14 that file gives green to Approved, Placed and fits, and red to Rejected, errors and Unplaced (line 26), so this row no longer holds. |
 | Serif scope | `--gn-font-display` token | Same | Display and empty-state headings only (UD-013) | Same | The prompt pack allows more uses: GAP-049, GAP-029 |
 | Motion tokens | 60, 100, 160, 240, 280 ms, two easings | Same | Same values | Same | No drift. Settling uses 280 ms, but the dialog and palette open at 240 ms with the standard curve |
 | Focus ring | 2 px, 2 px offset | Same | Same | Same | No drift |

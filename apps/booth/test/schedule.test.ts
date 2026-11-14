@@ -152,6 +152,42 @@ describe("speech map edits (REQ-SPC-005, REQ-AUD-006)", () => {
     }
   });
 
+  it("refuses a write that lost a race and keeps the other writer's speech map", async () => {
+    const { repo, owner, deps } = await world();
+    await repo.putTimeline(PROJECT, {
+      ...EMPTY_TIMELINE,
+      shots: SHOTS,
+      version: 1,
+      speech: [{ id: "keep", start: 0, end: 1000 }],
+    });
+    // Another describer saves between this request's read (version 1) and its write.
+    const realGet = repo.getTimeline.bind(repo);
+    let raced = false;
+    repo.getTimeline = async (projectId: string) => {
+      const read = await realGet(projectId);
+      if (!raced) {
+        raced = true;
+        await repo.writeTimeline(
+          PROJECT,
+          {
+            ...EMPTY_TIMELINE,
+            shots: SHOTS,
+            version: 2,
+            speech: [{ id: "keep", start: 0, end: 1200 }],
+          },
+          1,
+        );
+      }
+      return read;
+    };
+    const r = await editSpeech(deps, owner, PROJECT, {
+      version: 1,
+      spans: [{ id: "keep", start: 0, end: 1500 }],
+    });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VERSION_CONFLICT" } });
+    expect((await realGet(PROJECT))?.speech).toEqual([{ id: "keep", start: 0, end: 1200 }]);
+  });
+
   it("refuses a stale version with E_VERSION_CONFLICT and writes nothing", async () => {
     const { repo, owner, deps } = await world();
     await repo.putTimeline(PROJECT, { ...EMPTY_TIMELINE, shots: SHOTS, version: 3, speech: [] });

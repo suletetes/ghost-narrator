@@ -11,7 +11,7 @@ import { MAX_SHORTENED_DRAFTS } from "@ghost-narrator/worker/src/drafter/critic"
 import { SCHEDULE_MAX_CUES } from "./limits";
 import { scheduleInputFrom } from "./schedule-input";
 import { WRITES_PER_MINUTE } from "./transition";
-import { EMPTY_TIMELINE } from "./repository/types";
+import { EMPTY_TIMELINE, VersionConflictError } from "./repository/types";
 import type { BoothRepository, StoredCue, Timeline } from "./repository/types";
 import { auditActorLabel } from "./session";
 
@@ -146,7 +146,17 @@ export async function editSpeech(
     speech: applied.value.spans,
     corrections: [...timeline.corrections, ...applied.value.records],
   };
-  await repo.putTimeline(projectId, next);
+  try {
+    await repo.writeTimeline(projectId, next, timeline.version);
+  } catch (error) {
+    if (error instanceof VersionConflictError) {
+      return err(
+        "E_VERSION_CONFLICT",
+        "The speech map changed since you read it. Reload and try again.",
+      );
+    }
+    throw error;
+  }
   const current = await runSchedule({ repo }, session, projectId);
   if (!current.ok) return current;
   return ok({ speech: next.speech, schedule: current.value, version: next.version });

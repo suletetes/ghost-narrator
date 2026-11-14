@@ -38,6 +38,19 @@ export class FakeDynamo {
           $metadata: {},
         });
       }
+      if (input.ConditionExpression?.includes(":expected")) {
+        // "attribute_not_exists(sk) OR #v = :expected" also passes for a missing item.
+        const stored = this.items.get(id);
+        const expected = input.ExpressionAttributeValues?.[":expected"]?.N;
+        const missingPasses = input.ConditionExpression.startsWith("attribute_not_exists(sk) OR");
+        const passes = stored === undefined ? missingPasses : stored.version?.N === expected;
+        if (!passes) {
+          throw new ConditionalCheckFailedException({
+            message: "The conditional request failed",
+            $metadata: {},
+          });
+        }
+      }
       this.items.set(id, item);
       return {};
     }

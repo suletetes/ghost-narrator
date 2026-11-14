@@ -121,6 +121,27 @@ describe.each(backends)("repository contract: %s", (_name, make) => {
     expect((await repo.listCues("p1"))[0]).toMatchObject({ status: "draft", version: 3 });
   });
 
+  it("creates a timeline at version 0 and replaces it only at the version the caller read", async () => {
+    const repo = make();
+    const timeline = (version: number) => ({
+      version,
+      speech: [],
+      readAloud: [],
+      shots: [],
+      corrections: [],
+    });
+    await repo.writeTimeline("p1", timeline(1), 0);
+    await expect(repo.writeTimeline("p1", timeline(3), 0)).rejects.toBeInstanceOf(
+      VersionConflictError,
+    );
+    await repo.writeTimeline("p1", timeline(2), 1);
+    expect((await repo.getTimeline("p1"))?.version).toBe(2);
+    await expect(repo.writeTimeline("p1", timeline(3), 1)).rejects.toBeInstanceOf(
+      VersionConflictError,
+    );
+    expect((await repo.getTimeline("p1"))?.version).toBe(2);
+  });
+
   it("writes a set of cues together or not at all", async () => {
     const repo = make();
     await repo.putCue("p1", cue("c1"));

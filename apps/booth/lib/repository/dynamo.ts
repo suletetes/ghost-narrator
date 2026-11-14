@@ -307,13 +307,44 @@ export class DynamoRepository implements BoothRepository {
     return readBody<Timeline>(out.Item as Item | undefined);
   }
 
+  /** A timeline item. `version` is also a top-level number, so a condition can compare it (REQ-SPC-005). */
+  private timelineItem(projectId: string, timeline: Timeline): Item {
+    return {
+      ...writeItem({ pk: projectPartition(projectId), sk: "TIMELINE" }, timeline),
+      version: { N: String(timeline.version) },
+    };
+  }
+
   async putTimeline(projectId: string, timeline: Timeline): Promise<void> {
     await this.client.send(
-      new PutItemCommand({
-        TableName: this.table,
-        Item: writeItem({ pk: projectPartition(projectId), sk: "TIMELINE" }, timeline),
-      }),
+      new PutItemCommand({ TableName: this.table, Item: this.timelineItem(projectId, timeline) }),
     );
+  }
+
+  async writeTimeline(
+    projectId: string,
+    timeline: Timeline,
+    expectedVersion: number,
+  ): Promise<void> {
+    // A project with no stored timeline is at version 0, so the write may also create the item.
+    const condition =
+      expectedVersion === 0
+        ? "attribute_not_exists(sk) OR #v = :expected"
+        : "attribute_exists(sk) AND #v = :expected";
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: this.timelineItem(projectId, timeline),
+          ConditionExpression: condition,
+          ExpressionAttributeNames: { "#v": "version" },
+          ExpressionAttributeValues: { ":expected": { N: String(expectedVersion) } },
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) throw new VersionConflictError();
+      throw error;
+    }
   }
 
   async getIdempotency(scope: string): Promise<IdempotencyRecord | null> {

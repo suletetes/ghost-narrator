@@ -126,7 +126,13 @@ export interface BoothRepository {
   /** Flags in the order they were recorded. Append only. */
   appendFlag(projectId: string, flag: FlagRecord): Promise<void>;
   listFlags(projectId: string): Promise<FlagRecord[]>;
+  /** Replace the timeline with no version check. Used to seed data. Requests use `writeTimeline`. */
   putTimeline(projectId: string, timeline: Timeline): Promise<void>;
+  /**
+   * Replace the timeline only when the stored version is `expectedVersion`. A project with no stored
+   * timeline has version 0 (REQ-SPC-005). A mismatch throws VersionConflictError and changes nothing.
+   */
+  writeTimeline(projectId: string, timeline: Timeline, expectedVersion: number): Promise<void>;
 
   getIdempotency(scope: string): Promise<IdempotencyRecord | null>;
   putIdempotency(scope: string, record: IdempotencyRecord): Promise<void>;
@@ -147,10 +153,13 @@ export class DuplicateDecisionError extends Error {
   }
 }
 
-/** Raised when a cue write finds a stored version other than the one the caller read (REQ-STU-027). */
+/**
+ * Raised when a versioned write (a cue, or the speech timeline) finds a stored version other than the
+ * one the caller read (REQ-STU-027). The write changes nothing.
+ */
 export class VersionConflictError extends Error {
   constructor() {
-    super("A cue changed after it was read. Nothing was written.");
+    super("The record changed after it was read. Nothing was written.");
     this.name = "VersionConflictError";
   }
 }

@@ -152,6 +152,17 @@ export class MemoryRepository implements BoothRepository {
     this.timelines.set(projectId, structuredClone(timeline));
   }
 
+  async writeTimeline(
+    projectId: string,
+    timeline: Timeline,
+    expectedVersion: number,
+  ): Promise<void> {
+    if ((this.timelines.get(projectId)?.version ?? 0) !== expectedVersion) {
+      throw new VersionConflictError();
+    }
+    this.timelines.set(projectId, structuredClone(timeline));
+  }
+
   async getIdempotency(scope: string): Promise<IdempotencyRecord | null> {
     const found = this.idempotency.get(scope);
     return found ? structuredClone(found) : null;

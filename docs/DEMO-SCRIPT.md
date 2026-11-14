@@ -14,7 +14,7 @@ If T-026 produces a real demo bundle before recording, the owner adds a title-ca
 
 ## What the script can show
 
-Checked against `apps/booth/app`, `apps/booth/components` and `apps/booth/e2e` (Playwright journeys, 18 passed on 2026-11-13, see `evidence/a11y/README.md`). The journeys run against a mocked server, so a recording must say which data it uses.
+Checked against `apps/booth/app`, `apps/booth/components` and `apps/booth/e2e` (Playwright tests, 20 passed on 2026-11-14, see `evidence/a11y/README.md`). The journeys run against a mocked server, so a recording must say which data it uses.
 
 | Segment | Exists | Note |
 |---|---|---|

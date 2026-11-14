@@ -1,6 +1,6 @@
 # Specification quality audit (Phase 1, step A)
 
-**Scope of this step:** read-only audit of the specs. No spec file was changed.
+**Scope of this step:** audit of the specs, and the spec tightening that followed it. The branch changes 26 files under `.kiro/specs` and `.kiro/steering` (1 added, 25 modified). Approval basis: orchestrator choice on the user's Phase 1 request, not owner confirmation of each change.
 **Status of every finding:** Resolved in the spec text, or Open assumption with its A-NN (section 5). No row is Open.
 **Severity scale:** blocker means implementation cannot start, or two specs define the same behavior differently. High means a realistic case has no defined behavior. Medium means an implementer would have to guess a rule, term or acceptance criterion. Low means wording, duplication, stale status or a broken cross-reference.
 

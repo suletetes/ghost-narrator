@@ -9,6 +9,8 @@ export default tseslint.config(
       "**/dist/**",
       "**/cdk.out/**",
       "**/coverage/**",
+      // Local agent task folders (gitignored) hold checkouts and logs, not project source.
+      ".agents/**",
       // Usher fixtures include a deliberately broken file that the lint must report as unparseable.
       "apps/usher/test/fixtures/**",
     ],

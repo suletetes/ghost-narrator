@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { ESLint } from "eslint";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
@@ -46,6 +47,15 @@ function tsFiles(dir: string): string[] {
   walk(dir);
   return out;
 }
+
+describe("lint scope", () => {
+  it("ignores local agent task folders, which hold checkouts and logs", async () => {
+    const eslint = new ESLint();
+    expect(
+      await eslint.isPathIgnored(".agents/tasks/example/clean-clone/apps/booth/app/page.tsx"),
+    ).toBe(true);
+  });
+});
 
 describe("browser measurement routes", () => {
   // The route that is meant to be a 404.

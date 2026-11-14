@@ -15,6 +15,19 @@ export const WORKER_FUNCTION_NAME = "ghost-narrator-worker";
  */
 export const WORKER_TIMEOUT_SECONDS = 900;
 
+/**
+ * Key prefixes the worker reads or writes: the source video, keyframes, title-card frames, rendered cue
+ * audio, description cache entries, project artifacts and exports. Keys come from worker/src.
+ */
+export const WORKER_OBJECT_PREFIXES = [
+  "projects/",
+  "keyframes/",
+  "frames/",
+  "audio/",
+  "cache/",
+  "artifacts/",
+] as const;
+
 export type WorkerStackProps = cdk.StackProps & {
   readonly bucket: s3.Bucket;
   readonly table: dynamodb.Table;
@@ -46,7 +59,13 @@ export class WorkerStack extends cdk.Stack {
         iam.ManagedPolicy.fromAwsManagedPolicyName("service-role/AWSLambdaBasicExecutionRole"),
       ],
     });
-    props.bucket.grantReadWrite(role);
+    // The worker only gets and puts objects under its own prefixes. It never lists or deletes (worker/src/store.ts).
+    role.addToPrincipalPolicy(
+      new iam.PolicyStatement({
+        actions: ["s3:GetObject", "s3:PutObject"],
+        resources: WORKER_OBJECT_PREFIXES.map((prefix) => props.bucket.arnForObjects(`${prefix}*`)),
+      }),
+    );
     props.table.grantReadWriteData(role);
     // The measurer renders each cue with Amazon Polly (REQ-SCH-001). Polly actions take no resource ARN.
     role.addToPrincipalPolicy(

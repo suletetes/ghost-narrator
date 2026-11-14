@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
 import { readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
-import { WORKER_FUNCTION_NAME } from "../src/stacks/worker-stack.ts";
+import { WORKER_FUNCTION_NAME, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
 
 const config = {
   workerImageUri: "111111111111.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:test",
@@ -133,6 +133,30 @@ describe("worker Polly permission and the Booth invoke grant (REQ-SCH-001, least
     expect(() => readBoothRoleName(() => "")).toThrow(/BOOTH_ROLE_NAME/);
     expect(readBoothRoleName(() => undefined)).toBeUndefined();
     expect(readBoothRoleName(() => " booth-role ")).toBe("booth-role");
+  });
+});
+
+describe("worker S3 grant (least privilege)", () => {
+  it("allows only get and put, and only under the prefixes the worker uses", () => {
+    const worker = Template.fromStack(
+      buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
+    );
+    const statements = Object.values(worker.findResources("AWS::IAM::Policy")).flatMap(
+      (policy) =>
+        (
+          policy as {
+            Properties: { PolicyDocument: { Statement: Array<Record<string, unknown>> } };
+          }
+        ).Properties.PolicyDocument.Statement,
+    );
+    const s3 = statements.filter((statement) => JSON.stringify(statement.Action).includes("s3:"));
+    expect(s3).toHaveLength(1);
+    expect(s3[0]?.Action).toEqual(["s3:GetObject", "s3:PutObject"]);
+    const resources = JSON.stringify(s3[0]?.Resource);
+    for (const prefix of WORKER_OBJECT_PREFIXES) {
+      expect(resources).toContain(`/${prefix}*"`);
+    }
+    expect(resources).not.toContain('"/*"');
   });
 });
 

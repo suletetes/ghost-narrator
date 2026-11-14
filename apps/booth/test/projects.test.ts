@@ -232,6 +232,24 @@ describe("read project (second session)", () => {
     if (read.ok) expect("ownerSessionId" in read.value.project).toBe(false);
   });
 
+  it("includes one stage record per stage, in pipeline order (booth design 6.1)", async () => {
+    const repo = new MemoryRepository();
+    const owner = await sessionFor(repo, true);
+    const created = await createProject(deps(repo, new FakeStorage()), owner, { title: "Mine" });
+    if (!created.ok) throw new Error("setup failed");
+    const read = await readProject({ repo, now: NOW }, owner, created.value.id);
+    expect(read.ok && read.value.stages.map((s) => s.stage)).toEqual([
+      "probe",
+      "shots",
+      "title-cards",
+      "speech-map",
+      "drafts",
+      "critic",
+      "measure",
+      "schedule",
+    ]);
+  });
+
   it("gives a second describer E_NOT_FOUND for the first session's project", async () => {
     const repo = new MemoryRepository();
     const owner = await sessionFor(repo, true);

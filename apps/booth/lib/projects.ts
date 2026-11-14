@@ -6,7 +6,8 @@ import type { BoothRepository } from "./repository/types";
 import type { ObjectStorage } from "./storage";
 import { UPLOAD_URL_SECONDS } from "./storage";
 import { scheduleInput } from "./schedule";
-import { settleStaleRun } from "./analysis";
+import { settleStaleRun, stageRecords } from "./analysis";
+import type { StageRecord } from "@ghost-narrator/worker";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { Timeline } from "./repository/types";
 
@@ -175,7 +176,7 @@ export async function listProjects(
  * The schedule is null when the project has no duration yet (not analyzed).
  */
 export async function readProject(
-  deps: Pick<ProjectDeps, "repo"> & { storage?: ObjectStorage | undefined },
+  deps: Pick<ProjectDeps, "repo"> & { storage?: ObjectStorage | undefined; now?: Date | undefined },
   session: Session,
   projectId: string,
 ): Promise<
@@ -184,6 +185,8 @@ export async function readProject(
     cues: Cue[];
     timeline: Timeline;
     schedule: Schedule | null;
+    /** One record per analysis stage, in pipeline order (booth design 6.1). */
+    stages: StageRecord[];
     videoUrl: string | null;
     /** Cues whose text holds a listed instruction phrase (REQ-SEC-023). The text is unchanged. */
     instructionFlaggedCueIds: string[];
@@ -193,6 +196,11 @@ export async function readProject(
   const auth = authorizeProject(session, project, "read");
   if (!auth.ok) return auth;
   const cues = await deps.repo.listCues(projectId);
+  const stages = stageRecords(
+    projectId,
+    await deps.repo.getStages(projectId),
+    (deps.now ?? new Date()).toISOString(),
+  );
   const flags = await deps.repo.listFlags(projectId);
   const instructionFlaggedCueIds = [
     ...new Set(flags.filter((f) => f.reason === "instruction-phrase").map((f) => f.cueId)),
@@ -211,6 +219,7 @@ export async function readProject(
     cues,
     timeline,
     schedule: scheduled && scheduled.ok ? scheduled.value : null,
+    stages,
     videoUrl,
     instructionFlaggedCueIds,
   });

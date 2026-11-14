@@ -75,7 +75,7 @@ function deps(repo: MemoryRepository, measurer: CueMeasurer, cap = 20) {
 }
 
 describe("PATCH project settings (REQ-STU-012, A-12)", () => {
-  it("re-measures every cue with the new voice and stores the new hashes and durations", async () => {
+  it("AC-STU-9: re-measures every cue with the new voice and stores the new hashes and durations", async () => {
     const { repo, owner } = await world([cue("c1"), cue("c2")]);
     const measurer = new SpyMeasurer();
     const r = await patchProject(deps(repo, measurer), owner, PROJECT, { voiceId: "Matthew" });
@@ -87,7 +87,7 @@ describe("PATCH project settings (REQ-STU-012, A-12)", () => {
     expect((await repo.getProject(PROJECT))?.voiceId).toBe("Matthew");
   });
 
-  it("re-measures for a new rate and leaves the cast alone when only the cast changes", async () => {
+  it("AC-STU-9: re-measures for a new rate and leaves the cast alone when only the cast changes", async () => {
     const { repo, owner } = await world([cue("c1")]);
     const measurer = new SpyMeasurer();
     await patchProject(deps(repo, measurer), owner, PROJECT, { cast: ["Ada", "Grace"] });

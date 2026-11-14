@@ -98,7 +98,7 @@ describe("Timeline component", () => {
     return onSelect;
   }
 
-  it("names every lane and gives each block a text label", () => {
+  it("AC-STU-1: names every lane and gives each block a text label", () => {
     renderTimeline();
     for (const lane of ["Speech", "Read-aloud blocks", "Cues", "Pauses"]) {
       expect(screen.getByRole("group", { name: lane })).toBeTruthy();
@@ -108,7 +108,7 @@ describe("Timeline component", () => {
     ).toBeTruthy();
   });
 
-  it("gives the same blocks as an ordered text list", () => {
+  it("AC-STU-1: gives the same blocks as an ordered text list", () => {
     renderTimeline();
     const list = screen.getByRole("list", { name: "Timeline as text" });
     expect(list.children).toHaveLength(BLOCKS.length);

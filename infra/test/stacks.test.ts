@@ -260,6 +260,25 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     }
   });
 
+  it("emails each budget alert to BUDGET_ALERT_EMAIL when actual spend reaches 100 percent", () => {
+    for (const limit of [25, 50]) {
+      stacks.GhostNarratorBudgets!.hasResourceProperties("AWS::Budgets::Budget", {
+        Budget: Match.objectLike({ BudgetLimit: { Amount: limit, Unit: "USD" } }),
+        NotificationsWithSubscribers: [
+          {
+            Notification: {
+              NotificationType: "ACTUAL",
+              ComparisonOperator: "GREATER_THAN",
+              Threshold: 100,
+              ThresholdType: "PERCENTAGE",
+            },
+            Subscribers: [{ SubscriptionType: "EMAIL", Address: config.budgetAlertEmail }],
+          },
+        ],
+      });
+    }
+  });
+
   it("trusts GitHub OIDC only for the configured repository on the default branch", () => {
     stacks.GhostNarratorDeploy!.hasResourceProperties("AWS::IAM::Role", {
       AssumeRolePolicyDocument: Match.objectLike({

@@ -44,6 +44,21 @@ describe("blocked cues (AC-EXP-1, REQ-EXP-009)", () => {
   });
 });
 
+describe("H96 limit and fallback (AC-EXP-2)", () => {
+  it("states the H96 limit and names the Booth player as the fallback", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(view)),
+    );
+    render(<ExportPanel projectId="p1" />);
+    expect(
+      screen.getByText(/Browsers do not play a description track by themselves \(W3C H96\)/),
+    ).toBeTruthy();
+    expect(screen.getByText(/The fallback is the Booth player for this video/)).toBeTruthy();
+    expect(screen.getByText(/shows a transcript/)).toBeTruthy();
+  });
+});
+
 describe("export page (AC-EXP-1)", () => {
   it("disables Export and lists the unplaced cue while the export is blocked", async () => {
     vi.stubGlobal(

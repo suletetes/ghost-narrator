@@ -11,9 +11,9 @@ import {
   transition,
 } from "@ghost-narrator/core";
 import { hashMeasurement } from "@ghost-narrator/worker/src/measure/hash";
-import type { CueMeasurer } from "@ghost-narrator/worker";
 import { claimGeneration } from "./gate";
-import { rateOf } from "./cue-measure";
+import { MEASURER_NOT_CONFIGURED, rateOf } from "./cue-measure";
+import type { BoothCueMeasurer } from "./cue-measure";
 import { instructionPhrasesIn } from "./instruction-text";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { BoothRepository, StoredCue } from "./repository/types";
@@ -26,7 +26,7 @@ export const IDEMPOTENCY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 export interface TransitionDeps {
   repo: BoothRepository;
-  measurer: CueMeasurer;
+  measurer: BoothCueMeasurer;
   voiceIds: readonly string[];
   /** Daily generation cap. An edit re-measures the cue, which is a paid call (REQ-SEC-007). */
   cap: number;
@@ -143,6 +143,7 @@ export async function applyTransition(
   if (input.action === "edit") {
     newText = normalizeCueText(input.text ?? "");
     if (newText === "") return err("E_VALIDATION", "Edited text must not be empty.");
+    if (!deps.measurer.configured) return err("E_POLLY", MEASURER_NOT_CONFIGURED);
     const gate = await claimGeneration({ repo, session, now: deps.now, cap: deps.cap });
     if (!gate.ok) return gate;
     const rendered = await deps.measurer.measureAndRender({

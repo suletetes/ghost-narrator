@@ -1,7 +1,7 @@
 import type { Project, Result, Session } from "@ghost-narrator/core";
 import { authorizeProject, err, ok } from "@ghost-narrator/core";
-import type { CueMeasurer } from "@ghost-narrator/worker";
-import { RATE_MAX, RATE_MIN, isRateAllowed } from "./cue-measure";
+import { MEASURER_NOT_CONFIGURED, RATE_MAX, RATE_MIN, isRateAllowed } from "./cue-measure";
+import type { BoothCueMeasurer } from "./cue-measure";
 import { claimGeneration } from "./gate";
 import { WRITES_PER_MINUTE } from "./transition";
 import { publicProject, validateCast } from "./projects";
@@ -9,7 +9,7 @@ import type { BoothRepository, StoredCue } from "./repository/types";
 
 export interface SettingsDeps {
   repo: BoothRepository;
-  measurer: CueMeasurer;
+  measurer: BoothCueMeasurer;
   voiceIds: readonly string[];
   cap: number;
   now: Date;
@@ -64,6 +64,7 @@ export async function patchProject(
   const cues = await repo.listCues(projectId);
   const changedCues: StoredCue[] = [];
   if (remeasure && cues.length > 0) {
+    if (!deps.measurer.configured) return err("E_POLLY", MEASURER_NOT_CONFIGURED);
     const gate = await claimGeneration({ repo, session, now: deps.now, cap: deps.cap });
     if (!gate.ok) return gate;
     const voiceId = next.voiceId ?? deps.voiceIds[0] ?? "";

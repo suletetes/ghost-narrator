@@ -3,9 +3,11 @@ import type { Session } from "@ghost-narrator/core";
 import { err, ok } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
 import { hashMeasurement } from "@ghost-narrator/worker";
-import type { CueMeasurer, MeasureOutput } from "@ghost-narrator/worker";
+import type { MeasureOutput } from "@ghost-narrator/worker";
 import { describe, expect, it } from "vitest";
-import { acceptInvite } from "../lib/gate";
+import { unconfiguredMeasurer } from "../lib/cue-measure";
+import type { BoothCueMeasurer } from "../lib/cue-measure";
+import { acceptInvite, utcDay } from "../lib/gate";
 import { patchProject } from "../lib/project-settings";
 import { patchProjectSchema } from "../lib/project-schemas";
 import { MemoryRepository } from "../lib/repository/memory";
@@ -16,7 +18,8 @@ const NOW = new Date("2026-11-13T12:00:00.000Z");
 const PROJECT = "c".repeat(32);
 const VOICES = ["Joanna", "Matthew"];
 
-class SpyMeasurer implements CueMeasurer {
+class SpyMeasurer implements BoothCueMeasurer {
+  readonly configured = true;
   readonly calls: Array<{ cueId: string; voiceId: string; rate: number }> = [];
   constructor(private readonly fail = false) {}
   async measureAndRender(input: {
@@ -70,7 +73,7 @@ async function world(cues: StoredCue[]) {
   return { repo, owner: owner.value, visitor: visitor.value.session };
 }
 
-function deps(repo: MemoryRepository, measurer: CueMeasurer, cap = 20) {
+function deps(repo: MemoryRepository, measurer: BoothCueMeasurer, cap = 20) {
   return { repo, measurer, voiceIds: VOICES, cap, now: NOW };
 }
 
@@ -121,6 +124,16 @@ describe("PATCH project settings (REQ-STU-012, A-12)", () => {
     const r = await patchProject(deps(repo, measurer, 0), owner, PROJECT, { voiceId: "Matthew" });
     expect(r).toMatchObject({ ok: false, error: { code: "E_CAP_EXCEEDED" } });
     expect(measurer.calls).toEqual([]);
+    expect((await repo.getProject(PROJECT))?.voiceId).toBe("Joanna");
+  });
+
+  it("refuses a voice change with E_POLLY and keeps the generation slot when no measurer is configured", async () => {
+    const { repo, owner } = await world([cue("c1")]);
+    const r = await patchProject(deps(repo, unconfiguredMeasurer(), 1), owner, PROJECT, {
+      voiceId: "Matthew",
+    });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_POLLY" } });
+    expect(await repo.claimGenerationSlot(utcDay(NOW), 1)).toBe(true);
     expect((await repo.getProject(PROJECT))?.voiceId).toBe("Joanna");
   });
 

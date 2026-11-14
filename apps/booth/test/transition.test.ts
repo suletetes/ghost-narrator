@@ -3,9 +3,11 @@ import type { Session } from "@ghost-narrator/core";
 import { ok, err } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
 import { hashMeasurement } from "@ghost-narrator/worker";
-import type { CueMeasurer, MeasureOutput } from "@ghost-narrator/worker";
+import type { MeasureOutput } from "@ghost-narrator/worker";
 import { describe, expect, it } from "vitest";
-import { acceptInvite } from "../lib/gate";
+import { unconfiguredMeasurer } from "../lib/cue-measure";
+import type { BoothCueMeasurer } from "../lib/cue-measure";
+import { acceptInvite, utcDay } from "../lib/gate";
 import { MemoryRepository } from "../lib/repository/memory";
 import type { StoredCue } from "../lib/repository/types";
 import { resolveSession } from "../lib/session";
@@ -19,7 +21,8 @@ const PROJECT = "b".repeat(32);
 const VOICE = "Joanna";
 
 /** Measurer spy. It returns the duration and hash that a real measurement would carry. */
-class SpyMeasurer implements CueMeasurer {
+class SpyMeasurer implements BoothCueMeasurer {
+  readonly configured = true;
   readonly calls: Array<{ text: string; voiceId: string; rate: number }> = [];
   async measureAndRender(input: {
     projectId: string;
@@ -345,7 +348,10 @@ describe("transition: edit re-measures (REQ-EXP-010, REQ-SEC-007)", () => {
 
   it("returns the measurer's coded error and keeps the cue as it was", async () => {
     const { repo, owner, deps } = await world([cue("c1")]);
-    const failing: CueMeasurer = { measureAndRender: async () => err("E_POLLY", "down") };
+    const failing: BoothCueMeasurer = {
+      configured: true,
+      measureAndRender: async () => err("E_POLLY", "down"),
+    };
     const r = await applyTransition(
       { ...deps, measurer: failing },
       owner,
@@ -353,6 +359,19 @@ describe("transition: edit re-measures (REQ-EXP-010, REQ-SEC-007)", () => {
       input({ cueId: "c1", action: "edit", text: "New." }),
     );
     expect(r).toMatchObject({ ok: false, error: { code: "E_POLLY" } });
+    expect((await repo.listCues(PROJECT))[0]?.text).toBe("A door opens.");
+  });
+
+  it("refuses an edit with E_POLLY and keeps the generation slot when no measurer is configured", async () => {
+    const { repo, owner, deps } = await world([cue("c1")], { cap: 1 });
+    const r = await applyTransition(
+      { ...deps, measurer: unconfiguredMeasurer() },
+      owner,
+      PROJECT,
+      input({ cueId: "c1", action: "edit", text: "New." }),
+    );
+    expect(r).toMatchObject({ ok: false, error: { code: "E_POLLY" } });
+    expect(await repo.claimGenerationSlot(utcDay(NOW), 1)).toBe(true);
     expect((await repo.listCues(PROJECT))[0]?.text).toBe("A door opens.");
   });
 });

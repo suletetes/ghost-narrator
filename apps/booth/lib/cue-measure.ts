@@ -14,11 +14,20 @@ export function voiceIdsFrom(raw: string | undefined): string[] {
     .filter((v) => v !== "");
 }
 
+/** The message and code for a measurement the server cannot make (the Polly path is not configured). */
+export const MEASURER_NOT_CONFIGURED = "Speech measurement is not configured on this server.";
+
+/** A measurer the Booth calls. `configured` is false when no measuring path is set up, as for AudioMixer. */
+export interface BoothCueMeasurer extends CueMeasurer {
+  readonly configured: boolean;
+}
+
 /** Measurer used when no Polly configuration is present. It returns a coded error and makes no call. */
-export function unconfiguredMeasurer(): CueMeasurer {
+export function unconfiguredMeasurer(): BoothCueMeasurer {
   return {
+    configured: false,
     async measureAndRender(): Promise<Result<MeasureOutput>> {
-      return err("E_POLLY", "Speech measurement is not configured on this server.");
+      return err("E_POLLY", MEASURER_NOT_CONFIGURED);
     },
   };
 }

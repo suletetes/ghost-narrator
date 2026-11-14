@@ -118,6 +118,9 @@ export function ExportPanel({ projectId }: { projectId: string }) {
           </ul>
         </section>
       )}
+      {view === null && !viewFailed && (
+        <p className="gn-hint">Loading the placement of the cues.</p>
+      )}
       {viewFailed && (
         <p className="gn-hint">
           The placement of the cues could not be read. The server checks it when you export.

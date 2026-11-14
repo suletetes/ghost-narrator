@@ -59,6 +59,17 @@ describe("H96 limit and fallback (AC-EXP-2)", () => {
   });
 });
 
+describe("export page loading state", () => {
+  it("says the cue placement is loading until the project is read", () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+    render(<ExportPanel projectId="p1" />);
+    expect(screen.getByText("Loading the placement of the cues.")).toBeTruthy();
+  });
+});
+
 describe("export page (AC-EXP-1)", () => {
   it("disables Export and lists the unplaced cue while the export is blocked", async () => {
     vi.stubGlobal(

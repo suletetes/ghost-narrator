@@ -62,7 +62,7 @@ flowchart LR
 | Path | Contents | Status |
 |---|---|---|
 | `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. The scheduler uses exact dynamic programming (ADR 0014). Property P4 is recorded as an expected failure with a fixed seed. It fails for other seeds (`evidence/pbt/`) |
-| `apps/booth/` | Next.js studio | Projects, upload, cue review, timeline, voice settings, export and a labelled demo sample. Not deployed. Browser checks (18 Playwright tests, axe) run against a mocked API. No live pipeline run is recorded |
+| `apps/booth/` | Next.js studio | Projects, upload, cue review, timeline, voice settings, export and a labelled demo sample. Not deployed. Browser checks (20 Playwright tests, axe) run against a mocked API. The run recorded in `evidence/a11y/README.md` passed all 20. No live pipeline run is recorded |
 | `apps/usher/` | CLI, Kiro hook and Kiro Power for videos without description tracks | The `usher:lint` command and its tests exist. Other parts are Planned (T-023) |
 | `worker/` | Lambda container running ffmpeg | Code and tests exist. ffmpeg is not installed here, so media tests skip. No real clip run. Deployment is not done (T-033) |
 | `mcp/projectionist/` | Local MCP server | Four tools, tested over stdio. Enabled in `.kiro/settings/mcp.json`. Not run on a real clip |

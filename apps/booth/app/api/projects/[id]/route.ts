@@ -2,7 +2,7 @@ import { PROJECT_ID_PATTERN, deleteProject, readProject } from "../../../../lib/
 import { openRoute, requireDescriber } from "../../../../lib/api";
 import { patchProject } from "../../../../lib/project-settings";
 import { dailyCapFrom } from "../../../../lib/gate";
-import { unconfiguredMeasurer, voiceIdsFrom } from "../../../../lib/cue-measure";
+import { measurerFromEnv, voiceIdsFrom } from "../../../../lib/cue-measure";
 import { patchProjectSchema } from "../../../../lib/project-schemas";
 import { parseBody } from "../../../../lib/http";
 import { errorResponse, failureResponse, requireEmptyBody } from "../../../../lib/http";
@@ -67,7 +67,7 @@ export async function PATCH(request: Request, { params }: Params): Promise<Respo
   const updated = await patchProject(
     {
       repo,
-      measurer: unconfiguredMeasurer(),
+      measurer: measurerFromEnv(),
       voiceIds: voiceIdsFrom(process.env.POLLY_VOICE_IDS),
       cap: dailyCapFrom(process.env.DAILY_GENERATION_CAP),
       now,

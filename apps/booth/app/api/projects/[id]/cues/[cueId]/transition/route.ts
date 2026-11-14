@@ -3,7 +3,7 @@ import { openRoute, requireDescriber } from "../../../../../../../lib/api";
 import { errorResponse, failureResponse, parseBody } from "../../../../../../../lib/http";
 import { PROJECT_ID_PATTERN } from "../../../../../../../lib/projects";
 import { dailyCapFrom } from "../../../../../../../lib/gate";
-import { unconfiguredMeasurer, voiceIdsFrom } from "../../../../../../../lib/cue-measure";
+import { measurerFromEnv, voiceIdsFrom } from "../../../../../../../lib/cue-measure";
 import { CUE_ID_PATTERN } from "../../../../../../../lib/cue-ids";
 import { transitionSchema } from "../../../../../../../lib/project-schemas";
 
@@ -26,7 +26,7 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
   const result = await applyTransition(
     {
       repo,
-      measurer: unconfiguredMeasurer(),
+      measurer: measurerFromEnv(),
       voiceIds: voiceIdsFrom(process.env.POLLY_VOICE_IDS),
       cap: dailyCapFrom(process.env.DAILY_GENERATION_CAP),
       now,

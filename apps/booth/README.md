@@ -15,6 +15,7 @@ Status: pre-alpha, not deployed. The studio runs on the server. Projects, upload
 | Project API | `app/api/projects/` | Create and read projects, upload URLs, analysis start and cancel, analysis result, speech, schedule, cue transition, shorten, flag, cue audio, export, audit read, and session invite |
 | Project list and upload | `app/app/page.tsx` | Upload a clip and open a project |
 | Studio at `/app/[projectId]` | `app/app/[projectId]/page.tsx`, `components/studio/`, `components/cues/` | Cue review: approve, reject and restore through the core lifecycle, with shorten and flag. Speech corrections go through the speech route. Placement comes from the core scheduler |
+| Speech measurement for cue edits, voice changes and speaking-rate changes | `lib/cue-measure.ts`, `app/api/projects/[id]/` | Calls the worker `measure` event (renders with Polly, stores the audio, returns the length). It runs only when `POLLY_VOICE_IDS` lists a voice and `WORKER_FUNCTION_NAME` is set. When either is missing the request returns `E_POLLY` (502) and changes nothing. The daily generation cap is checked before the call. Tested with a fake worker. Not run against AWS in this repository |
 | Timeline | `components/timeline/` | Four lanes (speech, read-aloud, cues, pauses), a text list of the same items, and a frame keyboard map |
 | Player and Listen mode | `components/player/`, `components/listen/` | The player shows the caption for the placed cue at each time. Listen mode builds on the player |
 | Export at `/app/[projectId]/export` | `components/export/`, `app/api/projects/[id]/export/route.ts` | WebVTT, the sidecar for extended cues, and the audio mix. Output goes through the core WebVTT serializer and export builder |
@@ -40,7 +41,13 @@ The shell was generated with `npx create-next-app@latest booth --ts --app --esli
 | Tailwind v4, shadcn/ui with @base-ui/react on top of the Next.js 16 shell | Deferred: the app uses plain CSS classes over the design tokens, and these packages are not installed | `.kiro/specs/booth-studio` |
 | Deployment of the Booth and its DynamoDB table | Not done. Owner step T-033 (maintainer approval) | `final-report.md` |
 | Screen reader and keyboard passes on the studio | Not recorded | `final-report.md` |
-| Server speech measurement for cue edits, voice changes and speaking-rate changes | Not wired. `lib/cue-measure.ts` has no Polly path, and the Booth does not call the worker to measure. These requests return `E_POLLY` (502) and change nothing. Unit tests use a spy measurer, so they pass without this path | Owner decision pending |
+
+
+## Open assumptions
+
+| Item | Source | Status |
+| --- | --- | --- |
+| AC-EXP-2 placement. The H96 statement and the fallback sit on the export page (`/app/[projectId]/export`). The requirement says "playback page" | `.kiro/specs/booth-studio/requirements.md` line 37 | Open. The line does not name the export page or the player page, so the statement stays where it is. The owner must name the page |
 
 ## Design tokens and fonts
 

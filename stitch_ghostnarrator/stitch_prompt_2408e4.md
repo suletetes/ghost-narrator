@@ -641,11 +641,11 @@ Then run the audit in `ghost-narrator-ui/UI_AUDIT_PROMPT.md` against the impleme
 
 ## 6. Mapping from Stitch screens to React components and routes
 
-All components below are **Planned**. `apps/booth` holds a placeholder app today. Component names are proposals that follow `ui.md` section 5. The owner tasks are the BS-T tasks in `.kiro/specs/booth-studio/tasks.md`. Routes use the Next.js App Router paths from `ui.md` section 4.
+The Status column below is the 2026-11-12 plan and was not updated. `apps/booth` has nine pages now (`app/**/page.tsx`). Component names are proposals that follow `ui.md` section 5. The owner tasks are the BS-T tasks in `.kiro/specs/booth-studio/tasks.md`. Routes use the Next.js App Router paths from `ui.md` section 4.
 
 | Screen | Stitch name | Route in `apps/booth` | App Router file | React components | Status |
 |---|---|---|---|---|---|
-| S01 | Landing | `/` | `app/page.tsx` | `SiteHeader`, `ClaimBlock`, `StepList`, `StatusList`, `ThemeSwitch` | Planned (placeholder page exists) |
+| S01 | Landing | `/` | `app/page.tsx` | `SiteHeader`, `ClaimBlock`, `StepList`, `StatusList`, `ThemeSwitch` | Planned (2026-11-12 plan) |
 | S02 | Project library | `/app` | `app/app/page.tsx` | `ProjectTable`, `ProjectToolbar`, `DemoHint` | Planned |
 | S03 | New project | `/app` | `app/app/page.tsx` (panel or dialog) | `UploadPanel`, `DemoClipPicker`, `LimitsTable` | Planned |
 | S04 | Analysis in progress | `/app/[projectId]` | `app/app/[projectId]/page.tsx` | `StageList`, `VideoPlayer`, `DraftsEmpty` | Planned |

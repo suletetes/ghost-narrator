@@ -18,6 +18,9 @@ import type { ProjectDeps } from "../lib/projects";
 import { resolveSession, markDescriber } from "../lib/session";
 import { fileProblem } from "../components/projects/ProjectLibrary";
 import type { ObjectStorage } from "../lib/storage";
+import { s3Storage } from "../lib/storage";
+import { DeleteObjectsCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import type { S3Client } from "@aws-sdk/client-s3";
 
 const NOW = new Date("2026-11-13T12:00:00.000Z");
 
@@ -362,6 +365,31 @@ describe("delete project", () => {
     const removed = await deleteProject({ repo, storage }, owner, id);
     expect(removed).toEqual({ ok: true, value: null });
     expect([...storage.keys]).toEqual([otherAudio]);
+  });
+
+  it("keeps the project record when S3 answers a delete with a failed key, so the delete can be repeated", async () => {
+    const repo = new MemoryRepository();
+    const owner = await sessionFor(repo, true);
+    const client = {
+      async send(command: unknown): Promise<unknown> {
+        if (command instanceof ListObjectsV2Command) {
+          return { Contents: [{ Key: "projects/x/source" }], IsTruncated: false };
+        }
+        if (command instanceof DeleteObjectsCommand) {
+          return { Errors: [{ Key: "projects/x/source", Code: "AccessDenied" }] };
+        }
+        throw new Error("unexpected S3 command");
+      },
+    } as unknown as S3Client;
+    const storage = s3Storage(client, "bucket");
+    const created = await createProject({ ...deps(repo, new FakeStorage()), storage }, owner, {
+      title: "Clip",
+    });
+    if (!created.ok) throw new Error("setup failed");
+    await expect(deleteProject({ repo, storage }, owner, created.value.id)).rejects.toThrow(
+      "S3 kept 1 object(s)",
+    );
+    expect(await repo.getProject(created.value.id)).not.toBeNull();
   });
 
   it("returns E_NOT_FOUND for a second describer and leaves the project and storage alone", async () => {

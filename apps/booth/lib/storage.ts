@@ -77,9 +77,15 @@ export function s3Storage(client: S3Client, bucket: string): ObjectStorage {
         );
         const keys = (page.Contents ?? []).flatMap((o) => (o.Key ? [{ Key: o.Key }] : []));
         if (keys.length > 0) {
-          await client.send(
+          // S3 can answer 200 and still name keys it did not delete. Those keys stay, so the caller must
+          // not treat the prefix as gone.
+          const removed = await client.send(
             new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: keys } }),
           );
+          const failed = removed.Errors?.length ?? 0;
+          if (failed > 0) {
+            throw new Error(`S3 kept ${failed} object(s) under the prefix ${prefix}.`);
+          }
         }
         token = page.IsTruncated ? page.NextContinuationToken : undefined;
       } while (token !== undefined);

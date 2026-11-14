@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyAlternative } from "./alternative.js";
+import { classifyAlternative } from "./alternative.ts";
 
 describe("classifyAlternative", () => {
   it("passes a video with a descriptions track", () => {

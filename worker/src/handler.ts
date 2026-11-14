@@ -636,10 +636,13 @@ export async function runAnalysis(
    */
   function criticStage(only: Set<string> | null): StageWork {
     return async (ctx) => {
+      // A cue with findings was reviewed in an earlier attempt. Reviewing it again would add a second
+      // shortened draft, so a resumed run skips it.
       const targets = state.artifacts.cues.filter(
         (c) =>
           c.status === "draft" &&
           c.replacesCueId === undefined &&
+          c.criticFindings === undefined &&
           (only === null || only.has(c.shotId)),
       );
       for (const cue of targets) {

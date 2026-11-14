@@ -510,6 +510,28 @@ describe("critic (REQ-CRT-001 to REQ-CRT-007, A-07, A-08)", () => {
     expect(r.artifacts.cues).toHaveLength(1);
   });
 
+  it("does not review again a cue the critic already reviewed before a stop (resume)", async () => {
+    const holder: { repo?: { state: { cancel: boolean } } } = {};
+    const s = setup({
+      media: { cuts: ok(FIVE_SHOT_CUTS) },
+      drafter: {
+        critique: () => {
+          if (holder.repo) holder.repo.state.cancel = true;
+          return ok({ findings: [] });
+        },
+      },
+    });
+    holder.repo = s.repo;
+    const first = await run(s);
+    expect(first.outcome).toBe("cancelled");
+    expect(s.drafter.critiqueCalls).toHaveLength(1);
+    holder.repo = undefined;
+    const resumed = await run(s, { resume: true });
+    expect(resumed.outcome).toBe("done");
+    expect(s.drafter.critiqueCalls).toHaveLength(5);
+    expect(resumed.artifacts.cues.every((c) => c.criticFindings !== undefined)).toBe(true);
+  });
+
   it("records a critic failure on the shot and keeps the stage done", async () => {
     const s = setup({
       media: { cuts: ok(NO_CUTS) },

@@ -124,9 +124,10 @@ describe("scheduler properties", () => {
     );
   });
 
-  // Count property proposed for REQ-SCH-011 (ADR 0014, option A). Algorithm 2 maximizes the count, and a
-  // larger gap only adds feasible sets, so the placed count must not fall. 1000 runs.
-  it("count property (ADR 0014 option A): enlarging a gap never lowers the number of placed cues", () => {
+  // Count check, a diagnostic that is not REQ-SCH-011. ADR 0014 option 2 (restating REQ-SCH-011 as a
+  // count property) was not chosen, so this check does not satisfy the spec. Algorithm 2 maximizes the
+  // count, and a larger gap only adds feasible sets, so the placed count must not fall. 1000 runs.
+  it("count check (not REQ-SCH-011, ADR 0014 option 2 not chosen): enlarging a gap never lowers the number of placed cues", () => {
     fc.assert(
       fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
         const before = placedIds(p).size;

@@ -20,7 +20,7 @@ Status: pre-alpha, not deployed. The studio runs on the server. Projects, upload
 | Export at `/app/[projectId]/export` | `components/export/`, `app/api/projects/[id]/export/route.ts` | WebVTT, the sidecar for extended cues, and the audio mix. Output goes through the core WebVTT serializer and export builder |
 | Audit log at `/app/[projectId]/audit` | `components/audit/`, `lib/audit.ts`, `app/api/projects/[id]/audit/route.ts` | Every decision in order, with redacted reads and a JSON download |
 | Demo at `/demo` | `app/demo/`, `components/demo/` | Labelled "Fixture data, not a recorded run". Runs on the built-in sample only. Does not write to the server |
-| Repository | `lib/repository/` | DynamoDB when `DDB_TABLE` is set. Without it, an in-memory store is used, and its data is lost when the process restarts |
+| Repository | `lib/repository/` | DynamoDB when `DDB_TABLE` is set. Without it, outside production, an in-memory store is used for local development and tests, and its data is lost when the process restarts. With `NODE_ENV=production` and no `DDB_TABLE`, the first repository call throws |
 
 Tests: vitest covers the logic in `lib/`, `src/`, `components/` and the API routes. The Playwright suite in `e2e/` runs the journeys with keyboard only, plus axe checks. Its `/api` responses are mocked with `page.route`, so the browser suite does not exercise the server routes. No screen reader pass is recorded. This README makes no accessibility conformance claim.
 

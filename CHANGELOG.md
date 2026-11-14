@@ -59,7 +59,7 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 
 ### Known issues
 
-- Property P4 fails for the greedy scheduler. It is kept as an expected-fail test and the dynamic program is not built (D-009).
-- The Booth CSP still allows inline scripts until a nonce is added.
-- No HTTP route, session or invite endpoint exists, so the worker authorization logic is not reachable from the web app.
-- The 2026-11-13 gate has not run. No browser, screen reader, AWS, Bedrock or Kiro run is recorded.
+- Property P4 still fails for some seeds under the exact dynamic program (ADR 0014, `evidence/pbt/`). It is kept as an expected-fail test with a fixed seed (D-009).
+- The Booth CSP sets a per-request nonce for scripts. Styles still allow `'unsafe-inline'` (`apps/booth/src/security-headers.ts`).
+- The Booth has HTTP routes for projects, sessions and the invite code (`apps/booth/app/api/`). The browser journeys mock those calls, so the browser run does not exercise the server.
+- Gate items G1, G2, G3, G6 and G7 have no recorded evidence (`docs/GATE.md`). No screen reader pass, no live AWS run, and no Kiro hook or Crew run is recorded.

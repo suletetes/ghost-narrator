@@ -7,20 +7,29 @@ export function imageHash(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-/**
- * Frame descriptions keyed by image hash and model id (REQ-DRF-004, REQ-DRF-011). The model id is
- * part of the key, so a new model never reuses an old answer. The project id is part of the key,
- * so deleting a project removes its entries with the rest of its objects.
- */
-export interface DescriptionCache {
-  get(projectId: string, imageHash: string, modelId: string): Promise<string | null>;
-  put(projectId: string, imageHash: string, modelId: string, text: string): Promise<void>;
+/** A cached model answer. A shot draft also keeps its confidence. A title read stores only its text. */
+export interface CachedDescription {
+  text: string;
+  confidence?: number | undefined;
 }
 
-const entrySchema = z.object({ text: z.string().max(500) });
+/**
+ * Model answers keyed by image hash and a scope (REQ-DRF-004, REQ-DRF-011). The scope holds the
+ * task and the model id, so a new model or a different task never reuses an old answer. The project
+ * id is part of the key, so deleting a project removes its entries with the rest of its objects.
+ */
+export interface DescriptionCache {
+  get(projectId: string, imageHash: string, scope: string): Promise<CachedDescription | null>;
+  put(projectId: string, imageHash: string, scope: string, entry: CachedDescription): Promise<void>;
+}
 
-function entryKey(projectId: string, imageHash: string, modelId: string): string {
-  const digest = createHash("sha256").update(`${modelId}|${imageHash}`).digest("hex");
+const entrySchema = z.object({
+  text: z.string().max(500),
+  confidence: z.number().min(0).max(1).optional(),
+});
+
+function entryKey(projectId: string, imageHash: string, scope: string): string {
+  const digest = createHash("sha256").update(`${scope}|${imageHash}`).digest("hex");
   const key = `cache/${projectId}/descriptions/${digest}.json`;
   assertObjectKey(key);
   return key;
@@ -29,8 +38,8 @@ function entryKey(projectId: string, imageHash: string, modelId: string): string
 /** Cache kept in the object store. A missing or unreadable entry is a miss, never an error. */
 export function objectDescriptionCache(store: ObjectStore): DescriptionCache {
   return {
-    async get(projectId, hash, modelId) {
-      const bytes = await store.getBytes(entryKey(projectId, hash, modelId));
+    async get(projectId, hash, scope) {
+      const bytes = await store.getBytes(entryKey(projectId, hash, scope));
       if (bytes === null) return null;
       let raw: unknown;
       try {
@@ -39,11 +48,11 @@ export function objectDescriptionCache(store: ObjectStore): DescriptionCache {
         return null;
       }
       const parsed = entrySchema.safeParse(raw);
-      return parsed.success ? parsed.data.text : null;
+      return parsed.success ? parsed.data : null;
     },
-    async put(projectId, hash, modelId, text) {
-      const body = new TextEncoder().encode(JSON.stringify({ text }));
-      await store.putBytes(entryKey(projectId, hash, modelId), body, "application/json");
+    async put(projectId, hash, scope, entry) {
+      const body = new TextEncoder().encode(JSON.stringify(entry));
+      await store.putBytes(entryKey(projectId, hash, scope), body, "application/json");
     },
   };
 }

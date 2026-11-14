@@ -445,6 +445,36 @@ describe("drafting stop rule (N-03, A-06, REQ-DRF-018)", () => {
   });
 });
 
+describe("shot draft cache (REQ-DRF-004, REQ-DRF-011)", () => {
+  /** Every frame, keyframe or card, has the same bytes, so every image hash is equal. */
+  const identicalFrames = async (_timeMs: number, outPath: string): Promise<Result<void>> => {
+    await writeFile(outPath, "same-frame");
+    return ok(undefined);
+  };
+
+  it("reuses the description of an earlier keyframe with the same bytes and model (REQ-DRF-011)", async () => {
+    const s = setup({ media: { frame: identicalFrames } });
+    const r = await run(s);
+    expect(s.drafter.draftCalls).toHaveLength(1);
+    expect(r.artifacts.cues.map((c) => c.shotId)).toEqual(["shot-1", "shot-2", "shot-3"]);
+    expect(new Set(r.artifacts.cues.map((c) => c.text))).toEqual(
+      new Set(["A fake description for keyframes/p1/shot-1.jpg."]),
+    );
+    expect(r.artifacts.cues[1]?.confidence).toBe(0.5);
+  });
+
+  it("does not return a title card's read text as a shot description (REQ-DRF-004)", async () => {
+    const s = setup({
+      media: { frame: identicalFrames },
+      drafter: { readCard: () => ok({ text: "CARD TEXT" }) },
+    });
+    const r = await run(s);
+    expect(r.artifacts.cards[0]?.readAloud.text).toBe("CARD TEXT");
+    expect(r.artifacts.cues.map((c) => c.text)).not.toContain("CARD TEXT");
+    expect(s.drafter.draftCalls).toHaveLength(1);
+  });
+});
+
 describe("critic (REQ-CRT-001 to REQ-CRT-007, A-07, A-08)", () => {
   it("makes one shortened draft that replaces a cue over 20 words, and keeps the original as a draft", async () => {
     const s = setup({

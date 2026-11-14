@@ -17,6 +17,11 @@ export interface CardReader {
   readCard(frame: ImageRef): Promise<Result<{ text: string }>>;
 }
 
+/** Cache scope of title-card reads. It differs from the shot draft scope, so the two never share an entry. */
+export function ocrCacheScope(modelId: string): string {
+  return `ocr|${modelId}`;
+}
+
 export interface TitleOcrDeps {
   projectId: string;
   reader: CardReader;
@@ -63,12 +68,13 @@ export async function readCardText(deps: TitleOcrDeps, card: CardRecord): Promis
   if (bytes === null) return unread("E_VISION_UNAVAILABLE");
 
   const hash = imageHash(bytes);
-  let text = await deps.cache.get(deps.projectId, hash, deps.modelId);
+  const scope = ocrCacheScope(deps.modelId);
+  let text = (await deps.cache.get(deps.projectId, hash, scope))?.text ?? null;
   if (text === null) {
     const answer = await deps.reader.readCard(frame);
     if (!answer.ok) return unread(answer.error.code);
     text = answer.value.text.trim();
-    await deps.cache.put(deps.projectId, hash, deps.modelId, text);
+    await deps.cache.put(deps.projectId, hash, scope, { text });
   }
 
   const reading = readingTimeMs(text, READING_WORDS_PER_MINUTE);

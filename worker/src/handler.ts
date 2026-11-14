@@ -7,7 +7,7 @@ import { err, ok, type ErrorCode, type Result } from "../../core/src/result";
 import { schedule } from "../../core/src/scheduler";
 import { buildShots, keyframeTimeMs, mergeCuts } from "../../core/src/shots";
 import { emptyArtifacts, type Artifacts, type CardRecord } from "./artifacts";
-import type { DescriptionCache } from "./cache";
+import { imageHash, type DescriptionCache } from "./cache";
 import type { CueRecord } from "./cues";
 import { titleCardCandidates } from "./ffmpeg/black";
 import type { MediaPort } from "./ffmpeg/media";
@@ -146,6 +146,11 @@ const UNEXPECTED_CODE: Record<StageName, ErrorCode> = {
 function unwrap<T>(result: Result<T>): T {
   if (!result.ok) throw new StageError(result.error.code, result.error.message);
   return result.value;
+}
+
+/** Cache scope of shot drafts. The prompt version and the model id are part of it (REQ-DRF-004). */
+export function draftCacheScope(modelId: string): string {
+  return `draft|${PROMPT_VERSION}|${modelId}`;
 }
 
 function keyframeKey(projectId: string, shotId: string): string {
@@ -513,7 +518,7 @@ export async function runAnalysis(
     if (!frame.ok) return { ...card, errorCode: frame.error.code };
     const key = frameKey(projectId, id);
     await deps.store.upload(key, outPath, "image/jpeg");
-    return { ...card, frameKey: key, errorCode: undefined };
+    return { readAloud: card.readAloud, frameKey: key };
   }
 
   function cardsRetryStage(ids: Set<string>): StageWork {
@@ -554,6 +559,17 @@ export async function runAnalysis(
    * nor resets the count. A shot with no keyframe is listed as failed.
    */
   function draftStage(only: Set<string> | null): StageWork {
+    const pushDraft = (shot: Shot, text: string, confidence: number) => {
+      state.artifacts.cues.push({
+        id: deps.newId(),
+        shotId: shot.id,
+        text,
+        anchor: shot.start,
+        status: "draft",
+        confidence,
+        source: "shot",
+      });
+    };
     return async (ctx) => {
       const targets = state.artifacts.shots.filter((shot) =>
         only === null ? !state.artifacts.cues.some((c) => c.shotId === shot.id) : only.has(shot.id),
@@ -569,6 +585,15 @@ export async function runAnalysis(
           ctx.failShot(shot.id, "E_FFMPEG");
           continue;
         }
+        // A keyframe with the same bytes and model reuses its earlier description (REQ-DRF-011).
+        const bytes = await deps.store.getBytes(frame);
+        const hash = bytes === null ? null : imageHash(bytes);
+        const scope = draftCacheScope(deps.modelId);
+        const cached = hash === null ? null : await deps.cache.get(projectId, hash, scope);
+        if (cached !== null && cached.confidence !== undefined) {
+          pushDraft(shot, cached.text, cached.confidence);
+          continue;
+        }
         const drafted = await deps.drafter.draft({
           keyframes: [frame],
           previousCues: state.artifacts.cues.map((c) => ({ id: c.id, text: c.text })),
@@ -578,15 +603,13 @@ export async function runAnalysis(
         });
         if (drafted.ok) {
           unavailableInRow = 0;
-          state.artifacts.cues.push({
-            id: deps.newId(),
-            shotId: shot.id,
-            text: drafted.value.text,
-            anchor: shot.start,
-            status: "draft",
-            confidence: drafted.value.confidence,
-            source: "shot",
-          });
+          if (hash !== null) {
+            await deps.cache.put(projectId, hash, scope, {
+              text: drafted.value.text,
+              confidence: drafted.value.confidence,
+            });
+          }
+          pushDraft(shot, drafted.value.text, drafted.value.confidence);
           continue;
         }
         ctx.failShot(shot.id, drafted.error.code);

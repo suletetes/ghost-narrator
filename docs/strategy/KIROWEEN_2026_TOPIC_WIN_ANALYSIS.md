@@ -724,7 +724,7 @@ Take Hexed Cart (P 0.75) and push its Design and Presentation, or keep the Posse
 
 | Requirement | Do this |
 |---|---|
-| New project built October 30 to December 4 | New repo; disclose reused code from the Necromancer (its first commit is November 10, so it qualifies, but say so) |
+| New project built October 30 to December 4 | New repo; disclose reused code from the Necromancer (this repository's root commit 6cf6100 is dated November 11, 2026, inside the window, so it qualifies; say so) |
 | Public GitHub, OSI license visible in the About panel | Add `LICENSE` in the first commit; check the sidebar after pushing |
 | `/.kiro` at repo root, not gitignored | Commit it day one; test with `git check-ignore -v .kiro/specs` |
 | Working app URL | Deploy by Nov 16; judge path needs no worker. The project must stay online and free to use until judging ends on January 29, 2027 |

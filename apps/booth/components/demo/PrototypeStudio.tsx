@@ -1075,7 +1075,7 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
           </fieldset>
           <div className="gn-field">
             <label className="gn-label" htmlFor="reject-note">
-              Note (optional, {280 - rejectText.length} characters left)
+              Note (optional, {200 - rejectText.length} characters left)
             </label>
             <textarea
               id="reject-note"

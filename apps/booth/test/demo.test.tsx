@@ -167,3 +167,15 @@ describe("sample timing controls (AC-DEMO-2, AC-DEMO-3, Assumption A-18)", () =>
     expect(speechSpanCount()).toBe(3);
   });
 });
+
+describe("demo reject note counter", () => {
+  it("counts the note down from the 200 character field limit", () => {
+    render(<DemoPage />);
+    fireEvent.click(screen.getByRole("button", { name: /^Reject/ }));
+    expect(screen.getByText("Note (optional, 200 characters left)")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText(/^Note \(optional/), {
+      target: { value: "0123456789" },
+    });
+    expect(screen.getByText("Note (optional, 190 characters left)")).toBeTruthy();
+  });
+});

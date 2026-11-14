@@ -75,6 +75,16 @@ describe("worker Polly permission and the Booth invoke grant (REQ-SCH-001, least
     });
   });
 
+  it("allows no Polly action other than SynthesizeSpeech", () => {
+    const worker = Template.fromStack(
+      buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
+    );
+    const actions = JSON.stringify(Object.values(worker.findResources("AWS::IAM::Policy"))).match(
+      /polly:[A-Za-z]+/g,
+    );
+    expect([...new Set(actions ?? [])]).toEqual(["polly:SynthesizeSpeech"]);
+  });
+
   it("lets the worker role call Bedrock InvokeModel on the configured model only", () => {
     const worker = Template.fromStack(
       buildApp(config, CONTEXT).node.findChild("GhostNarratorWorker") as cdk.Stack,
@@ -266,6 +276,20 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
           }),
         ],
       }),
+    });
+  });
+
+  it("lets the deploy role update and read only the worker function", () => {
+    stacks.GhostNarratorDeploy!.hasResourceProperties("AWS::IAM::Policy", {
+      PolicyDocument: {
+        Statement: [
+          {
+            Action: ["lambda:UpdateFunctionCode", "lambda:GetFunction"],
+            Effect: "Allow",
+            Resource: { "Fn::ImportValue": Match.stringLikeRegexp("WorkerFunction") },
+          },
+        ],
+      },
     });
   });
 

@@ -1,5 +1,7 @@
 # Cross-platform consistency report
 
+Status: describes the repository on 2026-11-12. The cells that say a surface is Absent or Placeholder for the Booth, the worker, the CLI, the MCP server or infra are not current. Check the repository for the present state.
+
 Part 3 of the 2026 audit. It compares the surfaces of Ghost Narrator against one another and against the written specs. Gap ids (GAP-nnn) refer to [`02-findings.md`](02-findings.md). Everything here is a reading of files in the repository. Nothing was run in a browser, on a device or against AWS, because none of those exist yet.
 
 ## 1. How to read this report

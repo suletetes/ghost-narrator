@@ -18,6 +18,7 @@ Link the task id (for example T-020) and REQ ids.
 - [ ] `npm run links:check`
 - [ ] `npm run ui:contrast`
 - [ ] `npm run tokens:check`
+- [ ] `npm run build -w mcp/projectionist`
 - [ ] `npm run build -w apps/booth`
 - [ ] No secrets, keys or account ids added
 - [ ] Unfinished work is labeled Planned with an owner task id

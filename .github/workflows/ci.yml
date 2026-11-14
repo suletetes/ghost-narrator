@@ -58,6 +58,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Build projectionist server
+        run: npm run build -w mcp/projectionist
+
       - name: Test
         run: npm test
 

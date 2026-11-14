@@ -48,6 +48,20 @@ function tsFiles(dir: string): string[] {
   return out;
 }
 
+describe("CI build order", () => {
+  it("builds the projectionist server before the test step", () => {
+    const steps = read(".github/workflows/ci.yml")
+      .split(/^\s+- name:/m)
+      .slice(1);
+    const index = (pattern: RegExp): number => steps.findIndex((s) => pattern.test(s));
+    const build = index(/run:\s*npm run build -w mcp\/projectionist\b/);
+    const test = index(/run:\s*npm test\b/);
+    expect(build, "ci.yml has no projectionist build step").toBeGreaterThan(-1);
+    expect(test, "ci.yml has no test step").toBeGreaterThan(-1);
+    expect(build, "the projectionist build must run before npm test").toBeLessThan(test);
+  });
+});
+
 describe("lint scope", () => {
   it("ignores local agent task folders, which hold checkouts and logs", async () => {
     const eslint = new ESLint();

@@ -23,7 +23,7 @@ These are the lowest-risk choices that keep the lifecycle table and properties P
 
 ## Consequences
 
-- Added requirements: REQ-SEC-017 to REQ-SEC-021 and REQ-REV-014 to REQ-REV-016. None is built.
+- Added requirements: REQ-SEC-017 to REQ-SEC-021 and REQ-REV-014 to REQ-REV-016. Parts are built: the 280-character note limit, the measured-hash check on approve and the supersession link in `core/src/lifecycle.ts`, the owner check in `core/src/authz.ts`, and the session cookie in `apps/booth/lib/session.ts`.
 - The audit log names a session, not a person. `docs/KNOWN-LIMITATIONS.md` says so.
 - A person who presses A by mistake needs two steps to return the cue to Draft.
 

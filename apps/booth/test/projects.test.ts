@@ -439,12 +439,32 @@ describe("delete project", () => {
       startedAt: at,
       updatedAt: at,
     });
-    expect(await deleteProject({ repo, storage }, owner, created.value.id)).toMatchObject({
-      ok: false,
-      error: { code: "E_STATE_ILLEGAL_TRANSITION" },
-    });
+    expect(await deleteProject({ repo, storage, now: NOW }, owner, created.value.id)).toMatchObject(
+      {
+        ok: false,
+        error: { code: "E_STATE_ILLEGAL_TRANSITION" },
+      },
+    );
     expect(storage.deleted).toEqual([]);
     expect(await repo.getProject(created.value.id)).not.toBeNull();
+  });
+
+  it("a run with no write for 900 seconds has ended, so it no longer blocks the delete (N-11)", async () => {
+    const repo = new MemoryRepository();
+    const storage = new FakeStorage();
+    const owner = await sessionFor(repo, true);
+    const created = await createProject(deps(repo, storage), owner, { title: "Clip" });
+    if (!created.ok) throw new Error("setup failed");
+    const stale = new Date(NOW.getTime() - 901_000).toISOString();
+    await repo.putRun(created.value.id, {
+      active: true,
+      cancelRequested: false,
+      startedAt: stale,
+      updatedAt: stale,
+    });
+    const removed = await deleteProject({ repo, storage, now: NOW }, owner, created.value.id);
+    expect(removed).toMatchObject({ ok: true });
+    expect(await repo.getProject(created.value.id)).toBeNull();
   });
 
   it("answers E_NOT_FOUND on a repeated delete", async () => {

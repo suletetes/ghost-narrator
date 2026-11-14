@@ -6,6 +6,7 @@ import type { BoothRepository } from "./repository/types";
 import type { ObjectStorage } from "./storage";
 import { UPLOAD_URL_SECONDS } from "./storage";
 import { scheduleInput } from "./schedule";
+import { settleStaleRun } from "./analysis";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { Timeline } from "./repository/types";
 
@@ -257,14 +258,15 @@ export async function storedSchedule(
  * delete can be repeated.
  */
 export async function deleteProject(
-  deps: Pick<ProjectDeps, "repo" | "storage">,
+  deps: Pick<ProjectDeps, "repo" | "storage"> & { now?: Date | undefined },
   session: Session,
   projectId: string,
 ): Promise<Result<null>> {
   const project = await deps.repo.getProject(projectId);
   const auth = authorizeProject(session, project, "mutate");
   if (!auth.ok) return auth;
-  const run = await deps.repo.getRun(projectId);
+  // A run with no write for 900 seconds has ended (N-11), so it no longer blocks the delete.
+  const run = await settleStaleRun({ repo: deps.repo, now: deps.now ?? new Date() }, projectId);
   if (run?.active) {
     return err(
       "E_STATE_ILLEGAL_TRANSITION",

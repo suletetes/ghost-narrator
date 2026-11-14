@@ -53,7 +53,7 @@ export async function DELETE(request: Request, { params }: Params): Promise<Resp
   const empty = await requireEmptyBody(request);
   if (!empty.ok) return finish(failureResponse(empty, correlationId));
   if (!PROJECT_ID_PATTERN.test(id)) return finish(notFound(correlationId));
-  const removed = await deleteProject({ repo, storage }, session, id);
+  const removed = await deleteProject({ repo, storage, now }, session, id);
   if (!removed.ok) return finish(failureResponse(removed, correlationId));
   return finish(new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } }));
 }

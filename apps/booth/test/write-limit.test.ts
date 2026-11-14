@@ -50,7 +50,7 @@ describe("write limit on every write route (REQ-SEC-024, booth design 6.3)", () 
     vi.unstubAllEnvs();
   });
 
-  it("refuses the 31st write in one minute with E_RATE_LIMITED and Retry-After 60, on every write route", async () => {
+  it("refuses the 31st write in one minute with E_RATE_LIMITED and Retry-After 60, on the create and cancel routes", async () => {
     const cookie = await describerCookie();
     let projectId = "";
     for (let n = 1; n <= 30; n++) {

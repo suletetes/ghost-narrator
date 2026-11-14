@@ -66,18 +66,14 @@ describe("kiro hooks", () => {
     expect(data.then.prompt).not.toMatch(/\brm\s+-|git\s+(reset|clean|push)|--force|--no-verify/);
   });
 
-  it("marks hooks that depend on missing scripts as Planned", () => {
-    const scripts = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"))
-      .scripts as Record<string, string>;
-    for (const { data } of hooks) {
+  it("marks hooks that run a missing npm script as Planned", () => {
+    for (const { file, data } of hooks) {
       const prompt: string = data.then.prompt;
-      const missing = [
-        /validate:vtt/.test(prompt) && !scripts["validate:vtt"],
-        /usher lint/.test(prompt),
-      ].some(Boolean);
-      if (missing) {
-        expect(prompt).toMatch(/Planned/);
-        expect(data.description).toMatch(/Planned/);
+      const named = [...prompt.matchAll(/npm (?:run )?([a-z][\w:-]*)/g)].map((m) => m[1] as string);
+      const missing = named.filter((name) => name !== "test" && !(name in pkg.scripts));
+      if (missing.length > 0) {
+        expect(prompt, `${file} runs missing ${missing.join(", ")}`).toMatch(/Planned/);
+        expect(data.description, file).toMatch(/Planned/);
       }
     }
   });

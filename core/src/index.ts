@@ -142,4 +142,6 @@ export interface Decision {
   note?: string;
   /** Text before an edit, for the audit diff. */
   previousText?: string;
+  /** Client retry key for the transition (design 3.1). Scope and lifetime are in design section 5. */
+  idempotencyKey?: string;
 }

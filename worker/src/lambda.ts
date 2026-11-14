@@ -22,6 +22,7 @@ import {
 } from "./handler";
 import { mixApprovedCues, type MixPlan, type MixPlanCue } from "./mix";
 import { PollyMeasurer, synthesizeClientFrom } from "./measure/polly";
+import type { MeasureInput } from "./measure/types";
 import { publishArtifacts, type BoothPublisher } from "./publish";
 import { DynamoAnalysisRepository, DynamoBoothPublisher } from "./repository";
 import { shortenCue, type ShortenEvent } from "./shorten";
@@ -31,7 +32,9 @@ import { createS3ObjectStore, type ObjectStore } from "./store";
  * Lambda entry point for the Worker image (T-025). The Booth invokes it asynchronously with
  * `{ kind: "analysis", projectId, retry? }` (apps/booth/lib/analysis.ts). It invokes it
  * synchronously with `{ kind: "mix", projectId, cues }` (apps/booth/lib/export.ts) and
- * `{ kind: "shorten", projectId, cueId }` (apps/booth/lib/shorten.ts). Configuration comes from
+ * `{ kind: "shorten", projectId, cueId }` (apps/booth/lib/shorten.ts) and
+ * `{ kind: "measure", projectId, cueId, text, voiceId, rate }` (apps/booth/lib/cue-measure.ts), which
+ * renders and measures one cue with Polly and stores its audio. Configuration comes from
  * the environment: S3_BUCKET and DDB_TABLE (set by the worker stack), BEDROCK_MODEL_ID and
  * POLLY_VOICE_IDS (set by the owner at deploy time). Only names are logged, never values.
  */
@@ -80,13 +83,20 @@ export const MIX_MAX_CUES = 500;
 
 const CUE_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
 
+/** Most characters one cue text can have. It matches the drafter schema and the Booth edit schema. */
+export const MEASURE_TEXT_MAX = 500;
+
 export type ServiceEvent =
-  { kind: "mix"; plan: MixPlan } | { kind: "shorten"; shorten: ShortenEvent };
+  | { kind: "mix"; plan: MixPlan }
+  | { kind: "shorten"; shorten: ShortenEvent }
+  | { kind: "measure"; input: MeasureInput };
 
 /**
- * Checks the synchronous events the Booth sends: `mix` (the audio mix, REQ-EXP-006) and `shorten`
- * (a shorter draft for an unplaced cue, REQ-CRT-003). Every field is checked here, at the boundary,
- * before any AWS call. A cue audio key must have the exact form the measurer writes.
+ * Checks the synchronous events the Booth sends: `mix` (the audio mix, REQ-EXP-006), `shorten`
+ * (a shorter draft for an unplaced cue, REQ-CRT-003) and `measure` (one cue rendered and measured,
+ * REQ-SCH-001). Every field is checked here, at the boundary, before any AWS call. A cue audio key
+ * must have the exact form the measurer writes. The voice list and the rate range are checked by the
+ * measurer before it calls Polly.
  */
 export function parseServiceEvent(event: unknown): Result<ServiceEvent> {
   if (typeof event !== "object" || event === null) {
@@ -144,7 +154,36 @@ export function parseServiceEvent(event: unknown): Result<ServiceEvent> {
     return ok({ kind: "mix", plan: { projectId, cues } });
   }
 
-  return err("E_VALIDATION", "The event kind is not mix or shorten.");
+  if (body.kind === "measure") {
+    if (typeof body.cueId !== "string" || !CUE_ID_PATTERN.test(body.cueId)) {
+      return err("E_VALIDATION", "The cue id is not valid.");
+    }
+    if (
+      typeof body.text !== "string" ||
+      body.text.length === 0 ||
+      body.text.length > MEASURE_TEXT_MAX
+    ) {
+      return err("E_VALIDATION", `The cue text must be from 1 to ${MEASURE_TEXT_MAX} characters.`);
+    }
+    if (typeof body.voiceId !== "string" || body.voiceId.trim() === "") {
+      return err("E_VALIDATION", "The voice id is not valid.");
+    }
+    if (typeof body.rate !== "number" || !Number.isFinite(body.rate)) {
+      return err("E_VALIDATION", "The speaking rate is not a number.");
+    }
+    return ok({
+      kind: "measure",
+      input: {
+        projectId,
+        cueId: body.cueId,
+        text: body.text,
+        voiceId: body.voiceId,
+        rate: body.rate,
+      },
+    });
+  }
+
+  return err("E_VALIDATION", "The event kind is not mix, shorten or measure.");
 }
 
 export interface WorkerSettings {
@@ -304,6 +343,9 @@ async function runServiceEvent(
   if (event.kind === "mix") {
     return mixApprovedCues({ getProject: (id) => repo.getProject(id), store, workDir }, event.plan);
   }
+  if (event.kind === "measure") {
+    return measurerFrom(settings, clients, store, workDir).measureAndRender(event.input);
+  }
   const cues = new DynamoBoothPublisher(clients.dynamo, settings.table);
   return shortenCue(
     {
@@ -370,7 +412,7 @@ function clientsFor(region: string | undefined): WorkerClients {
 export async function handler(event: unknown): Promise<HandlerResult | ServiceResult> {
   const kind =
     typeof event === "object" && event !== null ? (event as { kind?: unknown }).kind : undefined;
-  if (kind === "mix" || kind === "shorten") return serviceHandler(event);
+  if (kind === "mix" || kind === "shorten" || kind === "measure") return serviceHandler(event);
   const parsed = parseAnalysisEvent(event);
   if (!parsed.ok) {
     console.error(`analysis event rejected: ${parsed.error.code}`);

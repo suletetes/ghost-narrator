@@ -87,6 +87,58 @@ describe("shorten event (REQ-CRT-003)", () => {
   });
 });
 
+describe("measure event (REQ-SCH-001, A-12)", () => {
+  const MEASURE = {
+    kind: "measure",
+    projectId: PID,
+    cueId: "c1",
+    text: "A door opens.",
+    voiceId: "Joanna",
+    rate: 1,
+  };
+
+  it("accepts one cue with its text, voice and rate", () => {
+    expect(parseServiceEvent(MEASURE)).toEqual({
+      ok: true,
+      value: {
+        kind: "measure",
+        input: { projectId: PID, cueId: "c1", text: "A door opens.", voiceId: "Joanna", rate: 1 },
+      },
+    });
+  });
+
+  it("refuses empty text and text over 500 characters", () => {
+    for (const text of ["", "x".repeat(501)]) {
+      expect(parseServiceEvent({ ...MEASURE, text })).toMatchObject({
+        ok: false,
+        error: { code: "E_VALIDATION" },
+      });
+    }
+  });
+
+  it("refuses a bad cue id, a missing voice and a rate that is not a finite number", () => {
+    for (const bad of [
+      { cueId: "../c1" },
+      { voiceId: "" },
+      { voiceId: undefined },
+      { rate: "1" },
+      { rate: Number.NaN },
+    ]) {
+      expect(parseServiceEvent({ ...MEASURE, ...bad })).toMatchObject({
+        ok: false,
+        error: { code: "E_VALIDATION" },
+      });
+    }
+  });
+
+  it("refuses a measure event with a bad project id", () => {
+    expect(parseServiceEvent({ ...MEASURE, projectId: "bad" })).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+});
+
 describe("unknown events", () => {
   it("refuses a non-object and an unknown kind", () => {
     expect(parseServiceEvent("mix")).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });

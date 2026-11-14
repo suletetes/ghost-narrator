@@ -2,6 +2,8 @@
 
 **Version:** 0.1
 **Status:** Pre-alpha. Prompts for design generation only. Nothing generated from them is shipped until its owner task lands.
+
+**Copy note:** This copy still describes the command palette and Shift+A as live, and it gives a 300 second default upload limit. `ghost-narrator-ui/STITCH_PROMPT.md` has the current text: the palette and Shift+A are Not planned (UD-014, UD-015), and the default limit is 180 seconds (A-10). Where the files disagree, `ghost-narrator-ui/ui.md` wins (UD-028).
 **Sources of truth:** `ghost-narrator-ui/tokens.css` (hex values, type, motion), `ghost-narrator-ui/DESIGN.md` (identity, contrast table), `ghost-narrator-ui/ui.md` v0.2 (layout, components, keyboard map in section 16, sample data in section 17, state machine in section 18), `ghost-narrator-ui/UI_AUDIT_PROMPT.md` (audit after generation).
 
 `scripts/check-stitch-prompt.test.ts` fails if a hex value here is not in `tokens.css`, if a screen prompt is missing, or if the keyboard map drifts from `ui.md` section 16. If you change a token, change `tokens.css` first, then this file.

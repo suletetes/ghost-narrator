@@ -281,6 +281,8 @@ Placeholder text is therefore `--gn-text-secondary`, not tertiary. This is the o
 
 Plex Sans 400 and 600. Plex Mono 400. Newsreader 400. No italics, no other weights, no synthetic bold. The Booth layout today imports Plex Sans 400, Plex Mono 400 and Newsreader 500 (`apps/booth/app/layout.tsx`). The 600 weight and the Newsreader 400 weight are not loaded. Heading styles in this spec therefore cannot render until two imports change (GAP-046). Newsreader 400, not 500, because DESIGN.md says 400 and the large optical size carries enough weight on near-black.
 
+Status note, added 2026-11-14. The two sentences above describe the 2026-11-12 layout. `apps/booth/app/layout.tsx` now imports Plex Sans 600 (line 3) and Newsreader 400 (line 5), so the missing weights are loaded and the font import change in section 16, item 6, is done in code. Newsreader 500 is still imported (line 6).
+
 ### 5.3 Scale
 
 Sizes are the existing rem tokens. Line heights are existing. This spec adds tracking and a maximum measure. Pixel values assume a 16 pixel root.

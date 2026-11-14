@@ -8,6 +8,7 @@ import {
   createProject,
   deleteProject,
   listProjects,
+  projectPrefixes,
   readProject,
   requestUpload,
   sourceKey,
@@ -52,6 +53,20 @@ class FakeStorage implements ObjectStorage {
 
   async deletePrefix(prefix: string): Promise<void> {
     this.deleted.push(prefix);
+  }
+}
+
+/** Holds real object keys, so a test can see which objects a delete leaves behind. */
+class KeyedStorage extends FakeStorage {
+  constructor(readonly keys: Set<string> = new Set()) {
+    super();
+  }
+
+  override async deletePrefix(prefix: string): Promise<void> {
+    await super.deletePrefix(prefix);
+    for (const key of [...this.keys]) {
+      if (key.startsWith(prefix)) this.keys.delete(key);
+    }
   }
 }
 
@@ -322,8 +337,31 @@ describe("delete project", () => {
     if (!created.ok) throw new Error("setup failed");
     const removed = await deleteProject({ repo, storage }, owner, created.value.id);
     expect(removed).toEqual({ ok: true, value: null });
-    expect(storage.deleted).toEqual([`projects/${created.value.id}/`]);
+    expect(storage.deleted).toEqual(projectPrefixes(created.value.id));
     expect(await repo.getProject(created.value.id)).toBeNull();
+  });
+
+  it("removes the audio, keyframes, frames and description cache the worker wrote, and nothing of another project", async () => {
+    const repo = new MemoryRepository();
+    const storage = new KeyedStorage();
+    const owner = await sessionFor(repo, true);
+    const created = await createProject(deps(repo, storage), owner, { title: "Clip" });
+    if (!created.ok) throw new Error("setup failed");
+    const id = created.value.id;
+    const otherId = "f".repeat(32);
+    const hash = "a".repeat(64);
+    storage.keys.add(sourceKey(id));
+    storage.keys.add(`projects/${id}/exports/export.vtt`);
+    storage.keys.add(`audio/${id}/cue-1/${hash}.mp3`);
+    storage.keys.add(`keyframes/${id}/shot-1.jpg`);
+    storage.keys.add(`frames/${id}/card-1.jpg`);
+    storage.keys.add(`cache/${id}/descriptions/${hash}.json`);
+    const otherAudio = `audio/${otherId}/cue-1/${hash}.mp3`;
+    storage.keys.add(otherAudio);
+
+    const removed = await deleteProject({ repo, storage }, owner, id);
+    expect(removed).toEqual({ ok: true, value: null });
+    expect([...storage.keys]).toEqual([otherAudio]);
   });
 
   it("returns E_NOT_FOUND for a second describer and leaves the project and storage alone", async () => {

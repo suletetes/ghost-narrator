@@ -41,9 +41,25 @@ export function publicProject(project: Project): PublicProject {
   return copy as PublicProject;
 }
 
-/** The storage key of a project's source video. Every object of a project lives under its prefix. */
+/** The storage key of a project's source video. */
 export function projectPrefix(projectId: string): string {
   return `projects/${projectId}/`;
+}
+
+/**
+ * Every prefix that holds objects for one project. The Booth writes the source video and exports under
+ * `projects/`. The cue measurer writes rendered audio under `audio/`. The worker writes keyframes,
+ * title-card frames and cached descriptions under `keyframes/`, `frames/` and `cache/`. Deleting a
+ * project removes all of them (REQ-SEC-010).
+ */
+export function projectPrefixes(projectId: string): string[] {
+  return [
+    projectPrefix(projectId),
+    `audio/${projectId}/`,
+    `keyframes/${projectId}/`,
+    `frames/${projectId}/`,
+    `cache/${projectId}/`,
+  ];
 }
 
 export function sourceKey(projectId: string): string {
@@ -221,7 +237,8 @@ export async function requestUpload(
 
 /**
  * Delete an owned project. Published and demo projects have no owner, so they answer `E_NOT_FOUND`.
- * Storage goes first: if it fails, the project record stays and the delete can be repeated.
+ * Storage goes first, one prefix at a time: if a delete fails, the project record stays and the
+ * delete can be repeated.
  */
 export async function deleteProject(
   deps: Pick<ProjectDeps, "repo" | "storage">,
@@ -238,7 +255,9 @@ export async function deleteProject(
       "Cancel the analysis run before deleting this project.",
     );
   }
-  await deps.storage.deletePrefix(projectPrefix(projectId));
+  for (const prefix of projectPrefixes(projectId)) {
+    await deps.storage.deletePrefix(prefix);
+  }
   await deps.repo.deleteProject(projectId);
   return ok(null);
 }

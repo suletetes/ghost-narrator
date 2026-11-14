@@ -194,6 +194,20 @@ export function collectFiles(
   return { ok: true, files: [...found].sort() };
 }
 
+/**
+ * Shows a file name as text that cannot change the terminal. Control characters become `\xNN`
+ * escapes. File names are untrusted (REQ-SEC-003), so a newline or an escape sequence in one must
+ * not forge or hide a line of output.
+ */
+export function printable(text: string): string {
+  let out = "";
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    out += code < 0x20 || code === 0x7f ? `\\x${code.toString(16).padStart(2, "0")}` : ch;
+  }
+  return out;
+}
+
 export interface Output {
   stdout(text: string): void;
   stderr(text: string): void;
@@ -226,10 +240,10 @@ export function main(argv: readonly string[], cwd: string, output: Output): numb
     try {
       source = readFileSync(file, "utf8");
     } catch {
-      output.stderr(`usher: cannot read "${relative(cwd, file)}"\n`);
+      output.stderr(`usher: cannot read "${printable(relative(cwd, file))}"\n`);
       return EXIT_USAGE;
     }
-    const displayPath = relative(cwd, file).split(sep).join("/");
+    const displayPath = printable(relative(cwd, file).split(sep).join("/"));
     findings.push(...lintSource(displayPath, source, extname(file).slice(1) as LintExtension));
   }
 

@@ -199,6 +199,8 @@ describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
       '<video src="a.mp4"><track kind="descriptions" src="a.vtt"></video>',
     );
     writeFileSync(join(root, "failing", "page.html"), '<p>x</p>\n<video src="a.mp4"></video>');
+    mkdirSync(join(root, "named"), { recursive: true });
+    writeFileSync(join(root, "named", "odd\u0007name.html"), "<video></video>");
   });
 
   afterAll(() => {
@@ -257,6 +259,13 @@ describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
       rule: "video-description-track",
       severity: "error",
     });
+  });
+
+  it("prints control characters in a file name as escapes, so the name cannot alter the output", () => {
+    const { out, io } = captured();
+    expect(main(["lint", "named"], root, io)).toBe(1);
+    expect(out.stdout).toContain("named/odd\\x07name.html:1:1  error");
+    expect(out.stdout).not.toContain("\u0007");
   });
 
   it("prints an empty JSON array for a clean run", () => {

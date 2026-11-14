@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { lintSource } from "../src/lint.ts";
-import { FAIL_MESSAGE, HINT, RULE_ID } from "../src/rules/videoDescriptionTrack.ts";
+import { PARSE_ERROR_HINT, lintSource } from "../src/lint.ts";
+import {
+  FAIL_MESSAGE,
+  HINT,
+  NOTE_HINT,
+  RULE_ID,
+  UNKNOWN_HINT,
+} from "../src/rules/videoDescriptionTrack.ts";
 
 // REQ-USH-001, REQ-USH-002, REQ-USH-007, REQ-EXP-007, REQ-USH-008, REQ-USH-012.
 // AC-USH-1 to AC-USH-5, AC-USH-10, AC-USH-11, AC-USH-12.
@@ -45,7 +51,7 @@ describe("video-description-track on HTML (AC-USH-1 to AC-USH-4)", () => {
         rule: RULE_ID,
         severity: "note",
         message: 'alternative present, not verified: data-usher-alt="#transcript"',
-        hint: "",
+        hint: NOTE_HINT,
       },
     ]);
   });
@@ -80,6 +86,7 @@ describe("video-description-track on JSX and TSX (AC-USH-5)", () => {
     const [finding] = lintSource(tsxFile, tsx, "tsx");
     expect(finding?.severity).toBe("info");
     expect(finding?.message).toMatch(/cannot tell whether/);
+    expect(finding?.hint).toBe(UNKNOWN_HINT);
   });
 
   it("reports a computed kind as unknown (info)", () => {
@@ -138,5 +145,6 @@ describe("unparseable files (AC-USH-12)", () => {
     expect(findings[0]?.rule).toBe("parse-error");
     expect(findings[0]?.severity).toBe("info");
     expect(findings[0]?.line).toBeGreaterThanOrEqual(1);
+    expect(findings[0]?.hint).toBe(PARSE_ERROR_HINT);
   });
 });

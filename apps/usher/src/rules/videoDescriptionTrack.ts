@@ -17,6 +17,14 @@ export const ARIA_NOTE = "aria-describedby is hint text and is not a documented 
 export const HINT =
   'Add <track kind="descriptions" src="..."> and a playback fallback, because browsers do not natively support it (W3C H96). Ghost Narrator can produce the WebVTT file.';
 
+/** Hint for a `note`. Usher prints the alternative and does not check that it exists (AC-USH-4). */
+export const NOTE_HINT =
+  "Usher does not check that this alternative exists or describes the video. Check it by hand.";
+
+/** Hint for an `info` finding where a spread prop or computed value hides the answer (AC-USH-5). */
+export const UNKNOWN_HINT =
+  "Replace the spread prop or computed value with literal attributes so Usher can check this video, or check it by hand.";
+
 export type Syntax = "html" | "jsx" | "tsx";
 
 const HTML_SUPPRESSION = /^\s*<!--\s*usher-disable-next-line video-description-track\s*-->\s*$/;
@@ -61,7 +69,7 @@ export function evaluateVideo(video: VideoFacts, file: string): Finding | null {
       ...position,
       severity: "note",
       message: `alternative present, not verified: data-usher-alt=${JSON.stringify(alternative)}`,
-      hint: "",
+      hint: NOTE_HINT,
     };
   }
 
@@ -70,7 +78,7 @@ export function evaluateVideo(video: VideoFacts, file: string): Finding | null {
     video.dataUsherAlt.kind === "dynamic" ||
     video.tracks.some((track) => track.spread || track.kind.kind === "dynamic");
   if (unknown) {
-    return { ...position, severity: "info", message: UNKNOWN_MESSAGE, hint: "" };
+    return { ...position, severity: "info", message: UNKNOWN_MESSAGE, hint: UNKNOWN_HINT };
   }
 
   if (verdict.failsRun) {

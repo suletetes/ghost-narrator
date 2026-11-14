@@ -29,7 +29,7 @@ Source: [README.md](../README.md), "The claim". The project supports a WCAG 1.2.
 Each item below has a file or a run record in the repository.
 
 - Scheduler and WebVTT codec in `core/`, with property tests in `core/test/properties.test.ts`. Property P4 is an expected failure with a fixed seed (ADR 0014, `docs/adr/0014-scheduler-algorithm.md`).
-- Booth studio in `apps/booth/`: project list, upload flow, cue review, timeline, voice settings and export. Browser checks: 18 Playwright tests, 0 failed, run on 2026-11-13 against a mocked API (`evidence/a11y/README.md`).
+- Booth studio in `apps/booth/`: project list, upload flow, cue review, timeline, voice settings and export. Browser checks: 20 Playwright tests, 20 passed, 0 failed, run on 2026-11-14 against a mocked API (`evidence/a11y/README.md`).
 - Projectionist MCP server in `mcp/projectionist/` with four tools, tested over stdio.
 - AWS CDK stacks in `infra/`. `cdk synth` works with no AWS credentials. Nothing is deployed (`infra/README.md`).
 - A Bedrock vision call succeeded once, recorded in `evidence/gate/g5/`.

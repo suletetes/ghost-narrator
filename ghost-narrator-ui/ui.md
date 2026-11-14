@@ -105,7 +105,7 @@ The routes of the specs are `/app` and `/app/[projectId]` (decision D-016). The 
 | `/about` | S13 | |
 | `/usher` | S14 | Output specification, Planned |
 
-The command palette (Ctrl or Cmd+K) is Not planned (UD-014).
+The Booth shell has a command menu on Ctrl or Cmd+K (`apps/booth/app/components/shell.tsx`, `apps/booth/src/palette.ts`). UD-014 keeps the 2026-11-12 status.
 
 Listen mode is a mode of the Studio and of `/demo`, selected with the `mode=listen` query parameter so it can be linked. It is not a separate route. Project settings (voice, speaking rate and cast list, REQ-STU-012 and REQ-STU-020) open as a dialog from the Studio header. The prototype keeps them in browser storage. BS-T17 moves them to the server. See decisions UD-007 and UD-008.
 
@@ -571,6 +571,8 @@ Newsreader appears in the landing headline and in empty-state headings. It never
 
 Ctrl or Cmd+K opens a palette that lists every command with its shortcut. It is the discoverable path to all actions, including theme, Listen mode and export. It is Planned and has no requirement of its own. It adds no capability, so the cue list stays fully operable without it. Date: 2026-11-12.
 
+Current build: the Booth shell opens a command menu on Ctrl or Cmd+K (`apps/booth/app/components/shell.tsx`, filter in `apps/booth/src/palette.ts`). The menu lists the routes in `apps/booth/src/routes.ts` and filters them as you type. It does not list theme, Listen mode or export commands. The Planned status above and the Not planned marks in the action tables (rows A29, around line 701, and the keyboard table, around line 789) are the 2026-11-12 record.
+
 ### UD-015: Approve all in view goes through the review gate
 
 Shift+A opens a dialog that lists the Draft cues in the current filter and asks for confirmation. On confirm, the studio sends one `approve` transition per cue as the human actor, so each cue has its own decision record (REQ-REV-002, REQ-AUD-001). There is no bulk status write. A cue whose guard fails (for example an empty text) is skipped and listed in the result. Date: 2026-11-12.
@@ -710,9 +712,11 @@ UD-029 is open. The only feature without an owner task is rename project, which 
 
 ## 15. Interaction and engagement spec
 
-Status: Planned. Nothing here is built. Items marked "no requirement" are proposals that add no capability beyond the requirements in `booth-studio/requirements.md`. They need a requirement or an explicit decision before they are built (see UD-014 to UD-018).
+Status: Planned. Except the route-only command menu in 15.1 (built, see UD-014), nothing here is built. Items marked "no requirement" are proposals that add no capability beyond the requirements in `booth-studio/requirements.md`. They need a requirement or an explicit decision before they are built (see UD-014 to UD-018).
 
 ### 15.1 Command palette (Ctrl or Cmd+K), Not planned
+
+Current build: the menu on Ctrl or Cmd+K lists routes only (UD-014). The command list below is not built.
 
 - Opens a dialog on surface 4 with a search field and a list of commands. Each row shows the command name in sentence case and its shortcut in monospace.
 - Typing filters by words, not by fuzzy letters, so "approve" finds "Approve cue" and "Approve all Draft cues in view".

@@ -1,5 +1,4 @@
-import type { Millis, Shot } from "../../../core/src/index";
-import { keyframeTimeMs } from "../../../core/src/shots";
+import type { Millis } from "../../../core/src/index";
 import { localPathArg } from "./run";
 
 /**
@@ -19,9 +18,4 @@ export function frameArgs(filePath: string, timeMs: Millis, outPath: string): st
     "1",
     localPathArg(outPath),
   ];
-}
-
-/** Keyframe arguments for a shot: the midpoint of the shot (REQ-SHT-004). */
-export function keyframeArgs(filePath: string, shot: Shot, outPath: string): string[] {
-  return frameArgs(filePath, keyframeTimeMs(shot), outPath);
 }

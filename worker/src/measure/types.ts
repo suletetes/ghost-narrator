@@ -1,12 +1,6 @@
-import { randomUUID } from "node:crypto";
-import { unlink, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import type { Millis } from "../../../core/src/index";
 import { err, ok, type Result } from "../../../core/src/result";
 import { normalizeCueText } from "../../../core/src/webvtt/parse";
-import { parseMediaDurationMs } from "../ffmpeg/probe";
-import { ffprobeDurationArgs } from "../ffmpeg/probe";
-import { runFfmpeg } from "../ffmpeg/run";
 import { assertObjectKey } from "../store";
 import { hashMeasurement } from "./hash";
 
@@ -64,28 +58,4 @@ export function validateMeasureInput(
 export function measurementIdentity(input: MeasureInput): { measuredHash: string; key: string } {
   const measuredHash = hashMeasurement(input.text, input.voiceId, input.rate);
   return { measuredHash, key: audioKey(input.projectId, input.cueId, measuredHash) };
-}
-
-/**
- * Reads the length of a rendered audio file with ffprobe. The bytes are written to a file in
- * `workDir` for the probe and removed afterwards.
- */
-export function createAudioDurationReader(
-  workDir: string,
-): (audio: Uint8Array) => Promise<Result<Millis>> {
-  return async (audio) => {
-    const path = join(workDir, `${randomUUID()}.mp3`);
-    try {
-      await writeFile(path, audio);
-      const out = await runFfmpeg({
-        binary: "ffprobe",
-        args: ffprobeDurationArgs(path),
-        stage: "measure",
-      });
-      if (!out.ok) return out;
-      return parseMediaDurationMs(out.value.stdout);
-    } finally {
-      await unlink(path).catch(() => undefined);
-    }
-  };
 }

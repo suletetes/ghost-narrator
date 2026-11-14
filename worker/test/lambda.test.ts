@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { PutItemCommand, type DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Project } from "../../core/src/index";
 import { err } from "../../core/src/result";
@@ -29,6 +30,15 @@ const PROJECT: Project = {
   state: "created",
   createdAt: "2026-01-01T00:00:00.000Z",
 };
+
+/** A run record as the Booth stores it: JSON in `body` under the run key. */
+function runItem(run: Record<string, unknown>) {
+  return {
+    pk: { S: `PROJECT#${PROJECT_ID}` },
+    sk: { S: "RUN" },
+    body: { S: JSON.stringify(run) },
+  };
+}
 
 let workDir = "";
 
@@ -215,6 +225,36 @@ describe("DynamoAnalysisRepository", () => {
     expect(await repo.isCancelRequested(PROJECT_ID)).toBe(false);
     const stored = JSON.parse(fake.items.get(`PROJECT#${PROJECT_ID}|RUN`)?.body?.S ?? "{}");
     expect(stored).toEqual({ ...run, cancelRequested: false });
+  });
+
+  it("keeps a cancel the Booth writes after the worker reads the run (N-06, REQ-STU-025)", async () => {
+    const { fake } = dynamoFake();
+    const store = memoryStore();
+    const key = `PROJECT#${PROJECT_ID}|RUN`;
+    const seen = {
+      active: true,
+      cancelRequested: true,
+      startedAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:01.000Z",
+    };
+    fake.items.set(key, runItem(seen));
+    let boothWrote = false;
+    // The Booth sets a new cancel between the worker's read and the worker's write.
+    const racing = {
+      send(command: unknown) {
+        if (command instanceof PutItemCommand && !boothWrote) {
+          boothWrote = true;
+          fake.items.set(key, runItem({ ...seen, updatedAt: "2026-01-01T00:00:09.000Z" }));
+        }
+        return fake.send(command);
+      },
+    } as unknown as DynamoDBClient;
+    const repo = new DynamoAnalysisRepository(racing, "table", store.store);
+    await repo.clearCancelRequested(PROJECT_ID);
+    expect(boothWrote).toBe(true);
+    expect(await repo.isCancelRequested(PROJECT_ID)).toBe(true);
+    const stored = JSON.parse(fake.items.get(key)?.body?.S ?? "{}");
+    expect(stored.updatedAt).toBe("2026-01-01T00:00:09.000Z");
   });
 
   it("stores artifacts as one JSON object in the bucket and reads them back", async () => {

@@ -13,7 +13,20 @@ export class FakeDynamo {
   async send(command: unknown): Promise<unknown> {
     if (command instanceof PutItemCommand) {
       const item = command.input.Item as Record<string, { S: string }>;
-      this.items.set(`${item.pk.S}|${item.sk.S}`, item);
+      const key = `${item.pk.S}|${item.sk.S}`;
+      if (command.input.ConditionExpression !== undefined) {
+        // Only the form the worker uses: the stored body must equal the body the worker read.
+        if (command.input.ConditionExpression !== "#body = :seen") {
+          throw new Error("Unsupported condition in the fake.");
+        }
+        const seen = command.input.ExpressionAttributeValues?.[":seen"]?.S;
+        if (this.items.get(key)?.body?.S !== seen) {
+          const failed = new Error("The conditional request failed.");
+          failed.name = "ConditionalCheckFailedException";
+          throw failed;
+        }
+      }
+      this.items.set(key, item);
       return {};
     }
     if (command instanceof GetItemCommand) {

@@ -37,6 +37,10 @@ function artifactKey(projectId: string): string {
   return `artifacts/${projectId}.json`;
 }
 
+function isConditionFailed(error: unknown): boolean {
+  return error instanceof Error && error.name === "ConditionalCheckFailedException";
+}
+
 function readBody<T>(item: Item | undefined): T | null {
   const body = item?.body?.S;
   return body === undefined ? null : (JSON.parse(body) as T);
@@ -130,31 +134,43 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
 
   async isCancelRequested(projectId: string): Promise<boolean> {
     const run = await this.readRun(projectId);
-    return run?.cancelRequested === true;
+    return run?.body.cancelRequested === true;
   }
 
   /**
-   * Clears the cancel flag the Booth set. The run record is read and written back whole, so a
-   * write by the Booth between the read and the write can be lost. The Booth writes the run record
-   * only when a run starts or a cancel is requested, so the window is small.
+   * Clears the cancel flag the Booth set. The write is conditional on the run record being the one
+   * read here. If the Booth wrote the run in between, that newer record stands, including any cancel
+   * it set.
    */
   async clearCancelRequested(projectId: string): Promise<void> {
-    const run = await this.readRun(projectId);
-    if (run === null || !run.cancelRequested) return;
-    await this.client.send(
-      new PutItemCommand({
-        TableName: this.table,
-        Item: itemOf(partition(projectId), "RUN", { ...run, cancelRequested: false }),
-      }),
-    );
+    const seen = await this.readRun(projectId);
+    if (seen === null || seen.body.cancelRequested !== true) return;
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: itemOf(partition(projectId), "RUN", { ...seen.body, cancelRequested: false }),
+          ConditionExpression: "#body = :seen",
+          ExpressionAttributeNames: { "#body": "body" },
+          ExpressionAttributeValues: { ":seen": { S: seen.raw } },
+        }),
+      );
+    } catch (error) {
+      if (isConditionFailed(error)) return;
+      throw error;
+    }
   }
 
-  /** The whole stored run body. It is kept as read, so a write back does not drop Booth fields. */
-  private async readRun(projectId: string): Promise<Record<string, unknown> | null> {
+  /** The stored run as it was read: the raw body for the condition, and the parsed record. */
+  private async readRun(
+    projectId: string,
+  ): Promise<{ raw: string; body: Record<string, unknown> } | null> {
     const out = await this.client.send(
       new GetItemCommand({ TableName: this.table, Key: keyOf(partition(projectId), "RUN") }),
     );
-    return readBody<Record<string, unknown>>(out.Item as Item | undefined);
+    const raw = (out.Item as Item | undefined)?.body?.S;
+    if (raw === undefined) return null;
+    return { raw, body: JSON.parse(raw) as Record<string, unknown> };
   }
 }
 

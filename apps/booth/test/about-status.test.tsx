@@ -60,6 +60,15 @@ describe("about page build status (AC-ABOUT-1)", () => {
     }
   });
 
+  it("labels the link to the project list Projects, not Audit log", () => {
+    const { container } = render(<AboutPage />);
+    const labels = [...container.querySelectorAll("a")]
+      .filter((a) => a.getAttribute("href") === "/app")
+      .map((a) => a.textContent?.trim());
+    expect(labels).toContain("Projects");
+    expect(labels).not.toContain("Audit log");
+  });
+
   it("reads BS-T11 and BS-T13 as built, not deployed (tasks.md keeps them Planned until accepted)", () => {
     const { container } = render(<AboutPage />);
     const rows = buildStatusRows(container);

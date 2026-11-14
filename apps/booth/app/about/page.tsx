@@ -318,7 +318,7 @@ export default function AboutPage() {
               System states
             </a>
             <a href="/app" className="gn-button">
-              Audit log
+              Projects
             </a>
             <a href="/demo" className="gn-button gn-button--primary">
               Open the demo

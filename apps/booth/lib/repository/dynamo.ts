@@ -5,14 +5,17 @@ import {
   GetItemCommand,
   PutItemCommand,
   QueryCommand,
+  TransactWriteItemsCommand,
+  TransactionCanceledException,
   UpdateItemCommand,
 } from "@aws-sdk/client-dynamodb";
 import type { AttributeValue } from "@aws-sdk/client-dynamodb";
 import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
-import { DuplicateDecisionError, compareDecisions } from "./types";
+import { DuplicateDecisionError, VersionConflictError, compareDecisions } from "./types";
 import type {
   BoothRepository,
+  CueWrite,
   IdempotencyRecord,
   RunRecord,
   SessionRecord,
@@ -129,13 +132,45 @@ export class DynamoRepository implements BoothRepository {
     );
   }
 
+  /** A cue item. `version` is also a top-level number, so a condition can compare it (REQ-STU-027). */
+  private cueItem(projectId: string, cue: StoredCue): Item {
+    return {
+      ...writeItem({ pk: projectPartition(projectId), sk: `CUE#${cue.id}` }, cue),
+      version: { N: String(cue.version) },
+    };
+  }
+
   async putCue(projectId: string, cue: StoredCue): Promise<void> {
     await this.client.send(
-      new PutItemCommand({
-        TableName: this.table,
-        Item: writeItem({ pk: projectPartition(projectId), sk: `CUE#${cue.id}` }, cue),
-      }),
+      new PutItemCommand({ TableName: this.table, Item: this.cueItem(projectId, cue) }),
     );
+  }
+
+  async writeCues(projectId: string, writes: CueWrite[]): Promise<void> {
+    if (writes.length === 0) return;
+    try {
+      await this.client.send(
+        new TransactWriteItemsCommand({
+          TransactItems: writes.map((w) => ({
+            Put: {
+              TableName: this.table,
+              Item: this.cueItem(projectId, w.cue),
+              ConditionExpression: "attribute_exists(sk) AND #v = :expected",
+              ExpressionAttributeNames: { "#v": "version" },
+              ExpressionAttributeValues: { ":expected": { N: String(w.expectedVersion) } },
+            },
+          })),
+        }),
+      );
+    } catch (error) {
+      if (
+        error instanceof TransactionCanceledException &&
+        error.CancellationReasons?.some((r) => r.Code === "ConditionalCheckFailed")
+      ) {
+        throw new VersionConflictError();
+      }
+      throw error;
+    }
   }
 
   async listCues(projectId: string): Promise<StoredCue[]> {

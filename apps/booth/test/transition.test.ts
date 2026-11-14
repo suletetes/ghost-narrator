@@ -102,6 +102,35 @@ function input(
   return { version: 1, idempotencyKey: `k-${over.cueId}-${over.action}`, ...over };
 }
 
+describe("transition: a concurrent write to the same cue (REQ-STU-027)", () => {
+  it("refuses the second writer with E_VERSION_CONFLICT and writes nothing of its own", async () => {
+    const { repo, owner, deps } = await world([cue("c1")]);
+    // The other writer lands after this request has read version 1 but before it writes.
+    const realList = repo.listCues.bind(repo);
+    let raced = false;
+    repo.listCues = async (projectId: string) => {
+      const cues = await realList(projectId);
+      if (!raced) {
+        raced = true;
+        await repo.writeCues(PROJECT, [
+          { cue: { ...cue("c1"), status: "rejected", version: 2 }, expectedVersion: 1 },
+        ]);
+      }
+      return cues;
+    };
+    const r = await applyTransition(
+      deps,
+      owner,
+      PROJECT,
+      input({ cueId: "c1", action: "approve" }),
+    );
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VERSION_CONFLICT" } });
+    const decisions = await repo.listDecisions(PROJECT);
+    expect(decisions).toHaveLength(0);
+    expect((await realList(PROJECT))[0]).toMatchObject({ status: "rejected", version: 2 });
+  });
+});
+
 describe("transition: approve a draft (REQ-REV-003, REQ-REV-014)", () => {
   it("approves a measured draft for the owner and writes the cue and one decision", async () => {
     const { repo, owner, deps } = await world([cue("c1")]);

@@ -1,8 +1,9 @@
 import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
-import { DuplicateDecisionError, compareDecisions } from "./types";
+import { DuplicateDecisionError, VersionConflictError, compareDecisions } from "./types";
 import type {
   BoothRepository,
+  CueWrite,
   IdempotencyRecord,
   RunRecord,
   SessionRecord,
@@ -60,6 +61,18 @@ export class MemoryRepository implements BoothRepository {
       this.cues.set(projectId, byId);
     }
     byId.set(cue.id, structuredClone(cue));
+  }
+
+  async writeCues(projectId: string, writes: CueWrite[]): Promise<void> {
+    let byId = this.cues.get(projectId);
+    if (!byId) {
+      byId = new Map<string, StoredCue>();
+      this.cues.set(projectId, byId);
+    }
+    for (const w of writes) {
+      if (byId.get(w.cue.id)?.version !== w.expectedVersion) throw new VersionConflictError();
+    }
+    for (const w of writes) byId.set(w.cue.id, structuredClone(w.cue));
   }
 
   async listCues(projectId: string): Promise<StoredCue[]> {

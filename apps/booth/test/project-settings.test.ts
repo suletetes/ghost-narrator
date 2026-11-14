@@ -101,6 +101,26 @@ describe("PATCH project settings (REQ-STU-012, A-12)", () => {
     expect(measurer.calls).toEqual([{ cueId: "c1", voiceId: "Joanna", rate: 1.5 }]);
   });
 
+  it("saves nothing when a cue changes while the voice is measured (REQ-STU-027)", async () => {
+    const { repo, owner } = await world([cue("c1")]);
+    const racing: BoothCueMeasurer = {
+      configured: true,
+      async measureAndRender(input) {
+        await repo.writeCues(PROJECT, [
+          { cue: { ...cue("c1"), status: "rejected", version: 2 }, expectedVersion: 1 },
+        ]);
+        return ok({
+          durationMs: 2000,
+          key: `audio/${input.projectId}/${input.cueId}/x.mp3`,
+          measuredHash: hashMeasurement(input.text, input.voiceId, input.rate),
+        });
+      },
+    };
+    const r = await patchProject(deps(repo, racing), owner, PROJECT, { voiceId: "Matthew" });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VERSION_CONFLICT" } });
+    expect((await repo.getProject(PROJECT))?.voiceId).toBe("Joanna");
+  });
+
   it("refuses a voice outside POLLY_VOICE_IDS and a rate outside 0.5 to 2.0 before measuring", async () => {
     const { repo, owner } = await world([cue("c1")]);
     const measurer = new SpyMeasurer();

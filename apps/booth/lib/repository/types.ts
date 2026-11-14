@@ -91,8 +91,14 @@ export interface BoothRepository {
   /** Removes the project, its cues and its decisions. A missing project is not an error. */
   deleteProject(id: string): Promise<void>;
 
-  /** Insert or replace one cue. Cues are the only mutable project records besides the project. */
+  /** Insert or replace one cue, with no version check. Used to seed data. Requests use `writeCues`. */
   putCue(projectId: string, cue: StoredCue): Promise<void>;
+  /**
+   * Write the given cues together. Each one is written only when the stored cue still has the version
+   * the caller read. If any cue has a different version, nothing is written and VersionConflictError
+   * is thrown (REQ-STU-027). Cues are the only mutable project records besides the project.
+   */
+  writeCues(projectId: string, writes: CueWrite[]): Promise<void>;
   listCues(projectId: string): Promise<StoredCue[]>;
 
   /** Append one decision. A decision id that is already stored is refused (DuplicateDecisionError). */
@@ -139,6 +145,20 @@ export class DuplicateDecisionError extends Error {
     super(`Decision ${decisionId} is already recorded.`);
     this.name = "DuplicateDecisionError";
   }
+}
+
+/** Raised when a cue write finds a stored version other than the one the caller read (REQ-STU-027). */
+export class VersionConflictError extends Error {
+  constructor() {
+    super("A cue changed after it was read. Nothing was written.");
+    this.name = "VersionConflictError";
+  }
+}
+
+/** One cue write. It applies only when the stored cue still has `expectedVersion`. */
+export interface CueWrite {
+  cue: StoredCue;
+  expectedVersion: number;
 }
 
 /** Keeps the decision order defined when two decisions share a timestamp. */

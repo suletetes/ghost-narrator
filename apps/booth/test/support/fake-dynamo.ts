@@ -4,6 +4,8 @@ import {
   GetItemCommand,
   PutItemCommand,
   QueryCommand,
+  TransactWriteItemsCommand,
+  TransactionCanceledException,
   UpdateItemCommand,
 } from "@aws-sdk/client-dynamodb";
 import type { AttributeValue } from "@aws-sdk/client-dynamodb";
@@ -13,8 +15,9 @@ type Item = Record<string, AttributeValue>;
 /**
  * An in-memory stand-in for the DynamoDB client, for tests only. It understands the commands the
  * repository sends: put (with the attribute_not_exists condition), get, delete, paged query with
- * an equality or begins_with key condition, and the counter update used by the generation cap.
- * It never contacts AWS. A run against a real table is not part of the test suite.
+ * an equality or begins_with key condition, the counter update used by the generation cap, and
+ * the transaction of conditional cue puts (`attribute_exists(sk) AND #v = :expected`). It never
+ * contacts AWS. A run against a real table is not part of the test suite.
  */
 export class FakeDynamo {
   readonly items = new Map<string, Item>();
@@ -49,6 +52,9 @@ export class FakeDynamo {
     if (command instanceof UpdateItemCommand) {
       return this.counterUpdate(command);
     }
+    if (command instanceof TransactWriteItemsCommand) {
+      return this.transactWrite(command);
+    }
     if (command instanceof QueryCommand) {
       const values = command.input.ExpressionAttributeValues ?? {};
       const pk = values[":pk"]?.S;
@@ -66,6 +72,33 @@ export class FakeDynamo {
       };
     }
     throw new Error("FakeDynamo: unexpected command");
+  }
+
+  /**
+   * Handles a transaction of conditional puts. Each put needs its stored item to exist with the
+   * `version` the condition names. If any put fails, nothing is written and the transaction is
+   * cancelled with ConditionalCheckFailed, as DynamoDB does.
+   */
+  private transactWrite(command: TransactWriteItemsCommand): unknown {
+    const puts = (command.input.TransactItems ?? []).map((t) => {
+      if (!t.Put) throw new Error("FakeDynamo: only Put is supported in a transaction");
+      return t.Put;
+    });
+    const cancelled = puts.map((put) => {
+      const stored = this.items.get(FakeDynamo.keyOf(put.Item as Item));
+      const expected = put.ExpressionAttributeValues?.[":expected"]?.N;
+      const ok = stored !== undefined && stored.version?.N === expected;
+      return ok ? { Code: "None" } : { Code: "ConditionalCheckFailed" };
+    });
+    if (cancelled.some((c) => c.Code !== "None")) {
+      throw new TransactionCanceledException({
+        message: "Transaction cancelled",
+        $metadata: {},
+        CancellationReasons: cancelled,
+      });
+    }
+    for (const put of puts) this.items.set(FakeDynamo.keyOf(put.Item as Item), put.Item as Item);
+    return {};
   }
 
   /** Handles `ADD #n :one` guarded by `attribute_not_exists(#n) OR #n < :cap`, the only update used. */

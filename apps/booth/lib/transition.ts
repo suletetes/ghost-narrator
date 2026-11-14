@@ -14,7 +14,7 @@ import { claimGeneration } from "./gate";
 import { MEASURER_NOT_CONFIGURED, rateOf } from "./cue-measure";
 import type { BoothCueMeasurer } from "./cue-measure";
 import { instructionPhrasesIn } from "./instruction-text";
-import { EMPTY_TIMELINE } from "./repository/types";
+import { EMPTY_TIMELINE, VersionConflictError } from "./repository/types";
 import type { BoothRepository, StoredCue } from "./repository/types";
 import { auditActorLabel } from "./session";
 
@@ -77,6 +77,13 @@ export interface TransitionResult {
   decisions: Decision[];
 }
 
+function versionConflict() {
+  return err<never>(
+    "E_VERSION_CONFLICT",
+    "The cue changed since you read it. Reload and try again.",
+  );
+}
+
 /** The voice and rate a cue is measured with. The project's values win over the first configured voice. */
 export function measureContext(
   project: Project,
@@ -120,9 +127,7 @@ export async function applyTransition(
   const cues = await repo.listCues(projectId);
   const current = cues.find((c) => c.id === input.cueId);
   if (!current) return err("E_NOT_FOUND", "Cue not found.");
-  if (current.version !== input.version) {
-    return err("E_VERSION_CONFLICT", "The cue changed since you read it. Reload and try again.");
-  }
+  if (current.version !== input.version) return versionConflict();
 
   const { voiceId, rate } = measureContext(auth.value, deps.voiceIds);
   const serverHash = hashMeasurement(current.text, voiceId, rate);
@@ -194,9 +199,16 @@ export async function applyTransition(
     if (!r.ok) return r;
     const nextReplaced: StoredCue = { ...r.value.replaced, version: replaced.version + 1 };
     const nextCue: StoredCue = { ...r.value.cue, version: current.version + 1 };
-    await repo.putCue(projectId, nextReplaced);
+    try {
+      await repo.writeCues(projectId, [
+        { cue: nextReplaced, expectedVersion: replaced.version },
+        { cue: nextCue, expectedVersion: current.version },
+      ]);
+    } catch (error) {
+      if (error instanceof VersionConflictError) return versionConflict();
+      throw error;
+    }
     await repo.appendDecision(projectId, r.value.decisions[0]);
-    await repo.putCue(projectId, nextCue);
     await repo.appendDecision(projectId, r.value.decisions[1]);
     persisted = { cue: nextCue, decisions: [...r.value.decisions] };
   } else {
@@ -206,7 +218,12 @@ export async function applyTransition(
     if (measured !== null) {
       working = { ...working, measuredHash: measured.measuredHash, duration: measured.duration };
     }
-    await repo.putCue(projectId, working);
+    try {
+      await repo.writeCues(projectId, [{ cue: working, expectedVersion: current.version }]);
+    } catch (error) {
+      if (error instanceof VersionConflictError) return versionConflict();
+      throw error;
+    }
     if (newText !== undefined && instructionPhrasesIn(newText).length > 0) {
       // The text stays as written. The flag shows the review panel why the cue needs a look (REQ-SEC-023).
       await repo.appendFlag(projectId, {

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { getRepository } from "../lib/repository";
 import { DynamoRepository } from "../lib/repository/dynamo";
 import { MemoryRepository } from "../lib/repository/memory";
-import { DuplicateDecisionError } from "../lib/repository/types";
+import { DuplicateDecisionError, VersionConflictError } from "../lib/repository/types";
 import type { BoothRepository, StoredCue } from "../lib/repository/types";
 import {
   SESSION_COOKIE,
@@ -98,6 +98,42 @@ describe.each(backends)("repository contract: %s", (_name, make) => {
     expect(cues).toHaveLength(1);
     expect(cues[0]?.status).toBe("approved");
     expect((await repo.listCues("p2")).map((c) => c.id)).toEqual(["c9"]);
+  });
+
+  it("writes a cue whose stored version is the one the caller read (REQ-STU-027)", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await repo.writeCues("p1", [
+      { cue: { ...cue("c1"), status: "approved", version: 2 }, expectedVersion: 1 },
+    ]);
+    const [stored] = await repo.listCues("p1");
+    expect(stored).toMatchObject({ status: "approved", version: 2 });
+  });
+
+  it("refuses a cue write with an out-of-date version and changes nothing (REQ-STU-027)", async () => {
+    const repo = make();
+    await repo.putCue("p1", { ...cue("c1"), version: 3 });
+    await expect(
+      repo.writeCues("p1", [
+        { cue: { ...cue("c1"), status: "rejected", version: 2 }, expectedVersion: 1 },
+      ]),
+    ).rejects.toBeInstanceOf(VersionConflictError);
+    expect((await repo.listCues("p1"))[0]).toMatchObject({ status: "draft", version: 3 });
+  });
+
+  it("writes a set of cues together or not at all", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await repo.putCue("p1", { ...cue("c2"), version: 4 });
+    await expect(
+      repo.writeCues("p1", [
+        { cue: { ...cue("c1"), status: "approved", version: 2 }, expectedVersion: 1 },
+        { cue: { ...cue("c2"), status: "approved", version: 5 }, expectedVersion: 1 },
+      ]),
+    ).rejects.toBeInstanceOf(VersionConflictError);
+    const cues = await repo.listCues("p1");
+    expect(cues.find((c) => c.id === "c1")).toMatchObject({ status: "draft", version: 1 });
+    expect(cues.find((c) => c.id === "c2")).toMatchObject({ status: "draft", version: 4 });
   });
 
   it("appends decisions and lists them in recorded order", async () => {

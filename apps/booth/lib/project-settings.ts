@@ -6,7 +6,8 @@ import { claimGeneration } from "./gate";
 import { REMEASURE_MAX_CUES } from "./limits";
 import { WRITES_PER_MINUTE } from "./transition";
 import { publicProject, validateCast } from "./projects";
-import type { BoothRepository, StoredCue } from "./repository/types";
+import type { BoothRepository, CueWrite } from "./repository/types";
+import { VersionConflictError } from "./repository/types";
 
 export interface SettingsDeps {
   repo: BoothRepository;
@@ -64,7 +65,7 @@ export async function patchProject(
     (input.voiceId !== undefined && input.voiceId !== current.voiceId) ||
     (input.speakingRate !== undefined && input.speakingRate !== current.speakingRate);
   const cues = await repo.listCues(projectId);
-  const changedCues: StoredCue[] = [];
+  const changes: CueWrite[] = [];
   if (remeasure && cues.length > REMEASURE_MAX_CUES) {
     return err(
       "E_VALIDATION",
@@ -86,16 +87,29 @@ export async function patchProject(
         rate,
       });
       if (!rendered.ok) return rendered;
-      changedCues.push({
-        ...cue,
-        measuredHash: rendered.value.measuredHash,
-        duration: rendered.value.durationMs,
-        version: cue.version + 1,
+      changes.push({
+        cue: {
+          ...cue,
+          measuredHash: rendered.value.measuredHash,
+          duration: rendered.value.durationMs,
+          version: cue.version + 1,
+        },
+        expectedVersion: cue.version,
       });
     }
   }
 
+  try {
+    await repo.writeCues(projectId, changes);
+  } catch (error) {
+    if (error instanceof VersionConflictError) {
+      return err(
+        "E_VERSION_CONFLICT",
+        "A cue changed while the voice was measured. Nothing was saved.",
+      );
+    }
+    throw error;
+  }
   await repo.putProject(next);
-  for (const cue of changedCues) await repo.putCue(projectId, cue);
   return ok({ project: publicProject(next) });
 }

@@ -70,6 +70,29 @@ function allStagesDone(stages: StageRecord[]): boolean {
   return STAGE_NAMES.every((name) => stages.some((s) => s.stage === name && s.state === "done"));
 }
 
+/**
+ * The retry the Worker receives (REQ-DRF-013). The Worker takes exactly one of `resume`, `cardIds` or
+ * `shotIds`, so the Booth sends one. Undefined means a full run. Two kinds at once are refused.
+ */
+export function retryRequestFor(input: AnalyzeInput): Result<RetryRequest | undefined> {
+  const kinds = [input.retry === true, input.shotIds !== undefined, input.cardIds !== undefined];
+  if (kinds.filter(Boolean).length > 1) {
+    return err("E_VALIDATION", "A retry takes one of resume, cardIds or shotIds.");
+  }
+  if (input.shotIds !== undefined) {
+    if (input.shotIds.length === 0)
+      return err("E_VALIDATION", "Choose at least one shot to retry.");
+    return ok({ shotIds: [...input.shotIds] });
+  }
+  if (input.cardIds !== undefined) {
+    if (input.cardIds.length === 0)
+      return err("E_VALIDATION", "Choose at least one card to retry.");
+    return ok({ cardIds: [...input.cardIds] });
+  }
+  if (input.retry === true) return ok({ resume: true });
+  return ok(undefined);
+}
+
 function validIds(ids: readonly string[] | undefined): boolean {
   if (ids === undefined) return true;
   return (
@@ -127,12 +150,15 @@ export async function startRun(
     return err("E_VALIDATION", "Retry ids are out of bounds.");
   }
 
+  const retry = retryRequestFor(input);
+  if (!retry.ok) return retry;
+
   const current = await settleStaleRun(deps, projectId);
   if (current?.active) {
     return err("E_STATE_ILLEGAL_TRANSITION", "An analysis run is already active.");
   }
   const stages = await deps.repo.getStages(projectId);
-  if (!input.retry && allStagesDone(stages)) {
+  if (retry.value === undefined && allStagesDone(stages)) {
     return err(
       "E_STATE_ILLEGAL_TRANSITION",
       "Every stage is already done. Retry to redo failed work.",
@@ -157,7 +183,7 @@ export async function startRun(
   }
   const launched = await deps.launcher.start({
     projectId,
-    ...(input.retry === true ? { retry: { resume: true } } : {}),
+    ...(retry.value !== undefined ? { retry: retry.value } : {}),
   });
   if (!launched.ok) {
     await deps.repo.putRun(projectId, { ...run, active: false, updatedAt: nowIso });

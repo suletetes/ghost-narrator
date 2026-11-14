@@ -176,6 +176,37 @@ describe("start a run", () => {
     expect(launcher.calls).toEqual([{ projectId: PROJECT, retry: { resume: true } }]);
   });
 
+  it("REQ-DRF-013: a shot retry sends only that shot id to the worker", async () => {
+    const { repo, owner } = await setup();
+    const launcher = new SpyLauncher();
+    const r = await startRun(deps(repo, launcher), owner, PROJECT, { shotIds: ["s4"] });
+    expect(r.ok).toBe(true);
+    expect(launcher.calls).toEqual([{ projectId: PROJECT, retry: { shotIds: ["s4"] } }]);
+  });
+
+  it("REQ-DRF-013: a shot retry is allowed after every stage is done", async () => {
+    const { repo, owner } = await setup();
+    for (const name of ALL_STAGES) await repo.putStage(stage(name, "done", NOW.toISOString()));
+    const launcher = new SpyLauncher();
+    const r = await startRun(deps(repo, launcher), owner, PROJECT, {
+      retry: undefined,
+      shotIds: ["s4"],
+    });
+    expect(r.ok).toBe(true);
+    expect(launcher.calls).toHaveLength(1);
+  });
+
+  it("refuses a retry that asks for resume and shot ids together, and starts nothing", async () => {
+    const { repo, owner } = await setup();
+    const launcher = new SpyLauncher();
+    const r = await startRun(deps(repo, launcher), owner, PROJECT, {
+      retry: true,
+      shotIds: ["s4"],
+    });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    expect(launcher.calls).toHaveLength(0);
+  });
+
   it("clears a cancel request at the start of a new run (N-06)", async () => {
     const { repo, owner } = await setup();
     await repo.putRun(PROJECT, {

@@ -1,6 +1,6 @@
 # Accessibility
 
-**Status:** Plan. No studio UI exists yet. This file states what the project commits to test and what it does not claim.
+**Status:** Plan for the manual passes. The studio UI exists in `apps/booth`, and its automated checks run against a mocked API (`evidence/a11y/README.md`). This file states what the project commits to test and what it does not claim.
 
 ## What the project claims and does not claim
 
@@ -33,7 +33,7 @@ W3C technique H96 (advisory, last reviewed September 2023) notes there is no nat
 | Check | Tool | Owner task | Status |
 |---|---|---|---|
 | Token contrast, both themes | `npm run ui:contrast` | ADR 0009 | Done (design tokens only, not computed styles in a running page) |
-| Automated rules | axe in Playwright | BS-T14 | Planned |
+| Automated rules | axe in Playwright (`apps/booth/e2e/public.spec.ts`, `apps/booth/e2e/journeys.spec.ts`) | BS-T14 | Done for the public and mocked-API routes (`evidence/a11y/README.md`). A result, not a conformance claim |
 | Keyboard-only pass | manual | T-032 | Planned |
 | Screen reader pass | tool and version recorded | T-032 | Planned |
 | Reflow and zoom | manual at 320 px and 200 percent | T-032 | Planned |

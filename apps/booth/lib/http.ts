@@ -63,19 +63,46 @@ export function failureResponse(
  * An empty body is treated as `{}`. The bound is checked on the declared length and again on the
  * bytes actually read, so a request without a length header cannot exceed it.
  */
+/**
+ * Reads the request body as text. Reading stops as soon as the body passes `maxBytes`, and the rest
+ * of the body is not read, so a request without a length header cannot make the server buffer more
+ * than the bound (REQ-SEC-005).
+ */
+async function readBounded(request: Request, maxBytes: number): Promise<Result<string>> {
+  const tooLarge = err<string>("E_VALIDATION", `Request body is larger than ${maxBytes} bytes.`);
+  const declared = request.headers.get("content-length");
+  if (declared !== null && Number(declared) > maxBytes) return tooLarge;
+  if (request.body === null) return ok("");
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel();
+      return tooLarge;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return ok(new TextDecoder().decode(bytes));
+}
+
 export async function parseBody<T>(
   schema: z.ZodType<T>,
   request: Request,
   maxBytes: number,
 ): Promise<Result<T>> {
-  const declared = request.headers.get("content-length");
-  if (declared !== null && Number(declared) > maxBytes) {
-    return err("E_VALIDATION", `Request body is larger than ${maxBytes} bytes.`);
-  }
-  const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > maxBytes) {
-    return err("E_VALIDATION", `Request body is larger than ${maxBytes} bytes.`);
-  }
+  const read = await readBounded(request, maxBytes);
+  if (!read.ok) return err("E_VALIDATION", read.error.message);
+  const text = read.value;
   let json: unknown = {};
   if (text.trim() !== "") {
     try {
@@ -95,7 +122,10 @@ export async function parseBody<T>(
 
 /** For routes that take no body (booth design 6.2). Any body returns `E_VALIDATION`. */
 export async function requireEmptyBody(request: Request): Promise<Result<null>> {
-  const text = await request.text();
-  if (text.trim() !== "") return err("E_VALIDATION", "This route takes no request body.");
+  // A bound of 0 refuses the first byte of any body, so this never buffers a body.
+  const read = await readBounded(request, 0);
+  if (!read.ok || read.value.trim() !== "") {
+    return err("E_VALIDATION", "This route takes no request body.");
+  }
   return ok(null);
 }

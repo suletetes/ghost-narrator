@@ -80,6 +80,31 @@ describe("parseBody", () => {
     if (!r.ok) expect(r.error.code).toBe("E_VALIDATION");
   });
 
+  it("stops reading a body with no declared length once it passes the bound (REQ-SEC-005)", async () => {
+    // A stream of 1000 chunks of 1 KB, with no content-length. A bound of 4 KB must stop the read early.
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (pulled >= 1000) {
+          controller.close();
+          return;
+        }
+        pulled += 1;
+        controller.enqueue(new TextEncoder().encode("x".repeat(1024)));
+      },
+    });
+    const request = new Request("http://localhost/api/test", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: stream,
+      duplex: "half",
+    } as RequestInit);
+    const r = await parseBody(schema, request, 4096);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error.code).toBe("E_VALIDATION");
+    expect(pulled).toBeLessThan(20);
+  });
+
   it("refuses invalid JSON", async () => {
     const r = await parseBody(schema, jsonRequest("{not json"), 4096);
     expect(r.ok).toBe(false);

@@ -47,11 +47,14 @@ export function workerMixer(worker: WorkerCaller): AudioMixer {
   return {
     configured: true,
     async mix(input) {
-      const reply = await worker.call({
-        kind: "mix",
-        projectId: input.projectId,
-        cues: input.cues,
-      });
+      const reply = await worker.call(
+        {
+          kind: "mix",
+          projectId: input.projectId,
+          cues: input.cues,
+        },
+        "E_FFMPEG",
+      );
       if (!reply.ok) return reply;
       const key = (reply.value as { key?: unknown } | null | undefined)?.key;
       if (typeof key !== "string" || key !== exportKeys(input.projectId).mix) {

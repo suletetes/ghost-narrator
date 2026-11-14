@@ -7,7 +7,8 @@ import type { ErrorCode, Result } from "@ghost-narrator/core";
  * `shorten` (a shorter draft). The analysis run is asynchronous and uses `lib/analysis.ts`.
  */
 export interface WorkerCaller {
-  call(payload: Record<string, unknown>): Promise<Result<unknown>>;
+  /** `failure` is the code returned when the Worker cannot be reached or stops. The default is E_VISION_UNAVAILABLE. */
+  call(payload: Record<string, unknown>, failure?: ErrorCode): Promise<Result<unknown>>;
 }
 
 /** Caller used when WORKER_FUNCTION_NAME is unset. It makes no call. */
@@ -52,7 +53,7 @@ export function replyResult(payload: Uint8Array | undefined): Result<unknown> {
  */
 export function lambdaCaller(client: LambdaClient, functionName: string): WorkerCaller {
   return {
-    async call(payload) {
+    async call(payload, failure: ErrorCode = "E_VISION_UNAVAILABLE") {
       let reply;
       try {
         reply = await client.send(
@@ -63,10 +64,10 @@ export function lambdaCaller(client: LambdaClient, functionName: string): Worker
           }),
         );
       } catch {
-        return err("E_VISION_UNAVAILABLE", "The worker could not be reached. Try again.");
+        return err(failure, "The worker could not be reached. Try again.");
       }
       if (reply.FunctionError) {
-        return err("E_VISION_UNAVAILABLE", "The worker stopped before it finished. Try again.");
+        return err(failure, "The worker stopped before it finished. Try again.");
       }
       return replyResult(reply.Payload);
     },

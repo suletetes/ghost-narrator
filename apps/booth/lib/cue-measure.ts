@@ -45,14 +45,17 @@ export function workerMeasurer(worker: WorkerCaller): BoothCueMeasurer {
   return {
     configured: true,
     async measureAndRender(input: MeasureInput): Promise<Result<MeasureOutput>> {
-      const reply = await worker.call({
-        kind: "measure",
-        projectId: input.projectId,
-        cueId: input.cueId,
-        text: input.text,
-        voiceId: input.voiceId,
-        rate: input.rate,
-      });
+      const reply = await worker.call(
+        {
+          kind: "measure",
+          projectId: input.projectId,
+          cueId: input.cueId,
+          text: input.text,
+          voiceId: input.voiceId,
+          rate: input.rate,
+        },
+        "E_POLLY",
+      );
       if (!reply.ok) return reply;
       const value = reply.value as
         { durationMs?: unknown; key?: unknown; measuredHash?: unknown } | null | undefined;

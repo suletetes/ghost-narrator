@@ -73,6 +73,12 @@ describe("lambdaCaller", () => {
     const r = await lambdaCaller(client, "worker-fn").call({ kind: "mix" });
     expect(r).toMatchObject({ ok: false, error: { code: "E_VISION_UNAVAILABLE" } });
   });
+
+  it("reports a failed mix under the code the caller names", async () => {
+    const { client } = fakeLambda({ FunctionError: "Unhandled", Payload: encode("{}") });
+    const r = await lambdaCaller(client, "worker-fn").call({ kind: "mix" }, "E_FFMPEG");
+    expect(r).toMatchObject({ ok: false, error: { code: "E_FFMPEG" } });
+  });
 });
 
 describe("worker configuration", () => {

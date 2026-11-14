@@ -44,5 +44,5 @@ Other open items:
 - **Worker output to the timeline** (T-025): after each analysis run, the Lambda entry point (`worker/src/lambda.ts`) publishes the cues and the timeline to the Booth table through `publishArtifacts` (`worker/src/publish.ts`). No live run is recorded, so the studio timeline after a real analysis is not verified.
 - **Shortening action route** (REQ-CRT-003): `apps/booth/app/api/projects/[id]/cues/[cueId]/shorten/route.ts` exists and sends a `shorten` event to the worker (`apps/booth/lib/shorten.ts`). Its test is `apps/booth/test/shorten-route.test.ts`. No live model call is recorded.
 - **Export page player:** the export page does not mount the player. Listen mode in the studio does. Decide whether the export page needs it.
-- **Audio mix runner:** the worker mix arguments are built and tested (`worker/src/ffmpeg/mix.ts`), but nothing runs them. ffmpeg is not installed in this sandbox.
+- **Audio mix:** the worker handles `mix` events (`worker/src/lambda.ts`, runner in `worker/src/mix.ts`) and builds the ffmpeg arguments in `worker/src/ffmpeg/mix.ts`. No real mix has run, and ffmpeg is not installed in this sandbox.
 - **Demo bundle (T-026, owner):** AC-DEMO-2 and AC-DEMO-3 wait for the recorded bundle.

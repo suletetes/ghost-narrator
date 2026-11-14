@@ -62,21 +62,16 @@ describe("AuditList download", () => {
       within(row)
         .getAllByRole("cell")
         .map((cell) => cell.textContent);
-    expect(cellsOf(rows[1])).toEqual([
-      "2026-11-13T10:00:00.000Z",
-      "c1",
-      "approve",
-      "draft to approved",
-      "describer:abc",
-      "",
-    ]);
-    expect(cellsOf(rows[2])).toEqual([
-      "2026-11-13T10:05:00.000Z",
-      "c1",
-      "reject",
-      "approved to rejected",
-      "describer:abc",
-      "Too long",
+    expect(rows.slice(1).map(cellsOf)).toEqual([
+      ["2026-11-13T10:00:00.000Z", "c1", "approve", "draft to approved", "describer:abc", ""],
+      [
+        "2026-11-13T10:05:00.000Z",
+        "c1",
+        "reject",
+        "approved to rejected",
+        "describer:abc",
+        "Too long",
+      ],
     ]);
     expect(within(table).queryAllByRole("button")).toHaveLength(0);
     expect(within(table).queryAllByRole("textbox")).toHaveLength(0);

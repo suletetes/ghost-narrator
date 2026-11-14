@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import { unconfiguredMeasurer } from "../lib/cue-measure";
 import type { BoothCueMeasurer } from "../lib/cue-measure";
 import { acceptInvite, utcDay } from "../lib/gate";
+import { REMEASURE_MAX_CUES } from "../lib/limits";
 import { patchProject } from "../lib/project-settings";
 import { patchProjectSchema } from "../lib/project-schemas";
 import { MemoryRepository } from "../lib/repository/memory";
@@ -145,6 +146,38 @@ describe("PATCH project settings (REQ-STU-012, A-12)", () => {
     expect(r).toMatchObject({ ok: false, error: { code: "E_POLLY" } });
     expect((await repo.getProject(PROJECT))?.voiceId).toBe("Joanna");
     expect((await repo.listCues(PROJECT)).every((c) => c.version === 1)).toBe(true);
+  });
+
+  it("re-measures a project at the REMEASURE_MAX_CUES limit of 50 cues", async () => {
+    const cues = Array.from({ length: REMEASURE_MAX_CUES }, (_, i) => cue(`c${i}`));
+    const { repo, owner } = await world(cues);
+    const measurer = new SpyMeasurer();
+    const r = await patchProject(deps(repo, measurer), owner, PROJECT, { voiceId: "Matthew" });
+    expect(r.ok).toBe(true);
+    expect(measurer.calls).toHaveLength(REMEASURE_MAX_CUES);
+  });
+
+  it("refuses a voice change on 51 cues before any paid call, names the limit, and keeps the slot", async () => {
+    const cues = Array.from({ length: REMEASURE_MAX_CUES + 1 }, (_, i) => cue(`c${i}`));
+    const { repo, owner } = await world(cues);
+    const measurer = new SpyMeasurer();
+    const r = await patchProject(deps(repo, measurer, 1), owner, PROJECT, { voiceId: "Matthew" });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    if (r.ok) throw new Error("expected a refusal");
+    expect(r.error.message).toContain(`${REMEASURE_MAX_CUES} cues`);
+    expect(measurer.calls).toEqual([]);
+    expect((await repo.getProject(PROJECT))?.voiceId).toBe("Joanna");
+    expect((await repo.listCues(PROJECT)).every((c) => c.version === 1)).toBe(true);
+    expect(await repo.claimGenerationSlot(utcDay(NOW), 1)).toBe(true);
+  });
+
+  it("refuses a rate change on 51 cues with E_VALIDATION", async () => {
+    const cues = Array.from({ length: REMEASURE_MAX_CUES + 1 }, (_, i) => cue(`c${i}`));
+    const { repo, owner } = await world(cues);
+    const measurer = new SpyMeasurer();
+    const r = await patchProject(deps(repo, measurer), owner, PROJECT, { speakingRate: 1.5 });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    expect(measurer.calls).toEqual([]);
   });
 
   it("refuses a visitor with E_AUTH_INVITE and a second describer with E_NOT_FOUND", async () => {

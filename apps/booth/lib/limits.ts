@@ -15,3 +15,10 @@ export const RETRY_AFTER_SECONDS = 60;
 /** Schedule latency target and the largest cue count the scheduler runs for (REQ-STU-003, A-39). */
 export const SCHEDULE_LATENCY_MS = 2_000;
 export const SCHEDULE_MAX_CUES = 200;
+
+/**
+ * Most cues one voice or rate change re-measures in a single PATCH (review finding VR-01). The value
+ * 50 is an orchestrator choice, not a measured limit. The owner must replace it after a timed run of
+ * the PATCH on the deployed Lambda and the host's request time limit.
+ */
+export const REMEASURE_MAX_CUES = 50;

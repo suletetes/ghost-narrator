@@ -3,6 +3,7 @@ import { authorizeProject, err, ok } from "@ghost-narrator/core";
 import { MEASURER_NOT_CONFIGURED, RATE_MAX, RATE_MIN, isRateAllowed } from "./cue-measure";
 import type { BoothCueMeasurer } from "./cue-measure";
 import { claimGeneration } from "./gate";
+import { REMEASURE_MAX_CUES } from "./limits";
 import { WRITES_PER_MINUTE } from "./transition";
 import { publicProject, validateCast } from "./projects";
 import type { BoothRepository, StoredCue } from "./repository/types";
@@ -25,7 +26,8 @@ export interface SettingsInput {
  * `PATCH /api/projects/[id]`. A voice or rate change re-measures every cue before anything is saved
  * (REQ-STU-012, REQ-STU-018, A-12). A cast change alone does not re-measure. The voice must be in
  * POLLY_VOICE_IDS and the rate must be from 0.5 to 2.0. A re-measure is a paid call, so it passes
- * the daily cap first. If any measurement fails, nothing is written.
+ * the daily cap first. If any measurement fails, nothing is written. A voice or rate change on a
+ * project with more than REMEASURE_MAX_CUES cues is refused before the cap or any paid call.
  */
 export async function patchProject(
   deps: SettingsDeps,
@@ -63,6 +65,12 @@ export async function patchProject(
     (input.speakingRate !== undefined && input.speakingRate !== current.speakingRate);
   const cues = await repo.listCues(projectId);
   const changedCues: StoredCue[] = [];
+  if (remeasure && cues.length > REMEASURE_MAX_CUES) {
+    return err(
+      "E_VALIDATION",
+      `A voice or rate change re-measures at most ${REMEASURE_MAX_CUES} cues, and this project has ${cues.length}. Nothing was saved.`,
+    );
+  }
   if (remeasure && cues.length > 0) {
     if (!deps.measurer.configured) return err("E_POLLY", MEASURER_NOT_CONFIGURED);
     const gate = await claimGeneration({ repo, session, now: deps.now, cap: deps.cap });

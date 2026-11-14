@@ -7,12 +7,15 @@ import {
 import type { BoothCue, BoothPublisher, BoothTimeline } from "../../src/publish";
 
 /** A DynamoDB stand-in for the commands the adapters send. Items are kept by pk and sk. */
+/** A stored item. The adapters always send pk and sk, so both are typed as present. */
+type Item = { pk: { S: string }; sk: { S: string } } & Record<string, { S: string }>;
+
 export class FakeDynamo {
-  readonly items = new Map<string, Record<string, { S: string }>>();
+  readonly items = new Map<string, Item>();
 
   async send(command: unknown): Promise<unknown> {
     if (command instanceof PutItemCommand) {
-      const item = command.input.Item as Record<string, { S: string }>;
+      const item = command.input.Item as Item;
       const key = `${item.pk.S}|${item.sk.S}`;
       if (command.input.ConditionExpression !== undefined) {
         // Only the form the worker uses: the stored body must equal the body the worker read.
@@ -30,7 +33,7 @@ export class FakeDynamo {
       return {};
     }
     if (command instanceof GetItemCommand) {
-      const key = command.input.Key as Record<string, { S: string }>;
+      const key = command.input.Key as Item;
       return { Item: this.items.get(`${key.pk.S}|${key.sk.S}`) };
     }
     if (command instanceof QueryCommand) {

@@ -55,6 +55,13 @@ describe("typecheck coverage", () => {
     for (const f of files) expect(covered.has(f), `${f} is not type-checked`).toBe(true);
   });
 
+  it("type-checks the worker test files through worker/tsconfig.json", () => {
+    const covered = typecheckedFiles("worker/tsconfig.json");
+    const files = tsFiles("worker/test");
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) expect(covered.has(f), `${f} is not type-checked`).toBe(true);
+  });
+
   it("type-checks scripts/ and vitest.config.ts from the typecheck script", () => {
     expect(rootScripts.typecheck).toContain("tsc -p scripts/tsconfig.json");
     const covered = typecheckedFiles("scripts/tsconfig.json");

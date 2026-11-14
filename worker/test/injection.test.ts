@@ -5,7 +5,7 @@ import { objectDescriptionCache } from "../src/cache";
 import { BedrockDrafter, type ConverseClient } from "../src/drafter/bedrock";
 import { FakeDrafter } from "../src/drafter/fake";
 import type { DraftInput } from "../src/drafter/port";
-import type { CardRecord } from "../src/handler";
+import type { CardRecord } from "../src/artifacts";
 import { readAllCards, readCardText, type TitleOcrDeps } from "../src/titles";
 import { memoryStore } from "./support/memory";
 

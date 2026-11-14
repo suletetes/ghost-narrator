@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { err, ok } from "../../core/src/result";
 import { objectDescriptionCache } from "../src/cache";
 import { FakeDrafter } from "../src/drafter/fake";
-import type { CardRecord } from "../src/handler";
+import type { CardRecord } from "../src/artifacts";
 import { readAllCards, readCardText, validateRetryIds, type TitleOcrDeps } from "../src/titles";
 import { memoryStore } from "./support/memory";
 
@@ -11,12 +11,15 @@ import { memoryStore } from "./support/memory";
 const FRAME = "frames/p1/card-1.jpg";
 const THIRTY_FIVE_WORDS = Array.from({ length: 35 }, (_, i) => `word${i}`).join(" ");
 
-function card(overrides: Partial<CardRecord> = {}): CardRecord {
+/** An explicit undefined frameKey removes the property, which means no frame was stored. */
+function card(
+  overrides: Partial<Omit<CardRecord, "frameKey">> & { frameKey?: string | undefined } = {},
+): CardRecord {
   return {
     readAloud: { id: "card-1", text: "", start: 0, end: 6000, flagged: false, textNotRead: true },
     frameKey: FRAME,
     ...overrides,
-  };
+  } as CardRecord;
 }
 
 function deps(

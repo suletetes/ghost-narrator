@@ -45,7 +45,11 @@ afterEach(async () => {
 let counter = 0;
 const newId = () => `span-${++counter}`;
 
-function cue(id: string, over: Partial<CueRecord> = {}): CueRecord {
+/** An explicit undefined override removes the property, which makes the cue unmeasured. */
+function cue(
+  id: string,
+  over: Partial<Omit<CueRecord, "duration">> & { duration?: number | undefined } = {},
+): CueRecord {
   return {
     id,
     shotId: "s1",
@@ -58,7 +62,7 @@ function cue(id: string, over: Partial<CueRecord> = {}): CueRecord {
     measuredHash: "h1",
     criticFindings: [],
     ...over,
-  };
+  } as CueRecord;
 }
 
 function boothCue(id: string): BoothCue {

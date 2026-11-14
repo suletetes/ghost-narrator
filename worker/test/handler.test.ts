@@ -543,7 +543,7 @@ describe("critic (REQ-CRT-001 to REQ-CRT-007, A-07, A-08)", () => {
   });
 
   it("does not review again a cue the critic already reviewed before a stop (resume)", async () => {
-    const holder: { repo?: { state: { cancel: boolean } } } = {};
+    const holder: { repo?: { state: { cancel: boolean } } | undefined } = {};
     const s = setup({
       media: { cuts: ok(FIVE_SHOT_CUTS) },
       drafter: {

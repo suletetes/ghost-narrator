@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { allowedActions, supersede, transition } from "../src/lifecycle";
 import type { Cue, CueStatus, DecisionAction } from "../src/index";
+import type { TransitionOptions } from "../src/lifecycle";
 
 const STATUSES: CueStatus[] = ["draft", "approved", "rejected", "extended"];
 const ACTIONS: Array<DecisionAction> = ["approve", "reject", "edit", "extend", "restore"];
@@ -182,7 +183,11 @@ describe("extend fit (AC-LIFE-6, REQ-REV-017)", () => {
     expect(r.ok && r.value.cue.status).toBe("extended");
   });
   it("extends when the caller gives no fit result, and the scheduler labels the pause later", () => {
-    const unanswered = { ...opts, extendFits: undefined };
+    const unanswered: TransitionOptions = {
+      decisionId: opts.decisionId,
+      at: opts.at,
+      currentMeasureHash: HASH,
+    };
     expect(transition(cue("approved"), "extend", "human", unanswered).ok).toBe(true);
   });
 });

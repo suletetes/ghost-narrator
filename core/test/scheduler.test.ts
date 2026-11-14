@@ -32,27 +32,29 @@ function run(i: SchedulerInput) {
 
 describe("schedule", () => {
   it("accepts a draft cue with no measured duration (PC-T07 f)", () => {
-    const draft: Cue = {
+    // A draft has no duration (REQ-DRF-005). design 3.1 makes Cue.duration optional; the type still requires it.
+    const draft = {
       id: "d",
       shotId: "s0",
       text: "d",
       anchor: 100,
       status: "draft",
       confidence: 1,
-    };
+    } as Cue;
     const r = schedule(input({ cues: [draft] }));
     expect(r.ok).toBe(true);
   });
 
   it("rejects an approved cue with no duration as E_VALIDATION", () => {
-    const approved: Cue = {
+    // Approved with no duration: the core Cue type requires one, so this literal is cast.
+    const approved = {
       id: "a",
       shotId: "s0",
       text: "a",
       anchor: 100,
       status: "approved",
       confidence: 1,
-    };
+    } as Cue;
     expect(schedule(input({ cues: [approved] }))).toMatchObject({
       ok: false,
       error: { code: "E_VALIDATION" },

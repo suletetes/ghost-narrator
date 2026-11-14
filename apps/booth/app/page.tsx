@@ -414,9 +414,9 @@ export default function HomePage() {
                 lineHeight: "1.8",
               }}
             >
-              <li>Full formal specifications (BS-T15, Engine team)</li>
-              <li>Core scheduling and lifecycle pure engine (BS-T01, Engine team)</li>
-              <li>Mathematical property-based testing suites (BS-T02, Engine team)</li>
+              <li>Home and About screens (BS-T15, Engine team)</li>
+              <li>Demo mode and review runner (BS-T13, Engine team)</li>
+              <li>Projects library and upload panel (BS-T05, Studio team)</li>
             </ul>
           </div>
 
@@ -429,9 +429,9 @@ export default function HomePage() {
                 marginBottom: "var(--gn-space-3)",
               }}
             >
-              <span className="gn-badge gn-badge--draft">Planned</span>
+              <span className="gn-badge gn-badge--draft">Built, not deployed</span>
               <span style={{ fontSize: "13px", color: "var(--gn-text-secondary)" }}>
-                Upcoming pipeline
+                Built pipeline
               </span>
             </div>
             <ul
@@ -443,17 +443,9 @@ export default function HomePage() {
               }}
             >
               <li>
-                Automated video vision worker, T-021 (
-                <span style={{ color: "var(--gn-danger)" }}>No owner yet</span>)
+                Vision worker: keyframe analysis and Bedrock drafter (T-021, Repository owner)
               </li>
-              <li>
-                AWS Polly Neural voice synthesis mixer, T-021 (
-                <span style={{ color: "var(--gn-danger)" }}>No owner yet</span>)
-              </li>
-              <li>
-                Multi-user collaboration and permissions (
-                <span style={{ color: "var(--gn-danger)" }}>No owner yet</span>)
-              </li>
+              <li>Audio mix worker: Polly measurer and audio mix (T-021, Repository owner)</li>
             </ul>
           </div>
         </div>

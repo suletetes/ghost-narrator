@@ -43,7 +43,7 @@ beforeEach(() => {
 });
 
 describe("StageList", () => {
-  it("shows the eight stages with state text and the error code", () => {
+  it("AC-STU-5: shows the eight stages with state text and the error code", () => {
     const stages = records({
       probe: { state: "done" },
       drafts: {

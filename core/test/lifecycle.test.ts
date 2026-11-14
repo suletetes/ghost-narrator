@@ -67,7 +67,7 @@ describe("cue lifecycle table (AC-LIFE-1, REQ-REV-003, REQ-REV-010)", () => {
         }
         expect(input).toEqual(snapshot);
       });
-      it(`system ${action} on ${from} is illegal (REQ-REV-002)`, () => {
+      it(`system ${action} on ${from} is illegal (REQ-REV-002, AC-LIFE-2)`, () => {
         const input = cue(from);
         const snapshot = structuredClone(input);
         const r = transition(input, action, "system", opts);

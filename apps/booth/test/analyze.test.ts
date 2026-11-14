@@ -94,7 +94,7 @@ describe("start a run", () => {
     if (r.ok) expect(r.value.run).toMatchObject({ active: true, cancelRequested: false });
   });
 
-  it("refuses a second start while a run is active and starts nothing", async () => {
+  it("AC-STU-11: refuses a second start while a run is active and starts nothing", async () => {
     const { repo, owner } = await setup();
     const launcher = new SpyLauncher();
     await startRun(deps(repo, launcher), owner, PROJECT, {});

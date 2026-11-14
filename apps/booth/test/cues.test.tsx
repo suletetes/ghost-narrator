@@ -64,7 +64,7 @@ describe("ReviewPanel actions (lifecycle table)", () => {
     expect(screen.queryByRole("button", { name: "Extend with a pause" })).toBeNull();
   });
 
-  it("shows restore only for a rejected cue", () => {
+  it("AC-STU-3: shows restore only for a rejected cue", () => {
     render(<ReviewPanel projectId="p1" cue={cue({ status: "rejected" })} onChanged={() => {}} />);
     expect(screen.getByRole("button", { name: "Restore to draft" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();

@@ -23,7 +23,7 @@ const describerA: Session = { id: "sess-a", class: "describer" };
 const describerB: Session = { id: "sess-b", class: "describer" };
 const visitorA: Session = { id: "sess-a", class: "visitor" };
 
-describe("verifyInvite (REQ-SEC-007)", () => {
+describe("verifyInvite (REQ-SEC-007, AC-AUTH-1)", () => {
   it("accepts the exact code", () => {
     expect(verifyInvite("open-sesame", "open-sesame")).toBe(true);
   });

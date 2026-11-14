@@ -35,6 +35,16 @@ describe("replyResult", () => {
     ).toEqual({ ok: false, error: { code: "E_CAP_EXCEEDED", message: "Limit." } });
   });
 
+  it("returns the caller's failure code for a coded error the Booth does not define", () => {
+    const payload = encode(
+      JSON.stringify({ ok: false, error: { code: "E_NEW_THING", message: "Unknown." } }),
+    );
+    expect(replyResult(payload, "E_FFMPEG")).toEqual({
+      ok: false,
+      error: { code: "E_FFMPEG", message: "Unknown." },
+    });
+  });
+
   it("treats an unreadable, empty or unknown reply as unavailable", () => {
     for (const payload of [
       undefined,

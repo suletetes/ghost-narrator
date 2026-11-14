@@ -1,6 +1,7 @@
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { err, ok } from "@ghost-narrator/core";
 import type { ErrorCode, Result } from "@ghost-narrator/core";
+import { STATUS_BY_CODE } from "./http";
 
 /**
  * Calls the Worker and waits for its reply. The synchronous events are `mix` (the audio mix) and
@@ -20,8 +21,18 @@ export function unconfiguredWorker(): WorkerCaller {
   };
 }
 
-/** Reads the reply the Worker returns: `{ ok: true, value }` or `{ ok: false, error }`. */
-export function replyResult(payload: Uint8Array | undefined): Result<unknown> {
+function isErrorCode(code: string): code is ErrorCode {
+  return Object.hasOwn(STATUS_BY_CODE, code);
+}
+
+/**
+ * Reads the reply the Worker returns: `{ ok: true, value }` or `{ ok: false, error }`. A coded error
+ * the Booth does not define returns `failure`.
+ */
+export function replyResult(
+  payload: Uint8Array | undefined,
+  failure: ErrorCode = "E_VISION_UNAVAILABLE",
+): Result<unknown> {
   const text = payload ? new TextDecoder().decode(payload) : "";
   let body: unknown;
   try {
@@ -41,8 +52,7 @@ export function replyResult(payload: Uint8Array | undefined): Result<unknown> {
   const code = reply.error?.code;
   const message = reply.error?.message;
   if (typeof code === "string" && code.startsWith("E_") && typeof message === "string") {
-    // The Worker sends only the codes it defines (worker/src/lambda.ts). The cast trusts that list.
-    return err(code as ErrorCode, message);
+    return err(isErrorCode(code) ? code : failure, message);
   }
   return err("E_VISION_UNAVAILABLE", "The worker sent a reply that could not be read.");
 }
@@ -69,7 +79,7 @@ export function lambdaCaller(client: LambdaClient, functionName: string): Worker
       if (reply.FunctionError) {
         return err(failure, "The worker stopped before it finished. Try again.");
       }
-      return replyResult(reply.Payload);
+      return replyResult(reply.Payload, failure);
     },
   };
 }

@@ -164,6 +164,13 @@ describe("collectFiles", () => {
     const result = collectFiles(["src/page.html"], root, { extensions: all, ignore: undefined });
     expect(result).toEqual({ ok: true, files: [join(root, "src", "page.html")] });
   });
+
+  it("reads a symbolic link given as an explicit path, while a walk skips it", () => {
+    const explicit = collectFiles(["src/link.html"], root, { extensions: all, ignore: undefined });
+    expect(explicit).toEqual({ ok: true, files: [join(root, "src", "link.html")] });
+    const walked = collectFiles(["src"], root, { extensions: all, ignore: undefined });
+    expect(walked.ok && walked.files).not.toContain(join(root, "src", "link.html"));
+  });
 });
 
 describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {

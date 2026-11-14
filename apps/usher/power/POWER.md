@@ -36,7 +36,7 @@ Options:
 - `--ext html,jsx,tsx` selects the file types. The default is all three.
 - `--ignore <glob>` skips files that match one glob. It is matched against the path and the file name. Only one `--ignore` is accepted.
 
-Default ignored directories: `node_modules`, `.next`, `dist` and `.git`. Symbolic links are not followed.
+Default ignored directories: `node_modules`, `.next`, `dist` and `.git`. When a directory is walked, symbolic links inside it are not followed. A symbolic link given as a path on the command line is read.
 
 ## Read the output
 

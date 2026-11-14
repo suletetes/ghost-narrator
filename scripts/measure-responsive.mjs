@@ -26,22 +26,7 @@ const MIN_TARGET = 44;
 const COARSE_MAX = 1024;
 const DESKTOP_MIN = 24; // WCAG 2.5.8 floor, --gn-target-min
 
-const ROUTES = [
-  "/",
-  "/about",
-  "/demo",
-  "/projects",
-  "/projects/new",
-  "/projects/new/analysis",
-  "/settings",
-  "/states",
-  "/usher",
-  "/studio",
-  "/studio/audit",
-  "/studio/export",
-  "/studio/listen",
-  "/this-route-does-not-exist",
-];
+const ROUTES = ["/", "/about", "/demo", "/app", "/states", "/usher", "/this-route-does-not-exist"];
 
 let chromium;
 try {

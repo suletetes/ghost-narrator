@@ -19,22 +19,7 @@ const opt = (name, fallback) => {
 };
 const BASE = opt("base", "http://localhost:3100");
 const OUT = opt("out", "evidence/ui-responsive");
-const ROUTES = [
-  "/",
-  "/about",
-  "/demo",
-  "/projects",
-  "/projects/new",
-  "/projects/new/analysis",
-  "/settings",
-  "/states",
-  "/usher",
-  "/studio",
-  "/studio/audit",
-  "/studio/export",
-  "/studio/listen",
-  "/this-route-does-not-exist",
-];
+const ROUTES = ["/", "/about", "/demo", "/app", "/states", "/usher", "/this-route-does-not-exist"];
 
 let chromium;
 try {

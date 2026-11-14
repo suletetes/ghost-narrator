@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -46,6 +46,27 @@ function tsFiles(dir: string): string[] {
   walk(dir);
   return out;
 }
+
+describe("browser measurement routes", () => {
+  // The route that is meant to be a 404.
+  const EXPECTED_NOT_FOUND = "/this-route-does-not-exist";
+
+  it.each(["scripts/measure-responsive.mjs", "scripts/measure-focus.mjs"])(
+    "%s visits only Booth pages that exist",
+    (rel) => {
+      const block = /const ROUTES = \[([\s\S]*?)\];/.exec(read(rel))?.[1] ?? "";
+      const routes = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1] as string);
+      expect(routes.length).toBeGreaterThan(0);
+      for (const route of routes.filter((r) => r !== EXPECTED_NOT_FOUND)) {
+        const page = route === "/" ? "page.tsx" : `${route.slice(1)}/page.tsx`;
+        expect(
+          existsSync(path.join(root, "apps/booth/app", page)),
+          `${rel} visits ${route}, which has no page in apps/booth/app`,
+        ).toBe(true);
+      }
+    },
+  );
+});
 
 describe("typecheck coverage", () => {
   it("type-checks the infra test files through infra/tsconfig.json", () => {

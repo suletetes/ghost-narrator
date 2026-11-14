@@ -53,7 +53,7 @@ The hackathon build has no user accounts. A session cookie (`gn_session`, stored
 - **`npm audit` reports 0 vulnerabilities** as of 2026-11-12 (13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
 - **CI files are on `main`, and no CI run was verified here.** `.github/workflows/ci.yml` is tracked on `main`. The branch `chore/ci-workflow` was not found among the remote heads or local branches on 2026-11-12. This audit did not check a CI run result. Owner confirmation needed on the intended rule (GAP-036).
 - **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
-- **Booth has no tests yet.** Vitest does not include `apps/booth/app`.
+- **Booth app folder is outside Vitest.** Booth tests run from `apps/booth/lib`, `src`, `components` and `test` (`vitest.config.ts`). Route handlers are tested from `apps/booth/test`. `apps/booth/app` is not in the Vitest include list.
 - **Markdown is gated by `style:check` and `links:check`, not Prettier.** Prettier covers code only.
 - **Loose files inside `.git`:** `defined.txt`, `gc.sh`, `intrace.txt`, `tdef.txt`, `tused.txt` and `used.txt`. They are not in the tree and cannot be committed. Their contents were not reviewed, and the owner may delete them (AUD-006).
 - **Commit count is high.** `main` has 169 commits, above the 25 to 45 target. History is not rewritten without the maintainer's say (AUD-005).

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { err, ok } from "@ghost-narrator/core";
 import type { Session } from "@ghost-narrator/core";
-import { FakeMeasurer } from "@ghost-narrator/worker";
+import { FakeMeasurer } from "@ghost-narrator/worker/src/measure/fake";
 import type { MeasureInput, ObjectStore } from "@ghost-narrator/worker";
 import { hashMeasurement } from "@ghost-narrator/worker/src/measure/hash";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

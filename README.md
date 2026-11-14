@@ -87,7 +87,7 @@ npm run links:check
 npm run ui:contrast
 ```
 
-There is no app to run yet. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+The Booth studio starts locally with `npm run dev --workspace @ghost-narrator/booth`. Without `DDB_TABLE`, outside production, it keeps data in memory. The live pipeline needs AWS resources that are not deployed. See [`apps/booth/README.md`](apps/booth/README.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Stack
 

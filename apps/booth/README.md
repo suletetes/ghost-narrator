@@ -40,6 +40,7 @@ The shell was generated with `npx create-next-app@latest booth --ts --app --esli
 | Tailwind v4, shadcn/ui with @base-ui/react on top of the Next.js 16 shell | Deferred: the app uses plain CSS classes over the design tokens, and these packages are not installed | `.kiro/specs/booth-studio` |
 | Deployment of the Booth and its DynamoDB table | Not done. Owner step T-033 (maintainer approval) | `final-report.md` |
 | Screen reader and keyboard passes on the studio | Not recorded | `final-report.md` |
+| Server speech measurement for cue edits, voice changes and speaking-rate changes | Not wired. `lib/cue-measure.ts` has no Polly path, and the Booth does not call the worker to measure. These requests return `E_POLLY` (502) and change nothing. Unit tests use a spy measurer, so they pass without this path | Owner decision pending |
 
 ## Design tokens and fonts
 

@@ -16,6 +16,7 @@ import {
   reviewSummary,
 } from "../../src/review";
 import { DEFAULT_SETTINGS } from "../../lib/settings";
+import { REASON_TEXT } from "../export/export-logic";
 import { Dialog } from "../ui/Dialog";
 import type { Placement, ReviewState } from "../../src/review";
 
@@ -35,13 +36,6 @@ const DONE_VERB: Partial<Record<DecisionAction, string>> = {
   restore: "restored to Draft",
 };
 
-const REASON_TEXT: Record<string, string> = {
-  "no-gap": "No gap near this shot is long enough for the cue.",
-  "outside-tolerance": "The nearest gap is more than the allowed distance from the shot.",
-  "order-conflict": "Placing this cue would put it after a cue from a later shot.",
-  "pause-budget": "The pause would be longer than the limit for one pause or for the project.",
-};
-
 function describePlacement(p: Placement): string {
   switch (p.kind) {
     case "placed":
@@ -49,7 +43,7 @@ function describePlacement(p: Placement): string {
     case "paused":
       return `Pause at ${formatTimestamp(p.at)} for ${formatTimestamp(p.duration)}`;
     case "unplaced":
-      return `Unplaced: ${REASON_TEXT[p.reason] ?? p.reason}`;
+      return `Unplaced: ${REASON_TEXT[p.reason]}`;
     default:
       return "Not scheduled until approved";
   }

@@ -12,7 +12,7 @@ Judges and users must be able to trust every statement in this repository.
 2. Label status plainly: Done, Planned (with owner task id), or Decision pending (with task id).
 3. Cost numbers carry a label: Verified (with source and retrieval date) or Assumption. The single source is `docs/COST.md`.
 4. No WCAG conformance claim. We say "supports a WCAG 1.2.5 workflow".
-5. No invented statistics. Use only the sourced facts listed in `product.md`.
+5. No invented statistics. Use only the sourced facts in section 0.2 of `.kiro/specs/ghost-narrator/requirements.md`.
 6. Tests must be able to fail. No trivially passing tests, no snapshots of nothing.
 7. Evidence files in `evidence/` are redacted real output. Redaction rules are in `evidence/README.md`.
 8. Measured values are written with what was measured. Example: the scene filter at threshold 0.15 gave 28 cuts in a 120 second clip, at 0.08 gave 163. State the clip and the setting, not just a conclusion.

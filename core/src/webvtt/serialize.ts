@@ -1,5 +1,11 @@
-import type { Cue, Millis, PlacedCue } from "../index.ts";
+import type { Cue, Millis, Pause, PlacedCue } from "../index.ts";
 import { escapeCueText, normalizeCueText } from "./parse.ts";
+
+/** Sidecar file for extended cues. Times are integer milliseconds (ghost-narrator design, section 3). */
+export interface ExtendedSidecar {
+  schemaVersion: 1;
+  pauses: { cueId: string; atMs: Millis; durationMs: Millis }[];
+}
 
 export function formatTimestamp(ms: Millis): string {
   const h = Math.floor(ms / 3600000);
@@ -13,18 +19,51 @@ export function formatTimestamp(ms: Millis): string {
 const SAFE_ID = /^(?!NOTE|STYLE|REGION|WEBVTT)[A-Za-z0-9_.:-]+$/;
 
 /**
- * Serialize placed cues as WebVTT, sorted by start. Text is normalized and escaped (REQ-EXP-008).
- * Only the cues given are written; choosing approved cues is the export builder's job.
- * Extended cues have no timed cue in the file: their NOTE line and sidecar are Planned (PC-T08).
+ * Serialize placed cues as WebVTT. Timed blocks come first, sorted by start, then one NOTE block per
+ * extended pause (REQ-EXP-005). The first line of a NOTE block names the cue, its pause time and its
+ * duration in milliseconds. Text is normalized and escaped (REQ-EXP-008). Only the cues given are
+ * written; choosing approved cues is the export builder's job.
  */
-export function serializeVtt(placed: readonly PlacedCue[], cues: readonly Cue[]): string {
+export function serializeVtt(
+  placed: readonly PlacedCue[],
+  pauses: readonly Pause[],
+  cues: readonly Cue[],
+): string {
   const byId = new Map(cues.map((c) => [c.id, c]));
-  const blocks = [...placed]
+  const timed = [...placed]
     .sort((a, b) => a.start - b.start || a.end - b.end || (a.cueId < b.cueId ? -1 : 1))
     .map((p) => {
       const text = escapeCueText(normalizeCueText(byId.get(p.cueId)?.text ?? ""));
       const id = SAFE_ID.test(p.cueId) && !p.cueId.includes("-->") ? `${p.cueId}\n` : "";
       return `${id}${formatTimestamp(p.start)} --> ${formatTimestamp(p.end)}\n${text}\n`;
     });
-  return ["WEBVTT\n", ...blocks].join("\n");
+  const notes = sortedPauses(pauses).map((p) => {
+    const text = escapeCueText(normalizeCueText(byId.get(p.cueId)?.text ?? ""));
+    const head = `NOTE cueId ${p.cueId}: pause ${p.at} ms, duration ${p.duration} ms`;
+    return `${head}\n${text}\n`;
+  });
+  return ["WEBVTT\n", ...timed, ...notes].join("\n");
+}
+
+function sortedPauses(pauses: readonly Pause[]): Pause[] {
+  return [...pauses].sort(
+    (a, b) => a.at - b.at || (a.cueId < b.cueId ? -1 : a.cueId > b.cueId ? 1 : 0),
+  );
+}
+
+/** Sidecar record for extended cues, because standard players do not pause (REQ-EXP-005, REQ-EXP-011). */
+export function toSidecar(pauses: readonly Pause[]): ExtendedSidecar {
+  return {
+    schemaVersion: 1,
+    pauses: sortedPauses(pauses).map((p) => ({
+      cueId: p.cueId,
+      atMs: p.at,
+      durationMs: p.duration,
+    })),
+  };
+}
+
+/** Sidecar JSON text: the record from `toSidecar`, pretty printed, with a final newline. */
+export function serializeSidecar(pauses: readonly Pause[]): string {
+  return `${JSON.stringify(toSidecar(pauses), null, 2)}\n`;
 }

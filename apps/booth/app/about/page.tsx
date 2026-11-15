@@ -71,9 +71,9 @@ export default function AboutPage() {
           </ul>
         </section>
 
-        {/* Section: What is not built yet (The Planned list) */}
+        {/* Section: Build status. Each row names its task id and a status that matches the code. */}
         <section className="gn-panel">
-          <h2 className="gn-subtitle">What is not built yet</h2>
+          <h2 className="gn-subtitle">Build status</h2>
           <div className="gn-table-container">
             <table className="gn-table">
               <thead>
@@ -95,9 +95,12 @@ export default function AboutPage() {
                 </tr>
                 <tr>
                   <td>BS-T13</td>
-                  <td>Demo mode and review runner</td>
                   <td>
-                    <span className="gn-badge gn-badge--approved">Done</span>
+                    Demo mode and review runner (sample clip only; the recorded bundle is owner step
+                    T-026)
+                  </td>
+                  <td>
+                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
                   </td>
                   <td className="gn-mono">Engine team</td>
                 </tr>
@@ -119,9 +122,11 @@ export default function AboutPage() {
                 </tr>
                 <tr>
                   <td>BS-T11</td>
-                  <td>Export deliverables and sidecar</td>
                   <td>
-                    <span className="gn-badge gn-badge--approved">Done</span>
+                    Export deliverables and sidecar (the audio mix is not run here, see T-021)
+                  </td>
+                  <td>
+                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
                   </td>
                   <td className="gn-mono">Studio team</td>
                 </tr>
@@ -134,24 +139,27 @@ export default function AboutPage() {
                   <td className="gn-mono">Studio team</td>
                 </tr>
                 <tr>
-                  <td>Vision worker</td>
-                  <td>Automated server-side keyframe analysis</td>
+                  <td className="gn-mono">T-021</td>
                   <td>
-                    <span className="gn-badge gn-badge--draft">Planned</span>
+                    Vision worker: keyframe analysis and Bedrock drafter, built in worker/src. Gate
+                    G5 records one Bedrock test call. The end-to-end run on a clip (G1) is not
+                    measured.
                   </td>
-                  <td className="gn-mono" style={{ color: "var(--gn-danger)" }}>
-                    No owner yet
+                  <td>
+                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
                   </td>
+                  <td className="gn-mono">Repository owner</td>
                 </tr>
                 <tr>
-                  <td>Audio mix worker</td>
-                  <td>Cloud synthesizer pipeline (AWS Polly Neural)</td>
+                  <td className="gn-mono">T-021</td>
                   <td>
-                    <span className="gn-badge gn-badge--draft">Planned</span>
+                    Audio mix worker: Polly measurer and audio mix, built in worker/src. No Polly
+                    run is recorded in evidence/.
                   </td>
-                  <td className="gn-mono" style={{ color: "var(--gn-danger)" }}>
-                    No owner yet
+                  <td>
+                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
                   </td>
+                  <td className="gn-mono">Repository owner</td>
                 </tr>
               </tbody>
             </table>
@@ -205,7 +213,7 @@ export default function AboutPage() {
                     <strong>Property tests</strong>
                   </td>
                   <td>Core scheduler and lifecycle pure functions</td>
-                  <td className="gn-mono">1,000 runs, 0 counterexamples</td>
+                  <td>Randomized property-based tests</td>
                   <td>
                     <span className="gn-badge gn-badge--approved">Verified</span>
                   </td>
@@ -235,19 +243,82 @@ export default function AboutPage() {
           </div>
         </section>
 
+        <section className="gn-panel" aria-labelledby="about-facts">
+          <h2 id="about-facts" className="gn-subtitle">
+            Sourced facts (Assumption A-23)
+          </h2>
+          <p>
+            These are the only statistics and dates this site uses. Each is an assumption until its
+            source is fetched and its retrieval date is recorded (REQ-PRD-005). No retrieval date is
+            recorded yet.
+          </p>
+          <ul>
+            <li>
+              At least 2.2 billion people have a vision impairment.{" "}
+              <a
+                href="https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment"
+                className="gn-link"
+              >
+                World Health Organization fact sheet
+              </a>
+            </li>
+            <li>
+              WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio
+              description (prerecorded) is level AAA.{" "}
+              <a
+                href="https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html"
+                className="gn-link"
+              >
+                Understanding SC 1.2.5
+              </a>{" "}
+              and{" "}
+              <a
+                href="https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html"
+                className="gn-link"
+              >
+                Understanding SC 1.2.7
+              </a>
+            </li>
+            <li>
+              Browsers have no native support for the descriptions track kind. JavaScript polyfills
+              exist.{" "}
+              <a href="https://www.w3.org/WAI/WCAG22/Techniques/html/H96" className="gn-link">
+                W3C technique H96
+              </a>
+            </li>
+            <li>
+              The ADA Title II web rule compliance date for state and local government entities with
+              a total population of 50,000 or more is 2027-04-26. The date for smaller entities is
+              2028-04-26.{" "}
+              <a href="https://www.ada.gov/resources/web-rule-first-steps/" className="gn-link">
+                ADA.gov web rule first steps
+              </a>
+            </li>
+            <li>
+              The European Accessibility Act has applied since 2025-06-28.{" "}
+              <a
+                href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882"
+                className="gn-link"
+              >
+                Directive (EU) 2019/882, Article 32
+              </a>
+            </li>
+          </ul>
+        </section>
+
         <section aria-labelledby="about-more">
           <h2 id="about-more" className="gn-subtitle">
             More
           </h2>
           <div className="gn-row">
             <a href="/usher" className="gn-button">
-              Usher output format (Planned)
+              Usher output format
             </a>
             <a href="/states" className="gn-button">
               System states
             </a>
-            <a href="/studio/audit" className="gn-button">
-              Audit log
+            <a href="/app" className="gn-button">
+              Projects
             </a>
             <a href="/demo" className="gn-button gn-button--primary">
               Open the demo

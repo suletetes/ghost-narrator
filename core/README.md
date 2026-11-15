@@ -1,28 +1,30 @@
 # @ghost-narrator/core
 
-Shared domain types for Ghost Narrator, plus the pure logic that will sit on top of them.
+Shared domain types for Ghost Narrator, plus the pure logic that sits on top of them.
 
-Status: pre-alpha. Types, lifecycle, authorization checks, gap derivation, a greedy scheduler and the WebVTT codec exist. The export builder is Planned.
+Status: pre-alpha. Types, lifecycle, authorization checks, gap derivation, the scheduler (algorithm 2, an exact dynamic program), pause placement, shot clustering, title-card timing, speech corrections, the export builder and the WebVTT codec exist. The scheduler does not meet property P4, REQ-SCH-011 (see the table below and `docs/adr/0014-scheduler-algorithm.md`).
 
 ## What exists
 
 - `src/index.ts`: domain types (`Cue`, `Schedule`, `Project`, `Decision` and the rest) and re-exports.
-- `src/lifecycle.ts`: `transition`, `supersede`, `measureHash`. Approving a draft needs a duration measured for the current text, voice and rate.
-- `src/authz.ts`: `verifyInvite`, `actorLabel`, `authorizeProject`.
+- `src/lifecycle.ts`: `transition`, `supersede`, `allowedActions`. Approving a draft, or reverting an extended cue, needs the hash the caller computed for the current text, voice and rate. Core compares the two strings and never hashes; `hashMeasurement` in `worker/src/measure/hash.ts` makes the hash. An extend transition takes an `extendFits` flag that the caller computes from the schedule.
+- `src/authz.ts`: `verifyInvite`, `validateActorLabel`, `actorLabel`, `allowedRoutes`, `authorizeProject`, `authorizeFlag`.
 - `src/gaps.ts`, `src/intervals.ts`: gap derivation from speech and read-aloud blocks.
-- `src/scheduler.ts`: `schedule`, a pure greedy earliest-fit scheduler with minimal pause placement.
+- `src/scheduler.ts`: `schedule`, a pure scheduler. It places standard cues with algorithm 2, an exact dynamic program over every integer start (ADR 0014). Earliest fit is used only to give the reason an unplaced cue was not placed. Extended cues are handled by `src/pauses.ts`.
+- `src/pauses.ts`: pause placement for extended cues. A pause that fails reports `pause-max` or `pause-budget`.
+- `src/shots.ts`: `mergeCuts`, which merges clusters of close cuts (REQ-SHT-002).
+- `src/titlecards.ts`: time needed to read a title card aloud, at the speaking rate.
+- `src/speech.ts`: identified speech spans and the rules for speech corrections.
+- `src/export.ts`: the export builder. Approved cues become timed WebVTT blocks. Extended cues become `NOTE` blocks and a sidecar.
 - `src/webvtt/`: `serializeVtt`, `parseVtt`, `validateVtt`, and the `validate:vtt` command.
 
 ## Not built or not met
 
 | Item | Status | Owner |
 | --- | --- | --- |
-| Property P4 (enlarging a gap never unplaces a cue) | Fails for the greedy scheduler. Recorded in `evidence/pbt/`, kept as `it.fails`. REQ-SCH-011 is not met | PC-T05, decision D-005 |
-| Dynamic program scheduler | Not built. Its P4 behavior is unproven (D-009) | PC-T05 |
-| Export builder, `NOTE` lines and sidecar for extended cues, P10 | Planned | PC-T08 |
-| Pause placement beyond the minimal slice, `extend` guard in the lifecycle | Planned (the scheduler labels an over-budget pause `pause-budget`) | PC-T06 |
-| Shot, title card and speech correction logic | Planned | PC-T09, PC-T12 |
-| Property run log under `evidence/pbt/` for G4 | Not run as a recorded gate run | PC-T13 |
+| Property P4 (enlarging a gap never unplaces a placed cue) | Not met by algorithm 2, the shipped scheduler. P4 fails for fixed seeds 1, 2, 3 and 20261113 (recorded in `evidence/pbt/`, kept as `it.fails`). REQ-SCH-011 is not met as written. See `docs/adr/0014-scheduler-algorithm.md` | Owner item OG-2 (amend REQ-SCH-011 or change the scheduler), PC-T05, decision D-005 |
+| Algorithm 2 (exact dynamic program) | Built in `src/scheduler.ts` and used for placement. P4 fails for it (row above) | ADR 0014, D-009 |
+| Recorded property runs | `evidence/pbt/` holds 10,000-run logs for P1, P2 and P7 (`npm run test:props`). Gate G4 decision is owner work | PC-T13 |
 
 ## Commands
 

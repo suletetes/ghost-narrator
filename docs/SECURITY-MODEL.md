@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** Design. Nothing is deployed. Requirements: REQ-SEC-001 to REQ-SEC-021 and REQ-AUD-001 to REQ-AUD-004 in `.kiro/specs/ghost-narrator/requirements.md`. Reporting process: `SECURITY.md` at the repository root.
+**Status:** Design. Nothing is deployed. Requirements: REQ-SEC-001 to REQ-SEC-026 and REQ-AUD-001 to REQ-AUD-006 in `.kiro/specs/ghost-narrator/requirements.md`. Reporting process: `SECURITY.md` at the repository root.
 
 ## Assets
 
@@ -33,21 +33,35 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 
 | Threat | Mitigation | Status |
 |---|---|---|
-| Prompt injection through OCR text or file names | Treat as data. Schema-validate output. Test cases in T-031 | Planned |
-| Oversized or malformed upload | Duration and size limits, decode check with ffprobe | Planned |
-| Shell injection into ffmpeg | Argument arrays | Planned |
-| Cost abuse | Invite code, daily cap, Budgets alarms | Planned |
+| Prompt injection through OCR text or file names | Treat as data. Model output is schema-checked (`worker/src/drafter/schemas.ts`). Instruction phrases are flagged, not acted on (`apps/booth/lib/instruction-text.ts`). Full test cases are T-031 | Partly built |
+| Oversized or malformed upload | Duration and size limits, decode check with ffprobe | Partly built: the size limit applies at the upload request (`apps/booth/lib/project-schemas.ts:16`), and the worker checks file size, runs an ffprobe container probe and rejects a clip over 180 s at analysis (`worker/src/handler.ts:415` to `:422`, `worker/src/ffmpeg/probe.ts:21`). The probe reads container metadata only. No separate decode check is built |
+| Shell injection into ffmpeg | Argument arrays only. `execFile` in `worker/src/ffmpeg/run.ts` never starts a shell | Built |
+| Cost abuse | Invite code and daily cap in `apps/booth/lib/gate.ts`. Budget alarms are owner item T-013 | Partly built |
 | Leaked credentials | No keys in repo, OIDC, names-only `.env.example` | Partly done: `.env.example` is names only |
-| Tampering with the audit log | Append-only, no update or delete API | Planned |
-| A client posts an approve action with a made-up actor | The server derives the actor from the session class and ignores a client value | Planned (REQ-SEC-017) |
-| One visitor lists, reads, exports or deletes another visitor's project | Owner session on every project, owner check on every `[id]` route, unguessable ids | Planned (REQ-SEC-018 to REQ-SEC-020) |
-| A visitor deletes or changes the demo or published project | Published and demo projects are read-only and not deletable | Planned (REQ-SEC-018 to REQ-SEC-020) |
+| Tampering with the audit log | Append-only, no update or delete API | Built (REQ-AUD-002). No method updates or deletes a decision (`apps/booth/lib/repository/types.ts:84`). `DynamoRepository.appendDecision` writes each decision with a conditional PutItem that refuses a repeat id (`apps/booth/lib/repository/dynamo.ts:187`). The only UpdateItem is on counters (`dynamo.ts:296`). Deleting a project removes its audit records, the exception in REQ-AUD-002 and REQ-SEC-010 (`types.ts:91`) |
+| A client posts an approve action with a made-up actor | The server derives the actor from the session class and refuses a client value | Built (REQ-SEC-017). The actor comes from the session (`apps/booth/lib/transition.ts:172`, `apps/booth/lib/flags.ts:40`, `core/src/authz.ts:71` to `:73`). The transition body schema is strict and rejects an `actor` field (`apps/booth/lib/project-schemas.ts:44`; test `apps/booth/test/transition.test.ts:468`) |
+| One visitor lists, reads, exports or deletes another visitor's project | Owner session on every project, owner check on every `[id]` route, unguessable ids | Built (REQ-SEC-018 to REQ-SEC-020). Each `[id]` route reaches an owner check: `authorizeProject` (`core/src/authz.ts:81`) or `authorizeFlag` (`core/src/authz.ts:56`), through the functions in `apps/booth/lib/`. Project ids are 128-bit random values (`apps/booth/lib/projects.ts:73`) |
+| A visitor deletes or changes the demo or published project | Published and demo projects are read-only and not deletable | Built (REQ-SEC-018 to REQ-SEC-020). A mutation on an unowned project is refused: `E_AUTH_INVITE` for a visitor and `E_NOT_FOUND` for a describer (`core/src/authz.ts:88` to `:96`). Delete goes through the same check (`apps/booth/lib/projects.ts:275`). A visitor may still flag a cue on such a project. The flag writes an audit record and changes no cue status (`core/src/authz.ts:56` to `:64`) |
 | Anyone with the invite code can approve | Accepted limit of the hackathon build: the invite code grants the describer class. No named identity | Accepted for the hackathon build, stated in `docs/KNOWN-LIMITATIONS.md` |
-| Missing browser protections | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` set in server config | Planned |
+| Missing browser protections | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` and HSTS set in `apps/booth/src/security-headers.ts` | Built |
 
 ## Data retention
 
-A project owner can delete a project, its video, frames, cues and audit records (REQ-SEC-010). The retention period is **Decision pending**, owner T-033. S3 lifecycle rules remove old frames.
+A project owner can delete a project, its video, frames, cues and audit records (REQ-SEC-010). Retention periods are in the table below (Assumption A-17, decision D-010, owner task T-031).
+
+The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`. Each rule expires objects 30 days after they are written. Today those rules cover `uploads/` and `frames/` only. The app writes no object under `uploads/`, so the source video, the exports and the keyframes are not expired by any lifecycle rule. `infra/test/retention-docs.test.ts` fails when this table and the rules disagree.
+
+| Object | Written under | Lifecycle rule | Period | Status |
+|---|---|---|---|---|
+| Source video | `projects/<id>/source` | none | Not expired; owner must confirm retention before any expiry rule is added. | Decision pending (D-010, A-17) |
+| Exports | `projects/<id>/exports/` | none | Not expired; owner must confirm retention before any expiry rule is added. | Decision pending (D-010, A-17) |
+| Title-card frames | `frames/<id>/` | `frames/` | 30 days after the write, by S3 lifecycle rule | Assumption (A-17) |
+| Keyframes | `keyframes/<id>/` | none | Not expired; owner must confirm retention before any expiry rule is added. | Decision pending (D-010, A-17) |
+| Rendered cue audio | `audio/<id>/` | none | Life of the project, deleted with it (REQ-SEC-010) | Assumption (A-17) |
+| Description cache | `cache/<id>/` | none | Life of the project, deleted with it (REQ-SEC-010) | Assumption (A-17) |
+| Reserved upload prefix | nothing is written under it | `uploads/` | 30 days after the write, by S3 lifecycle rule | Assumption (A-17) |
+| Cues, decisions and audit records | DynamoDB table, not S3 | none | Until the owner deletes the project (REQ-SEC-010) | Assumption (A-17) |
+| Published and demo projects | not applicable (no owner) | none | Kept, read-only (REQ-SEC-019) | Built (`core/src/authz.ts:88` to `:96`). Visitors may still flag a cue, which writes an audit record |
 
 ## Review
 

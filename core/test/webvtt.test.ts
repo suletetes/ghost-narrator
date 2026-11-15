@@ -9,6 +9,7 @@ import {
   formatTimestamp,
   normalizeCueText,
   parseVtt,
+  serializeSidecar,
   serializeVtt,
   validateVtt,
 } from "../src/webvtt";
@@ -23,7 +24,7 @@ describe("serializeVtt (AC-VTT-1)", () => {
       { cueId: "c2", start: 3723004, end: 3724000 },
       { cueId: "c1", start: 1000, end: 2500 },
     ];
-    const out = serializeVtt(placed, [cue("c1", "A door opens."), cue("c2", "Night falls.")]);
+    const out = serializeVtt(placed, [], [cue("c1", "A door opens."), cue("c2", "Night falls.")]);
     expect(out).toBe(
       "WEBVTT\n\nc1\n00:00:01.000 --> 00:00:02.500\nA door opens.\n\nc2\n01:02:03.004 --> 01:02:04.000\nNight falls.\n",
     );
@@ -37,7 +38,7 @@ describe("serializeVtt (AC-VTT-1)", () => {
 describe("escaping (AC-VTT-2, REQ-EXP-008)", () => {
   it("escapes &, < and --> and parses back to the same normalized text", () => {
     const text = "Tom & Jerry <run> a --> b";
-    const out = serializeVtt([{ cueId: "c1", start: 0, end: 1000 }], [cue("c1", text)]);
+    const out = serializeVtt([{ cueId: "c1", start: 0, end: 1000 }], [], [cue("c1", text)]);
     expect(out).not.toContain("<run>");
     expect(out.split("\n").filter((l) => l.includes("-->")).length).toBe(1);
     const parsed = parseVtt(out);
@@ -45,9 +46,38 @@ describe("escaping (AC-VTT-2, REQ-EXP-008)", () => {
   });
 
   it("does not double-unescape text that already looks escaped", () => {
-    const out = serializeVtt([{ cueId: "c1", start: 0, end: 1000 }], [cue("c1", "&lt; and &amp;")]);
+    const out = serializeVtt(
+      [{ cueId: "c1", start: 0, end: 1000 }],
+      [],
+      [cue("c1", "&lt; and &amp;")],
+    );
     const parsed = parseVtt(out);
     expect(parsed.ok && parsed.value[0]?.text).toBe("&lt; and &amp;");
+  });
+});
+
+describe("extended cues as NOTE blocks and the sidecar (PC-T04, design 6)", () => {
+  it("writes an extended cue as a NOTE block with its pause and duration, and parseVtt skips it", () => {
+    const out = serializeVtt(
+      [{ cueId: "c1", start: 0, end: 1000 }],
+      [{ cueId: "c2", at: 5000, duration: 1200 }],
+      [cue("c1", "A door opens."), cue("c2", "Night falls.")],
+    );
+    expect(out).toContain("NOTE cueId c2: pause 5000 ms, duration 1200 ms\nNight falls.\n");
+    const parsed = parseVtt(out);
+    expect(parsed.ok && parsed.value.map((c) => c.text)).toEqual(["A door opens."]);
+    expect(validateVtt(out).ok).toBe(true);
+  });
+
+  it("serializeSidecar writes schemaVersion 1 and integer milliseconds", () => {
+    expect(JSON.parse(serializeSidecar([{ cueId: "c2", at: 5000, duration: 1200 }]))).toEqual({
+      schemaVersion: 1,
+      pauses: [{ cueId: "c2", atMs: 5000, durationMs: 1200 }],
+    });
+  });
+
+  it("serializeSidecar writes an empty pause list when there are no pauses", () => {
+    expect(JSON.parse(serializeSidecar([]))).toEqual({ schemaVersion: 1, pauses: [] });
   });
 });
 
@@ -132,6 +162,12 @@ describe("validate:vtt command (AC-VTT-3)", () => {
     writeFileSync(f, "00:00:01.000 --> 00:00:02.000\nA\n");
     expect(run(f).status).toBe(1);
   });
+  it("exits 2 with a one-line message, not a stack trace, for a file that cannot be read", () => {
+    const r = run(join(tmpdir(), "ghost-narrator-missing-file.vtt"));
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain("cannot read file");
+    expect(r.stderr).not.toContain("    at ");
+  });
   it("exits 2 without an argument", () => {
     const r = execFileSyncStatus();
     expect(r).toBe(2);
@@ -146,49 +182,4 @@ describe("validate:vtt command (AC-VTT-3)", () => {
       return (e as { status: number }).status;
     }
   }
-});
-
-describe("P7 round trip", () => {
-  // P7, REQ-EXP-001, REQ-EXP-002, REQ-EXP-008: serialize then parse keeps starts, ends and normalized text. 10000 runs (gate G4).
-  it("P7 WebVTT serialize then parse round-trips to millisecond precision", () => {
-    const arbText = fc
-      .array(
-        fc.oneof(
-          fc.string({ unit: "grapheme" }),
-          fc.constantFrom("&", "<", ">", "-->", "&amp;", "&lt;", "\n", "\r\n", "  ", "\n\n"),
-        ),
-        { minLength: 1, maxLength: 8 },
-      )
-      .map((parts) => parts.join(""))
-      .filter((t) => normalizeCueText(t) !== "");
-    const arbCues = fc.array(
-      fc.record({
-        gap: fc.integer({ min: 0, max: 5_000_000 }),
-        len: fc.integer({ min: 1, max: 20_000 }),
-        text: arbText,
-      }),
-      { maxLength: 12 },
-    );
-    fc.assert(
-      fc.property(arbCues, (rows) => {
-        let t = 0;
-        const cues: Cue[] = [];
-        const placed: PlacedCue[] = [];
-        rows.forEach((r, i) => {
-          const start = t + r.gap;
-          placed.push({ cueId: `c${i}`, start, end: start + r.len });
-          cues.push(cue(`c${i}`, r.text));
-          t = start + r.len;
-        });
-        const parsed = parseVtt(serializeVtt(placed, cues));
-        expect(parsed.ok).toBe(true);
-        if (!parsed.ok) return;
-        expect(parsed.value.map((c) => [c.start, c.end, c.text])).toEqual(
-          placed.map((p, i) => [p.start, p.end, normalizeCueText((cues[i] as Cue).text)]),
-        );
-        expect(validateVtt(serializeVtt(placed, cues)).ok).toBe(true);
-      }),
-      { numRuns: 10000 },
-    );
-  });
 });

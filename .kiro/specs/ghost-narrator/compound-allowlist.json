@@ -2,8 +2,8 @@
   "REQ-PRD-004": "The second clause (SHALL NOT state a stronger guarantee) is the bound of the first. Splitting it would leave a requirement that cannot be tested alone.",
   "REQ-DRF-003": "One rule stated twice: the model id comes from configuration, so it is not hardcoded. One test (no hardcoded model id in source) covers both clauses.",
   "REQ-SCH-004": "The second sentence is the formal statement of the first (shot order). One property test on ordering covers both.",
-  "REQ-SCH-006": "The second sentence defines determinism for the first. They are one property (P10), tested by running the scheduler twice.",
+  "REQ-SCH-006": "The second sentence defines determinism for the first. They are one property (P5), tested by running the scheduler twice.",
   "REQ-SCH-010": "Consider only approved or extended cues is the same filter as ignore draft and rejected cues. One test covers both.",
-  "REQ-AUD-002": "The colon clause restates append-only as the absence of update and delete APIs. One test of the repository interface covers both.",
+  "REQ-AUD-002": "The colon clause restates append-only as the absence of update and delete APIs. The one exception is project deletion (REQ-SEC-010), tested on the delete route. One test of the repository interface covers the rest.",
   "REQ-A11Y-003": "The second sentence is the concrete form of the first (a text label per status). One test checks both."
 }

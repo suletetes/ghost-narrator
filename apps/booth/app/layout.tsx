@@ -8,6 +8,10 @@ import "./globals.css";
 import { LIVE_REGION_ID } from "../src/announce";
 import { SiteHeader } from "./components/shell";
 
+// Every page renders per request. The CSP nonce set in proxy.ts only reaches Next.js inline scripts
+// when the HTML is not prerendered at build time (BS-T02 fix).
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: { default: "Ghost Narrator", template: "%s : Ghost Narrator" },
   description: "A studio where a human describer approves every audio description line.",

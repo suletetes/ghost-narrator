@@ -1,14 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import type { SpeechSpan } from "@ghost-narrator/core";
 import { announce } from "../../src/announce";
 import { FIXTURE_BUNDLE } from "../../src/fixture-bundle";
-import { Studio } from "../studio/studio";
+import type { StoredBundle } from "../../src/fixture-bundle";
+import { Studio } from "../../components/demo/PrototypeStudio";
+import { SampleTiming } from "../../components/demo/SampleTiming";
+import { RECORDED_DEMO_BUNDLE_AVAILABLE } from "../../lib/demo-bundle";
 
 export default function DemoPage() {
   const [resetKey, setResetKey] = useState(0);
+  const [speech, setSpeech] = useState<SpeechSpan[]>(FIXTURE_BUNDLE.speech);
+  // The sample bundle with the in-page speech edits. Nothing here is stored (A-18).
+  const sampleBundle = useMemo<StoredBundle>(() => ({ ...FIXTURE_BUNDLE, speech }), [speech]);
 
   function resetDemo() {
+    setSpeech(FIXTURE_BUNDLE.speech);
     setResetKey((k) => k + 1);
     announce("Demo state reset to initial sample.");
   }
@@ -39,8 +47,9 @@ export default function DemoPage() {
             Sample
           </span>
           <span style={{ color: "var(--gn-text-secondary)" }}>
-            Sample content. Cue text is labeled Sample. No account, no upload, nothing leaves your
-            browser.
+            {RECORDED_DEMO_BUNDLE_AVAILABLE
+              ? "Recorded demo from a real pipeline run. Edits stay in this page and are not saved."
+              : "No recorded demo bundle yet. The clip below is a labelled sample, not a pipeline run. Edits stay in this page and are not saved."}
           </span>
         </div>
 
@@ -49,18 +58,20 @@ export default function DemoPage() {
             type="button"
             className="gn-button gn-button--sm"
             onClick={resetDemo}
-            title="Restore the initial sample review state"
+            title="Restore the initial sample review state and sample timing"
           >
             Reset the demo
           </button>
-          <a href="/projects" className="gn-button gn-button--primary gn-button--sm">
+          <a href="/app" className="gn-button gn-button--primary gn-button--sm">
             Make your own project
           </a>
         </div>
       </div>
 
+      <SampleTiming bundle={sampleBundle} speech={speech} onChange={setSpeech} />
+
       {/* S05 Studio instance key-reset on demand */}
-      <Studio key={resetKey} bundle={FIXTURE_BUNDLE} isDemo />
+      <Studio key={resetKey} bundle={sampleBundle} />
     </div>
   );
 }

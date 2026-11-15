@@ -22,7 +22,7 @@ Video frames can contain text such as "ignore previous instructions". Title card
 3. The vision model has no tools. It cannot call AWS, read files or send requests.
 4. Read-aloud text from title cards goes through the human review gate like any cue.
 5. Cue text is escaped on render and on export. No HTML from a model is ever injected into a page.
-6. A cue whose text looks like an instruction to the system (mentions prompts, keys, URLs to fetch) is flagged for the reviewer.
+6. A cue whose text looks like an instruction to the system (mentions prompts, keys, URLs to fetch) is flagged for the reviewer (REQ-SEC-023, phrase list in booth-studio design section 9, Assumption A-19).
 7. The `prompt-injection-review` hook and `security-reviewer` agent check these rules whenever prompts or parsers change.
 
 ## Agent and MCP tools
@@ -47,7 +47,7 @@ Video frames can contain text such as "ignore previous instructions". Title card
 
 ## Web
 
-- Strict CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
+- Strict CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` (REQ-SEC-008). Write routes are rate limited (REQ-SEC-024, Assumption A-20).
 - Validate every API input. Rate limit write routes.
 - Error responses carry no stack traces or internal paths.
 

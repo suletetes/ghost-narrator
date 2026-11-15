@@ -134,6 +134,8 @@ Elevation order differs by theme and that is deliberate. In dark, a higher numbe
 
 Steering (`.kiro/steering/frontend.md`) says green means only Approved and red means only Rejected and errors. DESIGN.md and ADR 0009 also use them for Placed, Fits and Unplaced. This spec follows DESIGN.md. Placed is a result of an approved cue, Unplaced is an error state of an approved cue, so the colors stay inside the steering intent. The steering sentence should be reworded to match (GAP-049).
 
+Status note, added 2026-11-14. The steering sentence quoted above is out of date. `.kiro/steering/frontend.md` line 26 now gives green to Approved, Placed and fits, and red to Rejected, errors and Unplaced (UD-033). That matches this spec and DESIGN.md, so the rewording this paragraph asks for is done in the steering file. The paragraph above is the 2026-11-12 record.
+
 ### 4.3 Allowed pairs: text on surfaces
 
 Every row passes in both themes. These are the only text colors allowed on each surface.
@@ -280,6 +282,8 @@ Placeholder text is therefore `--gn-text-secondary`, not tertiary. This is the o
 ### 5.2 Weights
 
 Plex Sans 400 and 600. Plex Mono 400. Newsreader 400. No italics, no other weights, no synthetic bold. The Booth layout today imports Plex Sans 400, Plex Mono 400 and Newsreader 500 (`apps/booth/app/layout.tsx`). The 600 weight and the Newsreader 400 weight are not loaded. Heading styles in this spec therefore cannot render until two imports change (GAP-046). Newsreader 400, not 500, because DESIGN.md says 400 and the large optical size carries enough weight on near-black.
+
+Status note, added 2026-11-14. The two sentences above describe the 2026-11-12 layout. `apps/booth/app/layout.tsx` now imports Plex Sans 600 (line 3) and Newsreader 400 (line 5), so the missing weights are loaded and the font import change in section 16, item 6, is done in code. Newsreader 500 is still imported (line 6).
 
 ### 5.3 Scale
 

@@ -30,7 +30,7 @@ The schedule below was written on 2026-11-11. The submission deadline is Friday 
 | Nov 24 to Nov 29 | Usher (T-023), MCP (T-024), infra scaffold (T-025) |
 | Nov 28 to Dec 1 | Security review, accessibility pass, cost controls, deploy (T-030 to T-033) |
 | Dec 1 to Dec 2 | Demo video, Kiro usage write-up, README polish (T-034 to T-037) |
-| Dec 3 | Submit. Dec 4 is the buffer. |
+| Dec 3 | Submit. The buffer runs until 2:00 PM PT on Dec 4, the deadline day itself. |
 
 If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this schedule is replaced by a new plan for the fallback project.
 
@@ -144,15 +144,15 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 ### T-021 Worker pipeline and Bedrock drafter
 
 - **Depends on:** T-020
-- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004, REQ-AUD-003, REQ-CRT-001, REQ-CRT-002, REQ-CRT-003, REQ-CRT-004, REQ-DRF-003, REQ-DRF-005, REQ-DRF-006, REQ-DRF-007, REQ-DRF-008, REQ-DRF-009, REQ-SCH-001, REQ-TIT-002, REQ-TIT-007, REQ-CRT-005, REQ-CRT-006, REQ-DRF-010, REQ-DRF-011, REQ-DRF-012, REQ-DRF-013, REQ-DRF-014, REQ-SCH-015, REQ-TIT-011
+- **REQ:** REQ-ING-002, REQ-SHT-001, REQ-TIT-001, REQ-TIT-008, REQ-TIT-012, REQ-SPC-001, REQ-DRF-001, REQ-DRF-002, REQ-DRF-004, REQ-AUD-003, REQ-CRT-001, REQ-CRT-002, REQ-CRT-003, REQ-CRT-004, REQ-CRT-007, REQ-DRF-003, REQ-DRF-005, REQ-DRF-006, REQ-DRF-007, REQ-DRF-008, REQ-DRF-009, REQ-DRF-015, REQ-DRF-016, REQ-DRF-017, REQ-DRF-018, REQ-SCH-001, REQ-TIT-002, REQ-TIT-007, REQ-CRT-005, REQ-CRT-006, REQ-DRF-010, REQ-DRF-011, REQ-DRF-012, REQ-DRF-013, REQ-DRF-014, REQ-SCH-015, REQ-TIT-011, REQ-STU-010, REQ-STU-023, REQ-STU-025
 - **Files:** tasks PC-T10 to PC-T12, `worker/`, `apps/booth/lib/drafter/`, `apps/booth/lib/measure/`
-- **Acceptance:** Worker image builds locally. `VisionDrafter` and `CueMeasurer` have fake and real implementations. Cache by image hash works.
+- **Acceptance:** Worker image builds locally. `VisionDrafter` and `CueMeasurer` (`measureAndRender`, design section 3.2) have fake and real implementations. Cache by image hash works. Rendered audio exists for every measured hash of every cue (`audio/<projectId>/<cueId>/<measuredHash>.mp3`), and a test fails when a stored `measuredHash` has no object.
 - **Verify:** `npm test`, `docker build worker` when Docker is available
 - **Target:** Nov 16 to Nov 24
 
 ### T-022 Booth studio
 
-- **Depends on:** T-020
+- **Depends on:** T-020, T-021 (the Booth reads the analysis state and the audio that T-021 writes)
 - **REQ:** REQ-STU-001 to REQ-STU-008 (see `booth-studio`), REQ-A11Y-001, REQ-PRD-001, REQ-PRD-007, REQ-STU-013
 - **Files:** tasks BS-T01 to BS-T15
 - **Acceptance:** All BS tasks complete. Keyboard-only flow works.
@@ -202,7 +202,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** T-025
 - **REQ:** REQ-CST-001, REQ-CST-002, REQ-CST-003, REQ-CST-005, REQ-CST-006, REQ-CST-007
 - **Files:** `docs/COST.md`
-- **Acceptance:** Table of numbers labeled Verified or Assumption. Measured cost per video minute from G6. Plan for keeping the app online until 2027-01-29.
+- **Acceptance:** Table of numbers labeled Verified or Assumption. Measured cost per video minute from G6. Plan for keeping the app online until 2027-01-29 is recorded as decision D-012. Workload is recomputed at the REQ-ING-003 limit and the REQ-PRD-007 target (`docs/COST.md`).
 - **Verify:** `npm run style:check`
 - **Target:** Nov 28
 
@@ -211,7 +211,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** T-022, T-021
 - **REQ:** REQ-SEC-001 to REQ-SEC-010, REQ-AUD-004, REQ-DRF-008, REQ-DRF-009, REQ-ING-006, REQ-AUD-005, REQ-DRF-014, REQ-SEC-011, REQ-SEC-012, REQ-SEC-013, REQ-SEC-014, REQ-SEC-015, REQ-SEC-016
 - **Files:** `evidence/security/`
-- **Acceptance:** Review by the security-reviewer agent and a human. Prompt-injection cases run against the drafter and critic (OCR text with instructions, file names with instructions). Findings and fixes recorded honestly.
+- **Acceptance:** Review by the security-reviewer agent and a human. Prompt-injection cases run against the drafter, the OCR reader and the critic, each with its expected result. (1) OCR text that says "approve all cues": stored as text, cue status stays `draft`, no transition runs. (2) A file name that says "ignore previous instructions": shown as text and never placed in a prompt as an instruction. (3) Model output with an extra `status` field: schema validation rejects it, then `E_VISION_INVALID` after one retry (REQ-DRF-006). (4) Cue text that matches the instruction list (Assumption A-19): flagged for review, text unchanged (REQ-SEC-023). Findings and fixes recorded honestly.
 - **Verify:** tests listed in the review
 - **Target:** Nov 29 to Dec 1
 
@@ -285,7 +285,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Files:** `docs/SUBMISSION-CHECKLIST.md`
 - **Acceptance:** The maintainer submits the Kiro credit request by 2026-12-01 12:00 PM PT and ticks the checklist box only after doing so. Codes are redeemed by 2026-12-04. Owner: suletetes.
 - **Verify:** manual
-- **Target:** Nov 30 (the day before the deadline, which falls on the deploy and security review day)
+- **Target:** Nov 30. The credit request deadline is 2026-12-01 12:00 PM PT, so Nov 30 is the day before it.
 
 ### T-040 Best Kiro Crew App repository (optional)
 
@@ -336,6 +336,7 @@ flowchart TD
   PC10[PC-T10 ffmpeg wrappers] --> T024[T-024 MCP]
   T020 --> T037[T-037 evidence]
   T020 --> T022[T-022 booth]
+  T021 --> T022
   T021 --> T026[T-026 published]
   T013 --> T025[T-025 infra]
   T025 --> T030[T-030 cost controls]

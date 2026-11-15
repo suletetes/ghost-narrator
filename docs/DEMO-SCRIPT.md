@@ -1,55 +1,63 @@
 # Demo script
 
-**Status:** Draft storyboard. Nothing is recorded. The video must be public on YouTube and under 3 minutes (REQ-DEM-005). Target length 2:55. Show only behavior that exists on the day of recording. If a segment is not built, cut it and shorten the video.
+**Status:** Script and shot list. Nothing is recorded or uploaded. The recording and the public upload are owner items (T-034). The video must be public on YouTube and under 3 minutes (REQ-DEM-005). Target length 2:55. Every segment below shows behaviour that exists in the repository on the day of checking (2026-11-13). If a segment stops working before recording, cut it and shorten the video.
 
-## Clips
+## Clips and data
 
 | Clip | Why | Source |
 |---|---|---|
-| Clip A: silent film with title cards | Shows title cards read aloud and scheduled around | A public-domain film in `published/` with provenance. Decision pending, task T-026 |
-| Clip B: clip with real speech | Shows the speech guarantee. A silent film has no dialogue, so it cannot show this | CC0 or public-domain clip with speech. Decision pending, task T-026 |
+| Demo bundle | The Booth demo page and the studio show data from a labelled sample until a real pipeline run exists | `apps/booth/src/fixture-bundle.ts`. The demo page says it is a sample, not a pipeline run |
+| Clip A: silent film with title cards | Would show title cards read aloud | Not chosen. Owner decision D-011, task T-026. Not in this script |
+| Clip B: clip with real speech | Would show the speech guarantee | Not chosen. Owner decision D-011, task T-026. Not in this script |
 
-## What exists today
+If T-026 produces a real demo bundle before recording, the owner adds a title-card and speech segment and records the commit and date of that run.
 
-Checked against the repository on 2026-11-12. This is a plan, not a recording, and the video claims only what is in the "Exists" column on the day of recording.
+## What the script can show
+
+Checked against `apps/booth/app`, `apps/booth/components` and `apps/booth/e2e` (Playwright tests, 20 passed on 2026-11-14, see `evidence/a11y/README.md`). The journeys run against a mocked server, so a recording must say which data it uses.
 
 | Segment | Exists | Note |
 |---|---|---|
-| Upload and live drafting | No | A real run takes minutes and no worker or Bedrock run has happened. The judge path uses pre-processed data (REQ-CST-004), so show a stored bundle and say it was prepared earlier, or cut the segment |
-| Review gate, keyboard only | Partial | Studio review over a labelled fixture bundle, not real pipeline output |
-| Clip B speech map | No | No clip with speech has been chosen (T-026) |
-| Gap drag | No | The control is specified in `ghost-narrator-ui/ui.md` (UD-022) and not built |
-| Export WebVTT | Partial | Approved-only export from the fixture bundle |
-| Listen mode and Extended pause | No | Not built. Not in the storyboard until they exist |
-| Kiro artifacts and property tests | Partial | Property tests exist and P4 fails for the greedy scheduler. No Kiro hook or agent run is recorded, so show files, not runs |
+| Demo page with the labelled sample | Yes | Shows "No recorded demo bundle yet" and the sample. Edits stay in memory and are not saved |
+| Create a project and upload a clip | Yes in the UI | Real upload needs the deployed S3 bucket and CORS (owner, deploy). The recording must not claim a real run unless one happened |
+| Review: approve with Enter | Yes | Journey `review` in `apps/booth/e2e/journeys.spec.ts` |
+| Schedule: timeline and voice and rate save | Yes | Journey `schedule`. The timeline shows the placed cue |
+| Export: WebVTT and sidecar links | Yes | Journey `export`. Export takes approved cues only |
+| Live drafting from the worker | No recorded run | Needs the deployed worker, Bedrock and Polly. No run is recorded in `evidence/` |
+| Title card reading on real clips | No recorded run | Depends on T-026 and a real run |
+| Speech map on a real clip | No recorded run | Depends on T-026 |
+| Gap drag | No | Specified in `ghost-narrator-ui/ui.md` (UD-022). Not built. Do not show |
+| Extended pause | Not in this script | The code exists and unit tests cover it. `core/src/pauses.ts` places the pauses, `core/src/webvtt/serialize.ts` writes one NOTE block per pause, and `apps/booth/components/player/player-logic.ts` keeps the video paused until the audio of an extended cue ends. Tests: `core/test/pauses.test.ts`, `apps/booth/test/player.test.tsx`. No journey in `apps/booth/e2e` covers it. Add it only after a journey covers it. Whether to show it is the owner's decision |
+| Listen mode | Not in this script | The code exists, but no journey covers it. Add it only after a journey covers it |
+| Kiro artifacts | Yes, as files | Show the files in `.kiro/`. Do not show a Kiro hook or agent run, because none is recorded (see `evidence/README.md`) |
 
-## Storyboard
+## Shot list and script
 
 | Time | Screen | Narration | Must exist |
 |---|---|---|---|
-| 0:00 to 0:15 | Title and a short clip | Many videos have no audio description. Writing one by hand is slow. | Nothing built |
-| 0:15 to 0:30 | Booth upload of clip A | Ghost Narrator drafts description from the video frames. A person approves every line. | Upload, draft |
-| 0:30 to 0:55 | Shot list and drafted cues | Each shot gets a draft. Confidence is shown. | Draft view |
-| 0:55 to 1:20 | Title card clip A | A title card is read aloud as a block. The scheduler treats it as occupied time. | Title card detection, OCR |
-| 1:20 to 1:50 | Review gate, keyboard only | The describer approves, edits or rejects. Only approved lines go on. | Review gate |
-| 1:50 to 2:15 | Clip B timeline | Speech spans are marked. Descriptions go only in the gaps. | Speech map, scheduler |
-| 2:15 to 2:30 | Drag a gap wider in the demo | Placement changes. A line that did not fit now fits. A line that cannot fit becomes a labeled pause. | Demo scheduler |
-| 2:30 to 2:45 | Export WebVTT | Exported file holds exactly the approved cues. | Export |
-| 2:45 to 2:55 | Kiro artifacts in the repo | Specs, steering, hooks, agents and property tests. | `.kiro/` |
+| 0:00 to 0:15 | Booth home page | Many videos have no audio description. Writing one by hand is slow. | Home page |
+| 0:15 to 0:35 | Demo page with the labelled sample | This is a sample, not a pipeline run. The page says so. | Demo page |
+| 0:35 to 1:05 | Studio: project list, create a project | A describer creates a project and gives it a title. Upload is the step that needs the deployed bucket. | Create project |
+| 1:05 to 1:35 | Studio review panel | The describer approves a line with the keyboard. Only approved lines go on. | Review panel, approve |
+| 1:35 to 2:05 | Studio timeline | The approved cue is placed on the timeline. Voice and rate save, and the save is announced. | Timeline, schedule, settings |
+| 2:05 to 2:30 | Export page | The export lists the WebVTT and sidecar links. The file holds approved cues only. | Export |
+| 2:30 to 2:55 | Repository files | The specs, steering, hooks and property tests are in the repository. The honest status is in the README. | `.kiro/`, README |
 
 ## Narration rules
 
-- Use the honest claim exactly. Do not say the product makes a video WCAG compliant.
-- Say "supports a WCAG 1.2.5 workflow".
-- Quote no statistic that is not in `docs/COST.md`, sourced in the README, or labeled Verified in `.kiro/steering/product.md` or requirements section 0.2. External facts were not re-verified in this audit (GAP-056).
-- Do not show or mention features marked Planned.
-- Do not show account ids, keys or console pages with them.
+- Use the honest claim from the README, word for word.
+- Say "supports a WCAG 1.2.5 workflow". Do not say the product makes a video WCAG compliant. Do not say it conforms to any standard.
+- Quote no statistic that is not in `docs/COST.md` with a Verified status, or in the README with a source and date.
+- Do not show or mention features marked Planned or Not built.
+- Do not show account IDs, keys, presigned URLs or console pages that show them.
+- Do not say a draft came from a live model run unless a run is recorded in `evidence/`.
 
-## Checklist before recording
+## Checklist before recording (owner)
 
-- [ ] Deployed URL works logged out
-- [ ] Demo data comes from a real pipeline run with date and commit recorded
-- [ ] Clip provenance and license shown in the repo
-- [ ] Screen reader and keyboard flow rehearsed
+- [ ] Deployed URL works logged out (T-033, not done)
+- [ ] Demo data is the labelled sample, or comes from a real pipeline run with the date and commit recorded (T-026, D-011)
+- [ ] Clip provenance and license are shown in the repository, if a film is used
+- [ ] Keyboard flow and screen reader flow rehearsed (T-032, not done)
 - [ ] Captions added to the video
 - [ ] Length checked under 3:00
+- [ ] Public upload done by the owner (T-034)

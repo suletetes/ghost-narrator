@@ -75,15 +75,15 @@ export default function HomePage() {
               }}
               className="gn-mono"
             >
-              <span>Frame from Nosferatu (1922), public domain</span>
-              <span>24 fps</span>
+              <span>Frame from Nosferatu, public domain</span>
             </div>
-            <div style={{ textAlign: "center", color: "var(--gn-text-tertiary)", opacity: 0.6 }}>
+            <div style={{ textAlign: "center", color: "var(--gn-text-secondary)" }}>
               <div
                 style={{
                   fontStyle: "italic",
                   fontFamily: "var(--gn-font-display)",
                   fontSize: "1.25rem",
+                  color: "var(--gn-text-secondary)",
                 }}
               >
                 &ldquo;Villagers at the inn go still...&rdquo;
@@ -310,8 +310,8 @@ export default function HomePage() {
                 lineHeight: "1.5",
               }}
             >
-              1,000 property test runs pass with 0 counterexamples across randomized speech, title
-              card, and cue collision scenarios.
+              Property-based tests check the scheduler against randomized speech, title card, and
+              cue collision scenarios.
             </p>
           </div>
 
@@ -370,8 +370,8 @@ export default function HomePage() {
                 lineHeight: "1.5",
               }}
             >
-              Polly Neural rendering estimated at $0.003 per two-minute clip based on character
-              volume. See docs/COST.md for calculations.
+              Polly Neural rendering cost is estimated from character volume. See docs/COST.md for
+              calculations.
             </p>
           </div>
         </div>
@@ -414,9 +414,8 @@ export default function HomePage() {
                 lineHeight: "1.8",
               }}
             >
-              <li>Full formal specifications (BS-T15, Engine team)</li>
-              <li>Core scheduling and lifecycle pure engine (BS-T01, Engine team)</li>
-              <li>Mathematical property-based testing suites (BS-T02, Engine team)</li>
+              <li>Home and About screens (BS-T15, Engine team)</li>
+              <li>Projects library and upload panel (BS-T05, Studio team)</li>
             </ul>
           </div>
 
@@ -429,9 +428,9 @@ export default function HomePage() {
                 marginBottom: "var(--gn-space-3)",
               }}
             >
-              <span className="gn-badge gn-badge--draft">Planned</span>
+              <span className="gn-badge gn-badge--draft">Built, not deployed</span>
               <span style={{ fontSize: "13px", color: "var(--gn-text-secondary)" }}>
-                Upcoming pipeline
+                Built pipeline
               </span>
             </div>
             <ul
@@ -443,17 +442,11 @@ export default function HomePage() {
               }}
             >
               <li>
-                Automated video vision worker (
-                <span style={{ color: "var(--gn-danger)" }}>No owner yet</span>)
+                Vision worker: keyframe analysis and Bedrock drafter (T-021, Repository owner)
               </li>
-              <li>
-                AWS Polly Neural voice synthesis mixer (
-                <span style={{ color: "var(--gn-danger)" }}>No owner yet</span>)
-              </li>
-              <li>
-                Multi-user collaboration and permissions (
-                <span style={{ color: "var(--gn-danger)" }}>No owner yet</span>)
-              </li>
+              <li>Audio mix worker: Polly measurer and audio mix (T-021, Repository owner)</li>
+              <li>Demo mode and review runner (BS-T13, Engine team)</li>
+              <li>Export deliverables and sidecar (BS-T11, Studio team)</li>
             </ul>
           </div>
         </div>

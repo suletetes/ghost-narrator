@@ -46,9 +46,9 @@ export default function UsherPage() {
         Usher is a command-line check for video elements that lack a description track.
       </p>
       <p className="gn-panel" role="note">
-        <span className="gn-tag">Planned</span> The Usher CLI is not built yet. The text below is
-        the output specification, written by hand. It is not captured from a run, and the file names
-        are examples.
+        <span className="gn-tag">Built</span> The Usher CLI exists and runs as the{" "}
+        <span className="gn-mono">usher</span> command. The text below is the output specification,
+        written by hand. It is not captured from a run, and the file names are examples.
       </p>
 
       <div className="gn-stack">

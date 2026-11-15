@@ -80,7 +80,9 @@ Severity: **High** blocks a requirement or misleads a user, **Medium** breaks a 
 
 ## Screen to Booth route mapping
 
-Booth routes live in `apps/booth/app`. Every screen has a route.
+Status note, added after this audit: this table is the 2026-11-12 mapping. The flat paths in its Booth route column answer 308 to `/app` (`apps/booth/src/flat-routes.ts`). The pages that exist now are `/`, `/about`, `/demo`, `/states`, `/usher`, `/app`, `/app/[projectId]`, `/app/[projectId]/export` and `/app/[projectId]/audit`. Read the Booth route column as history.
+
+Booth routes live in `apps/booth/app`. Every screen has a route when the table was written.
 
 | ID | Stitch screen | Booth route | Notes |
 | --- | --- | --- | --- |

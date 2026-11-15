@@ -167,7 +167,7 @@ Seven moves that judges could see and remember:
 1. **Assume a model reads your repo first.** Put the problem, the person, a 20-second GIF, the judge path and a Kiro evidence table at the top of the README.
 2. **Write `KIRO_USAGE.md` with the eight official questions as headings, verbatim.** Answer each with a file path, what it changed, and proof: a commit SHA, a hook log, a PBT counterexample.
 3. **Commit the evidence, redacted:** hook run logs, Crew job outputs, a failing PBT seed and its fix, one bugfix spec.
-4. **Be precise instead of hedged.** This repo's current `KIRO_USAGE.md` says configuration "is not execution evidence" and that no hook output is committed. A judge, human or model, will read that as "Kiro was barely used." Commit the evidence and state facts.
+4. **Be precise instead of hedged.** The Necromancer repository's `KIRO_USAGE.md` was quoted here as saying configuration "is not execution evidence" and that no hook output is committed. That wording is not in this repository's `KIRO_USAGE.md` history, so this repository is not the source of that quote. A judge, human or model, will read that as "Kiro was barely used." Commit the evidence and state facts.
 5. **Make the app run where the judges are:** a public URL, seeded demo data, no login if possible, credentials in the private field if not.
 6. **Submit at least a day early.**
 
@@ -544,7 +544,7 @@ The Ferryman scored within 10%. Ghost Narrator wins on the sharper demo, the cle
 
 - **Reuse, by copying into a new repo and listing the reused modules in the README:** the review gate (approve, reject with a reason), audit log and export, hash-checked versioning, the Supabase session model and migration, the fast-check harness, CI and test scripts, the Gothic Technical Workbench design tokens, the `accessibility.md`, `evidence.md` and `security.md` steering, the agent-role structure, and the honest-uncertainty rule (low-confidence cues stay "unverified").
 - **Drop:** static HTML scanning, the F1 to F4 rules, the fixture pages.
-- **Eligibility:** this repo's first commit is November 10, 2026, inside the submission period, so reusing its code in a new 2026 project is allowed. Disclose it anyway.
+- **Eligibility:** this repo's root commit 6cf6100 is dated November 11, 2026 (an earlier version of this note said November 10, which this history does not show), inside the submission period. Reusing its code in a new 2026 project is allowed. Disclose it anyway.
 - **Fallback:** if the 48-hour gate below fails, switch to The Ferryman, not the Possession Test. The web-accessibility lane is already full.
 
 ### 5.3 Immediate next actions (48-hour validation gate, by Friday, November 13)

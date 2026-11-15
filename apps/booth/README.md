@@ -2,7 +2,7 @@
 
 The Booth: the studio where a describer reviews, edits and approves every description line.
 
-Status: pre-alpha. The shell and a review screen over a built-in sample bundle exist. The rest of the studio is Planned.
+Status: pre-alpha, not deployed. The studio runs on the server. Projects, uploads, analysis runs, cue decisions, the schedule, export and the audit log are stored through the repository in `lib/repository/`. Browser storage is not used for project data. Voice and speaking rate are saved on the project record through `PATCH /api/projects/[id]`. The flat routes (`/projects`, `/studio`, `/settings`) moved under `/app` (BS-T16, decision D-016) and now answer with a permanent redirect.
 
 ## What exists
 
@@ -10,11 +10,20 @@ Status: pre-alpha. The shell and a review screen over a built-in sample bundle e
 | --- | --- | --- |
 | Shell: skip link, banner, navigation, main, footer, one polite live region | `app/layout.tsx` | `announce()` in `src/announce.ts` writes to the live region |
 | Not found and error pages | `app/not-found.tsx`, `app/error.tsx` | |
-| Security headers | `next.config.ts`, `src/security-headers.ts` | CSP allows inline scripts until a per-request nonce is added; HSTS applies on HTTPS only |
-| Studio review at `/studio` | `app/studio/`, `src/review.ts` | Labelled "Fixture data, not a recorded run". Approve, reject and restore use the core lifecycle. Placement comes from the core scheduler. Export writes approved, placed cues through the core WebVTT serializer |
-| Review keys | `src/review.ts` `keyToAction` | A approves a Draft or restores a Rejected cue, R rejects, Up and Down move. They work only inside the review region, not in text fields, not with a modifier, not on key repeat, and not when the switch is off. Every action is also a button |
+| Security headers | `proxy.ts`, `src/security-headers.ts`, `next.config.ts` | `proxy.ts` sets a fresh CSP nonce on each response; scripts run only with that nonce (no `unsafe-inline` for scripts). Styles still allow `unsafe-inline`. Pages that read the nonce render per request, not at build time. `next.config.ts` sets the other headers. HSTS applies on HTTPS only |
+| API helpers | `lib/http.ts` | Error object `{ error: { code, message, correlationId } }`, status codes of booth design 6, zod body parsing with byte bounds |
+| Project API | `app/api/projects/` | Create and read projects, upload URLs, analysis start and cancel, analysis result, speech, schedule, cue transition, shorten, flag, cue audio, export, audit read, and session invite |
+| Project list and upload | `app/app/page.tsx` | Upload a clip and open a project |
+| Studio at `/app/[projectId]` | `app/app/[projectId]/page.tsx`, `components/studio/`, `components/cues/` | Cue review: approve, reject and restore through the core lifecycle, with shorten and flag. Speech corrections go through the speech route. Placement comes from the core scheduler |
+| Speech measurement for cue edits, voice changes and speaking-rate changes | `lib/cue-measure.ts`, `app/api/projects/[id]/` | Calls the worker `measure` event (renders with Polly, stores the audio, returns the length). It runs only when `POLLY_VOICE_IDS` lists a voice and `WORKER_FUNCTION_NAME` is set. When either is missing the request returns `E_POLLY` (502) and changes nothing. The daily generation cap is checked before the call. Tested with a fake worker. Not run against AWS in this repository |
+| Timeline | `components/timeline/` | Four lanes (speech, read-aloud, cues, pauses), a text list of the same items, and a frame keyboard map |
+| Player and Listen mode | `components/player/`, `components/listen/` | The player shows the caption for the placed cue at each time. Listen mode builds on the player |
+| Export at `/app/[projectId]/export` | `components/export/`, `app/api/projects/[id]/export/route.ts` | WebVTT, the sidecar for extended cues, and the audio mix. Output goes through the core WebVTT serializer and export builder |
+| Audit log at `/app/[projectId]/audit` | `components/audit/`, `lib/audit.ts`, `app/api/projects/[id]/audit/route.ts` | Every decision in order, with redacted reads and a JSON download |
+| Demo at `/demo` | `app/demo/`, `components/demo/` | Labelled "Fixture data, not a recorded run". Runs on the built-in sample only. Does not write to the server |
+| Repository | `lib/repository/` | DynamoDB when `DDB_TABLE` is set. Without it, outside production, an in-memory store is used for local development and tests, and its data is lost when the process restarts. With `NODE_ENV=production` and no `DDB_TABLE`, the first repository call throws |
 
-Limits of this slice: decisions live in the page and are not saved; there is no server call, no player, no Listen mode, no Extend, no edit and no gap editing. Tests cover the logic in `src/` with vitest. No browser, keyboard-only or screen reader testing has been done on these pages, and this README makes no accessibility conformance claim.
+Tests: vitest covers the logic in `lib/`, `src/`, `components/` and the API routes. The Playwright suite in `e2e/` runs the journeys with keyboard only, plus axe checks. Its `/api` responses are mocked with `page.route`, so the browser suite does not exercise the server routes. No screen reader pass is recorded. This README makes no accessibility conformance claim.
 
 ## Run
 
@@ -23,16 +32,22 @@ npm run dev --workspace @ghost-narrator/booth
 npm run build --workspace @ghost-narrator/booth
 ```
 
-The shell was generated with `npx create-next-app@latest booth --ts --app --eslint --no-tailwind --use-npm --no-git --no-src-dir --yes` (Next.js 16, React 19) and then trimmed: the sample page, the fonts fetched from Google at build time, and the experimental flags were removed. Tailwind and shadcn/ui are not installed yet. Set `XDG_CONFIG_HOME` to a writable directory if the generator fails creating its config folder.
+The shell was generated with `npx create-next-app@latest booth --ts --app --eslint --no-tailwind --use-npm --no-git --no-src-dir --yes` (Next.js 16, React 19) and then trimmed: the sample page, the fonts fetched from Google at build time, and the experimental flags were removed. Set `XDG_CONFIG_HOME` to a writable directory if the generator fails creating its config folder.
 
 ## Planned
 
 | Item | Status | Owner |
 | --- | --- | --- |
-| Tailwind v4, shadcn/ui with @base-ui/react on top of the Next.js 16 shell | Deferred: the slice uses plain CSS classes over the design tokens, and the packages are not installed | `.kiro/specs/booth-studio` |
-| Timeline with speech, read-aloud blocks and cues | Planned | `.kiro/specs/booth-studio` |
-| Human approval gate (review screen exists over a sample bundle), audit log view | Partly built; audit view Planned | `.kiro/specs/booth-studio` |
-| Deployment on Vercel | Decision pending | `.kiro/specs/booth-studio` |
+| Tailwind v4, shadcn/ui with @base-ui/react on top of the Next.js 16 shell | Deferred: the app uses plain CSS classes over the design tokens, and these packages are not installed | `.kiro/specs/booth-studio` |
+| Deployment of the Booth and its DynamoDB table | Not done. Owner step T-033 (maintainer approval) | `final-report.md` |
+| Screen reader and keyboard passes on the studio | Not recorded | `final-report.md` |
+
+
+## Open assumptions
+
+| Item | Source | Status |
+| --- | --- | --- |
+| AC-EXP-2 placement. The H96 statement and the fallback sit on the export page (`/app/[projectId]/export`). The requirement says "playback page" | `.kiro/specs/booth-studio/requirements.md` line 37 | Open. The line does not name the export page or the player page, so the statement stays where it is. The owner must name the page |
 
 ## Design tokens and fonts
 

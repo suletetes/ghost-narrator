@@ -21,14 +21,14 @@ Open the repository as a workspace in the Kiro IDE. Open the Agent Hooks view an
 |---|---|---|---|
 | style-check | any `*.md`, `*.ts`, `*.tsx`, `*.json`, `*.css`, `*.mjs` | `npm run style:check` ran, result reported | `evidence/hooks/style-check/<timestamp>.md` |
 | typecheck | any `*.ts` or `*.tsx` | `npm run typecheck` ran, result reported | `evidence/hooks/typecheck/<timestamp>.md` |
-| pbt-on-core-change | `core/src/**/*.ts` or `core/test/**/*.ts` | `npm test` ran. No property tests exist yet, so say so | `evidence/hooks/pbt-on-core-change/<timestamp>.md` |
+| pbt-on-core-change | `core/src/**/*.ts` or `core/test/**/*.ts` | `npm test` ran and its result was reported. The ten properties are in `core/test/properties.test.ts` | `evidence/hooks/pbt-on-core-change/<timestamp>.md` |
 | a11y-on-ui-change | `apps/booth/**/*.tsx`, `apps/booth/**/*.css`, `ghost-narrator-ui/**/*.css` or `*.md` | accessibility-reviewer report in `evidence/accessibility-reviewer/` | `evidence/hooks/a11y-on-ui-change/<timestamp>.md` |
 | kiro-ignore-guard | `.gitignore` or any file under `.kiro/` | `npm run kiro:check` ran | `evidence/hooks/kiro-ignore-guard/<timestamp>.md` |
 | prompt-injection-review | `core/src/**/*.ts`, `worker/src/**/*.ts`, `mcp/**/*.ts`, `apps/usher/src/**/*.ts` | security-reviewer report in `evidence/security-reviewer/` | `evidence/hooks/prompt-injection-review/<timestamp>.md` |
 | spec-integrity | `.kiro/specs/**/*.md`, `docs/**/*.md`, `ghost-narrator-ui/**/*.md`, `README.md` | `npm run spec:check` ran | `evidence/hooks/spec-integrity/<timestamp>.md` |
 | link-check | any `*.md` | `npm run links:check` ran | `evidence/hooks/link-check/<timestamp>.md` |
 | validate-vtt | any `*.vtt` or `core/src/webvtt/**/*.ts` | `npm run validate:vtt` ran on the file and its exit status was reported | `evidence/hooks/validate-vtt/<timestamp>.md` |
-| video-without-descriptions-lint | any `*.html`, `*.tsx`, `*.jsx`, `*.md` | Placeholder. It searches by eye, no `usher lint` exists yet | `evidence/hooks/video-without-descriptions-lint/<timestamp>.md` |
+| video-without-descriptions-lint | any `*.html`, `*.tsx`, `*.jsx`, `*.md` | The Usher CLI runs (`npm run usher:lint -- <paths>` exists in `apps/usher`) and its exit status is reported. Check the hook file for the prompt it currently gives | `evidence/hooks/video-without-descriptions-lint/<timestamp>.md` |
 
 The exact trigger patterns live in `.kiro/hooks/*.kiro.hook`. If a table row and a hook file disagree, the hook file is right.
 
@@ -77,4 +77,4 @@ The workflow is defined in `.kiro/crew.md`. Run it from Kiro Crew with a real vi
 
 ## Property test runs
 
-No property tests exist yet. When they do (task PC-T13), record the command, date, seed, git SHA and any shrunk counterexample under `evidence/pbt/`, as the hook prompt says. Never write a run that did not happen.
+The property tests are in `core/test/properties.test.ts`. Record each run of them under `evidence/pbt/` with the command, date, seed, git SHA and any shrunk counterexample, as the hook prompt says. Never write a run that did not happen.

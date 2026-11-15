@@ -3,6 +3,7 @@
 **Role:** Cast and Terms Consistency Reviewer
 **Mode:** Advisory and read-only. It never modifies source files.
 **Output artifact:** `evidence/continuity-keeper/<timestamp>-<topic>.md`
+**Requirements:** REQ-DRF-009 and REQ-DRF-014 (no inferred identity without a cast list), and REQ-DRF-016 (a cast name appears only after the cast list or an earlier approved cue introduces it). **Owner task:** T-031. **Status:** Planned.
 
 ## Purpose
 

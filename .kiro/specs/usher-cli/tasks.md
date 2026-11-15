@@ -1,7 +1,7 @@
 # Tasks: Usher CLI, hook and Power
 
 **Version:** 0.1
-**Status:** All tasks Not started. `apps/usher` contains a placeholder package only.
+**Status:** Partly built. `apps/usher/src/alternative.ts` and `apps/usher/src/index.ts` exist as prototype files. Each task below is Planned until its acceptance is met.
 **Parent plan:** `.kiro/specs/ghost-narrator/tasks.md` (umbrella task T-023 covers this list). REQ ids are defined in `.kiro/specs/ghost-narrator/requirements.md`.
 
 ## UC-T01 CLI scaffold
@@ -17,7 +17,7 @@
 - **Depends on:** UC-T01
 - **REQ:** REQ-USH-001, REQ-SEC-003, REQ-USH-002, REQ-SEC-013, REQ-USH-008
 - **Files:** `apps/usher/src/parse/html.ts`, `apps/usher/src/parse/jsx.ts`, tests
-- **Acceptance:** Positions are correct (1-based line and column). Spread and non-literal props yield "unknown". No scanned code is executed.
+- **Acceptance:** Positions are correct (1-based line and column). Spread and non-literal props yield "unknown". A file that fails to parse is skipped with a `parse-error` finding (AC-USH-12). No scanned code is executed.
 - **Verify:** `npm test -- apps/usher/test/parse.test.ts`
 
 ## UC-T03 Lint rule: video without descriptions track

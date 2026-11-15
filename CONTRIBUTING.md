@@ -39,7 +39,7 @@ Conventional subject (`feat`, `fix`, `docs`, `chore`, `test`, `build`, `ci`, `re
 - Fill in the pull request template.
 - Keep the change focused.
 - Tests that pass trivially will be rejected. A skipped test must state why.
-- `.github/workflows/` and dependabot configuration are not part of `main`.
+- `.github/workflows/ci.yml` and `.github/dependabot.yml` are tracked on `main`. Whether they stay there is open: Assumption A-26 in `.kiro/specs/ghost-narrator/requirements.md` section 20 needs an owner decision.
 
 ## Accessibility
 

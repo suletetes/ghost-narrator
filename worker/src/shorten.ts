@@ -1,0 +1,87 @@
+import type { Project } from "../../core/src/index";
+import { err, ok, type Result } from "../../core/src/result";
+import {
+  MAX_SHORTENED_DRAFTS,
+  reviewCue,
+  shortenedCount,
+  shortenedDraft,
+  type CriticModel,
+} from "./drafter/critic";
+import type { CueMeasurer } from "./measure/types";
+import { RATE_DEFAULT } from "./measure/types";
+import type { BoothCue } from "./publish";
+
+/** The shorten request from the Booth: one approved cue that the scheduler could not place. */
+export interface ShortenEvent {
+  kind: "shorten";
+  projectId: string;
+  cueId: string;
+}
+
+export interface ShortenDeps {
+  getProject(projectId: string): Promise<Project | null>;
+  listCues(projectId: string): Promise<BoothCue[]>;
+  putCue(projectId: string, cue: BoothCue): Promise<void>;
+  drafter: CriticModel;
+  measurer: CueMeasurer;
+  /** Voice ids from POLLY_VOICE_IDS. The first one is used when the project has no voice. */
+  voiceIds: readonly string[];
+  newId: () => string;
+}
+
+/**
+ * Asks the critic for a shorter version of an approved cue and stores it as a new measured draft
+ * that replaces the cue (REQ-CRT-003, REQ-CRT-006, A12). The original cue does not change.
+ * The worker enforces the cap of two shortened drafts per cue (A-08, REQ-CRT-007) before it makes
+ * the critic call. A draft that cannot be measured is not stored, so it does not use a cap slot.
+ */
+export async function shortenCue(
+  deps: ShortenDeps,
+  event: ShortenEvent,
+): Promise<Result<BoothCue>> {
+  const project = await deps.getProject(event.projectId);
+  if (!project) return err("E_NOT_FOUND", "Project not found.");
+  const cues = await deps.listCues(event.projectId);
+  const original = cues.find((c) => c.id === event.cueId);
+  if (!original) return err("E_NOT_FOUND", "Cue not found.");
+  if (original.status !== "approved") {
+    return err("E_STATE_ILLEGAL_TRANSITION", "Only an approved cue can get a shorter version.");
+  }
+  const existing = shortenedCount(cues, event.cueId);
+  if (existing >= MAX_SHORTENED_DRAFTS) {
+    return err(
+      "E_CAP_EXCEEDED",
+      `A cue can have at most ${MAX_SHORTENED_DRAFTS} shortened drafts.`,
+    );
+  }
+
+  const neighbors = cues.filter((c) => c.id !== event.cueId).map((c) => c.text);
+  const review = await reviewCue(deps.drafter, original.text, neighbors);
+  if (!review.ok) return review;
+  if (review.value.shortened === null) {
+    return err("E_VALIDATION", "The critic returned no shorter version of this cue.");
+  }
+
+  const made = shortenedDraft(original, review.value.shortened, existing, deps.newId());
+  if (!made.ok) return made;
+
+  const voiceId = project.voiceId ?? deps.voiceIds[0] ?? "";
+  const rate = project.speakingRate ?? RATE_DEFAULT;
+  const measured = await deps.measurer.measureAndRender({
+    projectId: event.projectId,
+    cueId: made.value.id,
+    text: made.value.text,
+    voiceId,
+    rate,
+  });
+  if (!measured.ok) return measured;
+
+  const draft: BoothCue = {
+    ...made.value,
+    duration: measured.value.durationMs,
+    measuredHash: measured.value.measuredHash,
+    version: 1,
+  };
+  await deps.putCue(event.projectId, draft);
+  return ok(draft);
+}

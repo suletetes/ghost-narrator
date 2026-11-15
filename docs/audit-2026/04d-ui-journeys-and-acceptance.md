@@ -330,7 +330,7 @@ Banners: Offline: "You are offline. Your edits are kept in this tab. Actions are
 
 ## 17. Accessibility acceptance matrix (WCAG 2.2 AA)
 
-Scope: the studio UI and the pages in the route table. This is a diagnostic list, not a conformance claim (REQ-A11Y-008). Every row is Specified in this spec and not tested, because the studio does not exist. "Verified by" names the check that must be run and logged in `evidence/` with tool, version, date and scope. A row marked Open names a gap that blocks it.
+Scope: the studio UI and the pages in the route table. This is a diagnostic list, not a conformance claim (REQ-A11Y-008). On 2026-11-12 every row was Specified in this spec and not tested, because the studio did not exist. Status note, added 2026-11-14 (DOC-74): `apps/booth` now has the pages listed in 04c section 1.3, and `evidence/a11y/README.md` records a Playwright run of 20 passed on 2026-11-14. The rows were not re-checked against those pages, so the Status column stays as written. "Verified by" names the check that must be run and logged in `evidence/` with tool, version, date and scope. A row marked Open names a gap that blocks it.
 
 | SC | Level | Requirement in short | How this spec meets it | Verified by | Status |
 |---|---|---|---|---|---|

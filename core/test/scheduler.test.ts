@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SCHEDULER_CONFIG } from "../src/config";
-import type { Cue, CueStatus, Shot } from "../src/index";
+import type { Cue, CueStatus, ReadAloud, Shot } from "../src/index";
 import { schedule } from "../src/scheduler";
 import type { SchedulerInput } from "../src/scheduler";
 
@@ -31,6 +31,36 @@ function run(i: SchedulerInput) {
 }
 
 describe("schedule", () => {
+  it("accepts a draft cue with no measured duration (PC-T07 f)", () => {
+    // A draft has no duration (REQ-DRF-005). design 3.1 makes Cue.duration optional; the type still requires it.
+    const draft = {
+      id: "d",
+      shotId: "s0",
+      text: "d",
+      anchor: 100,
+      status: "draft",
+      confidence: 1,
+    } as Cue;
+    const r = schedule(input({ cues: [draft] }));
+    expect(r.ok).toBe(true);
+  });
+
+  it("rejects an approved cue with no duration as E_VALIDATION", () => {
+    // Approved with no duration: the core Cue type requires one, so this literal is cast.
+    const approved = {
+      id: "a",
+      shotId: "s0",
+      text: "a",
+      anchor: 100,
+      status: "approved",
+      confidence: 1,
+    } as Cue;
+    expect(schedule(input({ cues: [approved] }))).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+
   it("places a cue at its anchor when the gap is open and respects the margin", () => {
     const s = run(input({ cues: [cue("a", "s0", 100, 1000)] }));
     // margin 250 at the clip start moves the cue from 100 to 250.
@@ -89,8 +119,53 @@ describe("schedule", () => {
         config: { ...config, toleranceMs: 500 },
       }),
     );
-    expect(t.placed.map((p) => p.cueId)).toEqual(["a"]);
-    expect(t.reasons).toEqual({ b: "order-conflict" });
+    // Algorithm 2 (ADR 0014) keeps one cue. b starts at its anchor (no displacement), so it beats a
+    // (displacement 250). a fits only if b is dropped, so a is labeled order-conflict.
+    expect(t.placed.map((p) => p.cueId)).toEqual(["b"]);
+    expect(t.unplaced).toEqual(["a"]);
+    expect(t.reasons).toEqual({ a: "order-conflict" });
+  });
+
+  it("N-09: a title-card cue sits at its read-aloud block and is never unplaced", () => {
+    const block: ReadAloud = {
+      id: "t1",
+      text: "Title",
+      start: 5000,
+      end: 9000,
+      flagged: false,
+      textNotRead: false,
+    };
+    const titleCue: Cue = {
+      id: "t1",
+      shotId: "s0",
+      text: "Title",
+      anchor: 0,
+      duration: 4000,
+      status: "approved",
+      confidence: 1,
+      source: "title-card",
+    };
+    const s = run(input({ readAloud: [block], cues: [titleCue] }));
+    expect(s.placed).toEqual([{ cueId: "t1", start: 5000, end: 9000 }]);
+    expect(s.unplaced).toEqual([]);
+    expect(s.reasons).toEqual({});
+  });
+
+  it("N-09: a title-card cue with no read-aloud block is E_VALIDATION", () => {
+    const titleCue: Cue = {
+      id: "t9",
+      shotId: "s0",
+      text: "Title",
+      anchor: 0,
+      duration: 4000,
+      status: "approved",
+      confidence: 1,
+      source: "title-card",
+    };
+    expect(schedule(input({ cues: [titleCue] }))).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
   });
 
   it("AC-SCH-3: draft and rejected cues appear nowhere", () => {
@@ -151,9 +226,10 @@ describe("schedule", () => {
     expect(s.pauses).toEqual([{ cueId: "a", at: 5000, duration: 3000 }]);
   });
 
-  it("labels an extended cue over the pause max or budget as pause-budget", () => {
+  it("labels an extended cue over the pause max as pause-max and over the budget as pause-budget", () => {
+    // 9000 ms is over the default pause maximum of 8000 ms (SA-024, N-14).
     const over = run(input({ cues: [cue("a", "s0", 0, 9000, "extended")] }));
-    expect(over.reasons).toEqual({ a: "pause-budget" });
+    expect(over.reasons).toEqual({ a: "pause-max" });
     const budget = run(
       input({
         cues: [cue("a", "s0", 0, 6000, "extended"), cue("b", "s1", 10000, 6000, "extended")],

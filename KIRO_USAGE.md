@@ -1,12 +1,12 @@
 # How Kiro is used in Ghost Narrator
 
-**Hackathon:** Kiroween 2026. Category: Decision pending, owner T-036.
-**Status:** Pre-alpha. This file is the working structure of the write-up, answering the official questions in `kiroween.md`. It is filled in as work is done. Owner: task T-035.
+**Hackathon:** Kiroween 2026. Category: Decision pending, owner decision D-013 (due 2026-11-20). Owner T-036.
+**Status:** Pre-alpha. This file answers the official questions in `kiroween.md`. Owner: task T-035. Each claim points to a file or a commit. Items not done are labelled Planned.
 
 ## How to read the tables
 
 - **Status** is one of Planned, In progress, Done. Done means the artifact file is committed. It does not mean a tool ran or that the result was good.
-- **Proof** holds a commit SHA or an evidence path, and only for something that exists. A SHA is the commit that added the artifact file. It shows the file is committed, not that a tool ran. A blank cell means no proof exists, and the reason is given under the table. Where proof is blank, `docs/PROOF-MAP.md` says what is missing and who produces it.
+- **Proof** holds a commit SHA or an evidence path, and only for something that exists. A SHA is the commit that added or changed the artifact file. It shows the file is committed, not that a tool ran. A blank cell means no proof exists, and the reason is given under the table. Where proof is blank, `docs/PROOF-MAP.md` says what is missing and who produces it.
 - Status words are exactly Planned, In progress and Done.
 - Claims about what Kiro did in a session need a session record in `evidence/`. Without one, the claim is not made.
 - No finding, date or contribution is attributed to a tool unless a record exists.
@@ -24,7 +24,7 @@
 | Kiro Crew run outputs | `evidence/crew/` | Planned | |
 | Comparison of the apps | This file, after real use | Planned | |
 
-No claim about which app did what is made until the maintainer supplies records. Write the comparison from actual use only.
+The repository does not record which Kiro app ran each session, so no claim about which app did what is made. The comparison is written from actual use only, after the maintainer supplies records. `evidence/crew/` does not exist yet, because no Crew run output is recorded.
 
 ## 2. Custom agents
 
@@ -32,15 +32,15 @@ No claim about which app did what is made until the maintainer supplies records.
 
 | Item | Artifact path | Status | Proof |
 |---|---|---|---|
-| describer-critic | `.kiro/agents/describer-critic.md` | Done | 0da484f |
-| continuity-keeper | `.kiro/agents/continuity-keeper.md` | Done | 0da484f |
-| timing-auditor | `.kiro/agents/timing-auditor.md` | Done | d76ea52 |
-| accessibility-reviewer | `.kiro/agents/accessibility-reviewer.md` | Done | f1aea2e |
-| security-reviewer | `.kiro/agents/security-reviewer.md` | Done | f1aea2e |
-| test-engineer | `.kiro/agents/test-engineer.md` | Done | f3e40a3 |
+| describer-critic | `.kiro/agents/describer-critic.md` and `ghost-describer-critic.json` | Done | 0da484f, a5fa46b |
+| continuity-keeper | `.kiro/agents/continuity-keeper.md` and `ghost-continuity-keeper.json` | Done | 0da484f, a5fa46b |
+| timing-auditor | `.kiro/agents/timing-auditor.md` and `ghost-timing-auditor.json` | Done | d76ea52, a5fa46b |
+| accessibility-reviewer | `.kiro/agents/accessibility-reviewer.md` and `ghost-accessibility-reviewer.json` | Done | f1aea2e, a5fa46b |
+| security-reviewer | `.kiro/agents/security-reviewer.md` and `ghost-security-reviewer.json` | Done | f1aea2e, a5fa46b |
+| test-engineer | `.kiro/agents/test-engineer.md` and `ghost-test-engineer.json` | Done | f3e40a3, d52479b, a5fa46b |
 | Agent run outputs | `evidence/<agent>/` | Planned | |
 
-Done means the prompt file is committed. It does not mean the agent has run. Run outputs are Planned (task T-037).
+Done means the prompt or config file is committed. It does not mean the agent has run. Run outputs are Planned (task T-037). The agents are advisory: `.kiro/crew.md` states that no agent approves a cue, applies a change or publishes an export.
 
 ## 3. Agent hooks
 
@@ -56,12 +56,12 @@ Done means the prompt file is committed. It does not mean the agent has run. Run
 | prompt-injection-review | `.kiro/hooks/prompt-injection-review.kiro.hook` | Done | 83c51aa |
 | spec-integrity | `.kiro/hooks/spec-integrity.kiro.hook` | Done | 10101a8 |
 | link-check | `.kiro/hooks/link-check.kiro.hook` | Done | d4aba53 |
-| validate-vtt (needs PC-T04) | `.kiro/hooks/validate-vtt.kiro.hook` | In progress | f05f464 |
-| video-without-descriptions-lint (needs UC-T03) | `.kiro/hooks/video-without-descriptions-lint.kiro.hook` | In progress | f2bbb7d |
+| validate-vtt | `.kiro/hooks/validate-vtt.kiro.hook` | Done | f05f464, 8fb0efd (script: `npm run validate:vtt`) |
+| video-without-descriptions-lint | `.kiro/hooks/video-without-descriptions-lint.kiro.hook` | Done | f2bbb7d, f3aa35d (script: `npm run usher:lint`) |
 | Hook files parse test (script run, not a hook run) | `scripts/check-hooks.test.ts` | Done | 7f305e4, `evidence/runs/2026-11-12-hooks-parse-test.md` |
 | Redacted hook run logs | `evidence/hooks/` | Planned | |
 
-Hook files are configuration. The parse test is an example-based test that checks the files are valid. It does not run a hook. A hook run log from inside Kiro is the only proof that a hook fired, and none exists yet. No real hook run has been recorded as of this edit, and no Kiro agent or Crew output has been recorded either. The Proof cells for hooks hold the commit that added the file. Two hooks are placeholders until their scripts exist. How to record a hook run: `evidence/HOW-TO-RECORD.md`.
+Hook files are configuration. The parse test is an example-based test that checks the files are valid. It does not run a hook. A hook run log from inside Kiro is the only proof that a hook fired, and none is recorded yet. No Kiro agent or Crew output is recorded either. The Proof cells for hooks hold the commit that added or changed the file. How to record a hook run: `evidence/HOW-TO-RECORD.md`.
 
 ## 4. Spec-driven development
 
@@ -74,10 +74,12 @@ Hook files are configuration. The parse test is an example-based test that check
 | Umbrella tasks | `.kiro/specs/ghost-narrator/tasks.md` | Done | 42ad729 |
 | Traceability matrix | `.kiro/specs/ghost-narrator/traceability.md` | In progress | 29d527d |
 | Focused specs | `.kiro/specs/projectionist-core/`, `booth-studio/`, `usher-cli/`, `projectionist-mcp/` | Done | 50b6dbb, e2c0102, 8917e51, d66748b |
-| Spec checks (REQ ids, tasks, traceability, data contracts) | `scripts/check-specs.mjs`, `scripts/check-specs.test.ts` | Done | `evidence/runs/2026-11-12-spec-check.md`, `evidence/runs/2026-11-12-test.md` |
+| Spec checks (REQ ids, tasks, traceability, data contracts) | `scripts/check-specs.mjs`, `scripts/check-specs.test.ts` | Done | 10101a8, `evidence/runs/2026-11-12-spec-check.md`, `evidence/runs/2026-11-12-test.md` |
+| Spec gap audit | `.kiro/specs/SPEC_AUDIT.md` | Done | Owner-maintained file |
+| Spec drift: `npm run spec:check` exits 1 | `.kiro/specs/ghost-narrator/design.md` section 3 | In progress | Owner amendment pending. The open items are in the FEAT-001 findings |
 | Comparison with vibe coding | This file, after the build | Planned | |
 
-The traceability matrix is In progress because every row is Not started until code exists. The comparison needs real build experience. The contract checks in `scripts/check-specs.test.ts` are example-based tests, not property tests. Script runs of `npm run spec:check` and `npm run links:check` are recorded in `evidence/runs/`. They are not Kiro runs.
+The traceability matrix is In progress because some rows are not yet built. The contract checks in `scripts/check-specs.test.ts` are example-based tests, not property tests. Script runs of `npm run spec:check` and `npm run links:check` are recorded in `evidence/runs/`. They are not Kiro runs. The comparison needs real build experience, so it stays Planned.
 
 ## 5. Steering docs
 
@@ -103,12 +105,15 @@ The style rules are also enforced by `scripts/check-style.mjs`, so the rule does
 | Item | Artifact path | Status | Proof |
 |---|---|---|---|
 | Context7 docs server entry | `.kiro/settings/mcp.json` | Done | a0c1a9c |
-| Projectionist server entry (disabled) | `.kiro/settings/mcp.json` | In progress | a0c1a9c |
-| Projectionist server code | `mcp/projectionist/` | Planned | |
-| Tools: detect_shots, detect_speech, extract_frames, read_title_cards | `.kiro/specs/projectionist-mcp/` | Planned | |
+| Projectionist server entry (enabled) | `.kiro/settings/mcp.json` | Done | a0c1a9c, c5b53f1 |
+| Projectionist server code | `mcp/projectionist/` | Done | c59b23a, d1eb9a2, 48b77fb |
+| Tool: detect_shots | `mcp/projectionist/src/` | Done | 2d214c0 |
+| Tool: detect_speech | `mcp/projectionist/src/` | Done | eec27d5 |
+| Tool: extract_frames | `mcp/projectionist/src/` | Done | 13384cc |
+| Tool: read_title_cards (optional OCR) | `mcp/projectionist/src/` | Done | f5db0d4 |
 | Session proof of tool use | `evidence/mcp/` | Planned | |
 
-The server is a scaffold. The entry stays disabled until the tools exist (task T-024).
+The server starts over stdio in a test (d1eb9a2). The entry is enabled in `.kiro/settings/mcp.json` (c5b53f1). No real clip has run through the tools, because ffmpeg and ffprobe are not installed in the build environment, so there is no session record of tool use.
 
 ## 7. Property-based testing
 
@@ -118,10 +123,12 @@ The server is a scaffold. The entry stays disabled until the tools exist (task T
 |---|---|---|---|
 | Ten properties defined | `.kiro/specs/ghost-narrator/design.md` section 7 | Done | e120a85 |
 | fast-check installed | `package.json` | Done | 157ef46 |
-| Property tests for core | `core/test/properties.test.ts` | In progress | not Done: P4 fails for the greedy scheduler |
-| Seeds and fixes for failures found | `evidence/pbt/` | In progress | `evidence/pbt/2026-11-12-p4-greedy-counterexample.md` (seed, no fix yet) |
+| Property tests for core | `core/test/properties.test.ts` | In progress | ff68480, e05b939. P4 is an expected failure with a fixed seed |
+| Seeds and failures found | `evidence/pbt/` | Done | `evidence/pbt/2026-11-12-p4-greedy-counterexample.md` (seed and shrunk case of the failure) |
+| Fix for the failure | `core/src/scheduler.ts` | Done | ff68480 (exact dynamic program, algorithm 2) |
+| Timing and seed records for the fix | `evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md` | Done | cbeed53 |
 
-Property tests for core exist and were run from a shell with vitest and fast-check, not from a Kiro hook. One recorded failure exists: P4 fails for the greedy scheduler and no fix has landed. Whether Kiro caught anything is not claimed. Do not write a catch that did not happen.
+Property tests for core ran from a shell with vitest and fast-check, not from a Kiro hook. The property run found that P4 fails for the greedy scheduler. The fix is algorithm 2, recorded in `docs/adr/0014-scheduler-algorithm.md`. Under algorithm 2, P4 still fails for some seeds within a few hundred runs (see the timing record), so the test stays an expected failure with a fixed seed. No record shows that Kiro itself caught the failure.
 
 ## 8. Kiro powers
 
@@ -129,10 +136,10 @@ Property tests for core exist and were run from a shell with vitest and fast-che
 
 | Item | Artifact path | Status | Proof |
 |---|---|---|---|
-| Usher Kiro Power | `apps/usher/` | Planned | |
+| Usher Kiro Power | `apps/usher/power/POWER.md` and `apps/usher/power/steering/` | Done | 1b6e980 |
 | Powers used while building | This file, from the maintainer's records | Planned | |
 
-Usher is owned by task T-023.
+Usher is owned by task T-023. The power file exists, but its use in a Kiro session is not recorded.
 
 ## Related files
 
@@ -142,4 +149,4 @@ Usher is owned by task T-023.
 
 ---
 
-Last updated: 2026-11-12. Proof was checked against commit a4b5e54 and the script runs in `evidence/runs/`.
+Last updated: 2026-11-13. Proof was checked against commit f31959e and the script runs in `evidence/runs/` and `evidence/pbt/`.

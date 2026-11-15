@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Pre-alpha. This describes the design. Only domain types exist in code (`core/src/index.ts`). Full detail is in `.kiro/specs/ghost-narrator/design.md`, which this file summarizes.
+**Status:** Pre-alpha. Code exists for core, the worker, the Booth, the usher CLI, the projectionist MCP server and the CDK stacks. None of it has run on a real clip or against live AWS services. This file summarizes the design in `.kiro/specs/ghost-narrator/design.md`.
 
 ## Claim the architecture protects
 
@@ -63,7 +63,7 @@ flowchart TD
 | Review | REQ-REV-001 to REQ-REV-016 | T-022 |
 | Export | REQ-EXP-001 to REQ-EXP-008 | T-020, T-022 |
 
-All stages are Planned. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`.
+Each stage has code and tests in the repository. No pipeline run through the worker, Polly, S3 or Lambda is recorded. One Bedrock vision call is recorded in `evidence/gate/g5/`. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`.
 
 ## Components
 
@@ -74,7 +74,7 @@ All stages are Planned. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`
 | Usher | `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without description tracks |
 | Worker | `worker/` | Lambda container running ffmpeg |
 | Projectionist MCP | `mcp/projectionist/` | Local MCP tools: `detect_shots`, `detect_speech`, `extract_frames`, `read_title_cards` |
-| Infra | `infra/` | AWS CDK TypeScript. Scaffold and document only |
+| Infra | `infra/` | AWS CDK TypeScript stacks that synthesize. Nothing is deployed |
 | Published | `published/` | Public-domain or CC0 films with provenance |
 | Evidence | `evidence/` | Redacted hook logs, property test seeds, Crew outputs |
 

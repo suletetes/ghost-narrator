@@ -1,6 +1,6 @@
 # Ghost Narrator design tokens
 
-**Status:** Pre-alpha. Design only. The studio (`apps/booth`) is Planned (task BS-T01).
+**Status:** Pre-alpha. The studio (`apps/booth`) exists in the repository. Its status is in `docs/KNOWN-LIMITATIONS.md`.
 **Machine-readable source:** `ghost-narrator-ui/tokens.css`. This file explains the choices.
 **Behavior:** `ghost-narrator-ui/ui.md` holds layout, components, interaction and flows. `ghost-narrator-ui/STITCH_PROMPT.md` turns this file and `ui.md` into prompts for Google Stitch.
 **Decision:** `docs/adr/0009-visual-identity.md`.
@@ -242,7 +242,7 @@ Easing: `--gn-ease-standard` for most changes, `--gn-ease-snap` for the cue sett
 
 ## 10. Themes
 
-Dark is the default. The light theme applies with `data-theme="light"` on the root, or automatically when the system prefers light and no `data-theme` is set. `data-theme="dark"` forces dark. The explicit light block and the media block in `tokens.css` are identical, and the test enforces that. The theme switch lives in settings and in the command palette, and the choice is stored locally.
+Dark is the default. The light theme applies with `data-theme="light"` on the root, or automatically when the system prefers light and no `data-theme` is set. `data-theme="dark"` forces dark. The explicit light block and the media block in `tokens.css` are identical, and the test enforces that. A manual theme switch is Not planned (UD-012). Known gap: the running Booth does not follow the system setting. It sets `data-theme="dark"` on load (`apps/booth/app/layout.tsx`, and `DEFAULT_SETTINGS` in `apps/booth/lib/settings.ts` applied by `apps/booth/app/components/shell.tsx`), so the light theme is not reached in the app.
 
 ## 11. Tailwind v4 mapping
 

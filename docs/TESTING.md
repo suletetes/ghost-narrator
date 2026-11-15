@@ -1,6 +1,6 @@
 # Testing
 
-**Status:** Test tooling is in place. Tests that exist today cover the repository gates only. No scheduler tests exist because no scheduler exists.
+**Status:** Test tooling is in place. Repository gate tests exist. Core tests exist for the scheduler and the WebVTT codec (`core/test/scheduler.test.ts`, `core/test/webvtt.test.ts`). The ten property tests are in `core/test/properties.test.ts`. P4 is an expected failure with a fixed seed.
 
 ## Commands
 
@@ -15,18 +15,18 @@
 | `npm run ui:contrast` | Computes WCAG contrast for every declared token pair in the dark and light themes. Text 4.5, boundaries, focus and graphics 3. Design tokens only, not the running page |
 | `npm run lint` | ESLint |
 | `npm run format:check` | Prettier check |
-| `npm run test:props` | Planned: the ten property tests (task PC-T13, with generators in PC-T02) |
+| `npm run test:props` | Runs P1, P2 and P7 at 10,000 runs each with seed 20261113 (`FC_NUM_RUNS` and `FC_SEED` in `package.json`). Gate G4 uses it |
 
 ## Layers
 
 | Layer | Tool | Scope | Status |
 |---|---|---|---|
-| Unit | Vitest | core functions, codec, lifecycle | Planned (T-020) |
-| Property | fast-check | ten properties P1 to P10 | Planned (T-020) |
-| Interface | Vitest with fakes | `VisionDrafter`, `CueMeasurer`, `ProjectRepository` | Planned (T-021) |
-| Worker | Vitest with ffmpeg on tiny generated clips | shots, speech map, title cards | Planned (T-021). Skipped with a stated reason when ffmpeg is missing |
-| Component | Testing Library, axe | studio | Planned (T-022) |
-| End to end | Playwright | keyboard flow, demo mode | Planned (T-022, T-032) |
+| Unit | Vitest | core functions, codec, lifecycle | Built: `core/test/*.test.ts` |
+| Property | fast-check | ten properties P1 to P10 | Built in `core/test/properties.test.ts`. P4 is an expected failure |
+| Interface | Vitest with fakes | `VisionDrafter`, `CueMeasurer`, `ProjectRepository` | Built: `worker/test/` and `apps/booth/test/` |
+| Worker | Vitest with ffmpeg on tiny generated clips | shots, speech map, title cards | Built: `worker/test/ffmpeg.binary.test.ts`. Skipped with a stated reason when ffmpeg or ffprobe is not on PATH |
+| Component | Testing Library, axe | studio | Built: `apps/booth/test/*.test.tsx`. Axe checks run in `apps/booth/e2e` |
+| End to end | Playwright | keyboard flow, demo mode | Built: 20 tests in `apps/booth/e2e` against a mocked API (`evidence/a11y/README.md`) |
 
 ## The ten properties
 

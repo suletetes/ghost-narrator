@@ -22,7 +22,7 @@
 3. Generate S05 (the cue review workspace) early and treat it as the reference screen. Every other screen should look like it belongs to the same product.
 4. Fix problems with the **iteration prompts** (section 4), one change per prompt. Do not regenerate a whole screen to change one thing.
 5. Run the **QA checklist** (section 5) on every screen before exporting.
-6. Export each screen as a self-contained `code.html` plus a screenshot, into `ghost-narrator-ui/<screen-name>/` one folder per screen (no sibling export folder exists in this repository). The exports are a visual reference. The real components are written in React and Tailwind against `tokens.css` (section 6). Never paste exported hex values into components.
+6. Export each screen as a self-contained `code.html` plus a screenshot, into `stitch_ghostnarrator/<sNN_screen-name>/`, one folder per screen, as the 15 folders there already show (`s01_landing` to `s15_mobile_review`). The exports are a visual reference. The real components are written in React and Tailwind against `tokens.css` (section 6). Never paste exported hex values into components.
 
 What the first Stitch round (the earlier Necromancer project) taught us, and what these prompts do about it:
 
@@ -107,8 +107,8 @@ COMPONENT RULES
 - Icons: simple 1.5 px line icons used only where they carry meaning (status, play controls). No decorative icons, no icon-in-circle tiles, no emoji.
 
 INTERACTION RULES
-- Command palette on Ctrl or Cmd+K. Single-key shortcuts only inside the cue list, inspector and player.
-- Keys: Space play or pause, J back 5 s, K pause, L forward 5 s, Up and Down between cues, [ and ] previous and next shot, A approve, R reject, E edit, X extend, Shift+A approve all in view (after a confirmation dialog), M mute original audio, Esc closes dialogs or leaves Listen mode, ? shows the keyboard map.
+- Command palette: Not planned (UD-014). Single-key shortcuts only inside the cue list, inspector and player.
+- Keys: Space play or pause, J back 5 s, K pause, L forward 5 s, Up and Down between cues, [ and ] previous and next shot, A approve, R reject, E edit, X extend, M mute original audio, Esc closes dialogs or leaves Listen mode, ? shows the keyboard map.
 - Status changes are never optimistic: the row shows "Saving" and then the server result.
 - Skeletons only for waits over 200 ms. Under 200 ms show nothing.
 - Hover reveals timing handles on timeline blocks. Visible focus on every interactive element.
@@ -160,7 +160,7 @@ REGIONS (top to bottom, content column max 1120 px, left aligned, 12-column grid
 
 STATES AND INTERACTIONS
 Hover on links underlines them. Buttons show a 2px amber focus ring with a 2px offset. Theme switch changes the whole page in 160 ms and remembers the choice. Reduced motion: no transition.
-KEYBOARD: Tab order follows the visual order starting with the skip link. Ctrl or Cmd+K opens a command palette with Open the demo clip, Go to projects, Read about, Switch theme.
+KEYBOARD: Tab order follows the visual order starting with the skip link. The command palette is Not planned (UD-014).
 Do not add a testimonial, logo wall, statistics row, pricing, or newsletter form.
 ```
 
@@ -191,7 +191,7 @@ REGIONS
 
 STATES
 Loading over 200 ms: skeleton rows with the same 56 px height. Empty: heading "No projects yet", one sentence explaining that a project is one clip plus its description track, primary button "Open the demo clip", secondary "Upload a video". Error: inline message "We could not load your projects." with mono code E_NOT_FOUND hidden unless relevant and a Retry button. Offline: a banner "You are offline. Your list may be out of date."
-INTERACTIONS: Up and Down move row selection, Enter opens the project, Ctrl or Cmd+K opens the command palette. Row actions menu has Open, Rename, Delete project. Delete opens a dialog naming the project and its cue count and requires typing the project name.
+INTERACTIONS: Up and Down move row selection, Enter opens the project. The command palette is Not planned (UD-014). Row actions menu has Open, Rename, Delete project. Delete opens a dialog naming the project and its cue count and requires typing the project name.
 Do not add stat cards, charts, avatars or an activity feed.
 ```
 
@@ -211,7 +211,7 @@ Shape: 1px hairlines, no shadows, radius 4px inputs and 6px panels, 4px grid. Se
 REGIONS
 1. Header as in the project library. Breadcrumb "Projects / New project". h1 "New project".
 2. Two columns separated by a hairline, left 7 columns, right 5.
-   Left, "Upload a video": a dashed-outline drop area 220 px tall with the text "Drop a video here or choose a file", a secondary button "Choose a file". Under it a limits table in mono: Length: up to 300 seconds (default). File size: up to 500 MB (default). Formats: any video the studio can decode. Note: "Target 60 to 180 seconds. Feature-length films are out of scope." Below, a labeled text input "Project name" and a select "Voice" with value "Matthew (Standard)". A primary button "Create project" disabled until a file is chosen, with the reason text "Choose a file first" beside it.
+   Left, "Upload a video": a dashed-outline drop area 220 px tall with the text "Drop a video here or choose a file", a secondary button "Choose a file". Under it a limits table in mono: Length: up to 180 seconds (default, Assumption A-10). File size: up to 500 MB (default). Formats: any video the studio can decode. Note: "Target 60 to 180 seconds. Feature-length films are out of scope." Below, a labeled text input "Project name" and a select "Voice" with value "Matthew (Standard)". A primary button "Create project" disabled until a file is chosen, with the reason text "Choose a file first" beside it.
    Right, "Or start from a demo clip": a list of three radio rows, each with a 96 by 54 px gray frame placeholder, title, length, license line. Rows: "Nosferatu, opening reel", 2 min 14 s, "Public domain print, license stated at source"; "Cabinet of Dr. Caligari, fair scene", 1 min 48 s, "Public domain print, license stated at source"; "Nosferatu, ship sequence", 1 min 02 s, "Public domain print, license stated at source". Below, the note "Demo clips are already analyzed. You will not wait." and a primary button "Open this clip".
 3. Selected file state (show it): file name "nosferatu_reel_01.mp4", size "48.2 MB", length "2 min 14 s", a check and the word "Within limits", a "Remove" text button.
 
@@ -276,7 +276,7 @@ Right pane, 22 rem wide, "Cue inspector": status chip "Draft" with dashed outlin
 KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, key in mono, action in sans)
 | Key | Action |
 |---|---|
-| Ctrl or Cmd+K | Open the command palette |
+| Ctrl or Cmd+K | Not planned (UD-014) |
 | Space | Play or pause |
 | J | Back 5 seconds |
 | K | Pause |
@@ -284,10 +284,11 @@ KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, k
 | Up, Down | Previous or next cue |
 | [, ] | Previous or next shot |
 | A | Approve the selected Draft cue, or revert an Extended cue to standard |
+| A | Restore the selected Rejected cue to Draft |
 | R | Reject the selected cue |
 | E | Edit the selected cue |
 | X | Extend the selected Approved cue |
-| Shift+A | Approve all Draft cues in view, after the review gate dialog |
+| Shift+A | Not planned (UD-015) |
 | M | Mute or unmute the original audio |
 | F | Mark the current cue for review |
 | Left, Right | Playhead by 1 frame. Shift for 1 second |
@@ -298,7 +299,7 @@ KEYBOARD MAP (show it in a "Keyboard map" popover on ?, as a two-column table, k
 Single-key shortcuts work only while focus is in the cue list, the inspector buttons or the player. They are off in text fields.
 
 INTERACTIONS
-Pressing A on cue 3 changes the row to "Saving", then to Approved and Placed after the server answers, and the schedule summary updates in the live region: "Cue 3 moved to 00:00:34:06, fits." The cue block on the timeline slides into its gap in 280 ms. A toast reads "Cue 3 approved. Reject then Restore to Draft, or Edit, changes it." bottom center for 6 seconds and has no Undo button. Under reduced motion the block jumps and the timecode gets a static outline. The command palette (Ctrl or Cmd+K) is a dialog with a search field and a listbox of commands with their shortcuts.
+Pressing A on cue 3 changes the row to "Saving", then to Approved and Placed after the server answers, and the schedule summary updates in the live region: "Cue 3 moved to 00:00:34:06, fits." The cue block on the timeline slides into its gap in 280 ms. A toast reads "Cue 3 approved. Reject then Restore to Draft, or Edit, changes it." bottom center for 6 seconds and has no Undo button. Under reduced motion the block jumps and the timecode gets a static outline. The command palette is Not planned (UD-014), so this screen has no palette dialog.
 Do not add a stat dashboard, a chat panel, an "AI assistant" sparkle button, or a score.
 ```
 
@@ -333,7 +334,7 @@ Do not add emoji reactions, a smiley feedback widget, or an AI rewrite sparkle b
 Route `/app/[projectId]`, dialog.
 
 ```text
-Design the Ghost Narrator review gate dialog that opens on Shift+A (Approve all Draft cues in view), desktop 1440 by 900, dark theme. The cue review workspace is visible behind a flat dimmed backdrop.
+Design the Ghost Narrator review gate dialog for approving all Draft cues in view. The Shift+A shortcut is Not planned (UD-015), so the dialog opens from its button only. Desktop 1440 by 900, dark theme. The cue review workspace is visible behind a flat dimmed backdrop.
 
 TOKENS
 Dark: page #121110, panel #1b1917, dialog #2b2825, hairline #34302b, strong border #7a7266, text #ede6d6, secondary #b5ad9d, tertiary #948c7d. Light: page #fbf8f1, dialog #ffffff, hairline #d6cfbf, strong border #857c6b, text #1d1a16, secondary #4f483e.
@@ -351,7 +352,7 @@ Required control: a checkbox labeled "I read these 2 cues." The primary button "
 After confirm: the dialog closes, the summary bar announces "2 cues approved by you at 14:32", and a toast without an Undo button shows for 6 seconds. It says each cue can be rejected and restored to Draft one at a time.
 
 STATES
-Zero Draft cues in view: the command does not appear in the palette. Partial failure: the dialog stays open and says "1 of 2 cues was approved. Cue 7 failed with E_VALIDATION." with a Retry button and the failed row marked in red with icon and word.
+Zero Draft cues in view: the approve-all command is not shown. Partial failure: the dialog stays open and says "1 of 2 cues was approved. Cue 7 failed with E_VALIDATION." with a Retry button and the failed row marked in red with icon and word.
 KEYBOARD: Tab cycles inside the dialog, Esc closes, Space toggles the checkbox, Enter activates the focused button only.
 Do not add a progress ring, confetti, or the phrase "AI-approved".
 ```
@@ -435,7 +436,7 @@ REGIONS
 4. A row detail drawer on Enter (right side, 24 rem, hairline) with the full record: record id in mono, actor, time, before and after text for edits as a two-column diff using plus and minus words in addition to color.
 
 STATES: Empty: "No decisions yet. Decisions you make in the Studio appear here." Loading over 200 ms: skeleton rows. Error: "We could not load the log." with Retry.
-KEYBOARD: Up and Down move rows, Enter opens details, Esc closes the drawer, Ctrl or Cmd+K opens the command palette.
+KEYBOARD: Up and Down move rows, Enter opens details, Esc closes the drawer. The command palette is Not planned (UD-014).
 Do not add charts, activity sparklines, or avatars.
 ```
 
@@ -457,7 +458,7 @@ Tabs: Voice, Timing, Appearance, Keyboard.
 Voice tab (shown): labeled select "Voice" with Matthew (Standard) and Joanna (Standard); a "Play sample" secondary button; a labeled slider "Speaking rate" 0.8 to 1.4, value "1.0x" in mono, with the explanation "Changing the rate re-measures every cue and may change which cues fit."
 Timing tab (describe in a second frame): number input "Placement tolerance" with value "2.0 s" (default), number input "Pause budget per pause" with value "8 s", number input "Pause budget per project" with value "60 s", each with helper text and the error text "Enter a value between 0 and 60." on invalid input. Banner: "Automatic speech detection can miss quiet speech, music or effects. You remain responsible for checking placement."
 Appearance tab: radio group Theme (Dark, Light, System), a checkbox "Reduce motion" with the note "Follows your system setting by default."
-Keyboard tab: a checkbox "Single-key shortcuts" with the note "Turn off if keys conflict with your assistive technology. The command palette reaches every command." and a link "Show the keyboard map".
+Keyboard tab: a checkbox "Single-key shortcuts" with the note "Turn off if keys conflict with your assistive technology." and a link "Show the keyboard map".
 Footer: secondary "Cancel" (Esc), primary "Save settings", and a text status "Saved" in a polite live region after saving.
 
 STATES: Dirty state shows "Unsaved changes" beside the buttons. Invalid values block saving with the field-level error and focus moves to the first invalid field.
@@ -576,7 +577,7 @@ FRAME 3, Listen entry
 Start screen with primary button "Start listening", a sentence "Listen mode plays the description track with the original audio. Close your eyes if you like." and a toggle "Show video".
 
 INTERACTIONS: Swipe is never the only way to do anything. No gesture without a button. Reduced motion respected. Status changes show "Saving" and then the server result.
-KEYBOARD (external keyboard): same map as desktop, Space, J, K, L, A, R, E, X, M, [, ], ?, Esc, Ctrl or Cmd+K.
+KEYBOARD (external keyboard): same map as desktop, Space, J, K, L, A, R, E, X, M, [, ], ?, Esc. The command palette (Ctrl or Cmd+K) is Not planned (UD-014).
 Do not add a bottom tab bar with five icons, a floating action button, or pull-to-refresh animation.
 ```
 
@@ -639,7 +640,7 @@ Then run the audit in `ghost-narrator-ui/UI_AUDIT_PROMPT.md` against the impleme
 
 ## 6. Mapping from Stitch screens to React components and routes
 
-All components below are **Planned**. `apps/booth` holds a placeholder app today. Component names are proposals that follow `ui.md` section 5. The owner tasks are the BS-T tasks in `.kiro/specs/booth-studio/tasks.md`. Routes use the Next.js App Router paths from `ui.md` section 4.
+The routes below exist in `apps/booth`, except S11, which has no route of its own (`/settings` redirects to `/app`, `apps/booth/src/flat-routes.ts:18`). S12 is shared components, and its reference page is at `/states` (`apps/booth/app/states/page.tsx`, `ui.md` section 4). The design shows S11 as a dialog in the Studio header, but `apps/booth` has the voice and rate settings as an inline section in `StudioView.tsx`, not a dialog. The design shows S12 as shared state components, and `EmptyState`, `ErrorPanel` and `Skeleton` do not exist in `apps/booth`. S14 is terminal output. The table below gives it no route (`none (terminal)`), but ghost-narrator-ui/ui.md section 4 lists /usher for S14. `apps/booth/app/usher/page.tsx` shows the same output as text. The Status column is the 2026-11-12 plan and was not updated. Component names are proposals. `CueList`, `ReviewPanel`, `Timeline`, `StageList`, `ListenMode`, `ExportPanel` and `SiteHeader` exist under these names. `OfflineBanner` exists as a non-exported function in `apps/booth/app/components/shell.tsx`. The other names do not exist under these names yet. Component names are proposals that follow `ui.md` section 5. The owner tasks are the BS-T tasks in `.kiro/specs/booth-studio/tasks.md`. Routes use the Next.js App Router paths from `ui.md` section 4.
 
 | Screen | Stitch name | Route in `apps/booth` | App Router file | React components | Status |
 |---|---|---|---|---|---|

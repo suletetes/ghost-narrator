@@ -1,0 +1,187 @@
+import type { Decision, Project } from "@ghost-narrator/core";
+import type { StageRecord } from "@ghost-narrator/worker";
+import { DuplicateDecisionError, VersionConflictError, compareDecisions } from "./types";
+import type {
+  BoothRepository,
+  CueWrite,
+  IdempotencyRecord,
+  RunRecord,
+  SessionRecord,
+  FlagRecord,
+  StoredCue,
+  Timeline,
+} from "./types";
+
+/**
+ * In-memory repository for tests and the demo bundle. Values are copied on the way in and out, so a
+ * caller that changes an object it read does not change the store.
+ */
+export class MemoryRepository implements BoothRepository {
+  private readonly projects = new Map<string, Project>();
+  private readonly cues = new Map<string, Map<string, StoredCue>>();
+  private readonly counters = new Map<string, number>();
+  private readonly timelines = new Map<string, Timeline>();
+  private readonly flags = new Map<string, FlagRecord[]>();
+  private readonly idempotency = new Map<string, IdempotencyRecord>();
+  private readonly decisions = new Map<string, Decision[]>();
+  private readonly decisionIds = new Set<string>();
+  private readonly sessions = new Map<string, SessionRecord>();
+  private readonly runs = new Map<string, RunRecord>();
+  private readonly stages = new Map<string, Map<string, StageRecord>>();
+
+  async putProject(project: Project): Promise<void> {
+    this.projects.set(project.id, structuredClone(project));
+  }
+
+  async writeProject(project: Project, seen: Project): Promise<void> {
+    const stored = this.projects.get(project.id);
+    if (!stored || JSON.stringify(stored) !== JSON.stringify(seen)) {
+      throw new VersionConflictError();
+    }
+    this.projects.set(project.id, structuredClone(project));
+  }
+
+  async getProject(id: string): Promise<Project | null> {
+    const found = this.projects.get(id);
+    return found ? structuredClone(found) : null;
+  }
+
+  async listProjects(): Promise<Project[]> {
+    return [...this.projects.values()].map((p) => structuredClone(p));
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    this.projects.delete(id);
+    this.cues.delete(id);
+    for (const d of this.decisions.get(id) ?? []) this.decisionIds.delete(d.id);
+    this.decisions.delete(id);
+    this.runs.delete(id);
+    this.stages.delete(id);
+    this.timelines.delete(id);
+    this.flags.delete(id);
+  }
+
+  async putCue(projectId: string, cue: StoredCue): Promise<void> {
+    let byId = this.cues.get(projectId);
+    if (!byId) {
+      byId = new Map<string, StoredCue>();
+      this.cues.set(projectId, byId);
+    }
+    byId.set(cue.id, structuredClone(cue));
+  }
+
+  async writeCues(projectId: string, writes: CueWrite[]): Promise<void> {
+    let byId = this.cues.get(projectId);
+    if (!byId) {
+      byId = new Map<string, StoredCue>();
+      this.cues.set(projectId, byId);
+    }
+    for (const w of writes) {
+      if (byId.get(w.cue.id)?.version !== w.expectedVersion) throw new VersionConflictError();
+    }
+    for (const w of writes) byId.set(w.cue.id, structuredClone(w.cue));
+  }
+
+  async listCues(projectId: string): Promise<StoredCue[]> {
+    return [...(this.cues.get(projectId)?.values() ?? [])].map((c) => structuredClone(c));
+  }
+
+  async appendDecision(projectId: string, decision: Decision): Promise<void> {
+    if (this.decisionIds.has(decision.id)) throw new DuplicateDecisionError(decision.id);
+    this.decisionIds.add(decision.id);
+    const list = this.decisions.get(projectId) ?? [];
+    list.push(structuredClone(decision));
+    this.decisions.set(projectId, list);
+  }
+
+  async listDecisions(projectId: string): Promise<Decision[]> {
+    return [...(this.decisions.get(projectId) ?? [])]
+      .sort(compareDecisions)
+      .map((d) => structuredClone(d));
+  }
+
+  async getSession(idHash: string): Promise<SessionRecord | null> {
+    const found = this.sessions.get(idHash);
+    return found ? { ...found } : null;
+  }
+
+  async putSession(record: SessionRecord): Promise<void> {
+    this.sessions.set(record.idHash, { ...record });
+  }
+
+  async getRun(projectId: string): Promise<RunRecord | null> {
+    const found = this.runs.get(projectId);
+    return found ? { ...found } : null;
+  }
+
+  async putRun(projectId: string, run: RunRecord): Promise<void> {
+    this.runs.set(projectId, { ...run });
+  }
+
+  async claimRun(projectId: string, run: RunRecord): Promise<boolean> {
+    if (this.runs.get(projectId)?.active) return false;
+    this.runs.set(projectId, { ...run });
+    return true;
+  }
+
+  async getStages(projectId: string): Promise<StageRecord[]> {
+    return [...(this.stages.get(projectId)?.values() ?? [])].map((s) => structuredClone(s));
+  }
+
+  async putStage(record: StageRecord): Promise<void> {
+    let byName = this.stages.get(record.projectId);
+    if (!byName) {
+      byName = new Map<string, StageRecord>();
+      this.stages.set(record.projectId, byName);
+    }
+    byName.set(record.stage, structuredClone(record));
+  }
+
+  async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {
+    return this.claimCounter(`CAP#${utcDay}`, cap);
+  }
+
+  async claimCounter(key: string, limit: number): Promise<boolean> {
+    const taken = this.counters.get(key) ?? 0;
+    if (limit <= 0 || taken >= limit) return false;
+    this.counters.set(key, taken + 1);
+    return true;
+  }
+
+  async appendFlag(projectId: string, flag: FlagRecord): Promise<void> {
+    this.flags.set(projectId, [...(this.flags.get(projectId) ?? []), structuredClone(flag)]);
+  }
+
+  async listFlags(projectId: string): Promise<FlagRecord[]> {
+    return (this.flags.get(projectId) ?? []).map((f) => structuredClone(f));
+  }
+
+  async getTimeline(projectId: string): Promise<Timeline | null> {
+    const found = this.timelines.get(projectId);
+    return found ? structuredClone(found) : null;
+  }
+
+  async putTimeline(projectId: string, timeline: Timeline): Promise<void> {
+    this.timelines.set(projectId, structuredClone(timeline));
+  }
+
+  async writeTimeline(
+    projectId: string,
+    timeline: Timeline,
+    expectedVersion: number,
+  ): Promise<void> {
+    if ((this.timelines.get(projectId)?.version ?? 0) !== expectedVersion) {
+      throw new VersionConflictError();
+    }
+    this.timelines.set(projectId, structuredClone(timeline));
+  }
+
+  async getIdempotency(scope: string): Promise<IdempotencyRecord | null> {
+    const found = this.idempotency.get(scope);
+    return found ? structuredClone(found) : null;
+  }
+
+  async putIdempotency(scope: string, record: IdempotencyRecord): Promise<void> {
+    this.idempotency.set(scope, structuredClone(record));
+  }
+}

@@ -4,11 +4,11 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Not built
 
-- **No product code.** `core`, `worker`, `mcp/projectionist`, `infra` and `apps/usher` are typed placeholders. `apps/booth` is one static page. The scheduler, WebVTT codec and review studio are specified, not implemented. Status per item is in `README.md` and `KIRO_USAGE.md`.
-- **No Kiro hook, Crew or property-test runs are recorded.** `evidence/runs/` holds vendor price retrieval, `npm audit` before and after logs and script runs of the project checks. Script runs are not Kiro hook runs. A Kiro hook run needs Kiro IDE and a Crew run needs Kiro Crew, and neither runs in the environment that built this repository. Property tests need the product code. The "proof" counter in the UI shows "not run yet" until real data exists. How to record real runs is in `evidence/HOW-TO-RECORD.md`.
-- **One hook depends on a tool that does not exist.** `usher lint` (UC-T03) is labeled Planned. `validate:vtt` now exists (PC-T04); no Kiro hook run of it is recorded.
-- **Booth pages are not built.** `apps/booth/app/globals.css` imports a synced copy of `ghost-narrator-ui/tokens.css`, and `npm run tokens:check` fails if the copy drifts. The studio screens and the route and component table are Planned (T-022). The Stitch screens have not been generated, and each one needs a review against `ghost-narrator-ui/UI_AUDIT_PROMPT.md` before anything is built from it.
-- **Drag to nudge is preview only.** Core has no manual placement action, so the cue list stays the only editor that changes a decision (UD-017).
+- **No live pipeline run.** `core`, `worker`, `mcp/projectionist`, `infra`, `apps/usher` and `apps/booth` have code and tests. No run of the pipeline on a real clip is recorded, and the worker, Polly, S3 and Lambda have not been called live. Status per item is in `README.md` and `KIRO_USAGE.md`.
+- **No Kiro hook or Crew runs are recorded.** `evidence/runs/` holds vendor price retrieval, `npm audit` before and after logs and script runs of the project checks. `evidence/pbt/` holds property-test logs, which are script runs. Script runs are not Kiro hook runs. A Kiro hook run needs Kiro IDE and a Crew run needs Kiro Crew, and neither runs in the environment that built this repository. The Booth footer points to `core/test/properties.test.ts` and shows no run count (`apps/booth/app/layout.tsx:34`). How to record real runs is in `evidence/HOW-TO-RECORD.md`.
+- **Hook runs are not recorded.** `npm run usher:lint` (apps/usher/src/cli.ts) and `npm run validate:vtt` (core/src/webvtt/cli.ts) both exist. No Kiro hook run of either is recorded.
+- **Booth screens are not checked against the design.** The studio routes exist under `/app` (see `apps/booth/README.md`). `apps/booth/app/globals.css` imports a synced copy of `ghost-narrator-ui/tokens.css`, and `npm run tokens:check` fails if the copy drifts. The Stitch exports in `stitch_ghostnarrator/` are design references, not the app. Each screen needs a review against `ghost-narrator-ui/UI_AUDIT_PROMPT.md` before anything is built from it.
+- **Timeline drag is not built.** The drag preview in UD-017 (`ghost-narrator-ui/ui.md`) has no code in `apps/booth`. Core has no manual placement action. Decisions change in the review workspace: the studio renders `ReviewPanel` (`apps/booth/components/studio/StudioView.tsx:197`), and `ReviewPanel` posts approve, reject and edit actions to the cue transition route (`apps/booth/components/cues/ReviewPanel.tsx:65`).
 
 ## Kiro usage
 
@@ -17,7 +17,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Specs
 
-- **7 of 192 requirements still contain more than one SHALL clause.** 49 compound requirements were split into 56 new ids (appended per area, no id renumbered). The 7 that remain restate one obligation twice and are listed with a rationale in `.kiro/specs/ghost-narrator/compound-allowlist.json`. `spec:check` fails on any other requirement with more than one SHALL.
+- **7 of 233 requirements still contain more than one SHALL clause.** 49 compound requirements were split into 56 new ids (appended per area, no id renumbered). The 7 that remain restate one obligation twice and are listed with a rationale in `.kiro/specs/ghost-narrator/compound-allowlist.json`. `spec:check` fails on any other requirement with more than one SHALL.
 - **Plan dates are static text.** The schedule assumes 2026-11-11 and a 2026-11-13 gate. The owner updates them.
 
 ## Cost
@@ -30,7 +30,11 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Identity
 
-The hackathon build has no user accounts. A session cookie shows that a project belongs to one browser session, and the invite code makes a session a describer. The audit log names a session, not a person. This is the design in `.kiro/specs/ghost-narrator/design.md` section 9.1, and none of it is built yet.
+The hackathon build has no user accounts. A session cookie (`gn_session`, stored as a SHA-256 hash) ties a project to one browser session, and a correct invite code makes that session a describer (`apps/booth/lib/session.ts`, `apps/booth/app/api/session/invite/route.ts`). The audit log names a session, not a person. The design in `.kiro/specs/ghost-narrator/design.md` section 9.1 is the reference for owner checks, and the owner check on the project routes is built.
+
+## Accepted deviations
+
+- **Worker run budget equals the Lambda timeout (FEAT-002).** `INVOCATION_TIMEOUT_MS` in `worker/src/handler.ts` is 900 000 ms, the same as the 900 s Lambda timeout in `infra/src/stacks/worker-stack.ts`. The worker therefore cannot write `E_RUN_TIMEOUT` itself before the platform stops it. The owner chose to keep this value. A budget of 840 000 ms would end runs that could finish between 840 s and 900 s. The Booth recovers a stopped run: a run with no write for 900 s is ended, and its running stage is marked `E_RUN_TIMEOUT` (`apps/booth/lib/analysis.ts`, rule N-11).
 
 ## Decisions pending
 
@@ -49,7 +53,7 @@ The hackathon build has no user accounts. A session cookie shows that a project 
 - **`npm audit` reports 0 vulnerabilities** as of 2026-11-12 (13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
 - **CI files are on `main`, and no CI run was verified here.** `.github/workflows/ci.yml` is tracked on `main`. The branch `chore/ci-workflow` was not found among the remote heads or local branches on 2026-11-12. This audit did not check a CI run result. Owner confirmation needed on the intended rule (GAP-036).
 - **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
-- **Booth has no tests yet.** Vitest does not include `apps/booth/app`.
+- **Booth app folder is outside Vitest.** Booth tests run from `apps/booth/lib`, `src`, `components` and `test` (`vitest.config.ts`). Route handlers are tested from `apps/booth/test`. `apps/booth/app` is not in the Vitest include list.
 - **Markdown is gated by `style:check` and `links:check`, not Prettier.** Prettier covers code only.
-- **Loose files inside `.git`:** `defined.txt`, `gc.sh`, `intrace.txt`, `tdef.txt`, `tused.txt` and `used.txt`. They are not in the tree and cannot be committed. Their contents were not reviewed, and the owner may delete them (AUD-006).
-- **Commit count is high.** `main` has 169 commits, above the 25 to 45 target. History is not rewritten without the maintainer's say (AUD-005).
+- **Loose files (AUD-006).** The audit named `defined.txt`, `gc.sh`, `intrace.txt`, `tdef.txt`, `tused.txt` and `used.txt`. None is at the repository root, and `defined.txt` and `gc.sh` are not at `.git/defined.txt` or `.git/gc.sh`. The other four were not searched for inside `.git`. The owner decides whether to delete any of them.
+- **Commit count is high.** `main` has 282 commits (`git rev-list --count main`, counted at `main` 210720f), above the 25 to 45 target. History is not rewritten without the maintainer's say (AUD-005).

@@ -1,0 +1,54 @@
+date_utc=2026-11-13T13:46:19Z
+head=b4c0105
+command=npx vitest --run core/test/properties.test.ts core/test/webvtt.test.ts -t 'P1|P2|P7' --reporter=verbose
+node=v22.23.4
+exit=0
+wall_seconds=
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.0 /projects/sandbox/ghost-narrator
+
+ ↓ core/test/webvtt.test.ts > serializeVtt (AC-VTT-1) > starts with WEBVTT, uses HH:MM:SS.mmm and separates cues with a blank line
+ ↓ core/test/webvtt.test.ts > serializeVtt (AC-VTT-1) > formats hours past 99
+ ↓ core/test/webvtt.test.ts > escaping (AC-VTT-2, REQ-EXP-008) > escapes &, < and --> and parses back to the same normalized text
+ ↓ core/test/webvtt.test.ts > escaping (AC-VTT-2, REQ-EXP-008) > does not double-unescape text that already looks escaped
+ ↓ core/test/webvtt.test.ts > extended cues as NOTE blocks and the sidecar (PC-T04, design 6) > writes an extended cue as a NOTE block with its pause and duration, and parseVtt skips it
+ ↓ core/test/webvtt.test.ts > extended cues as NOTE blocks and the sidecar (PC-T04, design 6) > serializeSidecar writes schemaVersion 1 and integer milliseconds
+ ↓ core/test/webvtt.test.ts > extended cues as NOTE blocks and the sidecar (PC-T04, design 6) > serializeSidecar writes an empty pause list when there are no pauses
+ ↓ core/test/webvtt.test.ts > normalizeCueText > handles CRLF, blank lines, edge spaces and runs of spaces
+ ↓ core/test/webvtt.test.ts > normalizeCueText > is idempotent
+ ↓ core/test/webvtt.test.ts > parseVtt > accepts MM:SS.mmm and skips NOTE blocks
+ ↓ core/test/webvtt.test.ts > parseVtt > rejects a missing header with line 1
+ ↓ core/test/webvtt.test.ts > validateVtt (AC-VTT-3) > accepts touching cues
+ ↓ core/test/webvtt.test.ts > validateVtt (AC-VTT-3) > reports overlapping cues with Line 6
+ ↓ core/test/webvtt.test.ts > validateVtt (AC-VTT-3) > reports start not before end with Line 3
+ ↓ core/test/webvtt.test.ts > validateVtt (AC-VTT-3) > reports missing header with Line 1
+ ↓ core/test/webvtt.test.ts > validateVtt (AC-VTT-3) > reports malformed timestamp with Line 3
+ ↓ core/test/webvtt.test.ts > validateVtt (AC-VTT-3) > reports cues out of order with Line 6
+ ↓ core/test/webvtt.test.ts > validateVtt (AC-VTT-3) > reports empty text with Line 3
+ ↓ core/test/webvtt.test.ts > validate:vtt command (AC-VTT-3) > exits 0 for a valid fixture
+ ↓ core/test/webvtt.test.ts > validate:vtt command (AC-VTT-3) > exits non-zero with a line number for an overlapping fixture
+ ↓ core/test/webvtt.test.ts > validate:vtt command (AC-VTT-3) > exits non-zero for a file with a missing header
+ ↓ core/test/webvtt.test.ts > validate:vtt command (AC-VTT-3) > exits 2 without an argument
+ ✓ core/test/properties.test.ts > scheduler properties > P1 no two scheduled blocks overlap 2511ms
+ ✓ core/test/properties.test.ts > scheduler properties > P2 every standard cue lies fully inside a gap with the margin on both sides 2288ms
+ ↓ core/test/properties.test.ts > scheduler properties > P3 cue order matches shot order
+ ↓ core/test/properties.test.ts > scheduler properties > P4 enlarging a gap never unplaces a placed cue
+ ↓ core/test/properties.test.ts > scheduler properties > count property (ADR 0014 option A): enlarging a gap never lowers the number of placed cues
+ ↓ core/test/properties.test.ts > scheduler properties > P5 scheduling is deterministic and ignores cue array order
+ ↓ core/test/properties.test.ts > scheduler properties > P8 shortening a cue keeps a feasible schedule feasible
+ ↓ core/test/properties.test.ts > scheduler properties > P6 pauses respect max, budget and blocks
+ ↓ core/test/properties.test.ts > scheduler properties > P9 draft and rejected cues never appear in the schedule
+ ↓ core/test/properties.test.ts > scheduler properties > every active cue is placed, unplaced with a reason, or in a pause
+ □ core/test/properties.test.ts > scheduler properties > P10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007), needs PC-T08
+ ✓ core/test/properties.test.ts > P7 round trip > P7 WebVTT serialize then parse round-trips to millisecond precision 977ms
+ ✓ core/test/properties.test.ts > P1 to P10 table is the same in both design copies (N-18) > has ten rows, P1 to P10, in order 0ms
+ ✓ core/test/properties.test.ts > P1 to P10 table is the same in both design copies (N-18) > has the same text in both copies 0ms
+
+ Test Files  1 passed | 1 skipped (2)
+      Tests  5 passed | 30 skipped | 1 todo (36)
+   Start at  13:46:13
+   Duration  5.97s (tests 97%, import 2%, transform 1%)
+

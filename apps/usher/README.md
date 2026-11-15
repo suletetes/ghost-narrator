@@ -2,12 +2,16 @@
 
 The Usher: a CLI, a Kiro hook and a Kiro Power that find videos without an audio description track.
 
-Status: pre-alpha placeholder.
+Status: pre-alpha. The `usher lint` CLI, the Kiro hook that runs it and the Kiro Power files exist. The lint checks markup only. It does not test conformance to any standard.
 
-## Planned
+## What exists
 
-| Item | Status | Owner |
+| Item | Where | Notes |
 | --- | --- | --- |
-| CLI that scans a repo or site for `<video>` elements without a descriptions track | Planned | `.kiro/specs/usher-cli` |
-| Kiro hook that runs the scan when HTML or media files change | Planned | `.kiro/specs/usher-cli` |
-| Kiro Power packaging | Planned | `.kiro/specs/usher-cli` |
+| CLI `usher lint [paths...]` | `src/cli.ts`, `src/rules/videoDescriptionTrack.ts`, `src/parse/` | Reads `.html`, `.jsx` and `.tsx` files (`--ext` changes the set). A directory is walked, skipping `node_modules`, `.next`, `dist` and `.git`. Flags: `--json`, `--ext`, `--ignore <glob>`. Reports each `<video>` that has no `<track kind="descriptions">` and no documented alternative |
+| Run it | `npm run usher:lint -- <paths>` | Exit code 1 means a video failed the check. The dogfood run is in `evidence/usher/` |
+| Kiro hook | `.kiro/hooks/video-without-descriptions-lint.kiro.hook` | Runs when an HTML, JSX or TSX file is saved. Asks the agent to run `usher:lint` on that file and report the output. Reports only and does not edit the file |
+| Kiro Power | `power/POWER.md`, `power/steering/usage.md` | Describes the checks and their limits for agents. No publication to a Power registry is recorded |
+| Booth page | `apps/booth/app/usher/page.tsx` | Shows the terminal output format |
+
+Limits: the rule reads markup only. It does not run the page, and it cannot see props that set the track at run time. The full list is in `power/POWER.md`, under "What it does not check".

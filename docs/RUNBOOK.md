@@ -21,12 +21,12 @@ Names only. These are in `.env.example`. Values live in `.env.local` (ignored), 
 |---|---|
 | `AWS_REGION` | Region for all AWS calls |
 | `BEDROCK_MODEL_ID` | Vision model id. Decision pending, task T-013 |
-| `BEDROCK_CHEAP_MODEL_ID` | Model used while developing and for public generation |
-| `POLLY_VOICE_ID` | Neural voice id |
+| `BEDROCK_CHEAP_MODEL_ID` | Named in docs only. No code path reads it (REQ-DRF-003). Development and public deployments set `BEDROCK_MODEL_ID` to the cheap model |
+| `POLLY_VOICE_IDS` | Comma separated list of Neural voice ids. A cue is measured only when the list names a voice (Assumption A-12) |
 | `S3_BUCKET` | Bucket for video, frames, exports |
 | `DDB_TABLE` | DynamoDB table name |
-| `INVITE_CODE` | Gate for generation endpoints |
-| `DAILY_GENERATION_CAP` | Maximum generations per day |
+| `INVITE_CODE` | Gate for generation endpoints, compared in constant time (REQ-SEC-026) |
+| `DAILY_GENERATION_CAP` | Maximum generations per UTC day, default 20 (Assumption A-15) |
 | `WORKER_FUNCTION_NAME` | Name of the Worker Lambda the Booth starts for an analysis run |
 
 AWS access keys are not used. Vercel reaches AWS through an IAM role with OIDC federation (REQ-SEC-001).
@@ -67,7 +67,7 @@ If credit runs low, lower `DAILY_GENERATION_CAP` first. Turn the site off last.
 
 ## Teardown (after 2027-01-29)
 
-The judging period ends 2027-01-29 at 1:00 PM PT. Tear down after that time. Winners are announced on or around 2027-02-03, so keep the repository public and the README honest about the app being offline.
+The judging period ends 2027-01-29 at 1:00 PM Pacific Time (`kiroween.md`, Judging Period; REQ-CST-006). Tear down after that. Keep the repository public and the README honest about the app being offline.
 
 1. Export anything worth keeping to `evidence/`.
 2. `cdk destroy` all stacks. Empty the S3 bucket first. Also delete the ECR repository images, CloudWatch log groups, the OIDC provider and role, and any Polly lexicons.

@@ -1,0 +1,409 @@
+import {
+  ConditionalCheckFailedException,
+  DeleteItemCommand,
+  DynamoDBClient,
+  GetItemCommand,
+  PutItemCommand,
+  QueryCommand,
+  TransactWriteItemsCommand,
+  TransactionCanceledException,
+  UpdateItemCommand,
+} from "@aws-sdk/client-dynamodb";
+import type { AttributeValue } from "@aws-sdk/client-dynamodb";
+import type { Decision, Project } from "@ghost-narrator/core";
+import type { StageRecord } from "@ghost-narrator/worker";
+import { DuplicateDecisionError, VersionConflictError, compareDecisions } from "./types";
+import type {
+  BoothRepository,
+  CueWrite,
+  IdempotencyRecord,
+  RunRecord,
+  SessionRecord,
+  FlagRecord,
+  StoredCue,
+  Timeline,
+} from "./types";
+
+/**
+ * One DynamoDB table (`DDB_TABLE`) with a string partition key `pk` and sort key `sk`. Each item
+ * keeps its record as JSON in `body`.
+ *
+ *   PROJECTS           / <projectId>          project
+ *   PROJECT#<projectId> / CUE#<cueId>         cue
+ *   PROJECT#<projectId> / DEC#<decisionId>    decision (written once, never replaced)
+ *   PROJECT#<projectId> / RUN                 analysis run state
+ *   PROJECT#<projectId> / STAGE#<stage>       stage record written by the Worker
+ *   SESSION#<idHash>   / META                 session
+ */
+type Item = Record<string, AttributeValue>;
+
+interface Key {
+  pk: string;
+  sk: string;
+}
+
+const PROJECTS = "PROJECTS";
+
+function projectPartition(projectId: string): string {
+  return `PROJECT#${projectId}`;
+}
+
+function toKey(key: Key): Item {
+  return { pk: { S: key.pk }, sk: { S: key.sk } };
+}
+
+function readBody<T>(item: Item | undefined): T | null {
+  const body = item?.body?.S;
+  return body === undefined ? null : (JSON.parse(body) as T);
+}
+
+function writeItem(key: Key, record: unknown): Item {
+  return { ...toKey(key), body: { S: JSON.stringify(record) } };
+}
+
+/** Reads every page of a query. */
+async function queryAll(
+  client: DynamoDBClient,
+  table: string,
+  pk: string,
+  skPrefix?: string,
+): Promise<Item[]> {
+  const items: Item[] = [];
+  let startKey: Record<string, AttributeValue> | undefined;
+  do {
+    const out = await client.send(
+      new QueryCommand({
+        TableName: table,
+        KeyConditionExpression:
+          skPrefix === undefined ? "pk = :pk" : "pk = :pk AND begins_with(sk, :sk)",
+        ExpressionAttributeValues:
+          skPrefix === undefined
+            ? { ":pk": { S: pk } }
+            : { ":pk": { S: pk }, ":sk": { S: skPrefix } },
+        ExclusiveStartKey: startKey,
+      }),
+    );
+    items.push(...((out.Items ?? []) as Item[]));
+    startKey = out.LastEvaluatedKey;
+  } while (startKey !== undefined);
+  return items;
+}
+
+export class DynamoRepository implements BoothRepository {
+  constructor(
+    private readonly client: DynamoDBClient,
+    private readonly table: string,
+  ) {}
+
+  async putProject(project: Project): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: PROJECTS, sk: project.id }, project),
+      }),
+    );
+  }
+
+  /** Writes the project only when the stored body is the copy the caller read (V-4). */
+  async writeProject(project: Project, seen: Project): Promise<void> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: writeItem({ pk: PROJECTS, sk: project.id }, project),
+          ConditionExpression: "#body = :seen",
+          ExpressionAttributeNames: { "#body": "body" },
+          ExpressionAttributeValues: { ":seen": { S: JSON.stringify(seen) } },
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) throw new VersionConflictError();
+      throw error;
+    }
+  }
+
+  async getProject(id: string): Promise<Project | null> {
+    const out = await this.client.send(
+      new GetItemCommand({ TableName: this.table, Key: toKey({ pk: PROJECTS, sk: id }) }),
+    );
+    return readBody<Project>(out.Item as Item | undefined);
+  }
+
+  async listProjects(): Promise<Project[]> {
+    const items = await queryAll(this.client, this.table, PROJECTS);
+    return items.map((i) => readBody<Project>(i)).filter((p): p is Project => p !== null);
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    const partition = projectPartition(id);
+    const children = await queryAll(this.client, this.table, partition);
+    for (const child of children) {
+      await this.client.send(
+        new DeleteItemCommand({
+          TableName: this.table,
+          Key: { pk: child.pk ?? { S: partition }, sk: child.sk ?? { S: "" } },
+        }),
+      );
+    }
+    await this.client.send(
+      new DeleteItemCommand({ TableName: this.table, Key: toKey({ pk: PROJECTS, sk: id }) }),
+    );
+  }
+
+  /** A cue item. `version` is also a top-level number, so a condition can compare it (REQ-STU-027). */
+  private cueItem(projectId: string, cue: StoredCue): Item {
+    return {
+      ...writeItem({ pk: projectPartition(projectId), sk: `CUE#${cue.id}` }, cue),
+      version: { N: String(cue.version) },
+    };
+  }
+
+  async putCue(projectId: string, cue: StoredCue): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({ TableName: this.table, Item: this.cueItem(projectId, cue) }),
+    );
+  }
+
+  async writeCues(projectId: string, writes: CueWrite[]): Promise<void> {
+    if (writes.length === 0) return;
+    try {
+      await this.client.send(
+        new TransactWriteItemsCommand({
+          TransactItems: writes.map((w) => ({
+            Put: {
+              TableName: this.table,
+              Item: this.cueItem(projectId, w.cue),
+              ConditionExpression: "attribute_exists(sk) AND #v = :expected",
+              ExpressionAttributeNames: { "#v": "version" },
+              ExpressionAttributeValues: { ":expected": { N: String(w.expectedVersion) } },
+            },
+          })),
+        }),
+      );
+    } catch (error) {
+      if (
+        error instanceof TransactionCanceledException &&
+        error.CancellationReasons?.some((r) => r.Code === "ConditionalCheckFailed")
+      ) {
+        throw new VersionConflictError();
+      }
+      throw error;
+    }
+  }
+
+  async listCues(projectId: string): Promise<StoredCue[]> {
+    const items = await queryAll(this.client, this.table, projectPartition(projectId), "CUE#");
+    return items.map((i) => readBody<StoredCue>(i)).filter((c): c is StoredCue => c !== null);
+  }
+
+  async appendDecision(projectId: string, decision: Decision): Promise<void> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: writeItem({ pk: projectPartition(projectId), sk: `DEC#${decision.id}` }, decision),
+          ConditionExpression: "attribute_not_exists(sk)",
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) {
+        throw new DuplicateDecisionError(decision.id);
+      }
+      throw error;
+    }
+  }
+
+  async listDecisions(projectId: string): Promise<Decision[]> {
+    const items = await queryAll(this.client, this.table, projectPartition(projectId), "DEC#");
+    return items
+      .map((i) => readBody<Decision>(i))
+      .filter((d): d is Decision => d !== null)
+      .sort(compareDecisions);
+  }
+
+  async getSession(idHash: string): Promise<SessionRecord | null> {
+    const out = await this.client.send(
+      new GetItemCommand({
+        TableName: this.table,
+        Key: toKey({ pk: `SESSION#${idHash}`, sk: "META" }),
+      }),
+    );
+    return readBody<SessionRecord>(out.Item as Item | undefined);
+  }
+
+  async putSession(record: SessionRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: `SESSION#${record.idHash}`, sk: "META" }, record),
+      }),
+    );
+  }
+
+  async getRun(projectId: string): Promise<RunRecord | null> {
+    const out = await this.client.send(
+      new GetItemCommand({
+        TableName: this.table,
+        Key: toKey({ pk: projectPartition(projectId), sk: "RUN" }),
+      }),
+    );
+    return readBody<RunRecord>(out.Item as Item | undefined);
+  }
+
+  /** A run item. `active` is also a top-level boolean, so a condition can test it (REQ-STU-023). */
+  private runItem(projectId: string, run: RunRecord): Item {
+    return {
+      ...writeItem({ pk: projectPartition(projectId), sk: "RUN" }, run),
+      active: { BOOL: run.active },
+    };
+  }
+
+  async putRun(projectId: string, run: RunRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({ TableName: this.table, Item: this.runItem(projectId, run) }),
+    );
+  }
+
+  async claimRun(projectId: string, run: RunRecord): Promise<boolean> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: this.runItem(projectId, run),
+          // A RUN item written without the top-level attribute (before it was added, or by the
+          // Worker from the body alone) counts as inactive.
+          ConditionExpression:
+            "attribute_not_exists(sk) OR attribute_not_exists(#a) OR #a = :inactive",
+          ExpressionAttributeNames: { "#a": "active" },
+          ExpressionAttributeValues: { ":inactive": { BOOL: false } },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
+  }
+
+  async getStages(projectId: string): Promise<StageRecord[]> {
+    const items = await queryAll(this.client, this.table, projectPartition(projectId), "STAGE#");
+    return items.map((i) => readBody<StageRecord>(i)).filter((s): s is StageRecord => s !== null);
+  }
+
+  async putStage(record: StageRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem(
+          { pk: projectPartition(record.projectId), sk: `STAGE#${record.stage}` },
+          record,
+        ),
+      }),
+    );
+  }
+
+  /** One counter item per UTC day. The condition stops the add once the cap is reached. */
+  async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {
+    return this.claimCounter(`CAP#${utcDay}`, cap);
+  }
+
+  async claimCounter(key: string, limit: number): Promise<boolean> {
+    if (limit <= 0) return false;
+    try {
+      await this.client.send(
+        new UpdateItemCommand({
+          TableName: this.table,
+          Key: toKey({ pk: "COUNTER", sk: key }),
+          UpdateExpression: "ADD #n :one",
+          ConditionExpression: "attribute_not_exists(#n) OR #n < :cap",
+          ExpressionAttributeNames: { "#n": "count" },
+          ExpressionAttributeValues: { ":one": { N: "1" }, ":cap": { N: String(limit) } },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
+  }
+
+  async appendFlag(projectId: string, flag: FlagRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: projectPartition(projectId), sk: `FLAG#${flag.id}` }, flag),
+      }),
+    );
+  }
+
+  async listFlags(projectId: string): Promise<FlagRecord[]> {
+    const items = await queryAll(this.client, this.table, projectPartition(projectId), "FLAG#");
+    return items.map((i) => readBody<FlagRecord>(i)).filter((f): f is FlagRecord => f !== null);
+  }
+
+  async getTimeline(projectId: string): Promise<Timeline | null> {
+    const out = await this.client.send(
+      new GetItemCommand({
+        TableName: this.table,
+        Key: toKey({ pk: projectPartition(projectId), sk: "TIMELINE" }),
+      }),
+    );
+    return readBody<Timeline>(out.Item as Item | undefined);
+  }
+
+  /** A timeline item. `version` is also a top-level number, so a condition can compare it (REQ-SPC-005). */
+  private timelineItem(projectId: string, timeline: Timeline): Item {
+    return {
+      ...writeItem({ pk: projectPartition(projectId), sk: "TIMELINE" }, timeline),
+      version: { N: String(timeline.version) },
+    };
+  }
+
+  async putTimeline(projectId: string, timeline: Timeline): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({ TableName: this.table, Item: this.timelineItem(projectId, timeline) }),
+    );
+  }
+
+  async writeTimeline(
+    projectId: string,
+    timeline: Timeline,
+    expectedVersion: number,
+  ): Promise<void> {
+    // A project with no stored timeline is at version 0, so the write may also create the item.
+    const condition =
+      expectedVersion === 0
+        ? "attribute_not_exists(sk) OR #v = :expected"
+        : "attribute_exists(sk) AND #v = :expected";
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: this.timelineItem(projectId, timeline),
+          ConditionExpression: condition,
+          ExpressionAttributeNames: { "#v": "version" },
+          ExpressionAttributeValues: { ":expected": { N: String(expectedVersion) } },
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) throw new VersionConflictError();
+      throw error;
+    }
+  }
+
+  async getIdempotency(scope: string): Promise<IdempotencyRecord | null> {
+    const out = await this.client.send(
+      new GetItemCommand({ TableName: this.table, Key: toKey({ pk: "IDEMPOTENCY", sk: scope }) }),
+    );
+    return readBody<IdempotencyRecord>(out.Item as Item | undefined);
+  }
+
+  async putIdempotency(scope: string, record: IdempotencyRecord): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: writeItem({ pk: "IDEMPOTENCY", sk: scope }, record),
+      }),
+    );
+  }
+}

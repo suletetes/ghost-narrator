@@ -10,6 +10,8 @@ export * from "./authz";
 export * from "./intervals";
 export * from "./gaps";
 export * from "./scheduler";
+export * from "./speech";
+export * from "./export";
 export * from "./webvtt/index.ts";
 
 /** Milliseconds from the start of the video. */
@@ -30,6 +32,10 @@ export interface ReadAloud {
   text: string;
   start: Millis;
   end: Millis;
+  /** Reading time is longer than the on-screen time (REQ-TIT-008). Does not block scheduling. */
+  flagged: boolean;
+  /** OCR returned no text or failed (REQ-TIT-009). Does not block scheduling. */
+  textNotRead: boolean;
 }
 
 /** A detected speech span. The scheduler never places a cue on top of it. */
@@ -57,11 +63,20 @@ export interface Cue {
   source?: CueSource;
   /**
    * Hash of the text, voice id and speaking rate that `duration` was measured for
-   * (see `measureHash`). A mismatch with the current hash means the duration is stale.
+   * (see `hashMeasurement` in the worker). A mismatch with the current hash means the duration is stale.
    */
   measuredHash?: string;
   /** Set on a shorter draft that replaces an unplaced cue (REQ-CRT-006, REQ-REV-015). */
   replacesCueId?: string;
+  /** How a drafted cue was made, so the draft can be traced (REQ-AUD-003). */
+  provenance?: CueProvenance;
+}
+
+export interface CueProvenance {
+  modelId: string;
+  promptVersion: string;
+  /** SHA-256 hex of each keyframe the drafter read. */
+  imageHashes: string[];
 }
 
 export interface PlacedCue {
@@ -78,7 +93,8 @@ export interface Pause {
 }
 
 /** Machine-readable reason a cue is unplaced (REQ-SCH-018). */
-export type UnplacedReason = "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget";
+export type UnplacedReason =
+  "no-gap" | "outside-tolerance" | "order-conflict" | "pause-budget" | "pause-max";
 
 export interface Schedule {
   placed: PlacedCue[];
@@ -118,7 +134,7 @@ export interface Project {
   cast?: string[];
 }
 
-export type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore";
+export type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore" | "flag";
 
 /** One human decision on one cue. Every approval is recorded. */
 export interface Decision {
@@ -135,4 +151,6 @@ export interface Decision {
   note?: string;
   /** Text before an edit, for the audit diff. */
   previousText?: string;
+  /** Client retry key for the transition (design 3.1). Scope and lifetime are in design section 5. */
+  idempotencyKey?: string;
 }

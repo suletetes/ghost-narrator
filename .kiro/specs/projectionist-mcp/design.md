@@ -23,7 +23,7 @@ mcp/projectionist/
 
 ## 2. Reuse
 
-The tools call the same ffmpeg wrappers as the worker (`worker/src/ffmpeg/*`) and the same pure functions as `core/` (`mergeCuts`, `buildShots`, `deriveGaps`, `readingTimeMs`). The MCP package imports them as workspace dependencies. If the worker package is not importable from here, the wrappers move to a small shared package. That move is a separate commit (decision recorded in PM-T01).
+The tools call the same ffmpeg wrappers as the worker (`worker/src/ffmpeg/*`) and the same pure functions as `core/` (`mergeCuts`, `buildShots`, `deriveGaps`, `readingTimeMs`). The MCP package imports them as workspace dependencies. If the worker package is not importable from here, the wrappers move to a small shared package. That move is a separate commit (Assumption A-29, confirmed before PM-T06).
 
 ## 3. Path sandbox
 
@@ -49,6 +49,17 @@ Input schemas are JSON Schema with `additionalProperties: false`, bounded string
 }
 ```
 
+Every tool has `additionalProperties: false`. Its inputs are:
+
+| Tool | Inputs |
+|---|---|
+| `detect_shots` | `path` or `catalogId` (one required). `threshold` number 0.05 to 0.9, default 0.25. `mergeWindowMs` integer 0 to 10000, default 1000 |
+| `detect_speech` | `path` or `catalogId` (one required). `noiseDb` number -60 to -10, default -30. `minSilenceMs` integer 100 to 5000, default 500 |
+| `extract_frames` | `path` or `catalogId` (one required). `times` array of integers 0 to 10000000 (at most 50 entries) or `shotIds` array of strings (at most 50 entries, each at most 64 characters). `maxWidth` integer 160 to 1920, default 640 |
+| `read_title_cards` | `path` or `catalogId` (one required). `blackMinMs` integer 100 to 10000, default 1000 |
+
+The defaults are Assumptions A-04, A-05 and A-27. Each range is also Assumption A-27.
+
 Results are JSON text content with a `schemaVersion` field. Errors use `{ "error": { "code", "message" } }`.
 
 ## 5. OCR provider
@@ -60,7 +71,7 @@ Results are JSON text content with a `schemaVersion` field. Errors use `{ "error
 | `BEDROCK_MODEL_ID` and AWS credentials from the environment role | Calls the vision model through the shared `VisionDrafter.readCard` |
 | Not set | Returns candidates with empty text and `status: "ocr not configured"` |
 
-The server never reads credentials from files in the repo. The tool description names the provider and says a call may cost money (REQ-MCP-006, REQ-MCP-011).
+The shared Bedrock adapter lives in the shared package decided in PM-T01 (Assumption A-29). This server does not import from `apps/booth`. The server never reads credentials from files in the repo. The tool description names the provider and says a call may cost money (REQ-MCP-006, REQ-MCP-011).
 
 ## 6. Kiro configuration
 

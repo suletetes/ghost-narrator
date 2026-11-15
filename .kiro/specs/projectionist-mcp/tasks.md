@@ -1,7 +1,7 @@
 # Tasks: Projectionist MCP server
 
 **Version:** 0.1
-**Status:** All tasks Not started. `mcp/projectionist` contains a placeholder package only.
+**Status:** Partly built. `mcp/projectionist/src/index.ts` exports the four tool names. Each task below is Planned until its acceptance is met.
 **Parent plan:** `.kiro/specs/ghost-narrator/tasks.md` (umbrella task T-024 covers this list). REQ ids are defined in `.kiro/specs/ghost-narrator/requirements.md`.
 
 ## PM-T01 Server scaffold and shared-code decision
@@ -9,7 +9,7 @@
 - **Depends on:** PC-T10
 - **REQ:** REQ-MCP-001, REQ-MCP-003, REQ-MCP-008
 - **Files:** `mcp/projectionist/src/index.ts`, `mcp/projectionist/src/errors.ts`, `mcp/projectionist/package.json`
-- **Acceptance:** stdio server lists four tools with schemas. Decision recorded on how ffmpeg wrappers are shared (import from worker or move to a shared package).
+- **Acceptance:** stdio server lists four tools with the input schemas of design section 4. Assumption A-29 records the shared package decision: the ffmpeg wrappers and the OCR adapter move to a shared package, and this server does not import from `apps/booth`. The owner confirms it before PM-T06 starts.
 - **Verify:** `npm run typecheck`, `npm test -- mcp/projectionist`
 
 ## PM-T02 Path sandbox and catalog
@@ -46,7 +46,7 @@
 
 ## PM-T06 read_title_cards
 
-- **Depends on:** PM-T02, PC-T09
+- **Depends on:** PM-T02, PC-T09, PM-T01 (Assumption A-29 confirmed)
 - **REQ:** REQ-TIT-001, REQ-TIT-002, REQ-TIT-006, REQ-TIT-007, REQ-MCP-005, REQ-MCP-006, REQ-MCP-010, REQ-MCP-011, REQ-TIT-009, REQ-TIT-010, REQ-TIT-011
 - **Files:** `mcp/projectionist/src/tools/readTitleCards.ts`, tests
 - **Acceptance:** AC-MCP-7, AC-MCP-8, AC-MCP-9, AC-MCP-13.

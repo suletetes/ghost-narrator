@@ -2,14 +2,50 @@
 
 AWS CDK (TypeScript) for Ghost Narrator.
 
-Status: scaffold only. Nothing is deployed and no AWS resources exist.
+Status: stacks are written and `cdk synth` works. Nothing is deployed, no AWS resource exists, and no deploy has been approved (see `docs/deploy.md`, owner item T-033).
 
-## Planned
+## Stacks
+
+| Stack | What it creates | Requirement or decision |
+| --- | --- | --- |
+| `GhostNarratorStorage` | Private S3 bucket. All four public access blocks on, SSL enforced, S3-managed encryption. Objects under `uploads/` and `frames/` expire after 30 days, and incomplete multipart uploads are aborted after 1 day. The output `MediaBucketName` holds the bucket name for the Booth `S3_BUCKET` setting. | A-17, REQ-SEC-001 |
+| `GhostNarratorData` | DynamoDB table `ghost-narrator`, on-demand, string keys `pk` and `sk`, point-in-time recovery on, retained on stack delete. | Matches `apps/booth/lib/repository/dynamo.ts` |
+| `GhostNarratorWorker` | Container Lambda `ghost-narrator-worker` (2048 MB, 900 s timeout, the Lambda maximum). Its image URI comes from `WORKER_IMAGE_URI`. Its own execution role can get and put objects under the worker prefixes, can list the media bucket (`s3:ListBucket`, so a missing key returns 404 and not 403; the role can then see object key names), can call `GetItem`, `PutItem` and `Query` on the table, can call Polly `SynthesizeSpeech`, and can call Bedrock `InvokeModel` on the configured model only. When `BOOTH_ROLE_NAME` is set, that existing role may invoke this one function (`lambda:InvokeFunction`, no other action or function). | Planner decision 11. The timeout stays provisional until the G1 measurement (A-28). |
+| `GhostNarratorDeploy` | GitHub OIDC provider and one deploy role. The role may only update the worker function code, and only for pushes to `main` in the repository named by `GITHUB_REPOSITORY`. No access keys. | Least privilege |
+| `GhostNarratorBudgets` | Two AWS Budgets monthly USD limits, 25 and 50. Each emails `BUDGET_ALERT_EMAIL` when actual spend reaches 100% of its limit. | Budgets at 25 and 50 USD |
+
+## Required environment (names only)
+
+| Name | Used for |
+| --- | --- |
+| `WORKER_IMAGE_URI` | Image URI for the worker Lambda. The image is built and pushed outside CDK. |
+| `BUDGET_ALERT_EMAIL` | Budget alert recipient. |
+| `GITHUB_REPOSITORY` | Repository allowed to assume the deploy role, as `owner/name`. Read from the environment, not from context. |
+
+CDK context keys (no defaults; pass with `-c` at synth time):
+
+| Key | Use |
+|---|---|
+| `BEDROCK_MODEL_ID` | Model id the worker calls. Set as `BEDROCK_MODEL_ID` on the worker function. |
+| `POLLY_VOICE_IDS` | Comma separated Neural voice ids. Set as `POLLY_VOICE_IDS` on the worker function. |
+| `BOOTH_ROLE_NAME` (optional) | Name of the existing IAM role the Booth runs as. The Booth grant is made only when this is set. The role is not created here, because its OIDC trust belongs to the Booth host (ADR 0003). |
+
+`buildApp` in `src/app.ts` reads these through `readConfig` in `src/config.ts`. A missing or malformed value stops the synth and names the variable, never its value. The worker context keys `BEDROCK_MODEL_ID` and `POLLY_VOICE_IDS` are read in the same way with `readWorkerContext`, and a missing key stops the synth and names the key.
+
+## Commands
+
+Run from `infra/`. No AWS credentials are needed for synth.
+
+    npx cdk synth
+
+Only `cdk synth` and the template tests (`npm test -- infra`) run in this repository. `cdk deploy` and `cdk bootstrap` have not been run and need the maintainer's approval.
+
+## Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
-| S3 buckets for video, frames and exports | Planned | `.kiro/specs/ghost-narrator` |
-| DynamoDB on-demand tables behind a repository interface | Planned | `.kiro/specs/ghost-narrator` |
-| Lambda container for the ffmpeg worker | Planned | `.kiro/specs/ghost-narrator` |
-| IAM roles and GitHub OIDC, no access keys in the repo | Planned | `.kiro/specs/ghost-narrator` |
-| AWS Budgets alarms at $25 and $50 | Planned | `.kiro/specs/ghost-narrator` |
+| Deploy to AWS | Not done. Needs maintainer approval. | Maintainer (T-033) |
+| CORS on the bucket for presigned PUT from the Booth origin | Not done. The Booth origin is not yet known. | Owner, with the deploy |
+| An existing GitHub OIDC provider in the account | Not checked. A second provider in the same account fails at deploy. | Owner, before deploy |
+| Budget alert email and the budget amounts | Set by the owner. The 25 and 50 USD amounts come from the spec. | Owner |
+| Cross-stack reference strength | `cdk synth` prints a warning that the default is strong. The setting is not changed. | Coder, later |

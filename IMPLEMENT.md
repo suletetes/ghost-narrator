@@ -23,7 +23,7 @@ Read all of these in full before touching any file. No exceptions.
 .kiro/specs/ghost-narrator/design.md         architecture, properties P1 to P10, decisions D-001 to D-009
 .kiro/specs/ghost-narrator/tasks.md          umbrella tasks T-010 to T-038
 .kiro/specs/ghost-narrator/traceability.md   REQ to task to code to test, all rows Not started
-.kiro/specs/projectionist-core/tasks.md      PC-T01 to PC-T05 (used by T-GATE-06)
+.kiro/specs/projectionist-core/tasks.md      PC-T01 and PC-T14 (used by T-GATE-06)
 .kiro/steering/product.md                    scope, non-goals, sourced facts
 .kiro/steering/honesty.md                    never claim unmeasured results
 .kiro/steering/writing-style.md              no em dash, no emoji
@@ -81,7 +81,7 @@ Run the packets in this order. Packets with no dependency may be done in any ord
 | 7 | T-GATE-05 title-card OCR on 8 or more cards | G3 | 2 | T-GATE-01, 02, 03 | [`T-GATE-05.md`](docs/kiro-prompts/T-GATE-05.md) |
 | 8 | T-GATE-07 end to end clip to WebVTT under 5 minutes | G1 | 2 | T-GATE-03, 04, 06 | [`T-GATE-07.md`](docs/kiro-prompts/T-GATE-07.md) |
 | 9 | T-GATE-08 cost per video minute | G6 | 1 | T-GATE-07 | [`T-GATE-08.md`](docs/kiro-prompts/T-GATE-08.md) |
-| 10 | T-GATE-10 scorecard, decision rule, ADR 0013 | all | 1 | T-GATE-04 to 09 | [`T-GATE-10.md`](docs/kiro-prompts/T-GATE-10.md) |
+| 10 | T-GATE-10 scorecard, decision rule, gate ADR (next free number) | all | 1 | T-GATE-04 to 09 | [`T-GATE-10.md`](docs/kiro-prompts/T-GATE-10.md) |
 | 11 | T-GATE-11 review Stitch screens against the audit prompt | none | 2 | Stitch screens exist | [`T-GATE-11.md`](docs/kiro-prompts/T-GATE-11.md) |
 
 Each packet has a time box and a stop rule. When a stop rule triggers, save what exists, record the failure under `evidence/`, and report it. Do not continue past a blocked packet that a later packet depends on.
@@ -98,7 +98,7 @@ Each packet has a time box and a stop rule. When a stop rule triggers, save what
 - Use `any` in TypeScript, `eval`, or a shell string built from a file name. Spawn processes with argument arrays.
 - Use `Math.random()` for ids or for test seeds that must be reproduced. fast-check seeds are printed and saved.
 - Put an em dash, a dash look-alike or an emoji in any file, prompt, comment or commit message.
-- Add a new workflow file or print the environment or a secret in any workflow step. `ci.yml` and `dependabot.yml` are already on `main` (owner confirmation needed, GAP-036).
+- Add a new workflow file or print the environment or a secret in any workflow step. `ci.yml` and `dependabot.yml` are already on `main` (Assumption A-26: owner confirmation needed).
 - Add a Co-authored-by trailer, edit git config, rewrite history, or push.
 
 **Always:**
@@ -146,9 +146,9 @@ Report each result as it came out. If a command fails, fix the cause. Do not ski
 | Id | Decision | Settled by |
 |---|---|---|
 | D-007 | Which Bedrock vision model | T-GATE-01 |
-| Print choice | Which public-domain Nosferatu print, or Decision pending | T-GATE-02 |
+| D-011 | Which public-domain Nosferatu print, or Decision pending (see requirements REQ-DEM-001) | T-GATE-02 |
 | D-005 | Scheduler algorithm (greedy or dynamic program) | PC-T05, after T-GATE-06 and the P4 and P8 runs |
-| Build or fall back | Gate decision | T-GATE-10, recorded as ADR 0013 |
+| Build or fall back | Gate decision | T-GATE-10, recorded as the next free ADR (0016 or later) |
 
 ## State the assumption before proceeding
 

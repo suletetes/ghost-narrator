@@ -15,10 +15,14 @@ export default function ErrorPage({
 
   function copyCorrelationId() {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(correlationId);
-      setCopied(true);
-      announce("Correlation code copied to clipboard.");
-      setTimeout(() => setCopied(false), 2000);
+      navigator.clipboard.writeText(correlationId).then(
+        () => {
+          setCopied(true);
+          announce("Correlation code copied to clipboard.");
+          setTimeout(() => setCopied(false), 2000);
+        },
+        () => announce("The correlation code could not be copied. Select it and copy it by hand."),
+      );
     }
   }
 

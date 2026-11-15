@@ -61,8 +61,14 @@ describe("contracts", () => {
       from: "rejected",
       to: "draft",
       note: "n",
+      idempotencyKey: "k-1",
     };
     const s: Schedule = { placed: [], unplaced: [], pauses: [], reasons: {} };
-    expect([cue.replacesCueId, d.to, s.unplaced.length]).toEqual(["c1", "draft", 0]);
+    expect([cue.replacesCueId, d.to, d.idempotencyKey, s.unplaced.length]).toEqual([
+      "c1",
+      "draft",
+      "k-1",
+      0,
+    ]);
   });
 });

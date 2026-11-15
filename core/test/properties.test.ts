@@ -1,12 +1,29 @@
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import type { Cue, PlacedCue } from "../src/index";
 import { deriveGaps } from "../src/gaps";
+import { buildExport } from "../src/export";
 import { schedule } from "../src/scheduler";
+import { normalizeCueText, parseVtt, serializeVtt, validateVtt } from "../src/webvtt";
 import type { SchedulerInput } from "../src/scheduler";
 import { arbProblem } from "./arbitraries";
 
+function cue(id: string, text: string): Cue {
+  return { id, shotId: "s", text, anchor: 0, duration: 1, status: "approved", confidence: 1 };
+}
+
 // Design: .kiro/specs/projectionist-core/design.md section 5 (same table as the umbrella design section 7).
 // A failing run is recorded under evidence/pbt/ with seed and shrunk case; the property is not weakened.
+
+/**
+ * Runs per property. `FC_NUM_RUNS` overrides the default of 1000. The gate command `npm run test:props`
+ * sets 10000 for P1, P2 and P7. `FC_SEED` pins the fast-check seed so a run can be repeated.
+ */
+const RUNS = Number.parseInt(process.env.FC_NUM_RUNS ?? "1000", 10) || 1000;
+if (process.env.FC_SEED) fc.configureGlobal({ seed: Number.parseInt(process.env.FC_SEED, 10) });
 
 function must(input: SchedulerInput) {
   const r = schedule(input);
@@ -33,7 +50,7 @@ describe("scheduler properties", () => {
           );
         }
       }),
-      { numRuns: 10000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -57,7 +74,7 @@ describe("scheduler properties", () => {
           );
         }
       }),
-      { numRuns: 10000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -79,15 +96,17 @@ describe("scheduler properties", () => {
           );
         }
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
   // P4, REQ-SCH-011: enlarging a gap never turns a placed cue into an unplaced one. 1000 runs.
-  // Known risk (design section 7) came true: greedy earliest fit fails this. A cue that was unplaced
-  // becomes placeable in the enlarged gap, ends later, and pushes the cursor past a later cue's tolerance.
-  // The counterexample is in evidence/pbt/. The property is not weakened. `it.fails` keeps the suite honest:
-  // it turns red the day the scheduler satisfies P4, and REQ-SCH-011 stays unmet until then (decision D-005, GAP-018).
+  // Algorithm 2 (ADR 0014, exact dynamic program) fails this property. Measured on 2026-11-13: seeds 1, 2, 3
+  // and 20261113 each found a counterexample within 16 to 648 runs. Design 4 item 8 predicted it: the
+  // tie-break can pick a different set after a gap grows. The property is not weakened. The test is an
+  // expected failure with a fixed seed (1), so the failure is reproducible and the suite stays green. It
+  // turns red when the property holds for that seed. REQ-SCH-011 stays as written until the owner amends
+  // it to the count property (ADR 0014, spec amendment).
   it.fails("P4 enlarging a gap never unplaces a placed cue", () => {
     fc.assert(
       fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
@@ -101,7 +120,26 @@ describe("scheduler properties", () => {
         const after = placedIds(q);
         for (const id of before) expect(after.has(id)).toBe(true);
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS, seed: 1 },
+    );
+  });
+
+  // Count check, a diagnostic that is not REQ-SCH-011. ADR 0014 option 2 (restating REQ-SCH-011 as a
+  // count property) was not chosen, so this check does not satisfy the spec. Algorithm 2 maximizes the
+  // count, and a larger gap only adds feasible sets, so the placed count must not fall. 1000 runs.
+  it("count check (not REQ-SCH-011, ADR 0014 option 2 not chosen): enlarging a gap never lowers the number of placed cues", () => {
+    fc.assert(
+      fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
+        const before = placedIds(p).size;
+        const list = useSpeech ? p.speech : p.readAloud;
+        fc.pre(list.length > 0);
+        const removed = list.filter((_, i) => i !== pick % list.length);
+        const q: SchedulerInput = useSpeech
+          ? { ...p, speech: removed as typeof p.speech }
+          : { ...p, readAloud: removed as typeof p.readAloud };
+        expect(placedIds(q).size).toBeGreaterThanOrEqual(before);
+      }),
+      { numRuns: RUNS },
     );
   });
 
@@ -122,7 +160,7 @@ describe("scheduler properties", () => {
         }
         expect(must({ ...p, cues: shuffled })).toEqual(first);
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -143,7 +181,7 @@ describe("scheduler properties", () => {
           expect(must({ ...p, cues }).unplaced).toEqual([]);
         },
       ),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -161,12 +199,12 @@ describe("scheduler properties", () => {
           expect(inside).toBe(false);
         }
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
   // P9 schedule part, REQ-SCH-010: draft and rejected cues never appear in the schedule. 1000 runs.
-  // The export part (WebVTT text, sidecar) waits for the export builder (PC-T08).
+  // The export part (WebVTT text, sidecar) is P10 below.
   it("P9 draft and rejected cues never appear in the schedule", () => {
     fc.assert(
       fc.property(arbProblem, (p) => {
@@ -182,7 +220,7 @@ describe("scheduler properties", () => {
         ];
         for (const id of seen) expect(ids.has(id)).toBe(false);
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
     );
   });
 
@@ -202,11 +240,140 @@ describe("scheduler properties", () => {
         expect([...where].sort()).toEqual([...active].sort());
         for (const id of s.unplaced) expect(s.reasons[id]).toBeDefined();
       }),
-      { numRuns: 1000 },
+      { numRuns: RUNS },
+    );
+  });
+});
+
+// P10, REQ-EXP-001, REQ-EXP-003, REQ-REV-007: the export holds exactly the approved and extended cues.
+// Each block of the VTT text is read by its first line: NOTE blocks name the cue, timed blocks start with the id.
+describe("export properties", () => {
+  function blockIds(vtt: string): { timed: string[]; notes: string[] } {
+    const timed: string[] = [];
+    const notes: string[] = [];
+    for (const block of vtt.split("\n\n").slice(1)) {
+      const lines = block.split("\n");
+      const head = lines[0] ?? "";
+      const note = /^NOTE cueId (\S+): pause /.exec(head);
+      if (note) notes.push(note[1] as string);
+      else if (block.includes(" --> ")) timed.push(head);
+    }
+    return { timed, notes };
+  }
+
+  it("P10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007)", () => {
+    fc.assert(
+      fc.property(arbProblem, (p) => {
+        const s = must(p);
+        const active = p.cues.filter((c) => c.status === "approved" || c.status === "extended");
+        const built = buildExport({ ...p, schedule: s });
+        if (active.length === 0) {
+          expect(built).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+          return;
+        }
+        if (s.unplaced.length > 0) {
+          expect(built).toMatchObject({ ok: false, error: { code: "E_EXPORT_BLOCKED" } });
+          return;
+        }
+        expect(built.ok).toBe(true);
+        if (!built.ok) return;
+        const { timed, notes } = blockIds(built.value.vtt);
+        const approved = active
+          .filter((c) => c.status === "approved")
+          .map((c) => c.id)
+          .sort();
+        const extended = active
+          .filter((c) => c.status === "extended")
+          .map((c) => c.id)
+          .sort();
+        expect([...timed].sort()).toEqual(approved);
+        expect([...notes].sort()).toEqual(extended);
+        expect(built.value.sidecar.pauses.map((x) => x.cueId).sort()).toEqual(extended);
+        const excluded = new Set(
+          p.cues.filter((c) => c.status === "draft" || c.status === "rejected").map((c) => c.id),
+        );
+        for (const id of [...timed, ...notes]) expect(excluded.has(id)).toBe(false);
+      }),
+      { numRuns: RUNS },
+    );
+  });
+});
+
+describe("P7 round trip", () => {
+  it("P7 WebVTT serialize then parse round-trips to millisecond precision", () => {
+    const arbText = fc
+      .array(
+        fc.oneof(
+          fc.string({ unit: "grapheme" }),
+          fc.constantFrom("&", "<", ">", "-->", "&amp;", "&lt;", "\n", "\r\n", "  ", "\n\n"),
+        ),
+        { minLength: 1, maxLength: 8 },
+      )
+      .map((parts) => parts.join(""))
+      .filter((t) => normalizeCueText(t) !== "");
+    const arbPlaced = fc.array(
+      fc.record({
+        gap: fc.integer({ min: 0, max: 5_000_000 }),
+        len: fc.integer({ min: 1, max: 20_000 }),
+        text: arbText,
+      }),
+      { maxLength: 12 },
+    );
+    fc.assert(
+      fc.property(arbPlaced, (rows) => {
+        let t = 0;
+        const cues: Cue[] = [];
+        const placed: PlacedCue[] = [];
+        rows.forEach((r, i) => {
+          const start = t + r.gap;
+          placed.push({ cueId: `c${i}`, start, end: start + r.len });
+          cues.push(cue(`c${i}`, r.text));
+          t = start + r.len;
+        });
+        const parsed = parseVtt(serializeVtt(placed, [], cues));
+        expect(parsed.ok).toBe(true);
+        if (!parsed.ok) return;
+        expect(parsed.value.map((c) => [c.start, c.end, c.text])).toEqual(
+          placed.map((p, i) => [p.start, p.end, normalizeCueText((cues[i] as Cue).text)]),
+        );
+        expect(validateVtt(serializeVtt(placed, [], cues)).ok).toBe(true);
+      }),
+      { numRuns: RUNS },
+    );
+  });
+});
+
+// N-18: the P1 to P10 table must match in ghost-narrator design section 7 and projectionist-core design
+// section 5. The only allowed difference is the cross reference in the P10 row, which names the document.
+const here = dirname(fileURLToPath(import.meta.url));
+function propertyRows(file: string, heading: string): string[] {
+  const text = readFileSync(resolve(here, file), "utf8");
+  const start = text.indexOf(heading);
+  const end = text.indexOf("\n## ", start + heading.length);
+  return text
+    .slice(start, end === -1 ? undefined : end)
+    .split("\n")
+    .filter((line) => line.startsWith("| P"))
+    .map((line) => line.replace("projectionist-core design section 6", "section 6"));
+}
+
+describe("P1 to P10 table is the same in both design copies (N-18)", () => {
+  const umbrella = propertyRows(
+    "../../.kiro/specs/ghost-narrator/design.md",
+    "## 7. Ten properties",
+  );
+  const core = propertyRows(
+    "../../.kiro/specs/projectionist-core/design.md",
+    "## 5. The ten properties",
+  );
+
+  it("has ten rows, P1 to P10, in order", () => {
+    expect(umbrella.map((r) => r.split("|")[1]?.trim())).toEqual(
+      Array.from({ length: 10 }, (_, i) => `P${i + 1}`),
     );
   });
 
-  it.todo(
-    "P10 exports contain exactly the approved and extended cues (REQ-EXP-001, REQ-EXP-003, REQ-REV-007), needs PC-T08",
-  );
+  it("has the same text in both copies", () => {
+    expect(core).toEqual(umbrella);
+  });
 });

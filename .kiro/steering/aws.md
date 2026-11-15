@@ -12,7 +12,7 @@ Backend runs on AWS. The frontend runs on Vercel. Infrastructure is AWS CDK in T
 | Need | Service | Notes |
 | --- | --- | --- |
 | Vision drafting | Amazon Bedrock | Behind one `VisionDrafter` interface. Model ID from `BEDROCK_MODEL_ID`. |
-| Voice and durations | Amazon Polly Neural | Measure audio length or use speech marks. Do not estimate. |
+| Voice and durations | Amazon Polly Neural | Use the rendered audio length as the duration of record (REQ-SCH-001). Speech marks give word timing only. Do not estimate. |
 | Storage | S3 | Video, frames, exports. Private. |
 | Media worker | Lambda container image | ffmpeg: shot, title-card and silence detection, keyframes. 15 minute limit, so short clips. |
 | State | DynamoDB on-demand | Behind a repository interface. Supabase was the alternative (see ADR). |

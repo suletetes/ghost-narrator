@@ -10,3 +10,6 @@ scripts/check-style.test.ts
 
 # Generated.
 package-lock.json
+
+# Generated Playwright HTML report (BS-T14). Its UI text belongs to Playwright, not to this project.
+evidence/booth-e2e/html/

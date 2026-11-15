@@ -17,8 +17,9 @@
   ],
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts/tsconfig.json",
     "test": "vitest --run",
+    "test:props": "FC_NUM_RUNS=10000 FC_SEED=20261113 vitest --run core/test/properties.test.ts -t \"P1|P2|P7\"",
     "test:watch": "vitest",
     "style:check": "node scripts/check-style.mjs",
     "kiro:check": "node scripts/check-kiro-not-ignored.mjs",
@@ -30,11 +31,15 @@
     "format:check": "prettier --check .",
     "tokens:sync": "node scripts/sync-tokens.mjs --write",
     "tokens:check": "node scripts/sync-tokens.mjs --check",
-    "validate:vtt": "node --experimental-strip-types --no-warnings core/src/webvtt/cli.ts"
+    "validate:vtt": "node --experimental-strip-types --no-warnings core/src/webvtt/cli.ts",
+    "usher:lint": "node --experimental-strip-types --no-warnings apps/usher/src/cli.ts lint --ignore \"apps/usher/test/fixtures/**\""
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.0",
     "@types/node": "^22.10.0",
+    "axe-core": "^4.14.0",
     "eslint": "^10.14.0",
     "fast-check": "^3.23.2",
     "prettier": "^3.4.2",

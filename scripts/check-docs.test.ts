@@ -37,8 +37,7 @@ describe("ADRs", () => {
 
 describe("cost labeling", () => {
   const cost = read("docs/COST.md");
-  const figureRows = (cost.split("## Figures")[1] ?? "")
-    .split("## Controls")[0]
+  const figureRows = ((cost.split("## Figures")[1] ?? "").split("## Controls")[0] ?? "")
     .split("\n")
     .filter((l) => l.startsWith("|") && /\$\d/.test(l) && !l.startsWith("| Control"));
 

@@ -6,9 +6,8 @@ import { TOAST_EVENT } from "../../src/announce";
 import { listIndex } from "../../src/focus-trap";
 import { filterRoutes, isPaletteShortcut } from "../../src/palette";
 import { ROUTES } from "../../src/routes";
-import { loadSettings } from "../../src/settings";
-import { browserStore } from "../../src/storage";
-import { Dialog } from "./dialog";
+import { DEFAULT_SETTINGS } from "../../lib/settings";
+import { Dialog } from "../../components/ui/Dialog";
 
 export function applyDocumentSettings(theme: string, reducedMotion: boolean) {
   const root = document.documentElement;
@@ -144,14 +143,14 @@ function OfflineBanner() {
   );
 }
 
-/** Header navigation, command menu, saved-settings boot and toasts. */
+/** Header navigation, command menu, the display defaults applied on load, and toasts. */
 export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
-    const s = loadSettings(browserStore());
+    const s = DEFAULT_SETTINGS;
     applyDocumentSettings(s.theme, s.reducedMotion);
   }, []);
 
@@ -193,9 +192,6 @@ export function SiteHeader() {
           </nav>
         </div>
         <div className="gn-header-right">
-          <a href="/studio/listen" className="gn-button gn-button--ghost gn-button--sm gn-hide-sm">
-            Listen
-          </a>
           <button
             type="button"
             className="gn-button gn-button--ghost gn-button--sm"

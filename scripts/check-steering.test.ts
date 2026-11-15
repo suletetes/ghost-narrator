@@ -29,9 +29,10 @@ describe("steering files", () => {
     expect(fm, "front matter missing").not.toBeNull();
     expect(["always", "fileMatch", "manual"]).toContain(fm?.inclusion);
     if (fm?.inclusion === "fileMatch") {
-      expect(fm.fileMatchPattern, "fileMatch needs fileMatchPattern").toBeTruthy();
-      const braces = (fm.fileMatchPattern.match(/{/g) ?? []).length;
-      expect(braces).toBe((fm.fileMatchPattern.match(/}/g) ?? []).length);
+      const pattern = fm.fileMatchPattern ?? "";
+      expect(pattern, "fileMatch needs fileMatchPattern").toBeTruthy();
+      const braces = (pattern.match(/{/g) ?? []).length;
+      expect(braces).toBe((pattern.match(/}/g) ?? []).length);
     }
   });
 

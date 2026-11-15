@@ -75,8 +75,8 @@ Notes on the table:
 | Control | REQ |
 |---|---|
 | AWS Budgets alarms at $25 and $50 | REQ-CST-001 |
-| Cache frame descriptions by image hash | REQ-CST-003, REQ-DRF-004 |
-| Cheap model while developing (`BEDROCK_CHEAP_MODEL_ID`) | REQ-CST-003 |
+| Cache frame descriptions by image hash | REQ-CST-007, REQ-DRF-004, REQ-DRF-011 |
+| Cheap model while developing (set `BEDROCK_MODEL_ID` to it; no code reads `BEDROCK_CHEAP_MODEL_ID`) | REQ-CST-003 |
 | Judge path uses pre-processed clips | REQ-CST-004 |
 | Public generation behind an invite code or daily cap | REQ-CST-005, REQ-SEC-007 |
 | Keep the app online until 2027-01-29, then tear down | REQ-CST-006 |
@@ -99,7 +99,7 @@ These sizes are choices, not vendor facts. Change one and rerun `cost-model.mjs`
 | S3 | 0.01 GB per film minute, stored 3 months, 2 PUT and 10 GET per shot | Assumption |
 | DynamoDB | 10 writes and 20 reads per shot, 1 request unit each | Assumption |
 | Always-on worker (comfortable case) | Fargate 0.25 vCPU and 0.5 GB | Assumption |
-| Development month | 100 two-minute test clips and 5 ten-minute demo films | Assumption |
+| Development month | 100 two-minute test clips and 5 ten-minute demo films (sensitivity figure: REQ-ING-003 rejects films over 180 seconds) | Assumption |
 
 Free tiers and credits are not subtracted anywhere below. All totals are gross.
 
@@ -144,7 +144,7 @@ Same formula with 75 shots, 6,000 Polly characters ($0.0960), 600 Lambda GB-s ($
 
 ### (c) One month of development
 
-Formula: 100 x two-minute clip + 5 x ten-minute film, with the model named per case.
+Formula: 100 x two-minute clip + 5 x ten-minute film, with the model named per case. The ten-minute term is a sensitivity figure, because REQ-ING-003 rejects films longer than 180 seconds.
 
 | Case | Calculation | Total |
 |---|---|---|
@@ -177,12 +177,35 @@ Formula: one development month + hosting window.
 
 The older estimate of $5 to $30 lean and under $150 comfortable is consistent with these totals. The totals are still Assumption because the workload sizes are.
 
+### Workload at the current limits
+
+Inputs: the REQ-PRD-007 target is 60 to 180 seconds. The REQ-ING-003 hard limit used here is 180 seconds (Assumption A-10). Each figure is the Bedrock cost (shots times the per-shot cost in the table above) plus the other services, which are $0.0115 per film minute: Polly $0.0096, Lambda $0.0010 plus requests, S3 $0.0008, DynamoDB $0.0001. The per-minute figures use 7.5 shots per film minute, the workload assumption above.
+
+| Clip length | Shots | Nova 2 Lite | Claude Haiku 4.5 | Claude Sonnet 4.5 |
+|---|---|---|---|---|
+| 60 s (bottom of the REQ-PRD-007 target) | 7.5 | $0.0229 | $0.0465 | $0.1166 |
+| 180 s (top of the target and the REQ-ING-003 limit) | 22.5 | $0.0686 | $0.1395 | $0.3497 |
+
+Worked line for 180 s on Claude Sonnet 4.5: 22.5 x $0.014012 = $0.3153 for Bedrock, plus $0.0344 for other services, is $0.3497. Five 180 s demo films cost $0.34 on Nova 2 Lite, $0.70 on Claude Haiku 4.5 and $1.75 on Claude Sonnet 4.5. Status of every figure in this subsection: Assumption (verified unit prices times the workload assumptions; the cost per minute is not measured, see below).
+
+Sizes above 180 s are sensitivity figures only. The worked models and project totals in the sections above use 10 minute films, which lie outside the REQ-PRD-007 target. SA-070 records that mismatch, and the owner decides whether those sections change.
+
+Owner items, not done by the coder:
+
+- Cost per video minute, measured from a real run: not measured, owner item (gate G6). The table row above stays blank.
+- Plan to keep the app online until 2027-01-29: decision D-012, pending, owner item (T-030).
+- REQ-ING-003 limit: SA-031 says REQ-ING-003 accepts up to 300 seconds by default, while Assumption A-10 uses 180 seconds. The owner decides which limit applies. This table follows A-10 until then.
+
+### Plan decision
+
+The AWS Free plan closes an account 6 months after opening. The plan that keeps the app online until 2027-01-29 is decision D-012 (Decision pending, owner task T-030). REQ-CST-006 requires the app to stay online and free for judges until then.
+
 ### Abuse-cap guidance
 
 Public generation is the only path where a stranger controls the spend. Cap it before it is exposed (REQ-CST-005).
 
-- Cap the film length. At 10 minutes on Sonnet 4.5 one job costs about $1.17. At 2 minutes it costs about $0.23.
-- A $25 budget covers 21 ten-minute Sonnet 4.5 films ($25 / $1.1655). A $50 budget covers 42.
+- Cap the film length. At 10 minutes on Sonnet 4.5 one job costs about $1.17. At 2 minutes it costs about $0.23. The ten-minute figure is a sensitivity figure, above the 180 second limit.
+- A $25 budget covers 21 ten-minute Sonnet 4.5 films ($25 / $1.1655), a sensitivity figure. A $50 budget covers 42.
 - Set the daily job cap so that cap x per-job cost stays under the lower alarm. For example, 10 jobs per day at $1.17 is about $11.66 per day, which passes $25 in 3 days. Plan the cap against the days between checks, not only per day.
 - Use the cheap model for public runs. Nova 2 Lite on the same ten-minute film costs $0.23, about 5 times less.
 - Cache by image hash so a repeated frame is not paid twice.

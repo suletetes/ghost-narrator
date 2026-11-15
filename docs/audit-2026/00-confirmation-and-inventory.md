@@ -2,6 +2,8 @@
 
 Status: written on branch `audit/aggressive-audit-and-ui-spec`. Docs only. No code was changed.
 
+Status note: the tables in this part describe the repository as it was on 2026-11-12. The repository has changed since then. `apps/booth/app` now has nine `page.tsx` files, `stitch_ghostnarrator/` holds 15 exported screen folders with `code.html` files, and `worker/`, `infra/`, `apps/usher/` and `mcp/projectionist/` hold source modules where section 4 lists placeholders. The Stitch row in section 3 and the placeholder rows in section 4 are not current.
+
 This file proves what was cloned, what was read, what exists, and what the audit brief assumes that does not exist. Later parts rely on it.
 
 ## 1. Confirmation of clones and skills

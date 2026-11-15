@@ -7,7 +7,7 @@ describe("deriveGaps", () => {
     const r = deriveGaps(
       5000,
       [{ start: 1000, end: 2000 }],
-      [{ id: "r", text: "t", start: 2000, end: 3000 }],
+      [{ id: "r", text: "t", start: 2000, end: 3000, flagged: false, textNotRead: false }],
     );
     expect(r).toEqual({
       ok: true,

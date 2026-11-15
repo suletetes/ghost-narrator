@@ -19,29 +19,22 @@ export interface TransitionOptions {
   currentMeasureHash?: string;
   /** Audit actor label derived by the server, for example `describer:ab12cd`. Defaults to the actor class. */
   actorLabel?: string;
+  /**
+   * True when another approved or extended cue is in the same shot, and that cue is not the one
+   * this draft replaces. The caller computes it (AC-LIFE-5).
+   */
+  otherActiveInShot?: boolean;
+  /**
+   * Whether the pause for an extend fits the max and budget. The caller computes it with a schedule
+   * dry run (AC-LIFE-6) and passes `false` when it does not fit. When it is omitted, this function
+   * makes no fit check, and the scheduler still labels a pause that does not fit.
+   */
+  extendFits?: boolean;
 }
 
 export interface SupersedeOptions extends TransitionOptions {
   /** Id for the decision that rejects the replaced cue. */
   supersededDecisionId: string;
-}
-
-/**
- * Not a cryptographic hash. It only has to differ when the text, voice or rate differ,
- * so a stale duration is noticed (REQ-REV-014). Fields are length prefixed to avoid shifted collisions.
- */
-export function measureHash(text: string, voiceId: string, speakingRate: number): string {
-  const input = [text, voiceId, String(speakingRate)].map((f) => `${f.length}:${f}`).join("|");
-  let h1 = 0xdeadbeef;
-  let h2 = 0x41c6ce57;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input.charCodeAt(i);
-    h1 = Math.imul(h1 ^ ch, 2654435761);
-    h2 = Math.imul(h2 ^ ch, 1597334677);
-  }
-  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-  return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
 }
 
 const TABLE: Record<string, CueStatus> = {
@@ -55,7 +48,21 @@ const TABLE: Record<string, CueStatus> = {
   "extended/edit": "draft",
   "extended/reject": "rejected",
   "rejected/restore": "draft",
+  "draft/flag": "draft",
+  "approved/flag": "approved",
+  "extended/flag": "extended",
+  "rejected/flag": "rejected",
 };
+
+/**
+ * Actions the table allows from a status, in table order. The review panel renders only these
+ * (booth design 5). `flag` is included because it is a table entry too; the caller decides whether to show it.
+ */
+export function allowedActions(status: CueStatus): DecisionAction[] {
+  return Object.keys(TABLE)
+    .filter((key) => key.startsWith(`${status}/`))
+    .map((key) => key.slice(status.length + 1) as DecisionAction);
+}
 
 function illegal<T>(cue: Cue, action: DecisionAction, why?: string): Result<T> {
   return err("E_STATE_ILLEGAL_TRANSITION", why ?? `Cannot ${action} a cue that is ${cue.status}.`);
@@ -96,6 +103,10 @@ export function transition(
   };
   if (note !== undefined) decision.note = note;
 
+  if (action === "extend" && options.extendFits === false) {
+    return err("E_PAUSE_DOES_NOT_FIT", "The pause does not fit the pause max or budget.");
+  }
+
   if (action === "edit") {
     const text = options.newText?.trim();
     if (!text) return err("E_VALIDATION", "Edited text must not be empty.");
@@ -104,14 +115,20 @@ export function transition(
     // measuredHash is kept on purpose: it no longer matches the hash of the new text.
   }
 
-  if (action === "approve" && cue.status === "draft") {
+  if (action === "approve") {
     if (cue.text.trim() === "")
       return illegal(cue, action, "A cue with no text cannot be approved.");
-    if (cue.measuredHash === undefined) {
-      return illegal(cue, action, "Duration has not been measured for this cue.");
+    if (options.currentMeasureHash === undefined) {
+      return err("E_VALIDATION", "The current measure hash is required to approve a draft.");
     }
-    if (options.currentMeasureHash !== cue.measuredHash) {
-      return illegal(cue, action, "Duration is out of date for the current text, voice or rate.");
+    if (cue.measuredHash === undefined || options.currentMeasureHash !== cue.measuredHash) {
+      return err(
+        "E_MEASURE_STALE",
+        "Duration is missing or out of date for the current text, voice or rate.",
+      );
+    }
+    if (options.otherActiveInShot) {
+      return illegal(cue, action, "Another approved or extended cue already holds this shot.");
     }
   }
 

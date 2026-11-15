@@ -1,0 +1,15 @@
+Usher dogfood run (UC-T08). Output copied unedited from the terminal.
+Date (UTC): 2026-11-13T15:11:11Z
+Commit (code under test): 1b6e980
+
+## Command 1: npm run usher:lint -- apps/booth
+No videos without a description track or documented alternative found.
+This scan checks markup only. It does not judge whether a description is accurate or useful.
+Checked 23 file(s).
+Exit code: 0
+
+## Command 2: npm run usher:lint -- published
+No videos without a description track or documented alternative found.
+This scan checks markup only. It does not judge whether a description is accurate or useful.
+Checked 0 file(s).
+Exit code: 0

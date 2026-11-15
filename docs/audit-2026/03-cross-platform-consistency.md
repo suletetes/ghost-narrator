@@ -1,5 +1,7 @@
 # Cross-platform consistency report
 
+Status: describes the repository on 2026-11-12. The surface rows in section 1 (lines 13 to 17, for the Booth, the CLI, the MCP server, the worker and infra) are the 2026-11-12 state. The repository has grown since: the Booth has nine pages, `apps/usher/src` has source modules, `worker/src` has 31 files, `mcp/projectionist/src/tools` has four tool modules and an index, and `infra/src/stacks` has five stacks. The section 2 cells that say a surface is Absent or Placeholder were written on the same date. Check each one against the repository before relying on it. Two of them still hold: the CLI cell in the terminology row (line 41) and the CLI and MCP cells in the idempotency and conflict row (line 53).
+
 Part 3 of the 2026 audit. It compares the surfaces of Ghost Narrator against one another and against the written specs. Gap ids (GAP-nnn) refer to [`02-findings.md`](02-findings.md). Everything here is a reading of files in the repository. Nothing was run in a browser, on a device or against AWS, because none of those exist yet.
 
 ## 1. How to read this report
@@ -100,13 +102,13 @@ Sources compared: the source of truth `ghost-narrator-ui/tokens.css`, the Booth 
 | Surface range | Five steps `#121110` to `#2b2825` | Same | "Five steps from `#121110` to `#2b2825`" | Same | No drift |
 | Surface range in the ADR | Not applicable | Not applicable | Not applicable | Not applicable | Drift: `docs/adr/0009-visual-identity.md` says neutrals run from `#121110` to `#1b1917` "and two more steps". The accepted record is stale against the five-step table: GAP-049 |
 | Forced colors rule order | Forced colors block precedes the base `:focus-visible` rule | Same | Not stated | Says the ring becomes `Highlight` | Contradicted by cascade order, behavior untested: GAP-047 |
-| Meaning color rule | Green, red used for fits and unplaced too | Same | Same | Same | Contradicted by `.kiro/steering/frontend.md` ("green only for Approved, red only for Rejected and errors"): GAP-049 |
+| Meaning color rule | Green, red used for fits and unplaced too | Same | Same | Same | Contradicted by `.kiro/steering/frontend.md` ("green only for Approved, red only for Rejected and errors"): GAP-049. Since 2026-11-14 that file gives green to Approved, Placed and fits, and red to Rejected, errors and Unplaced (line 26), so this row no longer holds. |
 | Serif scope | `--gn-font-display` token | Same | Display and empty-state headings only (UD-013) | Same | The prompt pack allows more uses: GAP-049, GAP-029 |
 | Motion tokens | 60, 100, 160, 240, 280 ms, two easings | Same | Same values | Same | No drift. Settling uses 280 ms, but the dialog and palette open at 240 ms with the standard curve |
 | Focus ring | 2 px, 2 px offset | Same | Same | Same | No drift |
 | Row height, target sizes | 56 px, 24 px, 44 px | Same | Same | Same | No drift |
 | Contrast pair coverage | Surfaces 3 and 4 not covered for meaning colors | Same | Not stated | 58 pairs recorded | Coverage gap, all computed pairs pass: GAP-045 |
-| Booth stylesheet | Not applicable | Global element selectors, weights 400 and 500 only in the layout imports | Cue text is 400, headings 600, micro-labels 600 | Same weights listed | Contradicted: weight 600 is never loaded: `apps/booth/app/layout.tsx`, GAP-046 |
+| Booth stylesheet | Not applicable | Global element selectors, weights 400 and 500 only in the layout imports | Cue text is 400, headings 600, micro-labels 600 | Same weights listed | Contradicted on 2026-11-12: weight 600 was never loaded: `apps/booth/app/layout.tsx`, GAP-046. Since 2026-11-14 `layout.tsx` imports Plex Sans 600 (line 3), so that part of the row no longer holds. |
 
 ## 5. Findings that follow from this report
 

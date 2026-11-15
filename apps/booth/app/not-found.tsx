@@ -40,7 +40,7 @@ export default function NotFound() {
         <a href="/demo" className="gn-button">
           Demo
         </a>
-        <a href="/projects" className="gn-button">
+        <a href="/app" className="gn-button">
           Projects
         </a>
       </div>

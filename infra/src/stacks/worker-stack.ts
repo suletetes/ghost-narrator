@@ -44,6 +44,15 @@ export type WorkerStackProps = cdk.StackProps & {
   readonly boothRoleName?: string;
 };
 
+/**
+ * Strips the geography prefix of a cross-region inference profile id (for example `us.` in
+ * `us.amazon.nova-lite-v1:0`). Bedrock routes a profile call to the base model in several regions, and
+ * IAM checks the foundation model ARN in each destination region.
+ */
+export function baseModelId(modelId: string): string {
+  return modelId.replace(/^(us-gov|us|eu|apac|jp|au|ca|global)\./, "");
+}
+
 /** Container Lambda for the ffmpeg worker, with its own execution role. */
 export class WorkerStack extends cdk.Stack {
   readonly functionArn: string;
@@ -97,6 +106,8 @@ export class WorkerStack extends cdk.Stack {
         actions: ["bedrock:InvokeModel"],
         resources: [
           `arn:${this.partition}:bedrock:${this.region}::foundation-model/${props.modelId}`,
+          // A cross-region profile also needs the base model in every destination region.
+          `arn:${this.partition}:bedrock:*::foundation-model/${baseModelId(props.modelId)}`,
           `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/${props.modelId}`,
         ],
       }),

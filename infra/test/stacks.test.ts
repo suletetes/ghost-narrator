@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
 import { readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
-import { WORKER_FUNCTION_NAME, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
+import {
+  baseModelId,
+  WORKER_FUNCTION_NAME,
+  WORKER_OBJECT_PREFIXES,
+} from "../src/stacks/worker-stack.ts";
 
 const config = {
   workerImageUri: "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:test",
@@ -28,6 +32,16 @@ function templates(): Record<string, Template> {
     names.map((name) => [name, Template.fromStack(app.node.findChild(name) as cdk.Stack)]),
   );
 }
+
+describe("baseModelId", () => {
+  it("strips a geography prefix and leaves a plain model id alone", () => {
+    expect(baseModelId("us.amazon.nova-lite-v1:0")).toBe("amazon.nova-lite-v1:0");
+    expect(baseModelId("eu.anthropic.claude-3-haiku-20240307-v1:0")).toBe(
+      "anthropic.claude-3-haiku-20240307-v1:0",
+    );
+    expect(baseModelId("amazon.nova-lite-v1:0")).toBe("amazon.nova-lite-v1:0");
+  });
+});
 
 describe("worker context (BEDROCK_MODEL_ID, POLLY_VOICE_IDS; no defaults)", () => {
   it("fails synth with the name of a missing key, and no default is used", () => {

@@ -202,7 +202,12 @@ describe("publishArtifacts: cues", () => {
       async listDrafts(projectId) {
         const drafts = await publisher.listDrafts(projectId);
         // A person saves an edit to the draft after the worker has read it, before its write.
-        state.cues.set("c1", { ...boothCue("c1"), source: "shot", text: "Person edit.", version: 2 });
+        state.cues.set("c1", {
+          ...boothCue("c1"),
+          source: "shot",
+          text: "Person edit.",
+          version: 2,
+        });
         return drafts;
       },
     };
@@ -308,12 +313,12 @@ describe("DynamoBoothPublisher", () => {
     const { client } = dynamoFake();
     const publisher = new DynamoBoothPublisher(client, "table");
     await publisher.putCue(PROJECT_ID, boothCue("c1"));
-    expect(
-      await publisher.replaceDraft(PROJECT_ID, { ...boothCue("c1"), text: "Stale." }, 2),
-    ).toBe(false);
-    expect(
-      await publisher.replaceDraft(PROJECT_ID, { ...boothCue("c1"), text: "Fresh." }, 1),
-    ).toBe(true);
+    expect(await publisher.replaceDraft(PROJECT_ID, { ...boothCue("c1"), text: "Stale." }, 2)).toBe(
+      false,
+    );
+    expect(await publisher.replaceDraft(PROJECT_ID, { ...boothCue("c1"), text: "Fresh." }, 1)).toBe(
+      true,
+    );
     expect((await publisher.listCues(PROJECT_ID))[0]?.text).toBe("Fresh.");
   });
 

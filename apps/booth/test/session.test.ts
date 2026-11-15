@@ -1,7 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { MemoryRepository } from "../lib/repository/memory";
-import { auditActorLabel, markDescriber, resolveSession, SESSION_MAX_AGE_SECONDS } from "../lib/session";
+import {
+  auditActorLabel,
+  markDescriber,
+  resolveSession,
+  SESSION_MAX_AGE_SECONDS,
+} from "../lib/session";
 
 describe("expired session cookie (design 6.1, REQ-SEC-025)", () => {
   it("a describer cookie past its 30 days returns E_SESSION_EXPIRED", async () => {

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { CreateTableCommand, DeleteTableCommand } from "@aws-sdk/client-dynamodb";
+import { CreateTableCommand, DeleteTableCommand, GetItemCommand } from "@aws-sdk/client-dynamodb";
 import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -285,7 +285,13 @@ describe.skipIf(endpoint === undefined)("DynamoDB emulator", () => {
     it("refuses a counter with a limit of 0 and writes nothing", async () => {
       const key = uniqueName("counter");
       expect(await repo.claimCounter(key, 0)).toBe(false);
-      expect(await repo.claimCounter(key, 1)).toBe(true);
+      const item = await client.send(
+        new GetItemCommand({
+          TableName: table,
+          Key: { pk: { S: "COUNTER" }, sk: { S: key } },
+        }),
+      );
+      expect(item.Item).toBeUndefined();
     });
   });
 

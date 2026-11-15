@@ -34,7 +34,12 @@ describe("route map", () => {
   it("has a page.tsx on disk for every route folder", () => {
     const pages = walk(APP)
       .filter((f) => f.endsWith("page.tsx"))
-      .map((f) => f.slice(APP.length + 1));
+      .map((f) =>
+        f
+          .slice(APP.length + 1)
+          .split("\\")
+          .join("/"),
+      );
     for (const p of pages) {
       expect(
         ROUTES.some((r) => routeToFile(r.path) === p),

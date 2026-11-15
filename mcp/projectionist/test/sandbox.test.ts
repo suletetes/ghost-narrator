@@ -8,6 +8,20 @@ import { resolveTarget } from "../src/target";
 
 // REQ-MCP-002, REQ-SEC-009, REQ-MCP-007, REQ-MCP-008. AC-MCP-10, AC-MCP-14.
 
+/** Creating a symbolic link needs a privilege on Windows. Tests that need one skip when it is missing. */
+const CAN_SYMLINK = ((): boolean => {
+  const dir = mkdtempSync(join(tmpdir(), "symlink-probe-"));
+  try {
+    writeFileSync(join(dir, "a"), "x");
+    symlinkSync(join(dir, "a"), join(dir, "b"));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+})();
+
 describe("path sandbox (AC-MCP-10)", () => {
   let root: string;
   let workdir: string;
@@ -22,8 +36,10 @@ describe("path sandbox (AC-MCP-10)", () => {
     writeFileSync(join(workdir, "clips", "a.mp4"), "x");
     writeFileSync(join(outside, "secret.mp4"), "x");
     mkdirSync(join(workdir, "sub"), { recursive: true });
-    symlinkSync(join(outside, "secret.mp4"), join(workdir, "sub", "escape.mp4"));
-    symlinkSync(join(workdir, "clips", "a.mp4"), join(workdir, "inside-link.mp4"));
+    if (CAN_SYMLINK) {
+      symlinkSync(join(outside, "secret.mp4"), join(workdir, "sub", "escape.mp4"));
+      symlinkSync(join(workdir, "clips", "a.mp4"), join(workdir, "inside-link.mp4"));
+    }
   });
 
   afterAll(() => {
@@ -58,15 +74,21 @@ describe("path sandbox (AC-MCP-10)", () => {
     expect(result.ok ? "" : result.error.code).toBe("E_VALIDATION");
   });
 
-  it("rejects a symbolic link inside the working directory that points outside it", async () => {
-    const result = await resolveInside(workdir, "sub/escape.mp4");
-    expect(result.ok ? "" : result.error.code).toBe("E_VALIDATION");
-  });
+  it.skipIf(!CAN_SYMLINK)(
+    "rejects a symbolic link inside the working directory that points outside it",
+    async () => {
+      const result = await resolveInside(workdir, "sub/escape.mp4");
+      expect(result.ok ? "" : result.error.code).toBe("E_VALIDATION");
+    },
+  );
 
-  it("accepts a symbolic link that stays inside the working directory", async () => {
-    const result = await resolveInside(workdir, "inside-link.mp4");
-    expect(result).toEqual({ ok: true, value: join(workdir, "clips", "a.mp4") });
-  });
+  it.skipIf(!CAN_SYMLINK)(
+    "accepts a symbolic link that stays inside the working directory",
+    async () => {
+      const result = await resolveInside(workdir, "inside-link.mp4");
+      expect(result).toEqual({ ok: true, value: join(workdir, "clips", "a.mp4") });
+    },
+  );
 
   it("returns E_NOT_FOUND for a missing file inside the working directory", async () => {
     const result = await resolveInside(workdir, "clips/none.mp4");

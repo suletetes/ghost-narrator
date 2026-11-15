@@ -85,15 +85,21 @@ describe("binaryAvailable probe (AC-WRK-1, REQ-SEC-009)", () => {
     await chmod(join(dir, name), 0o755);
   }
 
-  it("reports a program that answers -version with exit 0 as available", async () => {
-    await stub("ffmpeg", "#!/bin/sh\nexit 0\n");
-    expect(binaryAvailable("ffmpeg")).toBe(true);
-  });
+  it.skipIf(process.platform === "win32")(
+    "reports a program that answers -version with exit 0 as available",
+    async () => {
+      await stub("ffmpeg", "#!/bin/sh\nexit 0\n");
+      expect(binaryAvailable("ffmpeg")).toBe(true);
+    },
+  );
 
-  it("gives up on a program that does not answer in time, and reports it missing", async () => {
-    await stub("ffprobe", "#!/bin/sh\nsleep 3\n");
-    const started = Date.now();
-    expect(binaryAvailable("ffprobe", 200)).toBe(false);
-    expect(Date.now() - started).toBeLessThan(2500);
-  });
+  it.skipIf(process.platform === "win32")(
+    "gives up on a program that does not answer in time, and reports it missing",
+    async () => {
+      await stub("ffprobe", "#!/bin/sh\nsleep 3\n");
+      const started = Date.now();
+      expect(binaryAvailable("ffprobe", 200)).toBe(false);
+      expect(Date.now() - started).toBeLessThan(2500);
+    },
+  );
 });

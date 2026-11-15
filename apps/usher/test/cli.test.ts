@@ -7,6 +7,22 @@ import { CLEAN_MESSAGE, MARKUP_ONLY_NOTE } from "../src/report.ts";
 
 // REQ-USH-002, REQ-USH-004, REQ-USH-001, REQ-USH-008, REQ-USH-009. AC-USH-6, AC-USH-8, AC-USH-13.
 
+/** Creating a symbolic link needs a privilege on Windows. Tests that need one skip when it is missing. */
+const CAN_SYMLINK = ((): boolean => {
+  const dir = mkdtempSync(join(tmpdir(), "symlink-probe-"));
+  try {
+    writeFileSync(join(dir, "a"), "x");
+    symlinkSync(join(dir, "a"), join(dir, "b"));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+})();
+
+const IS_WINDOWS = process.platform === "win32";
+
 describe("parseArgs", () => {
   it("defaults to the current directory, text output and all three extensions", () => {
     expect(parseArgs(["lint"])).toEqual({
@@ -121,7 +137,9 @@ describe("collectFiles", () => {
     writeFileSync(join(root, "node_modules", "pkg", "vendor.html"), "<video></video>");
     writeFileSync(join(root, ".git", "config.html"), "<video></video>");
     writeFileSync(join(root, "dist", "built.html"), "<video></video>");
-    symlinkSync(join(root, "src", "page.html"), join(root, "src", "link.html"));
+    if (CAN_SYMLINK) {
+      symlinkSync(join(root, "src", "page.html"), join(root, "src", "link.html"));
+    }
   });
 
   afterAll(() => {
@@ -167,12 +185,18 @@ describe("collectFiles", () => {
 
   // Pins current behavior, pending open owner item O-U7. Spec .kiro/specs/usher-cli/requirements.md
   // line 41 says Usher scans without reading outside the given paths. Owner decides the rule.
-  it("reads a symbolic link given as an explicit path, while a walk skips it", () => {
-    const explicit = collectFiles(["src/link.html"], root, { extensions: all, ignore: undefined });
-    expect(explicit).toEqual({ ok: true, files: [join(root, "src", "link.html")] });
-    const walked = collectFiles(["src"], root, { extensions: all, ignore: undefined });
-    expect(walked.ok && walked.files).not.toContain(join(root, "src", "link.html"));
-  });
+  it.skipIf(!CAN_SYMLINK)(
+    "reads a symbolic link given as an explicit path, while a walk skips it",
+    () => {
+      const explicit = collectFiles(["src/link.html"], root, {
+        extensions: all,
+        ignore: undefined,
+      });
+      expect(explicit).toEqual({ ok: true, files: [join(root, "src", "link.html")] });
+      const walked = collectFiles(["src"], root, { extensions: all, ignore: undefined });
+      expect(walked.ok && walked.files).not.toContain(join(root, "src", "link.html"));
+    },
+  );
 });
 
 describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
@@ -202,9 +226,11 @@ describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
     );
     writeFileSync(join(root, "failing", "page.html"), '<p>x</p>\n<video src="a.mp4"></video>');
     mkdirSync(join(root, "named"), { recursive: true });
-    writeFileSync(join(root, "named", "odd\u0007name.html"), "<video></video>");
     mkdirSync(join(root, "c1"), { recursive: true });
-    writeFileSync(join(root, "c1", "odd\u009bname.html"), "<video></video>");
+    if (!IS_WINDOWS) {
+      writeFileSync(join(root, "named", "odd\u0007name.html"), "<video></video>");
+      writeFileSync(join(root, "c1", "odd\u009bname.html"), "<video></video>");
+    }
     mkdirSync(join(root, "c1-alt"), { recursive: true });
     writeFileSync(
       join(root, "c1-alt", "page.html"),
@@ -270,19 +296,25 @@ describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
     });
   });
 
-  it("prints control characters in a file name as escapes, so the name cannot alter the output", () => {
-    const { out, io } = captured();
-    expect(main(["lint", "named"], root, io)).toBe(1);
-    expect(out.stdout).toContain("named/odd\\x07name.html:1:1  error");
-    expect(out.stdout).not.toContain("\u0007");
-  });
+  it.skipIf(IS_WINDOWS)(
+    "prints control characters in a file name as escapes, so the name cannot alter the output",
+    () => {
+      const { out, io } = captured();
+      expect(main(["lint", "named"], root, io)).toBe(1);
+      expect(out.stdout).toContain("named/odd\\x07name.html:1:1  error");
+      expect(out.stdout).not.toContain("\u0007");
+    },
+  );
 
-  it("prints a C1 control character (U+009B) in a file name as an escape", () => {
-    const { out, io } = captured();
-    expect(main(["lint", "c1"], root, io)).toBe(1);
-    expect(out.stdout).toContain("c1/odd\\x9bname.html:1:1  error");
-    expect(out.stdout).not.toContain("\u009b");
-  });
+  it.skipIf(IS_WINDOWS)(
+    "prints a C1 control character (U+009B) in a file name as an escape",
+    () => {
+      const { out, io } = captured();
+      expect(main(["lint", "c1"], root, io)).toBe(1);
+      expect(out.stdout).toContain("c1/odd\\x9bname.html:1:1  error");
+      expect(out.stdout).not.toContain("\u009b");
+    },
+  );
 
   it("prints a C1 control character in a data-usher-alt value as an escape", () => {
     const { out, io } = captured();
@@ -291,12 +323,15 @@ describe("main: exit codes and output (AC-USH-6, AC-USH-7, AC-USH-9)", () => {
     expect(out.stdout).not.toContain("\u009b");
   });
 
-  it("keeps the real file name in the JSON file field, control character included", () => {
-    const { out, io } = captured();
-    expect(main(["lint", "named", "--json"], root, io)).toBe(1);
-    const findings = JSON.parse(out.stdout) as { file: string }[];
-    expect(findings[0]?.file).toBe("named/odd\u0007name.html");
-  });
+  it.skipIf(IS_WINDOWS)(
+    "keeps the real file name in the JSON file field, control character included",
+    () => {
+      const { out, io } = captured();
+      expect(main(["lint", "named", "--json"], root, io)).toBe(1);
+      const findings = JSON.parse(out.stdout) as { file: string }[];
+      expect(findings[0]?.file).toBe("named/odd\u0007name.html");
+    },
+  );
 
   it("prints an empty JSON array for a clean run", () => {
     const { out, io } = captured();

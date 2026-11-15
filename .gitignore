@@ -45,3 +45,10 @@ evidence/runs/*-local-run/work/
 
 # diagram previews from docs/diagrams/preview.mjs (not committed)
 docs/diagrams/preview/
+
+# docs/diagrams source and local tooling: kept out of the repository by request
+docs/diagrams/icons/
+docs/diagrams/build.mjs
+docs/diagrams/preview.mjs
+docs/diagrams/README.md
+docs/diagrams/svgkit.mjs

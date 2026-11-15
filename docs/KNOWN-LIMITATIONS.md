@@ -50,7 +50,7 @@ The hackathon build has no user accounts. A session cookie (`gn_session`, stored
 
 ## Tooling
 
-- **`npm audit` reports 0 vulnerabilities** as of 2026-11-12 (13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
+- **`npm audit` reports 2 moderate vulnerabilities** as of 2026-11-15 (minimatch bundled inside aws-cdk-lib, an accepted exception recorded in `docs/DEPENDENCY-OVERRIDES.md`; 13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
 - **CI files are on `main`, and no CI run was verified here.** `.github/workflows/ci.yml` is tracked on `main`. The branch `chore/ci-workflow` was not found among the remote heads or local branches on 2026-11-12. This audit did not check a CI run result. Owner confirmation needed on the intended rule (GAP-036).
 - **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
 - **Booth app folder is outside Vitest.** Booth tests run from `apps/booth/lib`, `src`, `components` and `test` (`vitest.config.ts`). Route handlers are tested from `apps/booth/test`. `apps/booth/app` is not in the Vitest include list.

@@ -2,7 +2,7 @@
 
 A custom MCP server that gives Kiro media analysis tools over stdio.
 
-Status: the four tools run. The server is enabled in `.kiro/settings/mcp.json` after a build.
+Status: the four tools run. The server is enabled in `.kiro/settings/mcp.json`. It starts through `scripts/start-projectionist.mjs`, which builds `dist/` first when it is missing.
 
 ## Build and run
 
@@ -39,7 +39,7 @@ Errors return `{ "error": { "code", "message" } }` with `isError` set. Every too
 
 ## Diagrams
 
-The diagrams are generated from `docs/diagrams/generate.py`. Each image links to its SVG for full resolution.
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
 
 ### Projectionist MCP server
 

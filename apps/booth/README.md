@@ -39,8 +39,8 @@ The shell was generated with `npx create-next-app@latest booth --ts --app --esli
 | Item | Status | Owner |
 | --- | --- | --- |
 | Tailwind v4, shadcn/ui with @base-ui/react on top of the Next.js 16 shell | Deferred: the app uses plain CSS classes over the design tokens, and these packages are not installed | `.kiro/specs/booth-studio` |
-| Deployment of the Booth and its DynamoDB table | Not done. Owner step T-033 (maintainer approval) | `final-report.md` |
-| Screen reader and keyboard passes on the studio | Not recorded | `final-report.md` |
+| Deployment of the Booth and its DynamoDB table | Not done. Owner step T-033 (maintainer approval) | `docs/KNOWN-LIMITATIONS.md` |
+| Screen reader and keyboard passes on the studio | Not recorded | `docs/KNOWN-LIMITATIONS.md` |
 
 
 ## Open assumptions
@@ -67,7 +67,7 @@ Fonts are self-hosted with Fontsource packages (IBM Plex Sans 400 and 600, IBM P
 
 ## Diagrams
 
-The diagrams are generated from `docs/diagrams/generate.py`. Each image links to its SVG for full resolution.
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
 
 ### Booth request flow
 

@@ -26,9 +26,13 @@ The worker imports the core package, so the image build uses the repository root
 
 Lambda allows 15 minutes per invocation, so the worker targets short clips only (180 s, Assumption A-10).
 
+## Local run
+
+`npm run analysis:local` runs the analysis pipeline on a local video through `worker/src/local-run.ts` and `scripts/run-local-analysis.mjs`, without AWS deployment.
+
 ## Diagrams
 
-The diagrams are generated from `docs/diagrams/generate.py`. Each image links to its SVG for full resolution.
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
 
 ### Analysis pipeline
 

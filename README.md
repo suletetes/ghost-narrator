@@ -32,15 +32,15 @@ The guarantee covers placement only. It says nothing about whether a description
 - **Video producers and educators** who must publish audio description for short clips.
 - **Accessibility reviewers** who need to see why each line sits where it does.
 
-Sourced context. Each fact stays an Assumption until its source is fetched and its retrieval date is recorded (requirements section 0.2, Assumption A-23).
+Sourced context. Each fact was fetched and read on 2026-11-15 and is labeled Verified (requirements section 0.2). Pages change, so the facts need a new fetch before the submission.
 
 | Fact | Source |
 |---|---|
 | At least 2.2 billion people have a vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment) |
-| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html) and [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) |
+| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html), [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) and the levels in the [WCAG 2.2 quick reference](https://www.w3.org/WAI/WCAG22/quickref/) |
 | There is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist | [W3C technique H96](https://www.w3.org/WAI/WCAG22/Techniques/html/H96), an advisory technique last reviewed September 2023 |
 | The ADA Title II web rule compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an interim final rule published in April 2026. The date for smaller entities is 2028-04-26 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) |
-| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 32](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) |
+| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 31](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) |
 
 ## How it works
 
@@ -172,7 +172,7 @@ The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
 | Document | Topic |
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, pipeline, interfaces and diagrams |
-| [`docs/diagrams/README.md`](docs/diagrams/README.md) | Index of the 14 architecture diagrams |
+| [`docs/diagrams/svg/`](docs/diagrams/svg/01-system-overview.svg) | The 14 architecture diagrams as SVG, starting with the system overview |
 | [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md) | Trust boundaries, threats and data retention |
 | [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Accessibility commitments and test plan |
 | [`docs/TESTING.md`](docs/TESTING.md) | Test commands, layers and the ten core properties |

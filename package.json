@@ -33,6 +33,7 @@
     "tokens:check": "node scripts/sync-tokens.mjs --check",
     "validate:vtt": "node scripts/require-node-22.mjs && node --experimental-strip-types --no-warnings core/src/webvtt/cli.ts",
     "usher:lint": "node scripts/require-node-22.mjs && node --experimental-strip-types --no-warnings apps/usher/src/cli.ts lint --ignore \"apps/usher/test/fixtures/**\"",
+    "mock:dev": "node scripts/require-node-22.mjs && node scripts/mock-dev.mjs",
     "analysis:local": "node scripts/require-node-22.mjs && node scripts/run-local-analysis.mjs"
   },
   "devDependencies": {

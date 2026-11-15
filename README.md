@@ -161,9 +161,9 @@ The diagrams are generated from `docs/diagrams/generate.py`. Each image links to
 
 ### System overview
 
-[![Ghost Narrator system overview](docs/diagrams/img/01-system-overview.png)](docs/diagrams/img/01-system-overview.svg)
+[![Ghost Narrator system overview](docs/diagrams/svg/01-system-overview.svg)](docs/diagrams/svg/01-system-overview.svg)
 
-[SVG](docs/diagrams/img/01-system-overview.svg)
+[SVG](docs/diagrams/svg/01-system-overview.svg)
 
 What the boxes are:
 
@@ -179,9 +179,9 @@ Solid lines are request and data paths. Dashed grey lines are background or opti
 
 ### CI pipeline
 
-[![CI pipeline on every push and pull request](docs/diagrams/img/10-ci-pipeline.png)](docs/diagrams/img/10-ci-pipeline.svg)
+[![CI pipeline on every push and pull request](docs/diagrams/svg/10-ci-pipeline.svg)](docs/diagrams/svg/10-ci-pipeline.svg)
 
-[SVG](docs/diagrams/img/10-ci-pipeline.svg)
+[SVG](docs/diagrams/svg/10-ci-pipeline.svg)
 
 The verify job runs in file order from .github/workflows/ci.yml. The first group runs the checks that read files: style, the .kiro guard, spec integrity, links, UI contrast, tokens and the dependency audit for high and critical advisories. The second group runs formatting, lint, typecheck, the projectionist build, the tests and the Booth build. A failure in either group stops the job.
 

@@ -43,9 +43,9 @@ The diagrams are generated from `docs/diagrams/generate.py`. Each image links to
 
 ### Projectionist MCP server
 
-[![Projectionist MCP server: four tools behind a path sandbox](../../docs/diagrams/img/11-projectionist-mcp.png)](../../docs/diagrams/img/11-projectionist-mcp.svg)
+[![Projectionist MCP server: four tools behind a path sandbox](../../docs/diagrams/svg/11-projectionist-mcp.svg)](../../docs/diagrams/svg/11-projectionist-mcp.svg)
 
-[SVG](../../docs/diagrams/img/11-projectionist-mcp.svg)
+[SVG](../../docs/diagrams/svg/11-projectionist-mcp.svg)
 
 The server exposes four tools over stdio: detect_shots, detect_speech, extract_frames and read_title_cards. Every input path passes the sandbox first: the path must resolve inside WORKDIR, and symbolic links are resolved before the check. ffmpeg runs only with fixed argument arrays, a 120 second timeout and one retry. Card text read by OCR is untrusted data, and the OCR path runs only when BEDROCK_MODEL_ID and credentials are set.
 

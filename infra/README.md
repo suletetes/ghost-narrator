@@ -57,9 +57,9 @@ The diagrams are generated from `docs/diagrams/generate.py`. Each image links to
 
 ### CDK stacks
 
-[![CDK stacks and what each one creates](../docs/diagrams/img/09-infra-stacks.png)](../docs/diagrams/img/09-infra-stacks.svg)
+[![CDK stacks and what each one creates](../docs/diagrams/svg/09-infra-stacks.svg)](../docs/diagrams/svg/09-infra-stacks.svg)
 
-[SVG](../docs/diagrams/img/09-infra-stacks.svg)
+[SVG](../docs/diagrams/svg/09-infra-stacks.svg)
 
 Five stacks, all built from infra/src/app.ts. The storage stack has the private bucket, its lifecycle rules and the optional CORS rule. The data stack has the table. The worker stack has the container Lambda and its role. The deploy stack has the GitHub OIDC trust and a role that may only update the worker code for pushes to main. The budgets stack has two monthly alerts.
 
@@ -67,9 +67,9 @@ Synth needs no AWS credentials. Table and function names are generated, and thei
 
 ### Worker and Booth permissions
 
-[![Worker and Booth permissions (least privilege)](../docs/diagrams/img/03-worker-permissions.png)](../docs/diagrams/img/03-worker-permissions.svg)
+[![Worker and Booth permissions (least privilege)](../docs/diagrams/svg/03-worker-permissions.svg)](../docs/diagrams/svg/03-worker-permissions.svg)
 
-[SVG](../docs/diagrams/img/03-worker-permissions.svg)
+[SVG](../docs/diagrams/svg/03-worker-permissions.svg)
 
 The worker execution role has five grants and nothing else: S3 get and put on its own prefixes, S3 list on the media bucket (so a missing key returns 404, not 403), DynamoDB GetItem, PutItem and Query on the app table, Polly SynthesizeSpeech, and Bedrock InvokeModel on the configured model only.
 

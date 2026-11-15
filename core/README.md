@@ -42,9 +42,9 @@ The diagrams are generated from `docs/diagrams/generate.py`. Each image links to
 
 ### Scheduler
 
-[![Scheduler: fit approved cues into gaps, or label a pause](../docs/diagrams/img/05-scheduler.png)](../docs/diagrams/img/05-scheduler.svg)
+[![Scheduler: fit approved cues into gaps, or label a pause](../docs/diagrams/svg/05-scheduler.svg)](../docs/diagrams/svg/05-scheduler.svg)
 
-[SVG](../docs/diagrams/img/05-scheduler.svg)
+[SVG](../docs/diagrams/svg/05-scheduler.svg)
 
 The scheduler is deterministic code, and no model decides timing. Inputs are integer milliseconds: speech spans, read-aloud blocks, shots, approved and extended cues with measured durations, and the configuration (margin 250 ms, tolerance 2000 ms, pause maximum 8000 ms, pause budget 60000 ms).
 
@@ -52,9 +52,9 @@ A gap is time with no speech and no read-aloud block. Each cue keeps the margin 
 
 ### Cue review lifecycle
 
-[![Cue review lifecycle (human decisions only)](../docs/diagrams/img/04-review-lifecycle.png)](../docs/diagrams/img/04-review-lifecycle.svg)
+[![Cue review lifecycle (human decisions only)](../docs/diagrams/svg/04-review-lifecycle.svg)](../docs/diagrams/svg/04-review-lifecycle.svg)
 
-[SVG](../docs/diagrams/img/04-review-lifecycle.svg)
+[SVG](../docs/diagrams/svg/04-review-lifecycle.svg)
 
 This is the complete transition table from core/src/lifecycle.ts. Only a human can change a status. Any other actor gets an error and no side effect.
 

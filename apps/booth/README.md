@@ -71,17 +71,17 @@ The diagrams are generated from `docs/diagrams/generate.py`. Each image links to
 
 ### Booth request flow
 
-[![Booth request flow: from upload to export](../../docs/diagrams/img/07-booth-routes.png)](../../docs/diagrams/img/07-booth-routes.svg)
+[![Booth request flow: from upload to export](../../docs/diagrams/svg/07-booth-routes.svg)](../../docs/diagrams/svg/07-booth-routes.svg)
 
-[SVG](../../docs/diagrams/img/07-booth-routes.svg)
+[SVG](../../docs/diagrams/svg/07-booth-routes.svg)
 
 The numbered steps follow the order a describer works in: create a project and get a presigned upload URL, PUT the clip straight to the media bucket (the Booth server never receives the video), start analysis, review cues, set timing, then export.
 
 ### Cue review lifecycle
 
-[![Cue review lifecycle (human decisions only)](../../docs/diagrams/img/04-review-lifecycle.png)](../../docs/diagrams/img/04-review-lifecycle.svg)
+[![Cue review lifecycle (human decisions only)](../../docs/diagrams/svg/04-review-lifecycle.svg)](../../docs/diagrams/svg/04-review-lifecycle.svg)
 
-[SVG](../../docs/diagrams/img/04-review-lifecycle.svg)
+[SVG](../../docs/diagrams/svg/04-review-lifecycle.svg)
 
 This is the complete transition table from core/src/lifecycle.ts. Only a human can change a status. Any other actor gets an error and no side effect.
 
@@ -93,17 +93,17 @@ This is the complete transition table from core/src/lifecycle.ts. Only a human c
 
 ### Export flow
 
-[![Export: WebVTT, sidecar and optional audio mix](../../docs/diagrams/img/06-export-flow.png)](../../docs/diagrams/img/06-export-flow.svg)
+[![Export: WebVTT, sidecar and optional audio mix](../../docs/diagrams/svg/06-export-flow.svg)](../../docs/diagrams/svg/06-export-flow.svg)
 
-[SVG](../../docs/diagrams/img/06-export-flow.svg)
+[SVG](../../docs/diagrams/svg/06-export-flow.svg)
 
 The export route refuses to run while any approved cue is unplaced, and it shows the reason as text. It then selects the approved and extended cues. The core builds the WebVTT file and the sidecar JSON, which records each pause in integer milliseconds. The optional audio mix is a worker event that places each approved cue at its scheduled window.
 
 ### Listen mode
 
-[![Listen mode: the player plays description audio at each cue window](../../docs/diagrams/img/08-listen-mode.png)](../../docs/diagrams/img/08-listen-mode.svg)
+[![Listen mode: the player plays description audio at each cue window](../../docs/diagrams/svg/08-listen-mode.svg)](../../docs/diagrams/svg/08-listen-mode.svg)
 
-[SVG](../../docs/diagrams/img/08-listen-mode.svg)
+[SVG](../../docs/diagrams/svg/08-listen-mode.svg)
 
 Listen mode loads one short-lived audio link per approved and extended cue. The audio route checks the owner, the cue and the measured hash before it signs a link. A cue whose audio is missing is skipped, and the page says so in text. The player announces the current cue as text.
 

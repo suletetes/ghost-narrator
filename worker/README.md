@@ -32,9 +32,9 @@ The diagrams are generated from `docs/diagrams/generate.py`. Each image links to
 
 ### Analysis pipeline
 
-[![Analysis pipeline: eight stages in the worker](../docs/diagrams/img/02-analysis-pipeline.png)](../docs/diagrams/img/02-analysis-pipeline.svg)
+[![Analysis pipeline: eight stages in the worker](../docs/diagrams/svg/02-analysis-pipeline.svg)](../docs/diagrams/svg/02-analysis-pipeline.svg)
 
-[SVG](../docs/diagrams/img/02-analysis-pipeline.svg)
+[SVG](../docs/diagrams/svg/02-analysis-pipeline.svg)
 
 The Booth starts one asynchronous invoke. The worker runs stages 1 to 8 in order (design section 2.3):
 
@@ -51,9 +51,9 @@ Each stage writes its stage record to DynamoDB, so a failed run keeps the stages
 
 ### Worker and Booth permissions
 
-[![Worker and Booth permissions (least privilege)](../docs/diagrams/img/03-worker-permissions.png)](../docs/diagrams/img/03-worker-permissions.svg)
+[![Worker and Booth permissions (least privilege)](../docs/diagrams/svg/03-worker-permissions.svg)](../docs/diagrams/svg/03-worker-permissions.svg)
 
-[SVG](../docs/diagrams/img/03-worker-permissions.svg)
+[SVG](../docs/diagrams/svg/03-worker-permissions.svg)
 
 The worker execution role has five grants and nothing else: S3 get and put on its own prefixes, S3 list on the media bucket (so a missing key returns 404, not 403), DynamoDB GetItem, PutItem and Query on the app table, Polly SynthesizeSpeech, and Bedrock InvokeModel on the configured model only.
 

@@ -22,9 +22,9 @@ The diagrams are generated from `docs/diagrams/generate.py`. Each image links to
 
 ### Usher lint
 
-[![Usher: find videos without an audio description track](../../docs/diagrams/img/12-usher-cli.png)](../../docs/diagrams/img/12-usher-cli.svg)
+[![Usher: find videos without an audio description track](../../docs/diagrams/svg/12-usher-cli.svg)](../../docs/diagrams/svg/12-usher-cli.svg)
 
-[SVG](../../docs/diagrams/img/12-usher-cli.svg)
+[SVG](../../docs/diagrams/svg/12-usher-cli.svg)
 
 usher lint walks the paths you give it, reads .html, .jsx and .tsx files, skips node_modules, .git, dist and symbolic links, and checks each video element for a description track or a documented alternative. Exit codes: 0 when clean, 1 when there is a finding, 2 for a usage or path error. The report says it checks markup only, because a present track does not prove the description is good.
 

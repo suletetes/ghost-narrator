@@ -105,6 +105,13 @@ interface Cue {
   source?: CueSource;
   measuredHash?: string;   // hash of text, voice and rate the duration was measured for
   replacesCueId?: string;  // set on a shorter draft that replaces an unplaced cue
+  provenance?: CueProvenance; // how a drafted cue was made (REQ-AUD-003)
+}
+
+interface CueProvenance {
+  modelId: string;
+  promptVersion: string;
+  imageHashes: string[]; // SHA-256 hex of each keyframe the drafter read
 }
 
 interface PlacedCue { cueId: string; start: Millis; end: Millis }
@@ -135,7 +142,7 @@ interface Project {
   cast?: string[];
 }
 
-type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore";
+type DecisionAction = "approve" | "reject" | "edit" | "extend" | "restore" | "flag";
 interface Decision {
   id: string;
   cueId: string;
@@ -146,6 +153,7 @@ interface Decision {
   to: CueStatus;
   note?: string;
   previousText?: string;
+  idempotencyKey?: string;
 }
 ```
 

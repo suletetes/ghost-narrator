@@ -6,7 +6,7 @@ Current state: no gate waiver is recorded in `docs/GATE.md`. The owner has not r
 
 ## Owner
 
-- **Spec drift (blocks `npm run spec:check`).** Four types in `core/src/index.ts` still differ from `design.md` section 3, and `npm run spec:check` reports all four: ReadAloud (adds `flagged`, `textNotRead`), UnplacedReason (adds `pause-max`), DecisionAction (adds `flag`) and Decision (adds `idempotencyKey`). The code uses each addition: `core/src/titlecards.ts` line 17 (`flagged`), `core/src/pauses.ts` line 74 (`pause-max`), `apps/booth/lib/flags.ts` line 45 (`flag`) and `core/src/index.ts` line 146 (`idempotencyKey`). Open: keep section 3 as the source of truth, or amend it. The owner has not decided. Those four need a decision from the owner.
+- **Spec drift (review the audit change).** `npm run spec:check` failed on `main` because `design.md` section 3 lacked `CueProvenance`, the `"flag"` action and `Decision.idempotencyKey`. Branch `audit/full-system-audit` amends section 3 to match `core/src/index.ts`, and `spec:check` passes there. Confirm the amendment, or decide to change the code instead. The earlier list of four types (ReadAloud, UnplacedReason, DecisionAction, Decision) is out of date: the checker no longer reports ReadAloud or UnplacedReason.
 - **Spec amendment for option A (ADR 0014).** Add the new REQ id for the count property and restate REQ-SCH-011. Update P4 in both design files to match. Until then, REQ-SCH-011 is not met as written, and P4 is an expected failure in `core/test/properties.test.ts`.
 - **Wording in the P10 row.** The two design files differ by "projectionist-core design section 6" against "section 6". The N-18 test normalizes that phrase. The owner may align the wording.
 - **Format check on raw evidence.** Done in code: `evidence/gate/` is excluded in `.prettierignore`. The workflow applied this, and the owner has not confirmed it. `npm run format:check` exits 0.
@@ -19,6 +19,10 @@ Current state: no gate waiver is recorded in `docs/GATE.md`. The owner has not r
   - G4 has a Result and no Pass value. The run was not seeded in the gate log, and the 2026-11-13 `test:props` log has seed 20261113.
 - **Final build decision on 2026-11-13.** Record it in the Decision row of `docs/GATE.md`, with date and evidence.
 - **Gate decision for manual items T-013 to T-016 and T-018.** Record it in `docs/GATE.md`, or give a written waiver. Evidence paths are listed in the FEAT-001 findings.
+
+## Audit of 2026-11-15
+
+Findings, fixes and open items are in `docs/AUDIT-2026-11-15.md`. Open items for the owner: O-01 to O-10 there (retention rules, bucket CORS, fixed resource names, npm audit advisories, stale task statuses, Node 22 on this machine, the MCP server build step).
 
 ## Code and spec work (FEAT-001)
 

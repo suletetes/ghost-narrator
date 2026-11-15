@@ -55,6 +55,7 @@ export function Player({
         ref={video}
         src={videoUrl}
         controls
+        data-usher-alt="#transcript-heading"
         onTimeUpdate={(e) => {
           const ms = Math.round(e.currentTarget.currentTime * 1000);
           setTimeMs(ms);

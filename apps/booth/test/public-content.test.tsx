@@ -23,8 +23,10 @@ const SOURCED_FIGURES = [
 ];
 
 const ILLUSTRATION_TOKENS = [
-  "00:00:12:10", // timecode in the sample shot label
-  "00:00:15:05", // timecode range in the sample shot label
+  "4.0", // starting value of the "Try the scheduler" speech slider, in seconds (not a statistic)
+  "8.0", // where the scheduler places the cue at the widget starting values, in seconds (not a statistic)
+  "11.0", // end of that placement, in seconds (not a statistic)
+  "3.0", // starting length values of the same widget, in seconds (not a statistic)
   "1", // step numbers in "1 Draft" to "4 Export"
   "2",
   "3",
@@ -77,7 +79,7 @@ describe("landing and about copy (AC-LAND-1, AC-LAND-2)", () => {
   it("reads the sourced figures from the rendered pages, so the check sees real copy", () => {
     const home = render(<HomePage />).container;
     const about = render(<AboutPage />).container;
-    expect(figuresIn(home)).toEqual(expect.arrayContaining(["00:00:12:10", "1"]));
+    expect(figuresIn(home)).toEqual(expect.arrayContaining(["4.0", "1"]));
     expect(figuresIn(about)).toEqual(expect.arrayContaining(["2027-04-26", "2028-04-26"]));
   });
 });

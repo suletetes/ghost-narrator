@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { MemoryRepository } from "../lib/repository/memory";
+import { MOCK_PROJECT_IDS, mockEnabled, seedMock } from "../lib/mock";
+
+describe("mock mode", () => {
+  it("is off unless BOOTH_MOCK is 1", () => {
+    expect(mockEnabled({ NODE_ENV: "development" })).toBe(false);
+    expect(mockEnabled({ BOOTH_MOCK: "0", NODE_ENV: "development" })).toBe(false);
+    expect(mockEnabled({ BOOTH_MOCK: "1", NODE_ENV: "development" })).toBe(true);
+  });
+
+  it("never turns on in production, even when the variable is set", () => {
+    expect(mockEnabled({ BOOTH_MOCK: "1", NODE_ENV: "production" })).toBe(false);
+  });
+
+  it("seeds a project in every state and labels each one as mock", async () => {
+    const repo = new MemoryRepository();
+    await seedMock(repo, new Date("2026-11-16T00:00:00Z"));
+    const projects = await repo.listProjects();
+    expect(projects).toHaveLength(Object.keys(MOCK_PROJECT_IDS).length);
+    expect(new Set(projects.map((p) => p.state))).toEqual(
+      new Set(["in-review", "created", "exported"]),
+    );
+    for (const p of projects) expect(p.title.startsWith("Mock:")).toBe(true);
+  });
+
+  it("gives the review project cues in every status", async () => {
+    const repo = new MemoryRepository();
+    await seedMock(repo, new Date("2026-11-16T00:00:00Z"));
+    const cues = await repo.listCues(MOCK_PROJECT_IDS.review);
+    expect(new Set(cues.map((c) => c.status))).toEqual(
+      new Set(["approved", "draft", "rejected", "extended"]),
+    );
+  });
+});

@@ -109,3 +109,71 @@ These numbers come from tests on short clips during research. They are not claim
 ## Decisions
 
 Recorded in `docs/adr/`. Open ones (D-004 to D-009) are in design.md section 13.
+
+## Diagrams
+
+The diagrams are generated from `docs/diagrams/generate.py`. Each image links to its SVG for full resolution.
+
+### System overview
+
+[![Ghost Narrator system overview](diagrams/img/01-system-overview.png)](diagrams/img/01-system-overview.svg)
+
+[SVG](diagrams/img/01-system-overview.svg)
+
+What the boxes are:
+
+- Describer: reviews cues in the Booth. Every decision is a human decision.
+- Booth studio: Next.js on Vercel. Its API routes read and write the single DynamoDB table and sign links to the media bucket. It never renders audio.
+- Media bucket: private S3 bucket for the source clip, keyframes, title card frames, rendered cue audio, description cache and exports.
+- App table: one DynamoDB table holding projects, cues, decisions (append only), analysis runs and stage records.
+- Worker Lambda: container image with ffmpeg. It runs the eight analysis stages and the mix, shorten and measure events.
+- Bedrock and Polly: the vision model for drafts, critic and OCR, and Neural voices for cue audio.
+- Local tools: the Usher CLI lints HTML for missing description tracks. The Projectionist MCP server runs frame and speech tools for a local agent.
+
+Solid lines are request and data paths. Dashed grey lines are background or optional work.
+
+### Analysis pipeline
+
+[![Analysis pipeline: eight stages in the worker](diagrams/img/02-analysis-pipeline.png)](diagrams/img/02-analysis-pipeline.svg)
+
+[SVG](diagrams/img/02-analysis-pipeline.svg)
+
+The Booth starts one asynchronous invoke. The worker runs stages 1 to 8 in order (design section 2.3):
+
+1. probe: ffprobe reads duration, codecs, frame rate and size.
+2. shots: ffmpeg scene cuts, merged when closer than 1 second.
+3. title cards: black spans and luma samples. Each card is read by OCR through Bedrock, and the text becomes a read-aloud block.
+4. speech map: silencedetect finds the speech and gaps.
+5. drafts: one keyframe per shot goes to the vision model. Results are cached by image hash.
+6. critic: a second model call checks length and speculation.
+7. measure: Polly renders each cue and the worker measures its audio length with ffprobe.
+8. schedule: the core scheduler places the cues and publishes the cues and timeline to DynamoDB.
+
+Each stage writes its stage record to DynamoDB, so a failed run keeps the stages it finished.
+
+### Worker and Booth permissions
+
+[![Worker and Booth permissions (least privilege)](diagrams/img/03-worker-permissions.png)](diagrams/img/03-worker-permissions.svg)
+
+[SVG](diagrams/img/03-worker-permissions.svg)
+
+The worker execution role has five grants and nothing else: S3 get and put on its own prefixes, S3 list on the media bucket (so a missing key returns 404, not 403), DynamoDB GetItem, PutItem and Query on the app table, Polly SynthesizeSpeech, and Bedrock InvokeModel on the configured model only.
+
+The Booth role may invoke the worker function and no other function, and only when the owner sets BOOTH_ROLE_NAME. The worker refuses unknown event kinds, because IAM cannot limit an invoke to one event kind.
+
+### Trust boundaries
+
+[![Trust boundaries: what is checked before it is used](diagrams/img/13-trust-boundaries.png)](diagrams/img/13-trust-boundaries.svg)
+
+[SVG](diagrams/img/13-trust-boundaries.svg)
+
+Three kinds of input come from outside the trust boundary: the uploaded video (including its file name and metadata), text read from title cards and model output, and requests from the browser. Each passes a check before the scheduler and the exports use it: content-based probing and size limits for video, a strict schema for model output (free text is rejected, not repaired), and id and object key checks for browser requests. A refused request reaches no AWS call.
+
+### Data layout
+
+[![Data layout: one DynamoDB table and one private bucket](diagrams/img/14-data-layout.png)](diagrams/img/14-data-layout.svg)
+
+[SVG](diagrams/img/14-data-layout.svg)
+
+One DynamoDB table with string keys pk and sk. Each item keeps its record as JSON in body. Decisions are written once and never replaced, which keeps the audit trail append only. Large run output goes to the bucket under artifacts/, because a long clip can exceed the item size limit. The regeneration rules for each bucket prefix are in docs/SECURITY-MODEL.md.
+

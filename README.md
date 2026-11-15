@@ -154,3 +154,34 @@ Planned work is labeled Planned with an owner task id. Prices and statistics are
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+## Diagrams
+
+The diagrams are generated from `docs/diagrams/generate.py`. Each image links to its SVG for full resolution.
+
+### System overview
+
+[![Ghost Narrator system overview](docs/diagrams/img/01-system-overview.png)](docs/diagrams/img/01-system-overview.svg)
+
+[SVG](docs/diagrams/img/01-system-overview.svg)
+
+What the boxes are:
+
+- Describer: reviews cues in the Booth. Every decision is a human decision.
+- Booth studio: Next.js on Vercel. Its API routes read and write the single DynamoDB table and sign links to the media bucket. It never renders audio.
+- Media bucket: private S3 bucket for the source clip, keyframes, title card frames, rendered cue audio, description cache and exports.
+- App table: one DynamoDB table holding projects, cues, decisions (append only), analysis runs and stage records.
+- Worker Lambda: container image with ffmpeg. It runs the eight analysis stages and the mix, shorten and measure events.
+- Bedrock and Polly: the vision model for drafts, critic and OCR, and Neural voices for cue audio.
+- Local tools: the Usher CLI lints HTML for missing description tracks. The Projectionist MCP server runs frame and speech tools for a local agent.
+
+Solid lines are request and data paths. Dashed grey lines are background or optional work.
+
+### CI pipeline
+
+[![CI pipeline on every push and pull request](docs/diagrams/img/10-ci-pipeline.png)](docs/diagrams/img/10-ci-pipeline.svg)
+
+[SVG](docs/diagrams/img/10-ci-pipeline.svg)
+
+The verify job runs in file order from .github/workflows/ci.yml. The first group runs the checks that read files: style, the .kiro guard, spec integrity, links, UI contrast, tokens and the dependency audit for high and critical advisories. The second group runs formatting, lint, typecheck, the projectionist build, the tests and the Booth build. A failure in either group stops the job.
+

@@ -34,14 +34,14 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 | Threat | Mitigation | Status |
 |---|---|---|
 | Prompt injection through OCR text or file names | Treat as data. Model output is schema-checked (`worker/src/drafter/schemas.ts`). Instruction phrases are flagged, not acted on (`apps/booth/lib/instruction-text.ts`). Full test cases are T-031 | Partly built |
-| Oversized or malformed upload | Duration and size limits, decode check with ffprobe | Planned |
+| Oversized or malformed upload | Duration and size limits, decode check with ffprobe | Partly built: the size limit applies at the upload request (`apps/booth/lib/project-schemas.ts:16`), and the worker checks file size, runs an ffprobe container probe and rejects a clip over 180 s at analysis (`worker/src/handler.ts:415` to `:422`, `worker/src/ffmpeg/probe.ts:21`). The probe reads container metadata only. No separate decode check is built |
 | Shell injection into ffmpeg | Argument arrays only. `execFile` in `worker/src/ffmpeg/run.ts` never starts a shell | Built |
 | Cost abuse | Invite code and daily cap in `apps/booth/lib/gate.ts`. Budget alarms are owner item T-013 | Partly built |
 | Leaked credentials | No keys in repo, OIDC, names-only `.env.example` | Partly done: `.env.example` is names only |
 | Tampering with the audit log | Append-only, no update or delete API | Planned |
-| A client posts an approve action with a made-up actor | The server derives the actor from the session class and ignores a client value | Planned (REQ-SEC-017) |
-| One visitor lists, reads, exports or deletes another visitor's project | Owner session on every project, owner check on every `[id]` route, unguessable ids | Planned (REQ-SEC-018 to REQ-SEC-020) |
-| A visitor deletes or changes the demo or published project | Published and demo projects are read-only and not deletable | Planned (REQ-SEC-018 to REQ-SEC-020) |
+| A client posts an approve action with a made-up actor | The server derives the actor from the session class and ignores a client value | Built (REQ-SEC-017). The actor comes from the session (`apps/booth/lib/transition.ts:172`, `apps/booth/lib/flags.ts:40`, `core/src/authz.ts:71` to `:73`). The transition body refuses an `actor` field (`apps/booth/lib/project-schemas.ts:34`) |
+| One visitor lists, reads, exports or deletes another visitor's project | Owner session on every project, owner check on every `[id]` route, unguessable ids | Built (REQ-SEC-018 to REQ-SEC-020). Each `[id]` route reaches an owner check: `authorizeProject` (`core/src/authz.ts:81`) or `authorizeFlag` (`core/src/authz.ts:56`), through the functions in `apps/booth/lib/`. Project ids are 128-bit random values (`apps/booth/lib/projects.ts:73`) |
+| A visitor deletes or changes the demo or published project | Published and demo projects are read-only and not deletable | Built (REQ-SEC-018 to REQ-SEC-020). A mutation on an unowned project is refused: `E_AUTH_INVITE` for a visitor and `E_NOT_FOUND` for a describer (`core/src/authz.ts:88` to `:96`). Delete goes through the same check (`apps/booth/lib/projects.ts:275`). A visitor may still flag a cue on such a project. The flag writes an audit record and changes no cue status (`core/src/authz.ts:56` to `:64`) |
 | Anyone with the invite code can approve | Accepted limit of the hackathon build: the invite code grants the describer class. No named identity | Accepted for the hackathon build, stated in `docs/KNOWN-LIMITATIONS.md` |
 | Missing browser protections | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` and HSTS set in `apps/booth/src/security-headers.ts` | Built |
 
@@ -61,7 +61,7 @@ The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/sta
 | Description cache | `cache/<id>/` | none | Life of the project, deleted with it (REQ-SEC-010) | Assumption (A-17) |
 | Reserved upload prefix | nothing is written under it | `uploads/` | 30 days after the write, by S3 lifecycle rule | Assumption (A-17) |
 | Cues, decisions and audit records | DynamoDB table, not S3 | none | Until the owner deletes the project (REQ-SEC-010) | Assumption (A-17) |
-| Published and demo projects | not applicable (no owner) | none | Kept, read-only (REQ-SEC-019) | Planned |
+| Published and demo projects | not applicable (no owner) | none | Kept, read-only (REQ-SEC-019) | Built (`core/src/authz.ts:88` to `:96`). Visitors may still flag a cue, which writes an audit record |
 
 ## Review
 

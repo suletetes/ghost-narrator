@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="740" viewBox="0 0 1320 740" role="img" aria-labelledby="d03-title d03-desc" class="diagram" data-focus="">
+<title id="d03-title">Worker and Booth permissions (least privilege)</title>
+<desc id="d03-desc">The Booth role may invoke only the worker function. The worker runs as its execution role, which has five grants: S3 get and put on its prefixes, S3 list, DynamoDB get, put and query on the app table, Polly synthesize, and Bedrock invoke on the configured model.</desc>
+<style>
+  .node { cursor: pointer; outline: none; }
+  .node:focus-visible rect:first-child, .node:focus-visible > g > rect { stroke: #f59e0b; stroke-width: 4; }
+  .node:hover rect:first-child, .node:hover > g > rect { filter: brightness(1.08); }
+  .edge path { transition: opacity 0.15s; }
+  .edge text { transition: opacity 0.15s; }
+  .dim { opacity: 0.18; }
+  .hl path { stroke-width: 3.2; }
+  .cluster text { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .edge path, .edge text, .node { transition: none; } }
+</style>
+<defs><marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker><marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#888888"/></marker><marker id="arrow-deny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/></marker><marker id="arrow-secure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker></defs>
+<rect width="1320" height="740" fill="#ffffff"/>
+<text x="660" y="34" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">Worker and Booth permissions (least privilege)</text>
+<g class="cluster"><rect x="250" y="230" width="900" height="470" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="264" y="252" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Worker execution role (grants)</text></g>
+<g class="edge" data-from="booth" data-to="fn" data-style="secure"><path d="M146 144 C335 144 335 144 524 144" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>lambda:InvokeFunction, this function only</title></path><text x="335" y="138" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">lambda:InvokeFunction, this function only</text></g>
+<g class="edge" data-from="fn" data-to="role" data-style="secure"><path d="M524 173.73913043478262 C445 173.73913043478262 445 304.2608695652174 366 304.2608695652174" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>runs as</title></path><text x="445" y="233" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">runs as</text></g>
+<g class="edge" data-from="role" data-to="g1" data-style="secure"><path d="M366 331.39574468085107 C513 331.39574468085107 513 310.1276595744681 660 310.1276595744681" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>role to g1</title></path></g>
+<g class="edge" data-from="role" data-to="g2" data-style="secure"><path d="M366 336.91063829787237 C513 336.91063829787237 513 360.6808510638298 660 360.6808510638298" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>role to g2</title></path></g>
+<g class="edge" data-from="role" data-to="g3" data-style="secure"><path d="M366 342.4255319148936 C527.4545454545455 342.4255319148936 527.4545454545455 418 688.9090909090909 418" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>role to g3</title></path></g>
+<g class="edge" data-from="role" data-to="g4" data-style="secure"><path d="M366 347.9404255319149 C549.4285714285714 347.9404255319149 549.4285714285714 490 732.8571428571429 490" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>role to g4</title></path></g>
+<g class="edge" data-from="role" data-to="g5" data-style="secure"><path d="M366 353.45531914893616 C558.9448818897638 353.45531914893616 558.9448818897638 562 751.8897637795276 562" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>role to g5</title></path></g>
+<g class="edge" data-from="g1" data-to="bucket" data-style="secure"><path d="M940 310 C1062 310 1062 327.42857142857144 1184 327.42857142857144" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>g1 to bucket</title></path></g>
+<g class="edge" data-from="g2" data-to="bucket" data-style="secure"><path d="M940 358 C1062 358 1062 333.6 1184 333.6" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>g2 to bucket</title></path></g>
+<g class="edge" data-from="g3" data-to="table" data-style="secure"><path d="M940 442 C1062 442 1062 438.51428571428573 1184 438.51428571428573" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>g3 to table</title></path></g>
+<g class="edge" data-from="g4" data-to="voice" data-style="secure"><path d="M940 526 C1062 526 1062 543.4285714285714 1184 543.4285714285714" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>g4 to voice</title></path></g>
+<g class="edge" data-from="g5" data-to="model" data-style="secure"><path d="M940 603.3333333333334 C1062 603.3333333333334 1062 630.0571428571428 1184 630.0571428571428" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>g5 to model</title></path></g>
+<g class="node" data-id="booth" tabindex="0" role="button" aria-label="Optional Booth role"><title>Optional Booth role</title><g transform="translate(74 108)"><rect width="72" height="72" rx="12" fill="#dd344c"/><g><circle cx="27" cy="36" r="8" fill="none" stroke="#fff" stroke-width="3"/><path d="M35 36 H56 M48 36 V44 M55 36 V42" fill="none" stroke="#fff" stroke-width="3"/></g></g><text x="110" y="198" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="110" dy="0">Booth role</tspan><tspan x="110" dy="15">(optional)</tspan></text></g>
+<g class="node" data-id="fn" tabindex="0" role="button" aria-label="Worker Lambda function"><title>Worker Lambda function</title><g transform="translate(524 108)"><rect width="72" height="72" rx="12" fill="#ed7100"/><g><path d="M20 56 L32 18 H42 L30 44 L46 56 H38 L28 42 L24 56 Z" fill="#fff"/></g></g><text x="560" y="198" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="560" dy="0">Worker function</tspan></text></g>
+<g class="node" data-id="role" tabindex="0" role="button" aria-label="Role the function runs as"><title>Role the function runs as</title><g transform="translate(294 298)"><rect width="72" height="72" rx="12" fill="#dd344c"/><g><path d="M36 14 L56 22 V36 Q56 52 36 60 Q16 52 16 36 V22 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M28 36 L34 42 L46 30" fill="none" stroke="#fff" stroke-width="3"/></g></g><text x="330" y="388" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="330" dy="0">Execution role</tspan></text></g>
+<g class="node" data-id="g1" tabindex="0" role="button" aria-label="S3 get and put projects, keyframes, frames, cache, audio"><title>S3 get and put projects, keyframes, frames, cache, audio</title><rect x="660" y="274" width="280" height="52" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="800" y="297" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">S3 get and put</text><text x="800" y="314" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">projects, keyframes, frames, cache, audio</text></g>
+<g class="node" data-id="g2" tabindex="0" role="button" aria-label="S3 ListBucket media bucket only"><title>S3 ListBucket media bucket only</title><rect x="660" y="346" width="280" height="52" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="800" y="369" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">S3 ListBucket</text><text x="800" y="386" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">media bucket only</text></g>
+<g class="node" data-id="g3" tabindex="0" role="button" aria-label="DynamoDB GetItem, PutItem, Query app table only"><title>DynamoDB GetItem, PutItem, Query app table only</title><rect x="660" y="418" width="280" height="52" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="800" y="441" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">DynamoDB GetItem, PutItem, Query</text><text x="800" y="458" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">app table only</text></g>
+<g class="node" data-id="g4" tabindex="0" role="button" aria-label="Polly SynthesizeSpeech"><title>Polly SynthesizeSpeech</title><rect x="660" y="490" width="280" height="52" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="800" y="521" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Polly SynthesizeSpeech</text></g>
+<g class="node" data-id="g5" tabindex="0" role="button" aria-label="Bedrock InvokeModel configured model only"><title>Bedrock InvokeModel configured model only</title><rect x="660" y="562" width="280" height="52" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="800" y="585" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Bedrock InvokeModel</text><text x="800" y="602" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">configured model only</text></g>
+<g class="node" data-id="bucket" tabindex="0" role="button" aria-label="Private S3 bucket"><title>Private S3 bucket</title><g transform="translate(1184 294)"><rect width="72" height="72" rx="12" fill="#3f8624"/><g><ellipse cx="36" cy="22" rx="16" ry="5" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 22 L24 52 Q36 58 48 52 L52 22" fill="none" stroke="#fff" stroke-width="3"/></g></g><text x="1220" y="384" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1220" dy="0">Media bucket</tspan></text></g>
+<g class="node" data-id="table" tabindex="0" role="button" aria-label="DynamoDB table"><title>DynamoDB table</title><g transform="translate(1184 402)"><rect width="72" height="72" rx="12" fill="#3b48cc"/><g><ellipse cx="36" cy="20" rx="16" ry="5" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 20 V52 Q36 58 52 52 V20 M20 34 Q36 40 52 34 M20 46 Q36 52 52 46" fill="none" stroke="#fff" stroke-width="3"/></g></g><text x="1220" y="492" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1220" dy="0">App table</tspan></text></g>
+<g class="node" data-id="voice" tabindex="0" role="button" aria-label="Amazon Polly"><title>Amazon Polly</title><g transform="translate(1184 510)"><rect width="72" height="72" rx="12" fill="#01a88d"/><g><path d="M14 16 H58 V46 H34 L24 56 V46 H14 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M24 26 V36 M31 22 V40 M38 26 V36 M45 30 V32" stroke="#fff" stroke-width="3"/></g></g><text x="1220" y="600" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1220" dy="0">Polly</tspan></text></g>
+<g class="node" data-id="model" tabindex="0" role="button" aria-label="Bedrock model"><title>Bedrock model</title><g transform="translate(1184 598)"><rect width="72" height="72" rx="12" fill="#01a88d"/><g><circle cx="36" cy="36" r="14" fill="none" stroke="#fff" stroke-width="3"/><circle cx="36" cy="18" r="4" fill="#fff"/><circle cx="54" cy="36" r="4" fill="#fff"/><circle cx="36" cy="54" r="4" fill="#fff"/><circle cx="18" cy="36" r="4" fill="#fff"/></g></g><text x="1220" y="688" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1220" dy="0">Configured model</tspan></text></g>
+<g class="legend" aria-label="Edge legend"><text x="40" y="718" font-family="Arial" font-size="12" font-weight="700" fill="#334155">Legend</text><line x1="104" y1="714" x2="140" y2="714" stroke="#333333" stroke-width="2"/><text x="148" y="718" font-family="Arial" font-size="12" fill="#334155">Request or data path</text><line x1="312" y1="714" x2="348" y2="714" stroke="#888888" stroke-width="2" stroke-dasharray="6 5"/><text x="356" y="718" font-family="Arial" font-size="12" fill="#334155">Background or optional</text><line x1="534" y1="714" x2="570" y2="714" stroke="#b91c1c" stroke-width="2"/><text x="578" y="718" font-family="Arial" font-size="12" fill="#334155">Refused or blocked</text><line x1="728" y1="714" x2="764" y2="714" stroke="#0f766e" stroke-width="2"/><text x="772" y="718" font-family="Arial" font-size="12" fill="#334155">Permission or trust</text></g>
+<script><![CDATA[
+(function () {
+  var svg = document.currentScript.parentNode;
+  function focusNode(node) {
+    var id = node.getAttribute('data-id');
+    var all = svg.querySelectorAll('.node, .edge');
+    var clear = !node || svg.getAttribute('data-focus') === id;
+    svg.setAttribute('data-focus', clear || !id ? '' : id);
+    all.forEach(function (el) { el.classList.remove('dim', 'hl'); });
+    if (clear || !id) return;
+    var connected = {};
+    connected[id] = true;
+    svg.querySelectorAll('.edge').forEach(function (e) {
+      var f = e.getAttribute('data-from');
+      var t = e.getAttribute('data-to');
+      if (f === id || t === id) { connected[f] = true; connected[t] = true; e.classList.add('hl'); }
+      else { e.classList.add('dim'); }
+    });
+    svg.querySelectorAll('.node').forEach(function (n) {
+      if (!connected[n.getAttribute('data-id')]) n.classList.add('dim');
+    });
+  }
+  svg.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('click', function () { focusNode(n); });
+    n.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); focusNode(n); }
+      if (ev.key === 'Escape') { focusNode(null); }
+    });
+  });
+  svg.addEventListener('click', function (ev) { if (ev.target === svg) focusNode(null); });
+})();
+]]></script>
+</svg>

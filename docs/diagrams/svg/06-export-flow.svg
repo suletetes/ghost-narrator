@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="640" viewBox="0 0 1320 640" role="img" aria-labelledby="d06-title d06-desc" class="diagram" data-focus="">
+<title id="d06-title">Export: WebVTT, sidecar and optional audio mix</title>
+<desc id="d06-desc">The export route refuses to run while an approved cue is unplaced. It then selects approved and extended cues, builds the WebVTT file and the sidecar JSON with pauses, and asks the worker for an optional audio mix.</desc>
+<style>
+  .node { cursor: pointer; outline: none; }
+  .node:focus-visible rect:first-child, .node:focus-visible > g > rect { stroke: #f59e0b; stroke-width: 4; }
+  .node:hover rect:first-child, .node:hover > g > rect { filter: brightness(1.08); }
+  .edge path { transition: opacity 0.15s; }
+  .edge text { transition: opacity 0.15s; }
+  .dim { opacity: 0.18; }
+  .hl path { stroke-width: 3.2; }
+  .cluster text { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .edge path, .edge text, .node { transition: none; } }
+</style>
+<defs><marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker><marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#888888"/></marker><marker id="arrow-deny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/></marker><marker id="arrow-secure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker></defs>
+<rect width="1320" height="640" fill="#ffffff"/>
+<text x="660" y="34" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">Export: WebVTT, sidecar and optional audio mix</text>
+<g class="cluster"><rect x="240" y="200" width="400" height="240" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="254" y="222" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Booth export route</text></g>
+<g class="cluster"><rect x="970" y="150" width="300" height="390" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="984" y="172" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Outputs in media bucket</text></g>
+<g class="edge" data-from="reviewer" data-to="gate" data-style="main"><path d="M136 310.4 C233 310.4 233 291 330 291" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>export</title></path><text x="233" y="294.7" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">export</text></g>
+<g class="edge" data-from="gate" data-to="reviewer" data-style="deny"><path d="M330 291 C233 291 233 310.4 136 310.4" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-deny)"><title>blocked</title></path><text x="233" y="254.7" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">blocked</text></g>
+<g class="edge" data-from="gate" data-to="select" data-style="main"><path d="M440 312 C440 331 440 331 440 350" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>passes</title></path><text x="440" y="325" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">passes</text></g>
+<g class="edge" data-from="select" data-to="build" data-style="main"><path d="M550 358 C595 358 595 340 640 340" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>select to build</title></path></g>
+<g class="edge" data-from="build" data-to="vtt" data-style="main"><path d="M840 297.36842105263156 C962 297.36842105263156 962 242.14736842105262 1084 242.14736842105262" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>build to vtt</title></path></g>
+<g class="edge" data-from="build" data-to="side" data-style="main"><path d="M840 331.57894736842104 C962 331.57894736842104 962 359.8315789473684 1084 359.8315789473684" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>build to side</title></path></g>
+<g class="edge" data-from="select" data-to="worker" data-style="async"><path d="M507.1641791044776 410 C507.1641791044776 453.96000000000004 704 453.96000000000004 704 497.92" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>approved cues with audio</title></path><text x="545.5820895522388" y="447.96000000000004" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">approved cues with audio</text></g>
+<g class="edge" data-from="worker" data-to="mix" data-style="async"><path d="M776 510.2105263157895 C930 510.2105263157895 930 477.7894736842105 1084 477.7894736842105" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>worker to mix</title></path></g>
+<g class="node" data-id="reviewer" tabindex="0" role="button" aria-label="Describer exports"><title>Describer exports</title><g transform="translate(64 278)"><rect width="72" height="72" rx="12" fill="#5a6b7b"/><g><circle cx="36" cy="25" r="9" fill="#fff"/><path d="M18 58 Q18 40 36 40 Q54 40 54 58 Z" fill="#fff"/></g></g><text x="100" y="368" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="100" dy="0">Describer</tspan></text></g>
+<g class="node" data-id="gate" tabindex="0" role="button" aria-label="check: no unplaced approved cue"><title>check: no unplaced approved cue</title><rect x="330" y="248" width="220" height="64" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><text x="440" y="277" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">check: no unplaced</text><text x="440" y="294" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">approved cue</text></g>
+<g class="node" data-id="select" tabindex="0" role="button" aria-label="select approved and extended cues"><title>select approved and extended cues</title><rect x="330" y="350" width="220" height="60" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="440" y="377" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">select approved</text><text x="440" y="394" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">and extended cues</text></g>
+<g class="node" data-id="build" tabindex="0" role="button" aria-label="core buildExport WebVTT and sidecar"><title>core buildExport WebVTT and sidecar</title><rect x="640" y="288" width="200" height="64" rx="12" fill="#fde7c7" stroke="#ed7100" stroke-width="2"/><text x="740" y="317" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">core buildExport</text><text x="740" y="334" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">WebVTT and sidecar</text></g>
+<g class="node" data-id="vtt" tabindex="0" role="button" aria-label="WebVTT export"><title>WebVTT export</title><g transform="translate(1084 198)"><rect width="72" height="72" rx="12" fill="#3f8624"/><g><path d="M22 14 H44 L54 24 V58 H22 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M30 36 H46 M30 44 H46" stroke="#fff" stroke-width="3"/></g></g><text x="1120" y="288" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1120" dy="0">export.vtt</tspan><tspan x="1120" dy="15">descriptions track</tspan></text></g>
+<g class="node" data-id="side" tabindex="0" role="button" aria-label="Sidecar export"><title>Sidecar export</title><g transform="translate(1084 328)"><rect width="72" height="72" rx="12" fill="#3f8624"/><g><path d="M22 14 H44 L54 24 V58 H22 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M30 36 H46 M30 44 H46" stroke="#fff" stroke-width="3"/></g></g><text x="1120" y="418" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1120" dy="0">export.sidecar.json</tspan><tspan x="1120" dy="15">pauses in ms</tspan></text></g>
+<g class="node" data-id="mix" tabindex="0" role="button" aria-label="Audio mix"><title>Audio mix</title><g transform="translate(1084 438)"><rect width="72" height="72" rx="12" fill="#3f8624"/><g><rect x="14" y="20" width="44" height="32" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M14 30 H58 M14 42 H58" stroke="#fff" stroke-width="2"/></g></g><text x="1120" y="528" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1120" dy="0">export.mix.m4a</tspan><tspan x="1120" dy="15">optional</tspan></text></g>
+<g class="node" data-id="worker" tabindex="0" role="button" aria-label="Worker audio mix"><title>Worker audio mix</title><g transform="translate(704 478)"><rect width="72" height="72" rx="12" fill="#ed7100"/><g><circle cx="36" cy="36" r="15" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="6 4"/><circle cx="36" cy="36" r="6" fill="#fff"/></g></g><text x="740" y="568" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="740" dy="0">Worker mix event</tspan><tspan x="740" dy="15">ffmpeg</tspan></text></g>
+<g class="legend" aria-label="Edge legend"><text x="40" y="618" font-family="Arial" font-size="12" font-weight="700" fill="#334155">Legend</text><line x1="104" y1="614" x2="140" y2="614" stroke="#333333" stroke-width="2"/><text x="148" y="618" font-family="Arial" font-size="12" fill="#334155">Request or data path</text><line x1="312" y1="614" x2="348" y2="614" stroke="#888888" stroke-width="2" stroke-dasharray="6 5"/><text x="356" y="618" font-family="Arial" font-size="12" fill="#334155">Background or optional</text><line x1="534" y1="614" x2="570" y2="614" stroke="#b91c1c" stroke-width="2"/><text x="578" y="618" font-family="Arial" font-size="12" fill="#334155">Refused or blocked</text><line x1="728" y1="614" x2="764" y2="614" stroke="#0f766e" stroke-width="2"/><text x="772" y="618" font-family="Arial" font-size="12" fill="#334155">Permission or trust</text></g>
+<script><![CDATA[
+(function () {
+  var svg = document.currentScript.parentNode;
+  function focusNode(node) {
+    var id = node.getAttribute('data-id');
+    var all = svg.querySelectorAll('.node, .edge');
+    var clear = !node || svg.getAttribute('data-focus') === id;
+    svg.setAttribute('data-focus', clear || !id ? '' : id);
+    all.forEach(function (el) { el.classList.remove('dim', 'hl'); });
+    if (clear || !id) return;
+    var connected = {};
+    connected[id] = true;
+    svg.querySelectorAll('.edge').forEach(function (e) {
+      var f = e.getAttribute('data-from');
+      var t = e.getAttribute('data-to');
+      if (f === id || t === id) { connected[f] = true; connected[t] = true; e.classList.add('hl'); }
+      else { e.classList.add('dim'); }
+    });
+    svg.querySelectorAll('.node').forEach(function (n) {
+      if (!connected[n.getAttribute('data-id')]) n.classList.add('dim');
+    });
+  }
+  svg.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('click', function () { focusNode(n); });
+    n.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); focusNode(n); }
+      if (ev.key === 'Escape') { focusNode(null); }
+    });
+  });
+  svg.addEventListener('click', function (ev) { if (ev.target === svg) focusNode(null); });
+})();
+]]></script>
+</svg>

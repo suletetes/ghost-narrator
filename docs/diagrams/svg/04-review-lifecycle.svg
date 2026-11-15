@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="d04-title d04-desc" class="diagram" data-focus="">
+<title id="d04-title">Cue review lifecycle (human decisions only)</title>
+<desc id="d04-desc">A describer moves a cue between draft, approved, extended and rejected. Extend is allowed only when the pause fits the maximum and the budget. Restore moves a rejected cue back to draft. Flag writes an audit row and leaves the status unchanged.</desc>
+<style>
+  .node { cursor: pointer; outline: none; }
+  .node:focus-visible rect:first-child, .node:focus-visible > g > rect { stroke: #f59e0b; stroke-width: 4; }
+  .node:hover rect:first-child, .node:hover > g > rect { filter: brightness(1.08); }
+  .edge path { transition: opacity 0.15s; }
+  .edge text { transition: opacity 0.15s; }
+  .dim { opacity: 0.18; }
+  .hl path { stroke-width: 3.2; }
+  .cluster text { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .edge path, .edge text, .node { transition: none; } }
+</style>
+<defs><marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker><marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#888888"/></marker><marker id="arrow-deny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/></marker><marker id="arrow-secure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker></defs>
+<rect width="1200" height="800" fill="#ffffff"/>
+<text x="600" y="34" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">Cue review lifecycle (human decisions only)</text>
+<g class="cluster"><rect x="60" y="110" width="760" height="640" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="74" y="132" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Cue status (core/src/lifecycle.ts)</text></g>
+<g class="edge" data-from="reviewer" data-to="draft" data-style="main"><path d="M914 168.56923076923076 C714.5 168.56923076923076 714.5 219.21153846153845 515 219.21153846153845" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>edit</title></path><text x="714.5" y="187.89038461538462" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">edit</text></g>
+<g class="edge" data-from="draft" data-to="approved" data-style="secure"><path d="M394.70588235294116 260 C330 260 330 370 265.29411764705884 370" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>approve</title></path><text x="330" y="309" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">approve</text></g>
+<g class="edge" data-from="draft" data-to="rejected" data-style="deny"><path d="M432.60869565217394 260 C432.60869565217394 460 467.39130434782606 460 467.39130434782606 660" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-deny)"><title>reject</title></path><text x="510" y="454" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">reject</text></g>
+<g class="edge" data-from="approved" data-to="extended" data-style="secure"><path d="M230 430 C230 485 230 485 230 540" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>extend (pause fits max and budget)</title></path><text x="190" y="479" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">extend (pause fits max and budget)</text></g>
+<g class="edge" data-from="approved" data-to="draft" data-style="async"><path d="M265.29411764705884 370 C330 370 330 260 394.70588235294116 260" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>edit</title></path><text x="240" y="289" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">edit</text></g>
+<g class="edge" data-from="approved" data-to="rejected" data-style="deny"><path d="M254.82758620689654 430 C254.82758620689654 545 445.17241379310343 545 445.17241379310343 660" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-deny)"><title>reject</title></path><text x="270" y="539" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">reject</text></g>
+<g class="edge" data-from="extended" data-to="approved" data-style="secure"><path d="M230 540 C230 485 230 485 230 430" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>approve</title></path><text x="160" y="479" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">approve</text></g>
+<g class="edge" data-from="extended" data-to="draft" data-style="async"><path d="M247.64705882352942 540 C247.64705882352942 400 412.3529411764706 400 412.3529411764706 260" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>edit</title></path><text x="310" y="384" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">edit</text></g>
+<g class="edge" data-from="extended" data-to="rejected" data-style="deny"><path d="M290 600 C350 600 350 660 410 660" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-deny)"><title>reject</title></path><text x="350" y="624" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">reject</text></g>
+<g class="edge" data-from="rejected" data-to="draft" data-style="secure"><path d="M467.39130434782606 660 C467.39130434782606 460 432.60869565217394 460 432.60869565217394 260" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>restore</title></path><text x="590" y="454" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">restore</text></g>
+<g class="edge" data-from="reviewer" data-to="flag" data-style="async"><path d="M957.03125 200 C957.03125 294 993.75 294 993.75 388" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>any status</title></path><text x="975.390625" y="288" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">any status</text></g>
+<g class="node" data-id="reviewer" tabindex="0" role="button" aria-label="Describer"><title>Describer</title><g transform="translate(914 128)"><rect width="72" height="72" rx="12" fill="#5a6b7b"/><g><circle cx="36" cy="25" r="9" fill="#fff"/><path d="M18 58 Q18 40 36 40 Q54 40 54 58 Z" fill="#fff"/></g></g><text x="950" y="218" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="950" dy="0">Describer</tspan><tspan x="950" dy="15">(human only)</tspan></text></g>
+<g class="node" data-id="draft" tabindex="0" role="button" aria-label="draft"><title>draft</title><rect x="345" y="200" width="170" height="60" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="430" y="235" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">draft</text></g>
+<g class="node" data-id="approved" tabindex="0" role="button" aria-label="approved"><title>approved</title><rect x="145" y="370" width="170" height="60" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="230" y="405" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">approved</text></g>
+<g class="node" data-id="extended" tabindex="0" role="button" aria-label="extended (video pauses)"><title>extended (video pauses)</title><rect x="145" y="540" width="170" height="60" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="230" y="567" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">extended</text><text x="230" y="584" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">(video pauses)</text></g>
+<g class="node" data-id="rejected" tabindex="0" role="button" aria-label="rejected (kept for audit)"><title>rejected (kept for audit)</title><rect x="375" y="660" width="190" height="60" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><text x="470" y="687" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">rejected</text><text x="470" y="704" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">(kept for audit)</text></g>
+<g class="node" data-id="flag" tabindex="0" role="button" aria-label="flag: audit row only status does not change"><title>flag: audit row only status does not change</title><rect x="890" y="388" width="220" height="64" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="1000" y="417" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">flag: audit row only</text><text x="1000" y="434" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">status does not change</text></g>
+<g class="legend" aria-label="Edge legend"><text x="40" y="778" font-family="Arial" font-size="12" font-weight="700" fill="#334155">Legend</text><line x1="104" y1="774" x2="140" y2="774" stroke="#333333" stroke-width="2"/><text x="148" y="778" font-family="Arial" font-size="12" fill="#334155">Request or data path</text><line x1="312" y1="774" x2="348" y2="774" stroke="#888888" stroke-width="2" stroke-dasharray="6 5"/><text x="356" y="778" font-family="Arial" font-size="12" fill="#334155">Background or optional</text><line x1="534" y1="774" x2="570" y2="774" stroke="#b91c1c" stroke-width="2"/><text x="578" y="778" font-family="Arial" font-size="12" fill="#334155">Refused or blocked</text><line x1="728" y1="774" x2="764" y2="774" stroke="#0f766e" stroke-width="2"/><text x="772" y="778" font-family="Arial" font-size="12" fill="#334155">Permission or trust</text></g>
+<script><![CDATA[
+(function () {
+  var svg = document.currentScript.parentNode;
+  function focusNode(node) {
+    var id = node.getAttribute('data-id');
+    var all = svg.querySelectorAll('.node, .edge');
+    var clear = !node || svg.getAttribute('data-focus') === id;
+    svg.setAttribute('data-focus', clear || !id ? '' : id);
+    all.forEach(function (el) { el.classList.remove('dim', 'hl'); });
+    if (clear || !id) return;
+    var connected = {};
+    connected[id] = true;
+    svg.querySelectorAll('.edge').forEach(function (e) {
+      var f = e.getAttribute('data-from');
+      var t = e.getAttribute('data-to');
+      if (f === id || t === id) { connected[f] = true; connected[t] = true; e.classList.add('hl'); }
+      else { e.classList.add('dim'); }
+    });
+    svg.querySelectorAll('.node').forEach(function (n) {
+      if (!connected[n.getAttribute('data-id')]) n.classList.add('dim');
+    });
+  }
+  svg.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('click', function () { focusNode(n); });
+    n.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); focusNode(n); }
+      if (ev.key === 'Escape') { focusNode(null); }
+    });
+  });
+  svg.addEventListener('click', function (ev) { if (ev.target === svg) focusNode(null); });
+})();
+]]></script>
+</svg>

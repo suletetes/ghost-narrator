@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="640" viewBox="0 0 1320 640" role="img" aria-labelledby="d11-title d11-desc" class="diagram" data-focus="">
+<title id="d11-title">Projectionist MCP server: four tools behind a path sandbox</title>
+<desc id="d11-desc">A client calls four tools over stdio. Each input path passes the sandbox first. ffmpeg runs with fixed argument arrays. OCR runs only when configured, and its text is treated as untrusted data.</desc>
+<style>
+  .node { cursor: pointer; outline: none; }
+  .node:focus-visible rect:first-child, .node:focus-visible > g > rect { stroke: #f59e0b; stroke-width: 4; }
+  .node:hover rect:first-child, .node:hover > g > rect { filter: brightness(1.08); }
+  .edge path { transition: opacity 0.15s; }
+  .edge text { transition: opacity 0.15s; }
+  .dim { opacity: 0.18; }
+  .hl path { stroke-width: 3.2; }
+  .cluster text { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .edge path, .edge text, .node { transition: none; } }
+</style>
+<defs><marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker><marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#888888"/></marker><marker id="arrow-deny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/></marker><marker id="arrow-secure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker></defs>
+<rect width="1320" height="640" fill="#ffffff"/>
+<text x="660" y="34" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">Projectionist MCP server: four tools behind a path sandbox</text>
+<g class="cluster"><rect x="250" y="120" width="380" height="360" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="264" y="142" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Projectionist server (stdio)</text></g>
+<g class="edge" data-from="agent" data-to="tools" data-style="main"><path d="M146 287.0181818181818 C228 287.0181818181818 228 255.21212121212122 310 255.21212121212122" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>tool call, 60 s limit</title></path><text x="228" y="265.1151515151515" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">tool call, 60 s limit</text></g>
+<g class="edge" data-from="tools" data-to="sandbox" data-style="secure"><path d="M440 285 C440 320 440 320 440 355" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>path check</title></path><text x="440" y="314" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">path check</text></g>
+<g class="edge" data-from="sandbox" data-to="disk" data-style="secure"><path d="M570 397.42857142857144 C697 397.42857142857144 697 411.9428571428571 824 411.9428571428571" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>inside only</title></path><text x="697" y="398.6857142857143" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">inside only</text></g>
+<g class="edge" data-from="tools" data-to="runner" data-style="main"><path d="M570 231.23809523809524 C697 231.23809523809524 697 233.65714285714284 824 233.65714285714284" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>run</title></path><text x="697" y="226.44761904761904" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">run</text></g>
+<g class="edge" data-from="runner" data-to="disk" data-style="async"><path d="M860 270 C860 324 860 324 860 378" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>reads</title></path><text x="860" y="318" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">reads</text></g>
+<g class="edge" data-from="tools" data-to="ocr" data-style="async"><path d="M570 261.28125 C807 261.28125 807 375.3375 1044 375.3375" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>card text is untrusted</title></path><text x="807" y="372.309375" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">card text is untrusted</text></g>
+<g class="node" data-id="agent" tabindex="0" role="button" aria-label="MCP client"><title>MCP client</title><g transform="translate(74 258)"><rect width="72" height="72" rx="12" fill="#5a6b7b"/><g><rect x="14" y="18" width="44" height="28" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M36 46 V54 M26 56 H46" stroke="#fff" stroke-width="3" fill="none"/></g></g><text x="110" y="348" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="110" dy="0">Kiro or MCP client</tspan><tspan x="110" dy="15">stdio</tspan></text></g>
+<g class="node" data-id="tools" tabindex="0" role="button" aria-label="Four tools detect_shots, detect_speech, extract_frames, read_title_cards"><title>Four tools detect_shots, detect_speech, extract_frames, read_title_cards</title><rect x="310" y="175" width="260" height="110" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="440" y="219" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Four tools</text><text x="440" y="236" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">detect_shots, detect_speech,</text><text x="440" y="253" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">extract_frames, read_title_cards</text></g>
+<g class="node" data-id="sandbox" tabindex="0" role="button" aria-label="path sandbox WORKDIR only, symlinks"><title>path sandbox WORKDIR only, symlinks</title><rect x="310" y="355" width="260" height="70" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><text x="440" y="387" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">path sandbox</text><text x="440" y="404" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">WORKDIR only, symlinks</text></g>
+<g class="node" data-id="runner" tabindex="0" role="button" aria-label="ffmpeg runner"><title>ffmpeg runner</title><g transform="translate(824 198)"><rect width="72" height="72" rx="12" fill="#ed7100"/><g><circle cx="36" cy="36" r="15" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="6 4"/><circle cx="36" cy="36" r="6" fill="#fff"/></g></g><text x="860" y="288" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="860" dy="0">ffmpeg runner</tspan><tspan x="860" dy="15">fixed args, 120 s</tspan></text></g>
+<g class="node" data-id="ocr" tabindex="0" role="button" aria-label="Optional OCR"><title>Optional OCR</title><g transform="translate(1044 348)"><rect width="72" height="72" rx="12" fill="#01a88d"/><g><circle cx="36" cy="36" r="14" fill="none" stroke="#fff" stroke-width="3"/><circle cx="36" cy="18" r="4" fill="#fff"/><circle cx="54" cy="36" r="4" fill="#fff"/><circle cx="36" cy="54" r="4" fill="#fff"/><circle cx="18" cy="36" r="4" fill="#fff"/></g></g><text x="1080" y="438" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1080" dy="0">Bedrock OCR</tspan><tspan x="1080" dy="15">only when configured</tspan></text></g>
+<g class="node" data-id="disk" tabindex="0" role="button" aria-label="Working directory"><title>Working directory</title><g transform="translate(824 378)"><rect width="72" height="72" rx="12" fill="#3f8624"/><g><rect x="14" y="20" width="44" height="32" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M14 30 H58 M14 42 H58" stroke="#fff" stroke-width="2"/></g></g><text x="860" y="468" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="860" dy="0">WORKDIR files</tspan><tspan x="860" dy="15">frames and clips</tspan></text></g>
+<g class="legend" aria-label="Edge legend"><text x="40" y="618" font-family="Arial" font-size="12" font-weight="700" fill="#334155">Legend</text><line x1="104" y1="614" x2="140" y2="614" stroke="#333333" stroke-width="2"/><text x="148" y="618" font-family="Arial" font-size="12" fill="#334155">Request or data path</text><line x1="312" y1="614" x2="348" y2="614" stroke="#888888" stroke-width="2" stroke-dasharray="6 5"/><text x="356" y="618" font-family="Arial" font-size="12" fill="#334155">Background or optional</text><line x1="534" y1="614" x2="570" y2="614" stroke="#b91c1c" stroke-width="2"/><text x="578" y="618" font-family="Arial" font-size="12" fill="#334155">Refused or blocked</text><line x1="728" y1="614" x2="764" y2="614" stroke="#0f766e" stroke-width="2"/><text x="772" y="618" font-family="Arial" font-size="12" fill="#334155">Permission or trust</text></g>
+<script><![CDATA[
+(function () {
+  var svg = document.currentScript.parentNode;
+  function focusNode(node) {
+    var id = node.getAttribute('data-id');
+    var all = svg.querySelectorAll('.node, .edge');
+    var clear = !node || svg.getAttribute('data-focus') === id;
+    svg.setAttribute('data-focus', clear || !id ? '' : id);
+    all.forEach(function (el) { el.classList.remove('dim', 'hl'); });
+    if (clear || !id) return;
+    var connected = {};
+    connected[id] = true;
+    svg.querySelectorAll('.edge').forEach(function (e) {
+      var f = e.getAttribute('data-from');
+      var t = e.getAttribute('data-to');
+      if (f === id || t === id) { connected[f] = true; connected[t] = true; e.classList.add('hl'); }
+      else { e.classList.add('dim'); }
+    });
+    svg.querySelectorAll('.node').forEach(function (n) {
+      if (!connected[n.getAttribute('data-id')]) n.classList.add('dim');
+    });
+  }
+  svg.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('click', function () { focusNode(n); });
+    n.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); focusNode(n); }
+      if (ev.key === 'Escape') { focusNode(null); }
+    });
+  });
+  svg.addEventListener('click', function (ev) { if (ev.target === svg) focusNode(null); });
+})();
+]]></script>
+</svg>

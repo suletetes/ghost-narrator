@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="620" viewBox="0 0 1240 620" role="img" aria-labelledby="d13-title d13-desc" class="diagram" data-focus="">
+<title id="d13-title">Trust boundaries: what is checked before it is used</title>
+<desc id="d13-desc">Uploads, OCR text and model output, and browser requests are untrusted. Each passes a boundary check: probing by content, a strict schema, or id and object key checks. Only checked data reaches the scheduler and exports.</desc>
+<style>
+  .node { cursor: pointer; outline: none; }
+  .node:focus-visible rect:first-child, .node:focus-visible > g > rect { stroke: #f59e0b; stroke-width: 4; }
+  .node:hover rect:first-child, .node:hover > g > rect { filter: brightness(1.08); }
+  .edge path { transition: opacity 0.15s; }
+  .edge text { transition: opacity 0.15s; }
+  .dim { opacity: 0.18; }
+  .hl path { stroke-width: 3.2; }
+  .cluster text { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .edge path, .edge text, .node { transition: none; } }
+</style>
+<defs><marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker><marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#888888"/></marker><marker id="arrow-deny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/></marker><marker id="arrow-secure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker></defs>
+<rect width="1240" height="620" fill="#ffffff"/>
+<text x="620" y="34" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">Trust boundaries: what is checked before it is used</text>
+<g class="cluster"><rect x="50" y="110" width="330" height="420" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="64" y="132" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Untrusted input</text></g>
+<g class="cluster"><rect x="480" y="110" width="330" height="420" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="494" y="132" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Boundary checks</text></g>
+<g class="edge" data-from="upload" data-to="probe" data-style="main"><path d="M355 200 C440 200 440 200 525 200" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>upload to probe</title></path></g>
+<g class="edge" data-from="text" data-to="schema" data-style="main"><path d="M355 320 C440 320 440 320 525 320" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>text to schema</title></path></g>
+<g class="edge" data-from="browser" data-to="ids" data-style="main"><path d="M355 440 C440 440 440 440 525 440" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>browser to ids</title></path></g>
+<g class="edge" data-from="probe" data-to="trusted" data-style="secure"><path d="M755 232.775 C879.5 232.775 879.5 303.74 1004 303.74" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>probe to trusted</title></path></g>
+<g class="edge" data-from="schema" data-to="trusted" data-style="secure"><path d="M755 318.275 C879.5 318.275 879.5 314.54 1004 314.54" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>schema to trusted</title></path></g>
+<g class="edge" data-from="ids" data-to="trusted" data-style="deny"><path d="M744.7619047619048 407 C874.3809523809524 407 874.3809523809524 325.34 1004 325.34" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-deny)"><title>refused before any AWS call</title></path><text x="874.3809523809524" y="400.16999999999996" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">refused before any AWS call</text></g>
+<g class="node" data-id="upload" tabindex="0" role="button" aria-label="uploaded video file name and metadata"><title>uploaded video file name and metadata</title><rect x="75" y="167" width="280" height="66" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><text x="215" y="197" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">uploaded video</text><text x="215" y="214" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">file name and metadata</text></g>
+<g class="node" data-id="text" tabindex="0" role="button" aria-label="title card text (OCR) model output"><title>title card text (OCR) model output</title><rect x="75" y="287" width="280" height="66" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><text x="215" y="317" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">title card text (OCR)</text><text x="215" y="334" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">model output</text></g>
+<g class="node" data-id="browser" tabindex="0" role="button" aria-label="browser requests ids, cue text, voice"><title>browser requests ids, cue text, voice</title><rect x="75" y="407" width="280" height="66" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><text x="215" y="437" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">browser requests</text><text x="215" y="454" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">ids, cue text, voice</text></g>
+<g class="node" data-id="probe" tabindex="0" role="button" aria-label="probe by content size and duration limits"><title>probe by content size and duration limits</title><rect x="525" y="167" width="230" height="66" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="640" y="197" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">probe by content</text><text x="640" y="214" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">size and duration limits</text></g>
+<g class="node" data-id="schema" tabindex="0" role="button" aria-label="strict schema parse no free text repair"><title>strict schema parse no free text repair</title><rect x="525" y="287" width="230" height="66" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="640" y="317" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">strict schema parse</text><text x="640" y="334" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">no free text repair</text></g>
+<g class="node" data-id="ids" tabindex="0" role="button" aria-label="id patterns and object key checks"><title>id patterns and object key checks</title><rect x="525" y="407" width="230" height="66" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="640" y="437" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">id patterns and</text><text x="640" y="454" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">object key checks</text></g>
+<g class="node" data-id="trusted" tabindex="0" role="button" aria-label="Trusted core"><title>Trusted core</title><g transform="translate(1004 278)"><rect width="72" height="72" rx="12" fill="#dd344c"/><g><path d="M36 14 L56 22 V36 Q56 52 36 60 Q16 52 16 36 V22 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M28 36 L34 42 L46 30" fill="none" stroke="#fff" stroke-width="3"/></g></g><text x="1040" y="368" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke"><tspan x="1040" dy="0">Core scheduler, WebVTT</tspan><tspan x="1040" dy="15">and exports</tspan></text></g>
+<g class="legend" aria-label="Edge legend"><text x="40" y="598" font-family="Arial" font-size="12" font-weight="700" fill="#334155">Legend</text><line x1="104" y1="594" x2="140" y2="594" stroke="#333333" stroke-width="2"/><text x="148" y="598" font-family="Arial" font-size="12" fill="#334155">Request or data path</text><line x1="312" y1="594" x2="348" y2="594" stroke="#888888" stroke-width="2" stroke-dasharray="6 5"/><text x="356" y="598" font-family="Arial" font-size="12" fill="#334155">Background or optional</text><line x1="534" y1="594" x2="570" y2="594" stroke="#b91c1c" stroke-width="2"/><text x="578" y="598" font-family="Arial" font-size="12" fill="#334155">Refused or blocked</text><line x1="728" y1="594" x2="764" y2="594" stroke="#0f766e" stroke-width="2"/><text x="772" y="598" font-family="Arial" font-size="12" fill="#334155">Permission or trust</text></g>
+<script><![CDATA[
+(function () {
+  var svg = document.currentScript.parentNode;
+  function focusNode(node) {
+    var id = node.getAttribute('data-id');
+    var all = svg.querySelectorAll('.node, .edge');
+    var clear = !node || svg.getAttribute('data-focus') === id;
+    svg.setAttribute('data-focus', clear || !id ? '' : id);
+    all.forEach(function (el) { el.classList.remove('dim', 'hl'); });
+    if (clear || !id) return;
+    var connected = {};
+    connected[id] = true;
+    svg.querySelectorAll('.edge').forEach(function (e) {
+      var f = e.getAttribute('data-from');
+      var t = e.getAttribute('data-to');
+      if (f === id || t === id) { connected[f] = true; connected[t] = true; e.classList.add('hl'); }
+      else { e.classList.add('dim'); }
+    });
+    svg.querySelectorAll('.node').forEach(function (n) {
+      if (!connected[n.getAttribute('data-id')]) n.classList.add('dim');
+    });
+  }
+  svg.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('click', function () { focusNode(n); });
+    n.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); focusNode(n); }
+      if (ev.key === 'Escape') { focusNode(null); }
+    });
+  });
+  svg.addEventListener('click', function (ev) { if (ev.target === svg) focusNode(null); });
+})();
+]]></script>
+</svg>

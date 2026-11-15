@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="680" viewBox="0 0 1320 680" role="img" aria-labelledby="d05-title d05-desc" class="diagram" data-focus="">
+<title id="d05-title">Scheduler: fit approved cues into gaps, or label a pause</title>
+<desc id="d05-desc">The scheduler takes speech spans, read-aloud blocks, shots, measured cues and configuration. It derives gaps, places cues in shot order with margins, and returns placed cues, unplaced cues with a reason, or extended pauses.</desc>
+<style>
+  .node { cursor: pointer; outline: none; }
+  .node:focus-visible rect:first-child, .node:focus-visible > g > rect { stroke: #f59e0b; stroke-width: 4; }
+  .node:hover rect:first-child, .node:hover > g > rect { filter: brightness(1.08); }
+  .edge path { transition: opacity 0.15s; }
+  .edge text { transition: opacity 0.15s; }
+  .dim { opacity: 0.18; }
+  .hl path { stroke-width: 3.2; }
+  .cluster text { pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .edge path, .edge text, .node { transition: none; } }
+</style>
+<defs><marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker><marker id="arrow-async" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#888888"/></marker><marker id="arrow-deny" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/></marker><marker id="arrow-secure" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker></defs>
+<rect width="1320" height="680" fill="#ffffff"/>
+<text x="660" y="34" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle" fill="#0f172a">Scheduler: fit approved cues into gaps, or label a pause</text>
+<g class="cluster"><rect x="50" y="110" width="380" height="480" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="64" y="132" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Inputs (integer milliseconds)</text></g>
+<g class="cluster"><rect x="1100" y="170" width="190" height="400" rx="14" fill="#f5f9fd" stroke="#9ca3af" stroke-width="1.5" stroke-dasharray="7 5"/><text x="1114" y="192" font-family="Arial" font-size="14" font-weight="700" fill="#334155">Outputs</text></g>
+<g class="edge" data-from="speech" data-to="gaps" data-style="main"><path d="M386.57142857142856 217 C448.2857142857143 217 448.2857142857143 239.73684210526315 510 239.73684210526315" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>speech to gaps</title></path></g>
+<g class="edge" data-from="aloud" data-to="gaps" data-style="main"><path d="M390 266.05263157894734 C450 266.05263157894734 450 262.89473684210526 510 262.89473684210526" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>aloud to gaps</title></path></g>
+<g class="edge" data-from="gaps" data-to="place" data-style="main"><path d="M686 293 C731 293 731 338 776 338" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>gaps to place</title></path></g>
+<g class="edge" data-from="shots" data-to="place" data-style="main"><path d="M390 357.258064516129 C567.5 357.258064516129 567.5 374.43548387096774 745 374.43548387096774" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>shots to place</title></path></g>
+<g class="edge" data-from="cues" data-to="place" data-style="main"><path d="M390 417.9032258064516 C567.5 417.9032258064516 567.5 389.2741935483871 745 389.2741935483871" fill="none" stroke="#333333" stroke-width="2" marker-end="url(#arrow-main)"><title>cues to place</title></path></g>
+<g class="edge" data-from="cfg" data-to="place" data-style="async"><path d="M383.0769230769231 480 C564.0384615384615 480 564.0384615384615 404.11290322580646 745 404.11290322580646" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>cfg to place</title></path></g>
+<g class="edge" data-from="place" data-to="placed" data-style="secure"><path d="M965 338 C1037.5 338 1037.5 280 1110 280" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-secure)"><title>fits</title></path><text x="1037.5" y="283" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">fits</text></g>
+<g class="edge" data-from="place" data-to="unplaced" data-style="deny"><path d="M975 369.38461538461536 C1042.5 369.38461538461536 1042.5 356.9230769230769 1110 356.9230769230769" fill="none" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-deny)"><title>no gap</title></path><text x="1042.5" y="357.15384615384613" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">no gap</text></g>
+<g class="edge" data-from="place" data-to="pauses" data-style="async"><path d="M975 404.7692307692308 C1042.5 404.7692307692308 1042.5 433.84615384615387 1110 433.84615384615387" fill="none" stroke="#888888" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-async)"><title>extend, pause within max</title></path><text x="1042.5" y="443.3076923076923" font-family="Arial" font-size="12" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">extend, pause within max</text></g>
+<g class="node" data-id="speech" tabindex="0" role="button" aria-label="speech spans"><title>speech spans</title><rect x="90" y="163" width="300" height="54" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="240" y="195" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">speech spans</text></g>
+<g class="node" data-id="aloud" tabindex="0" role="button" aria-label="read-aloud blocks (title cards)"><title>read-aloud blocks (title cards)</title><rect x="90" y="243" width="300" height="54" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="240" y="267" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">read-aloud blocks</text><text x="240" y="284" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">(title cards)</text></g>
+<g class="node" data-id="shots" tabindex="0" role="button" aria-label="shots and anchors"><title>shots and anchors</title><rect x="90" y="323" width="300" height="54" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="240" y="355" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">shots and anchors</text></g>
+<g class="node" data-id="cues" tabindex="0" role="button" aria-label="approved and extended cues measured duration"><title>approved and extended cues measured duration</title><rect x="90" y="403" width="300" height="54" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="240" y="427" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">approved and extended cues</text><text x="240" y="444" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">measured duration</text></g>
+<g class="node" data-id="cfg" tabindex="0" role="button" aria-label="config margin 250 ms, tolerance 2000 ms pause max 8000 ms, budget 60000 ms"><title>config margin 250 ms, tolerance 2000 ms pause max 8000 ms, budget 60000 ms</title><rect x="90" y="480" width="300" height="60" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="240" y="499" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">config</text><text x="240" y="516" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">margin 250 ms, tolerance 2000 ms</text><text x="240" y="533" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">pause max 8000 ms, budget 60000 ms</text></g>
+<g class="node" data-id="gaps" tabindex="0" role="button" aria-label="Gaps no speech and no read-aloud"><title>Gaps no speech and no read-aloud</title><rect x="510" y="227" width="220" height="66" rx="12" fill="#fde7c7" stroke="#ed7100" stroke-width="2"/><text x="620" y="257" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Gaps</text><text x="620" y="274" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">no speech and no read-aloud</text></g>
+<g class="node" data-id="place" tabindex="0" role="button" aria-label="Place in shot order margin each side, shift within tolerance"><title>Place in shot order margin each side, shift within tolerance</title><rect x="745" y="338" width="230" height="84" rx="12" fill="#fde7c7" stroke="#ed7100" stroke-width="2"/><text x="860" y="369" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Place in shot order</text><text x="860" y="386" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">margin each side, shift</text><text x="860" y="403" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">within tolerance</text></g>
+<g class="node" data-id="placed" tabindex="0" role="button" aria-label="placed cues start and end"><title>placed cues start and end</title><rect x="1110" y="220" width="150" height="60" rx="12" fill="#ecfdf5" stroke="#15803d" stroke-width="2"/><text x="1185" y="247" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">placed cues</text><text x="1185" y="264" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">start and end</text></g>
+<g class="node" data-id="unplaced" tabindex="0" role="button" aria-label="unplaced cues reason and options"><title>unplaced cues reason and options</title><rect x="1110" y="320" width="150" height="60" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/><text x="1185" y="347" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">unplaced cues</text><text x="1185" y="364" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">reason and options</text></g>
+<g class="node" data-id="pauses" tabindex="0" role="button" aria-label="pauses extended cues only"><title>pauses extended cues only</title><rect x="1110" y="420" width="150" height="60" rx="12" fill="#ffffff" stroke="#475569" stroke-width="2"/><text x="1185" y="447" font-family="Arial" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">pauses</text><text x="1185" y="464" font-family="Arial" font-size="12" font-weight="400" text-anchor="middle" fill="#334155">extended cues only</text></g>
+<g class="legend" aria-label="Edge legend"><text x="40" y="658" font-family="Arial" font-size="12" font-weight="700" fill="#334155">Legend</text><line x1="104" y1="654" x2="140" y2="654" stroke="#333333" stroke-width="2"/><text x="148" y="658" font-family="Arial" font-size="12" fill="#334155">Request or data path</text><line x1="312" y1="654" x2="348" y2="654" stroke="#888888" stroke-width="2" stroke-dasharray="6 5"/><text x="356" y="658" font-family="Arial" font-size="12" fill="#334155">Background or optional</text><line x1="534" y1="654" x2="570" y2="654" stroke="#b91c1c" stroke-width="2"/><text x="578" y="658" font-family="Arial" font-size="12" fill="#334155">Refused or blocked</text><line x1="728" y1="654" x2="764" y2="654" stroke="#0f766e" stroke-width="2"/><text x="772" y="658" font-family="Arial" font-size="12" fill="#334155">Permission or trust</text></g>
+<script><![CDATA[
+(function () {
+  var svg = document.currentScript.parentNode;
+  function focusNode(node) {
+    var id = node.getAttribute('data-id');
+    var all = svg.querySelectorAll('.node, .edge');
+    var clear = !node || svg.getAttribute('data-focus') === id;
+    svg.setAttribute('data-focus', clear || !id ? '' : id);
+    all.forEach(function (el) { el.classList.remove('dim', 'hl'); });
+    if (clear || !id) return;
+    var connected = {};
+    connected[id] = true;
+    svg.querySelectorAll('.edge').forEach(function (e) {
+      var f = e.getAttribute('data-from');
+      var t = e.getAttribute('data-to');
+      if (f === id || t === id) { connected[f] = true; connected[t] = true; e.classList.add('hl'); }
+      else { e.classList.add('dim'); }
+    });
+    svg.querySelectorAll('.node').forEach(function (n) {
+      if (!connected[n.getAttribute('data-id')]) n.classList.add('dim');
+    });
+  }
+  svg.querySelectorAll('.node').forEach(function (n) {
+    n.addEventListener('click', function () { focusNode(n); });
+    n.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); focusNode(n); }
+      if (ev.key === 'Escape') { focusNode(null); }
+    });
+  });
+  svg.addEventListener('click', function (ev) { if (ev.target === svg) focusNode(null); });
+})();
+]]></script>
+</svg>

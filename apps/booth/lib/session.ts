@@ -77,6 +77,12 @@ export async function resolveSession(
     if (record && Date.parse(record.expiresAt) > now.getTime()) {
       return ok({ session: { id: idHash, class: record.class }, newToken: null });
     }
+    if (record && record.class === "describer") {
+      return err(
+        "E_SESSION_EXPIRED",
+        "Your session has expired. Sign in again with the invite code.",
+      );
+    }
   }
   const fresh = newSessionToken();
   const idHash = hashSessionToken(fresh);

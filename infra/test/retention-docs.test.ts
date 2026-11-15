@@ -74,7 +74,7 @@ describe("retention table and S3 lifecycle rules (A-17, D-010)", () => {
     }
   });
 
-  it("records the owner gap for source video, exports and keyframes", () => {
+  it("records the owner gap for source video and exports", () => {
     expect(text).toContain("owner must confirm retention before any expiry rule is added");
   });
 });

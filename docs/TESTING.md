@@ -15,7 +15,7 @@
 | `npm run ui:contrast` | Computes WCAG contrast for every declared token pair in the dark and light themes. Text 4.5, boundaries, focus and graphics 3. Design tokens only, not the running page |
 | `npm run lint` | ESLint |
 | `npm run format:check` | Prettier check |
-| `npm run test:props` | Runs P1, P2 and P7 at 10,000 runs each with seed 20261113 (`FC_NUM_RUNS` and `FC_SEED` in `package.json`). Gate G4 uses it |
+| `npm run test:props` | Runs P1, P2 and P7 at 10,000 runs each with seed 20261113 (`FC_NUM_RUNS` and `FC_SEED` are set in `scripts/run-props.mjs`). Gate G4 uses it |
 
 ## Layers
 

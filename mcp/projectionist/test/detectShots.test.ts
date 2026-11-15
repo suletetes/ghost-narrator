@@ -50,13 +50,27 @@ function bodyOf(result: { content: unknown }): Record<string, unknown> {
   return JSON.parse(part?.text ?? "{}") as Record<string, unknown>;
 }
 
+/** Creating a symbolic link needs a privilege on Windows. Tests that need one skip when it is missing. */
+const CAN_SYMLINK = ((): boolean => {
+  const dir = mkdtempSync(join(tmpdir(), "symlink-probe-"));
+  try {
+    writeFileSync(join(dir, "a"), "x");
+    symlinkSync(join(dir, "a"), join(dir, "b"));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+})();
+
 describe("detect_shots", () => {
   let workdir: string;
 
   beforeAll(() => {
     workdir = mkdtempSync(join(tmpdir(), "pm-shots-"));
     writeFileSync(join(workdir, "clip.mp4"), "x");
-    symlinkSync(join(workdir, "clip.mp4"), join(workdir, "clip-link.mp4"));
+    if (CAN_SYMLINK) symlinkSync(join(workdir, "clip.mp4"), join(workdir, "clip-link.mp4"));
   });
 
   afterAll(() => {
@@ -113,14 +127,17 @@ describe("detect_shots", () => {
     expect(body.shots).toEqual([{ id: "shot-1", index: 0, start: 0, end: 10000 }]);
   });
 
-  it("accepts a symbolic link that stays inside the working directory", async () => {
-    const { runner } = fakeRunner(PROBE_10S, "");
-    const result = await runDetectShots(
-      { path: "clip-link.mp4", threshold: 0.25, mergeWindowMs: 1000 },
-      contextWith(workdir, runner),
-    );
-    expect(result.isError).toBeUndefined();
-  });
+  it.skipIf(!CAN_SYMLINK)(
+    "accepts a symbolic link that stays inside the working directory",
+    async () => {
+      const { runner } = fakeRunner(PROBE_10S, "");
+      const result = await runDetectShots(
+        { path: "clip-link.mp4", threshold: 0.25, mergeWindowMs: 1000 },
+        contextWith(workdir, runner),
+      );
+      expect(result.isError).toBeUndefined();
+    },
+  );
 
   it("returns E_VALIDATION for a path outside the working directory and runs no ffmpeg", async () => {
     const { runner, calls } = fakeRunner(PROBE_10S, SCENES);

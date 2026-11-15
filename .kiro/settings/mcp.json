@@ -9,11 +9,11 @@
     },
     "projectionist": {
       "command": "node",
-      "args": ["mcp/projectionist/dist/index.js"],
+      "args": ["scripts/start-projectionist.mjs"],
       "env": {},
       "disabled": false,
       "autoApprove": [],
-      "description": "Projectionist server (projectionist-mcp spec). Tools: detect_shots, detect_speech, extract_frames, read_title_cards. Start it with npm --workspace @ghost-narrator/projectionist run build first, which writes mcp/projectionist/dist/index.js. read_title_cards calls Amazon Bedrock only when BEDROCK_MODEL_ID and AWS credentials are set. Env var names only, values come from the local environment."
+      "description": "Projectionist server (projectionist-mcp spec). Tools: detect_shots, detect_speech, extract_frames, read_title_cards. The first start builds mcp/projectionist/dist/index.js when it is missing (scripts/start-projectionist.mjs). read_title_cards calls Amazon Bedrock only when BEDROCK_MODEL_ID and AWS credentials are set. Env var names only, values come from the local environment."
     }
   }
 }

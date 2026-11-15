@@ -2,9 +2,9 @@ import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
-import { readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
+import { readBoothOrigins, readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
-import { WORKER_FUNCTION_NAME, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
+import { baseModelId, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
 
 const config = {
   workerImageUri: "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:test",
@@ -28,6 +28,68 @@ function templates(): Record<string, Template> {
     names.map((name) => [name, Template.fromStack(app.node.findChild(name) as cdk.Stack)]),
   );
 }
+
+describe("BOOTH_ORIGINS and the bucket CORS rule", () => {
+  const corsOf = (context: Record<string, string>): unknown => {
+    const app = buildApp(config, { ...CONTEXT, ...context });
+    const template = Template.fromStack(app.node.findChild("GhostNarratorStorage") as cdk.Stack);
+    const [bucket] = Object.values(template.findResources("AWS::S3::Bucket"));
+    return (bucket as { Properties: { CorsConfiguration?: unknown } }).Properties.CorsConfiguration;
+  };
+
+  it("makes no CORS rule when BOOTH_ORIGINS is not set", () => {
+    expect(corsOf({})).toBeUndefined();
+  });
+
+  it("makes one exact rule for the listed origins", () => {
+    expect(
+      corsOf({ BOOTH_ORIGINS: "https://booth.example.com, https://b.example.org:8443" }),
+    ).toEqual({
+      CorsRules: [
+        {
+          AllowedHeaders: ["Content-Type", "Range"],
+          AllowedMethods: ["PUT", "GET", "HEAD"],
+          AllowedOrigins: ["https://booth.example.com", "https://b.example.org:8443"],
+          ExposedHeaders: ["ETag", "Content-Range", "Accept-Ranges"],
+          MaxAge: 3000,
+        },
+      ],
+    });
+  });
+
+  it("refuses a wildcard, a path, plain http and an empty list, naming the key and no value", () => {
+    for (const bad of [
+      "*",
+      "https://*.vercel.app",
+      "https://example.com/app",
+      "http://example.com",
+      " , ",
+    ]) {
+      let message = "";
+      try {
+        readBoothOrigins(() => bad);
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message, bad).toMatch(/BOOTH_ORIGINS/);
+      if (bad.trim().length > 3) expect(message, bad).not.toContain(bad.trim());
+    }
+  });
+
+  it("allows http://localhost with a port for local runs", () => {
+    expect(readBoothOrigins(() => "http://localhost:3000")).toEqual(["http://localhost:3000"]);
+  });
+});
+
+describe("baseModelId", () => {
+  it("strips a geography prefix and leaves a plain model id alone", () => {
+    expect(baseModelId("us.amazon.nova-lite-v1:0")).toBe("amazon.nova-lite-v1:0");
+    expect(baseModelId("eu.anthropic.claude-3-haiku-20240307-v1:0")).toBe(
+      "anthropic.claude-3-haiku-20240307-v1:0",
+    );
+    expect(baseModelId("amazon.nova-lite-v1:0")).toBe("amazon.nova-lite-v1:0");
+  });
+});
 
 describe("worker context (BEDROCK_MODEL_ID, POLLY_VOICE_IDS; no defaults)", () => {
   it("fails synth with the name of a missing key, and no default is used", () => {
@@ -220,7 +282,29 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
-  it("expires uploads and frames after 30 days and nothing else (A-17)", () => {
+  it("names the table and the worker function through CloudFormation, not fixed strings (aws.md rule 2)", () => {
+    const table = Object.values(stacks.GhostNarratorData!.findResources("AWS::DynamoDB::Table"));
+    expect(table).toHaveLength(1);
+    expect((table[0] as { Properties: Record<string, unknown> }).Properties).not.toHaveProperty(
+      "TableName",
+    );
+    const fn = Object.values(stacks.GhostNarratorWorker!.findResources("AWS::Lambda::Function"));
+    expect(fn).toHaveLength(1);
+    expect((fn[0] as { Properties: Record<string, unknown> }).Properties).not.toHaveProperty(
+      "FunctionName",
+    );
+  });
+
+  it("outputs the table name and the worker function name for DDB_TABLE and WORKER_FUNCTION_NAME", () => {
+    stacks.GhostNarratorData!.hasOutput("TableName", {
+      Value: { Ref: Match.stringLikeRegexp("^AppTable") },
+    });
+    stacks.GhostNarratorWorker!.hasOutput("WorkerFunctionName", {
+      Value: { Ref: Match.stringLikeRegexp("^WorkerFunction") },
+    });
+  });
+
+  it("expires frames, keyframes, cache and audio after 30 days and nothing else (A-17)", () => {
     const rules = stacks.GhostNarratorStorage!.findResources("AWS::S3::Bucket");
     const [bucket] = Object.values(rules);
     const lifecycle = (
@@ -248,7 +332,6 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
 
   it("runs the worker as a container Lambda whose image comes from WORKER_IMAGE_URI", () => {
     stacks.GhostNarratorWorker!.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: WORKER_FUNCTION_NAME,
       PackageType: "Image",
       Code: { ImageUri: config.workerImageUri },
     });

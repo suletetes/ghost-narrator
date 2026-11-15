@@ -5,9 +5,6 @@ import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
 
-/** Name the Booth uses as WORKER_FUNCTION_NAME. */
-export const WORKER_FUNCTION_NAME = "ghost-narrator-worker";
-
 /**
  * The Lambda limit for one Worker invocation, from umbrella design section 10.1 (900 s). The handler
  * invocation budget (worker/src/handler.ts) uses the same value. The stage budgets stay provisional
@@ -43,6 +40,15 @@ export type WorkerStackProps = cdk.StackProps & {
    */
   readonly boothRoleName?: string;
 };
+
+/**
+ * Strips the geography prefix of a cross-region inference profile id (for example `us.` in
+ * `us.amazon.nova-lite-v1:0`). Bedrock routes a profile call to the base model in several regions, and
+ * IAM checks the foundation model ARN in each destination region.
+ */
+export function baseModelId(modelId: string): string {
+  return modelId.replace(/^(us-gov|us|eu|apac|jp|au|ca|global)\./, "");
+}
 
 /** Container Lambda for the ffmpeg worker, with its own execution role. */
 export class WorkerStack extends cdk.Stack {
@@ -97,13 +103,14 @@ export class WorkerStack extends cdk.Stack {
         actions: ["bedrock:InvokeModel"],
         resources: [
           `arn:${this.partition}:bedrock:${this.region}::foundation-model/${props.modelId}`,
+          // A cross-region profile also needs the base model in every destination region.
+          `arn:${this.partition}:bedrock:*::foundation-model/${baseModelId(props.modelId)}`,
           `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/${props.modelId}`,
         ],
       }),
     );
 
     const worker = new lambda.CfnFunction(this, "WorkerFunction", {
-      functionName: WORKER_FUNCTION_NAME,
       packageType: "Image",
       code: { imageUri: props.imageUri },
       role: role.roleArn,
@@ -120,6 +127,9 @@ export class WorkerStack extends cdk.Stack {
     });
 
     this.functionArn = worker.attrArn;
+
+    // CloudFormation generates the function name. The Booth reads it as WORKER_FUNCTION_NAME (docs/deploy.md).
+    new cdk.CfnOutput(this, "WorkerFunctionName", { value: worker.ref });
 
     if (props.boothRoleName !== undefined) {
       // Least privilege: lambda:InvokeFunction on this one function only. IAM cannot limit an invoke to

@@ -231,7 +231,7 @@ export interface WorkerClients {
 }
 
 /** Runs ffprobe on the rendered audio bytes and returns its duration in milliseconds. */
-async function audioDurationMs(audio: Uint8Array, workDir: string): Promise<Result<number>> {
+export async function audioDurationMs(audio: Uint8Array, workDir: string): Promise<Result<number>> {
   const path = join(workDir, `audio-${randomUUID()}.mp3`);
   await writeFile(path, audio);
   try {

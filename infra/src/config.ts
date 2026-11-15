@@ -72,6 +72,34 @@ export function readBoothRoleName(get: (key: string) => unknown): string | undef
   return value.trim();
 }
 
+const ORIGIN = /^(https:\/\/[A-Za-z0-9][A-Za-z0-9.-]*|http:\/\/localhost)(:\d{1,5})?$/;
+
+/**
+ * Reads the optional CDK context key BOOTH_ORIGINS, a comma separated list of the origins that may send a
+ * browser PUT or GET to the media bucket. Unset means no CORS rule is made. Each origin must be https, or
+ * http://localhost, with no path and no wildcard. A bad value stops the synth and the message names the
+ * key, never a value.
+ */
+export function readBoothOrigins(get: (key: string) => unknown): readonly string[] {
+  const value = get("BOOTH_ORIGINS");
+  if (value === undefined) return [];
+  if (typeof value !== "string") {
+    throw new Error(
+      "CDK context BOOTH_ORIGINS is not a list of origins. Pass it with -c BOOTH_ORIGINS=<origin,origin>.",
+    );
+  }
+  const origins = value
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter((origin) => origin !== "");
+  if (origins.length === 0 || origins.some((origin) => !ORIGIN.test(origin))) {
+    throw new Error(
+      "CDK context BOOTH_ORIGINS must list origins such as https://example.com, with no path and no wildcard.",
+    );
+  }
+  return [...new Set(origins)];
+}
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const IMAGE_URI = /^\S+$/;

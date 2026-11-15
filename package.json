@@ -19,7 +19,7 @@
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts/tsconfig.json",
     "test": "vitest --run",
-    "test:props": "FC_NUM_RUNS=10000 FC_SEED=20261113 vitest --run core/test/properties.test.ts -t \"P1|P2|P7\"",
+    "test:props": "node scripts/run-props.mjs",
     "test:watch": "vitest",
     "style:check": "node scripts/check-style.mjs",
     "kiro:check": "node scripts/check-kiro-not-ignored.mjs",
@@ -31,8 +31,9 @@
     "format:check": "prettier --check .",
     "tokens:sync": "node scripts/sync-tokens.mjs --write",
     "tokens:check": "node scripts/sync-tokens.mjs --check",
-    "validate:vtt": "node --experimental-strip-types --no-warnings core/src/webvtt/cli.ts",
-    "usher:lint": "node --experimental-strip-types --no-warnings apps/usher/src/cli.ts lint --ignore \"apps/usher/test/fixtures/**\""
+    "validate:vtt": "node scripts/require-node-22.mjs && node --experimental-strip-types --no-warnings core/src/webvtt/cli.ts",
+    "usher:lint": "node scripts/require-node-22.mjs && node --experimental-strip-types --no-warnings apps/usher/src/cli.ts lint --ignore \"apps/usher/test/fixtures/**\"",
+    "analysis:local": "node scripts/require-node-22.mjs && node scripts/run-local-analysis.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -49,8 +50,6 @@
     "vitest": "^5.1.0"
   },
   "overrides": {
-    "@typescript-eslint/typescript-estree": {
-      "minimatch": "^11.0.8"
-    }
+    "minimatch": "^11.0.8"
   }
 }

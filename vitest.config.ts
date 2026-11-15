@@ -3,6 +3,9 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
+    setupFiles: ["./scripts/vitest-setup.ts"],
+    // Property tests run the exact scheduler 10000 times on a busy machine. The default 5 s is too tight.
+    testTimeout: 30_000,
     include: [
       "scripts/**/*.test.ts",
       "core/**/*.test.ts",

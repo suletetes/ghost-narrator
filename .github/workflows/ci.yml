@@ -43,6 +43,9 @@ jobs:
       - name: Link check
         run: npm run links:check
 
+      - name: Dependency audit (high and critical only)
+        run: npm audit --omit=dev --audit-level=high
+
       - name: UI contrast check
         run: npm run ui:contrast
 

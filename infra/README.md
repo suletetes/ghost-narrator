@@ -8,9 +8,9 @@ Status: stacks are written and `cdk synth` works. Nothing is deployed, no AWS re
 
 | Stack | What it creates | Requirement or decision |
 | --- | --- | --- |
-| `GhostNarratorStorage` | Private S3 bucket. All four public access blocks on, SSL enforced, S3-managed encryption. Objects under `uploads/` and `frames/` expire after 30 days, and incomplete multipart uploads are aborted after 1 day. The output `MediaBucketName` holds the bucket name for the Booth `S3_BUCKET` setting. | A-17, REQ-SEC-001 |
-| `GhostNarratorData` | DynamoDB table `ghost-narrator`, on-demand, string keys `pk` and `sk`, point-in-time recovery on, retained on stack delete. | Matches `apps/booth/lib/repository/dynamo.ts` |
-| `GhostNarratorWorker` | Container Lambda `ghost-narrator-worker` (2048 MB, 900 s timeout, the Lambda maximum). Its image URI comes from `WORKER_IMAGE_URI`. Its own execution role can get and put objects under the worker prefixes, can list the media bucket (`s3:ListBucket`, so a missing key returns 404 and not 403; the role can then see object key names), can call `GetItem`, `PutItem` and `Query` on the table, can call Polly `SynthesizeSpeech`, and can call Bedrock `InvokeModel` on the configured model only. When `BOOTH_ROLE_NAME` is set, that existing role may invoke this one function (`lambda:InvokeFunction`, no other action or function). | Planner decision 11. The timeout stays provisional until the G1 measurement (A-28). |
+| `GhostNarratorStorage` | Private S3 bucket. All four public access blocks on, SSL enforced, S3-managed encryption. Objects under `frames/`, `keyframes/`, `cache/` and `audio/` expire after 30 days (the source video and exports do not, decision D-010), and incomplete multipart uploads are aborted after 1 day. The output `MediaBucketName` holds the bucket name for the Booth `S3_BUCKET` setting. | A-17, REQ-SEC-001 |
+| `GhostNarratorData` | DynamoDB table with a name CloudFormation generates (output `TableName`, the Booth `DDB_TABLE` setting), on-demand, string keys `pk` and `sk`, point-in-time recovery on, retained on stack delete. | Matches `apps/booth/lib/repository/dynamo.ts` |
+| `GhostNarratorWorker` | Container Lambda with a generated name (output `WorkerFunctionName`, the Booth `WORKER_FUNCTION_NAME` setting) (2048 MB, 900 s timeout, the Lambda maximum). Its image URI comes from `WORKER_IMAGE_URI`. Its own execution role can get and put objects under the worker prefixes, can list the media bucket (`s3:ListBucket`, so a missing key returns 404 and not 403; the role can then see object key names), can call `GetItem`, `PutItem` and `Query` on the table, can call Polly `SynthesizeSpeech`, and can call Bedrock `InvokeModel` on the configured model only. When `BOOTH_ROLE_NAME` is set, that existing role may invoke this one function (`lambda:InvokeFunction`, no other action or function). | Planner decision 11. The timeout stays provisional until the G1 measurement (A-28). |
 | `GhostNarratorDeploy` | GitHub OIDC provider and one deploy role. The role may only update the worker function code, and only for pushes to `main` in the repository named by `GITHUB_REPOSITORY`. No access keys. | Least privilege |
 | `GhostNarratorBudgets` | Two AWS Budgets monthly USD limits, 25 and 50. Each emails `BUDGET_ALERT_EMAIL` when actual spend reaches 100% of its limit. | Budgets at 25 and 50 USD |
 
@@ -28,6 +28,7 @@ CDK context keys (no defaults; pass with `-c` at synth time):
 |---|---|
 | `BEDROCK_MODEL_ID` | Model id the worker calls. Set as `BEDROCK_MODEL_ID` on the worker function. |
 | `POLLY_VOICE_IDS` | Comma separated Neural voice ids. Set as `POLLY_VOICE_IDS` on the worker function. |
+| `BOOTH_ORIGINS` (optional) | Comma separated origins of the Booth, for example `https://booth.example.com`. When set, the media bucket gets one CORS rule: methods `PUT`, `GET` and `HEAD`, allowed headers `Content-Type` and `Range`, exposed headers `ETag`, `Content-Range` and `Accept-Ranges`, max age 3000 seconds. When unset, no rule is made. Each origin must be `https` (or `http://localhost`), with no path and no wildcard. |
 | `BOOTH_ROLE_NAME` (optional) | Name of the existing IAM role the Booth runs as. The Booth grant is made only when this is set. The role is not created here, because its OIDC trust belongs to the Booth host (ADR 0003). |
 
 `buildApp` in `src/app.ts` reads these through `readConfig` in `src/config.ts`. A missing or malformed value stops the synth and names the variable, never its value. The worker context keys `BEDROCK_MODEL_ID` and `POLLY_VOICE_IDS` are read in the same way with `readWorkerContext`, and a missing key stops the synth and names the key.
@@ -45,7 +46,7 @@ Only `cdk synth` and the template tests (`npm test -- infra`) run in this reposi
 | Item | Status | Owner |
 | --- | --- | --- |
 | Deploy to AWS | Not done. Needs maintainer approval. | Maintainer (T-033) |
-| CORS on the bucket for presigned PUT from the Booth origin | Not done. The Booth origin is not yet known. | Owner, with the deploy |
+| The Booth production origin for `BOOTH_ORIGINS` | Not set. Until it is, the bucket has no CORS rule and a browser upload fails. Use the production origin only, because preview deployments have other origins. | Owner, with the deploy |
 | An existing GitHub OIDC provider in the account | Not checked. A second provider in the same account fails at deploy. | Owner, before deploy |
 | Budget alert email and the budget amounts | Set by the owner. The 25 and 50 USD amounts come from the spec. | Owner |
 | Cross-stack reference strength | `cdk synth` prints a warning that the default is strong. The setting is not changed. | Coder, later |

@@ -1,7 +1,7 @@
 # Tasks: Ghost Narrator
 
 **Version:** 0.1
-**Status:** Planning. Task statuses are updated per task. T-010, T-011, T-012 and T-019 outputs are committed (specs, `docs/GATE.md`, ADRs 0001 to 0009). Tasks without a Done note are Not started.
+**Status:** Partly built. Most requirements have code and tests on disk: on 2026-11-15, 61 of 114 rows of `traceability.md` were Built, 51 needed a path check and 2 were Not started (`node scripts/report-task-status.mjs`). The per-task notes below are older than that. A task without a Done note is not confirmed either way, and the per-task update is still open (audit item O-05). T-010, T-011, T-012 and T-019 outputs are committed (specs, `docs/GATE.md`, ADRs 0001 to 0009).
 **Format:** Each task has a dependency list, REQ ids, files, acceptance criteria, a verification command and a target date. REQ ids are defined in `requirements.md`. Focused task lists (`PC-`, `BS-`, `UC-`, `PM-` prefixes) live in the sibling specs and are scheduled here through umbrella tasks T-020 to T-024.
 
 ## Foundation already in the repository

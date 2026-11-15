@@ -18,7 +18,7 @@
 | Item | Artifact path | Status | Proof |
 |---|---|---|---|
 | Kiro IDE session records | `evidence/kiro-ide/` | Planned | |
-| Kiro CLI session records | `evidence/kiro-cli/` | Planned | |
+| Kiro CLI session records | `evidence/kiro-cli/` | In progress | `evidence/kiro-cli/2026-11-15-audit-session.md` (one session, no hook fired) |
 | Kiro Web session records | `evidence/kiro-web/` | Planned | |
 | Kiro Crew workflow definition | `.kiro/crew.md` | Done | 2f97f9a |
 | Kiro Crew run outputs | `evidence/crew/` | Planned | |

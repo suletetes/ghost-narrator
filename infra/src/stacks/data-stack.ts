@@ -2,10 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import type { Construct } from "constructs";
 
-/** Table name read by the Booth and the worker as DDB_TABLE. */
-export const TABLE_NAME = "ghost-narrator";
-
-/** On-demand table with string keys pk and sk, matching apps/booth/lib/repository/dynamo.ts. */
+/** On-demand table with a generated name and string keys pk and sk, matching apps/booth/lib/repository/dynamo.ts. */
 export class DataStack extends cdk.Stack {
   readonly table: dynamodb.Table;
 
@@ -13,12 +10,15 @@ export class DataStack extends cdk.Stack {
     super(scope, id, props);
 
     this.table = new dynamodb.Table(this, "AppTable", {
-      tableName: TABLE_NAME,
       partitionKey: { name: "pk", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "sk", type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
+
+    // CloudFormation generates the name, so a retained table never clashes with a later deploy (aws.md rule 2).
+    // The Booth reads it as DDB_TABLE (docs/deploy.md).
+    new cdk.CfnOutput(this, "TableName", { value: this.table.tableName });
   }
 }

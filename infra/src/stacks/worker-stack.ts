@@ -5,9 +5,6 @@ import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
 
-/** Name the Booth uses as WORKER_FUNCTION_NAME. */
-export const WORKER_FUNCTION_NAME = "ghost-narrator-worker";
-
 /**
  * The Lambda limit for one Worker invocation, from umbrella design section 10.1 (900 s). The handler
  * invocation budget (worker/src/handler.ts) uses the same value. The stage budgets stay provisional
@@ -114,7 +111,6 @@ export class WorkerStack extends cdk.Stack {
     );
 
     const worker = new lambda.CfnFunction(this, "WorkerFunction", {
-      functionName: WORKER_FUNCTION_NAME,
       packageType: "Image",
       code: { imageUri: props.imageUri },
       role: role.roleArn,
@@ -131,6 +127,9 @@ export class WorkerStack extends cdk.Stack {
     });
 
     this.functionArn = worker.attrArn;
+
+    // CloudFormation generates the function name. The Booth reads it as WORKER_FUNCTION_NAME (docs/deploy.md).
+    new cdk.CfnOutput(this, "WorkerFunctionName", { value: worker.ref });
 
     if (props.boothRoleName !== undefined) {
       // Least privilege: lambda:InvokeFunction on this one function only. IAM cannot limit an invoke to

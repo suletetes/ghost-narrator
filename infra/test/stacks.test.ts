@@ -4,11 +4,7 @@ import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
 import { readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
-import {
-  baseModelId,
-  WORKER_FUNCTION_NAME,
-  WORKER_OBJECT_PREFIXES,
-} from "../src/stacks/worker-stack.ts";
+import { baseModelId, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
 
 const config = {
   workerImageUri: "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:test",
@@ -234,6 +230,28 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
+  it("names the table and the worker function through CloudFormation, not fixed strings (aws.md rule 2)", () => {
+    const table = Object.values(stacks.GhostNarratorData!.findResources("AWS::DynamoDB::Table"));
+    expect(table).toHaveLength(1);
+    expect((table[0] as { Properties: Record<string, unknown> }).Properties).not.toHaveProperty(
+      "TableName",
+    );
+    const fn = Object.values(stacks.GhostNarratorWorker!.findResources("AWS::Lambda::Function"));
+    expect(fn).toHaveLength(1);
+    expect((fn[0] as { Properties: Record<string, unknown> }).Properties).not.toHaveProperty(
+      "FunctionName",
+    );
+  });
+
+  it("outputs the table name and the worker function name for DDB_TABLE and WORKER_FUNCTION_NAME", () => {
+    stacks.GhostNarratorData!.hasOutput("TableName", {
+      Value: { Ref: Match.stringLikeRegexp("^AppTable") },
+    });
+    stacks.GhostNarratorWorker!.hasOutput("WorkerFunctionName", {
+      Value: { Ref: Match.stringLikeRegexp("^WorkerFunction") },
+    });
+  });
+
   it("expires uploads and frames after 30 days and nothing else (A-17)", () => {
     const rules = stacks.GhostNarratorStorage!.findResources("AWS::S3::Bucket");
     const [bucket] = Object.values(rules);
@@ -262,7 +280,6 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
 
   it("runs the worker as a container Lambda whose image comes from WORKER_IMAGE_URI", () => {
     stacks.GhostNarratorWorker!.hasResourceProperties("AWS::Lambda::Function", {
-      FunctionName: WORKER_FUNCTION_NAME,
       PackageType: "Image",
       Code: { ImageUri: config.workerImageUri },
     });

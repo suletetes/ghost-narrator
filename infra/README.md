@@ -53,7 +53,7 @@ Only `cdk synth` and the template tests (`npm test -- infra`) run in this reposi
 
 ## Diagrams
 
-The diagrams are generated from `docs/diagrams/generate.py`. Each image links to its SVG for full resolution.
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
 
 ### CDK stacks
 

@@ -112,7 +112,7 @@ Recorded in `docs/adr/`. Open ones (D-004 to D-009) are in design.md section 13.
 
 ## Diagrams
 
-The diagrams are generated from `docs/diagrams/generate.py`. Each image links to its SVG for full resolution.
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
 
 ### System overview
 

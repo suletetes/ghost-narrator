@@ -18,7 +18,7 @@ Limits: the rule reads markup only. It does not run the page, and it cannot see 
 
 ## Diagrams
 
-The diagrams are generated from `docs/diagrams/generate.py`. Each image links to its SVG for full resolution.
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
 
 ### Usher lint
 

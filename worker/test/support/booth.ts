@@ -15,6 +15,12 @@ import {
 /** A stored item. The adapters always send pk and sk, so both are typed as present. */
 type Item = { pk: { S: string }; sk: { S: string } } & Record<string, { S: string }>;
 
+function conditionFailed(): Error {
+  const failed = new Error("The conditional request failed.");
+  failed.name = "ConditionalCheckFailedException";
+  return failed;
+}
+
 export class FakeDynamo {
   readonly items = new Map<string, Item>();
 
@@ -22,17 +28,19 @@ export class FakeDynamo {
     if (command instanceof PutItemCommand) {
       const item = command.input.Item as Item;
       const key = `${item.pk.S}|${item.sk.S}`;
-      if (command.input.ConditionExpression !== undefined) {
-        // Only the form the worker uses: the stored body must equal the body the worker read.
-        if (command.input.ConditionExpression !== "#body = :seen") {
-          throw new Error("Unsupported condition in the fake.");
+      const condition = command.input.ConditionExpression;
+      if (condition === "#version = :stored") {
+        // The stored top-level version must equal the version the worker read.
+        const stored = (this.items.get(key) as { version?: { N: string } } | undefined)?.version?.N;
+        if (stored !== command.input.ExpressionAttributeValues?.[":stored"]?.N) {
+          throw conditionFailed();
         }
+      } else if (condition === "#body = :seen") {
+        // The stored body must equal the body the worker read.
         const seen = command.input.ExpressionAttributeValues?.[":seen"]?.S;
-        if (this.items.get(key)?.body?.S !== seen) {
-          const failed = new Error("The conditional request failed.");
-          failed.name = "ConditionalCheckFailedException";
-          throw failed;
-        }
+        if (this.items.get(key)?.body?.S !== seen) throw conditionFailed();
+      } else if (condition !== undefined) {
+        throw new Error("Unsupported condition in the fake.");
       }
       this.items.set(key, item);
       return {};
@@ -71,13 +79,23 @@ export function memoryPublisher(initialTimeline: BoothTimeline | null = null) {
     async listCueIds() {
       return new Set(state.cues.keys());
     },
-    async listDraftKeys() {
-      const keys = [...state.cues.values()].map((cue) => draftKey(cue));
-      return new Set(keys.filter((key): key is string => key !== null));
+    async listDrafts() {
+      const drafts = new Map<string, BoothCue>();
+      for (const cue of state.cues.values()) {
+        const key = draftKey(cue);
+        if (key !== null && !drafts.has(key)) drafts.set(key, structuredClone(cue));
+      }
+      return drafts;
     },
     async putCue(_projectId, cue) {
       state.cues.set(cue.id, structuredClone(cue));
       state.cueWrites += 1;
+    },
+    async replaceDraft(_projectId, cue, storedVersion) {
+      if (state.cues.get(cue.id)?.version !== storedVersion) return false;
+      state.cues.set(cue.id, structuredClone(cue));
+      state.cueWrites += 1;
+      return true;
     },
     async getTimeline() {
       return state.timeline === null ? null : structuredClone(state.timeline);

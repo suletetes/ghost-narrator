@@ -222,10 +222,13 @@ export class DynamoBoothPublisher implements BoothPublisher {
     return new Set(ids);
   }
 
-  async listDraftKeys(projectId: string): Promise<Set<string>> {
-    const cues = await this.listCues(projectId);
-    const keys = cues.map((cue) => draftKey(cue));
-    return new Set(keys.filter((key): key is string => key !== null));
+  async listDrafts(projectId: string): Promise<Map<string, BoothCue>> {
+    const drafts = new Map<string, BoothCue>();
+    for (const cue of await this.listCues(projectId)) {
+      const key = draftKey(cue);
+      if (key !== null && !drafts.has(key)) drafts.set(key, cue);
+    }
+    return drafts;
   }
 
   async listCues(projectId: string): Promise<BoothCue[]> {
@@ -242,6 +245,28 @@ export class DynamoBoothPublisher implements BoothPublisher {
         Item: versionedItemOf(partition(projectId), `CUE#${cue.id}`, cue),
       }),
     );
+  }
+
+  /**
+   * Replaces a stored draft only while its top-level `version` is still `storedVersion`. A person's
+   * edit bumps that version, so a write made after such an edit fails and the edit stays.
+   */
+  async replaceDraft(projectId: string, cue: BoothCue, storedVersion: number): Promise<boolean> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: versionedItemOf(partition(projectId), `CUE#${cue.id}`, cue),
+          ConditionExpression: "#version = :stored",
+          ExpressionAttributeNames: { "#version": "version" },
+          ExpressionAttributeValues: { ":stored": { N: String(storedVersion) } },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (isConditionFailed(error)) return false;
+      throw error;
+    }
   }
 
   async getTimeline(projectId: string): Promise<BoothTimeline | null> {

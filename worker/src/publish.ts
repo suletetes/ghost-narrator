@@ -14,8 +14,8 @@ import type { Artifacts } from "./artifacts";
  * repeated and kept in step by hand.
  *
  * Limits, on purpose:
- * - A cue is written only when it is measured and its id is new. A cue that a person has changed
- *   is never overwritten.
+ * - A cue is written only when it is measured and its id is new. A shot retry replaces the shot's
+ *   stored draft, if no person has changed it. A cue that a person has changed is never overwritten.
  * - When the stored speech map has corrections from a person, the stored speech spans stay, so
  *   those corrections still apply. Only the shots and read-aloud blocks refresh.
  */
@@ -45,9 +45,14 @@ export function draftKey(cue: Pick<Cue, "shotId" | "source" | "replacesCueId">):
 /** The writes this step makes. The DynamoDB adapter implements it (worker/src/repository.ts). */
 export interface BoothPublisher {
   listCueIds(projectId: string): Promise<Set<string>>;
-  /** Idempotency keys (see `draftKey`) of the root draft cues already stored. */
-  listDraftKeys(projectId: string): Promise<Set<string>>;
+  /** The root draft cues already stored, keyed by their idempotency key (see `draftKey`). */
+  listDrafts(projectId: string): Promise<Map<string, BoothCue>>;
   putCue(projectId: string, cue: BoothCue): Promise<void>;
+  /**
+   * Replaces a stored draft only while it still has `storedVersion`. Returns false when a person
+   * has written the cue since the worker read it. The Booth bumps the version on every write.
+   */
+  replaceDraft(projectId: string, cue: BoothCue, storedVersion: number): Promise<boolean>;
   getTimeline(projectId: string): Promise<BoothTimeline | null>;
   putTimeline(projectId: string, timeline: BoothTimeline): Promise<void>;
 }
@@ -55,6 +60,14 @@ export interface BoothPublisher {
 export interface PublishResult {
   cuesWritten: number;
   timelineWritten: boolean;
+}
+
+/**
+ * A stored draft that nobody has touched since the worker wrote it. Every Booth write bumps the
+ * version, so only such a draft may be replaced by a shot retry (V-7).
+ */
+function isUntouchedDraft(cue: BoothCue): boolean {
+  return cue.status === "draft" && cue.version === 1;
 }
 
 /** Copies the fields the Booth cue has. Worker-only fields (critic findings) are not stored. */
@@ -85,14 +98,22 @@ export async function publishArtifacts(
   newId: () => string,
 ): Promise<PublishResult> {
   const existing = await publisher.listCueIds(projectId);
-  const draftKeys = await publisher.listDraftKeys(projectId);
+  const drafts = await publisher.listDrafts(projectId);
   let cuesWritten = 0;
   for (const cue of artifacts.cues) {
     if (cue.duration === undefined || existing.has(cue.id)) continue;
     const key = draftKey(cue);
-    if (key !== null && draftKeys.has(key)) continue;
-    await publisher.putCue(projectId, boothCueFrom({ ...cue, duration: cue.duration }));
-    if (key !== null) draftKeys.add(key);
+    const stored = key === null ? undefined : drafts.get(key);
+    // A shot retry replaces the shot's untouched draft, keeping its stored id, so the shot keeps
+    // one cue. A draft a person has changed is left as it is.
+    if (stored !== undefined && !isUntouchedDraft(stored)) continue;
+    const written = boothCueFrom({ ...cue, id: stored?.id ?? cue.id, duration: cue.duration });
+    if (stored === undefined) {
+      await publisher.putCue(projectId, written);
+    } else if (!(await publisher.replaceDraft(projectId, written, stored.version))) {
+      continue;
+    }
+    if (key !== null) drafts.set(key, written);
     cuesWritten += 1;
   }
 

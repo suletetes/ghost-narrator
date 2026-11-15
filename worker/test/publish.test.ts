@@ -10,7 +10,12 @@ import { FakeDrafter } from "../src/drafter/fake";
 import type { AnalysisDeps } from "../src/handler";
 import { runAnalysisEvent } from "../src/lambda";
 import { FakeMeasurer } from "../src/measure/fake";
-import { publishArtifacts, type BoothCue, type BoothTimeline } from "../src/publish";
+import {
+  publishArtifacts,
+  type BoothCue,
+  type BoothPublisher,
+  type BoothTimeline,
+} from "../src/publish";
 import { DynamoBoothPublisher } from "../src/repository";
 import { dynamoFake, memoryPublisher } from "./support/booth";
 import { fakeMedia, memoryRepository, memoryStore } from "./support/memory";
@@ -136,8 +141,63 @@ describe("publishArtifacts: cues", () => {
       artifacts({ cues: [cue("c2")] }),
       newId,
     );
-    expect(retried.cuesWritten).toBe(0);
+    // The retry replaces the shot's draft under its stored id (V-7), so the count is one write.
+    expect(retried.cuesWritten).toBe(1);
     expect([...state.cues.keys()]).toEqual(["c1"]);
+  });
+
+  it("V-7: a shot retry replaces the stored draft of that shot instead of adding to it", async () => {
+    const { publisher, state } = memoryPublisher();
+    await publishArtifacts(publisher, PROJECT_ID, artifacts({ cues: [cue("c1")] }), newId);
+    await publishArtifacts(
+      publisher,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c2", { text: "Retried draft." })] }),
+      newId,
+    );
+    expect([...state.cues.keys()]).toEqual(["c1"]);
+    expect(state.cues.get("c1")).toMatchObject({ text: "Retried draft.", version: 1 });
+  });
+
+  it("V-7: a shot retry leaves a draft that a person has changed as it is", async () => {
+    const { publisher, state } = memoryPublisher();
+    await publisher.putCue(PROJECT_ID, {
+      ...boothCue("c1"),
+      source: "shot",
+      status: "approved",
+      version: 2,
+    });
+    const result = await publishArtifacts(
+      publisher,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c2", { text: "Retried draft." })] }),
+      newId,
+    );
+    expect(result.cuesWritten).toBe(0);
+    expect([...state.cues.keys()]).toEqual(["c1"]);
+    expect(state.cues.get("c1")).toMatchObject({ status: "approved", version: 2, text: "Cue c1." });
+  });
+
+  it("V-7: a person's edit that lands after the worker reads the draft is kept", async () => {
+    const { publisher, state } = memoryPublisher();
+    await publishArtifacts(publisher, PROJECT_ID, artifacts({ cues: [cue("c1")] }), newId);
+    const racing: BoothPublisher = {
+      ...publisher,
+      async listDrafts(projectId) {
+        const drafts = await publisher.listDrafts(projectId);
+        // A person saves an edit to the draft after the worker has read it, before its write.
+        state.cues.set("c1", { ...boothCue("c1"), source: "shot", text: "Person edit.", version: 2 });
+        return drafts;
+      },
+    };
+    await publishArtifacts(
+      racing,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c2", { text: "Retried draft." })] }),
+      newId,
+    );
+    expect([...state.cues.keys()]).toEqual(["c1"]);
+    expect(state.cues.get("c1")).toMatchObject({ text: "Person edit.", version: 2 });
   });
 });
 
@@ -228,6 +288,19 @@ describe("publishArtifacts: timeline", () => {
 });
 
 describe("DynamoBoothPublisher", () => {
+  it("V-7: replaceDraft writes only while the stored version is the one the worker read", async () => {
+    const { client } = dynamoFake();
+    const publisher = new DynamoBoothPublisher(client, "table");
+    await publisher.putCue(PROJECT_ID, boothCue("c1"));
+    expect(
+      await publisher.replaceDraft(PROJECT_ID, { ...boothCue("c1"), text: "Stale." }, 2),
+    ).toBe(false);
+    expect(
+      await publisher.replaceDraft(PROJECT_ID, { ...boothCue("c1"), text: "Fresh." }, 1),
+    ).toBe(true);
+    expect((await publisher.listCues(PROJECT_ID))[0]?.text).toBe("Fresh.");
+  });
+
   it("writes cues and the timeline under the Booth keys and reads them back", async () => {
     const { fake, client } = dynamoFake();
     const publisher = new DynamoBoothPublisher(client, "table");

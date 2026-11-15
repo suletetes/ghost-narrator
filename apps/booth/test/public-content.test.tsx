@@ -19,6 +19,7 @@ const SOURCED_FIGURES = [
   "1.2.5", // WCAG 1.2.5 Audio Description, level AA (fact 4)
   "1.2.7", // WCAG 1.2.7 Extended Audio Description, level AAA (fact 4)
   "2023", // W3C technique H96, last reviewed September 2023 (fact 5)
+  "2026-11-15", // date on which the five sources were fetched and read (REQ-PRD-005)
 ];
 
 const ILLUSTRATION_TOKENS = [
@@ -35,7 +36,7 @@ const DESIGN_AND_CITATION_TOKENS = [
   "3:1",
   "3.0:1",
   "2019/882", // Directive (EU) 2019/882, the European Accessibility Act citation
-  "32", // Article 32 of that directive
+  "31", // Article 31 of that directive
 ];
 
 const ALLOWED = new Set([

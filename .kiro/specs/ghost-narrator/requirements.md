@@ -52,15 +52,15 @@ EARS patterns used:
 
 ### 0.2 Sourced facts used in product copy
 
-Only the facts in this table may appear as statistics or dates in product copy. Anything else needs a row here first. The README "Sourced context" table repeats these rows word for word. Each row is an Assumption until its source is fetched and its retrieval date is recorded (REQ-PRD-005, Assumption A-23).
+Only the facts in this table may appear as statistics or dates in product copy. Anything else needs a row here first. The README "Sourced context" table repeats these rows word for word. A row is Verified when its Retrieved column holds the date on which its source was fetched and read (REQ-PRD-005). All five rows were fetched and read on 2026-11-15. Fetch them again before the submission, because pages change.
 
 | Fact | Source | Retrieved | Label |
 |---|---|---|---|
-| At least 2.2 billion people have a vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment) | not yet recorded | Assumption (A-23) |
-| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html) and [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) | not yet recorded | Assumption (A-23) |
-| There is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist | [W3C technique H96](https://www.w3.org/WAI/WCAG22/Techniques/html/H96), an advisory technique last reviewed September 2023 | not yet recorded | Assumption (A-23) |
-| The ADA Title II web rule compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an interim final rule published in April 2026. The date for smaller entities is 2028-04-26 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) | not yet recorded | Assumption (A-23) |
-| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 32](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) | not yet recorded | Assumption (A-23) |
+| At least 2.2 billion people have a vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment) | 2026-11-15 | Verified |
+| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html), [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) and the levels in the [WCAG 2.2 quick reference](https://www.w3.org/WAI/WCAG22/quickref/) | 2026-11-15 | Verified |
+| There is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist | [W3C technique H96](https://www.w3.org/WAI/WCAG22/Techniques/html/H96), an advisory technique last reviewed September 2023 | 2026-11-15 | Verified |
+| The ADA Title II web rule compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an interim final rule published in April 2026. The date for smaller entities is 2028-04-26 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) | 2026-11-15 | Verified |
+| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 31](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) | 2026-11-15 | Verified |
 
 ### 0.3 Terms
 
@@ -636,7 +636,7 @@ Assumption A-21: a visitor session lasts 30 days (REQ-SEC-025). Owner decision n
 
 Assumption A-22: a transition idempotency key expires after 24 hours (umbrella design section 5). Owner decision needed: confirm 24 hours.
 
-Assumption A-23: each fact in section 0.2 is an Assumption until its source is fetched and its retrieval date is recorded (REQ-PRD-005). Owner decision needed: fetch the five sources, record the dates, and then relabel each fact Verified.
+Assumption A-23 (resolved 2026-11-15): each fact in section 0.2 needed its source fetched and its retrieval date recorded. All five were fetched on 2026-11-15 and relabeled Verified. Owner decision needed: fetch them again shortly before the submission.
 
 Assumption A-24: the judging end time of 1:00 PM PT in `docs/RUNBOOK.md` is not sourced. Owner decision needed: confirm the time and its source, or keep only the date in REQ-CST-006.
 

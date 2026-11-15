@@ -34,7 +34,7 @@ We say the product "supports a WCAG 1.2.5 workflow". We never say it makes a vid
 
 ## Sourced facts we may cite
 
-The facts are listed once, in section 0.2 of `.kiro/specs/ghost-narrator/requirements.md`, each with its source. Each one is an Assumption until its source is fetched and its retrieval date is recorded (REQ-PRD-005, Assumption A-23). Cite only the facts in that table.
+The facts are listed once, in section 0.2 of `.kiro/specs/ghost-narrator/requirements.md`, each with its source. Each row carries its retrieval date and a Verified label (REQ-PRD-005). All five were fetched and read on 2026-11-15, and they need a new fetch before the submission. Cite only the facts in that table.
 
 No other statistics. If a number has no source, do not write it.
 

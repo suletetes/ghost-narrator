@@ -8,7 +8,7 @@ import {
 import type { Project } from "../../core/src/index";
 import { emptyArtifacts, type Artifacts } from "./artifacts";
 import type { AnalysisRepository, ProjectPatch } from "./handler";
-import type { BoothCue, BoothPublisher, BoothTimeline } from "./publish";
+import { draftKey, type BoothCue, type BoothPublisher, type BoothTimeline } from "./publish";
 import type { ObjectStore } from "./store";
 import type { StageRecord } from "./stages";
 
@@ -220,6 +220,12 @@ export class DynamoBoothPublisher implements BoothPublisher {
       .map((item) => readBody<{ id?: unknown }>(item)?.id)
       .filter((id): id is string => typeof id === "string");
     return new Set(ids);
+  }
+
+  async listDraftKeys(projectId: string): Promise<Set<string>> {
+    const cues = await this.listCues(projectId);
+    const keys = cues.map((cue) => draftKey(cue));
+    return new Set(keys.filter((key): key is string => key !== null));
   }
 
   async listCues(projectId: string): Promise<BoothCue[]> {

@@ -32,9 +32,21 @@ export interface BoothTimeline {
 /** A cue as the Booth stores it: the core cue with a version. */
 export type BoothCue = Cue & { version: number };
 
+/**
+ * Idempotency key of a root draft cue: one draft per shot. A retry that drafts a shot again gets a
+ * new cue id, so the id check alone would write a second cue for the same shot (V-3). Shortened
+ * drafts (with `replacesCueId`) have no key and are never gated by it.
+ */
+export function draftKey(cue: Pick<Cue, "shotId" | "source" | "replacesCueId">): string | null {
+  if (cue.source !== "shot" || cue.replacesCueId !== undefined) return null;
+  return `shot:${cue.shotId}`;
+}
+
 /** The writes this step makes. The DynamoDB adapter implements it (worker/src/repository.ts). */
 export interface BoothPublisher {
   listCueIds(projectId: string): Promise<Set<string>>;
+  /** Idempotency keys (see `draftKey`) of the root draft cues already stored. */
+  listDraftKeys(projectId: string): Promise<Set<string>>;
   putCue(projectId: string, cue: BoothCue): Promise<void>;
   getTimeline(projectId: string): Promise<BoothTimeline | null>;
   putTimeline(projectId: string, timeline: BoothTimeline): Promise<void>;
@@ -73,10 +85,14 @@ export async function publishArtifacts(
   newId: () => string,
 ): Promise<PublishResult> {
   const existing = await publisher.listCueIds(projectId);
+  const draftKeys = await publisher.listDraftKeys(projectId);
   let cuesWritten = 0;
   for (const cue of artifacts.cues) {
     if (cue.duration === undefined || existing.has(cue.id)) continue;
+    const key = draftKey(cue);
+    if (key !== null && draftKeys.has(key)) continue;
     await publisher.putCue(projectId, boothCueFrom({ ...cue, duration: cue.duration }));
+    if (key !== null) draftKeys.add(key);
     cuesWritten += 1;
   }
 

@@ -4,7 +4,12 @@ import {
   PutItemCommand,
   QueryCommand,
 } from "@aws-sdk/client-dynamodb";
-import type { BoothCue, BoothPublisher, BoothTimeline } from "../../src/publish";
+import {
+  draftKey,
+  type BoothCue,
+  type BoothPublisher,
+  type BoothTimeline,
+} from "../../src/publish";
 
 /** A DynamoDB stand-in for the commands the adapters send. Items are kept by pk and sk. */
 /** A stored item. The adapters always send pk and sk, so both are typed as present. */
@@ -65,6 +70,10 @@ export function memoryPublisher(initialTimeline: BoothTimeline | null = null) {
   const publisher: BoothPublisher = {
     async listCueIds() {
       return new Set(state.cues.keys());
+    },
+    async listDraftKeys() {
+      const keys = [...state.cues.values()].map((cue) => draftKey(cue));
+      return new Set(keys.filter((key): key is string => key !== null));
     },
     async putCue(_projectId, cue) {
       state.cues.set(cue.id, structuredClone(cue));

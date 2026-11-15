@@ -126,6 +126,19 @@ describe("publishArtifacts: cues", () => {
     expect(result.cuesWritten).toBe(0);
     expect(state.cues.get("c1")).toMatchObject({ status: "approved", version: 4, text: "Cue c1." });
   });
+
+  it("V-3: a retry that drafts the same shot again does not write a second cue", async () => {
+    const { publisher, state } = memoryPublisher();
+    await publishArtifacts(publisher, PROJECT_ID, artifacts({ cues: [cue("c1")] }), newId);
+    const retried = await publishArtifacts(
+      publisher,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c2")] }),
+      newId,
+    );
+    expect(retried.cuesWritten).toBe(0);
+    expect([...state.cues.keys()]).toEqual(["c1"]);
+  });
 });
 
 describe("publishArtifacts: timeline", () => {

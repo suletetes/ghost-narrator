@@ -10,6 +10,7 @@ import { getStorage, s3Storage, type ObjectStorage } from "../lib/storage";
 import {
   assertLocalEmulator,
   emulatorEndpoint,
+  isMissingResource,
   s3TestClient,
   uniqueName,
 } from "./support/emulator";
@@ -35,9 +36,14 @@ describe.skipIf(endpoint === undefined)("S3 emulator", () => {
   afterAll(async () => {
     restoreEnv();
     if (!client) return;
-    await storage.deletePrefix("");
-    await client.send(new DeleteBucketCommand({ Bucket: bucket }));
-    await client.destroy();
+    try {
+      await storage.deletePrefix("");
+      await client.send(new DeleteBucketCommand({ Bucket: bucket }));
+    } catch (err) {
+      if (!isMissingResource(err)) throw err;
+    } finally {
+      client.destroy();
+    }
   });
 
   it("reports an object as present after a put and absent when the key was never written", async () => {

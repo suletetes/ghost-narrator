@@ -66,6 +66,15 @@ export function dynamoTestClient(endpoint: string): DynamoDBClient {
   });
 }
 
+/**
+ * True when an AWS error means the bucket or table was never created, or is already gone. Teardown
+ * uses it to ignore the case where setup failed before creating the resource.
+ */
+export function isMissingResource(err: unknown): boolean {
+  const name = (err as { name?: string } | null)?.name;
+  return name === "NoSuchBucket" || name === "NotFound" || name === "ResourceNotFoundException";
+}
+
 /** A short unique name for a bucket or table, so runs do not collide. */
 export function uniqueName(prefix: string): string {
   return `${prefix}-${randomUUID().slice(0, 8)}`;

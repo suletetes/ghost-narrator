@@ -18,6 +18,7 @@ import {
   assertLocalEmulator,
   dynamoTestClient,
   emulatorEndpoint,
+  isMissingResource,
   uniqueName,
 } from "./support/emulator";
 
@@ -131,8 +132,13 @@ describe.skipIf(endpoint === undefined)("DynamoDB emulator", () => {
   afterAll(async () => {
     restoreEnv();
     if (!client) return;
-    await client.send(new DeleteTableCommand({ TableName: table }));
-    client.destroy();
+    try {
+      await client.send(new DeleteTableCommand({ TableName: table }));
+    } catch (err) {
+      if (!isMissingResource(err)) throw err;
+    } finally {
+      client.destroy();
+    }
   });
 
   describe("project records", () => {

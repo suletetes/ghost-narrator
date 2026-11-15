@@ -23,29 +23,55 @@ export const EDGE = {
   secure: { color: "#0f766e", dash: "" },
 };
 
-const GLYPH = {
-  user: `<circle cx="36" cy="25" r="9" fill="#fff"/><path d="M18 58 Q18 40 36 40 Q54 40 54 58 Z" fill="#fff"/>`,
-  monitor: `<rect x="14" y="18" width="44" height="28" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M36 46 V54 M26 56 H46" stroke="#fff" stroke-width="3" fill="none"/>`,
-  lambda: `<path d="M20 56 L32 18 H42 L30 44 L46 56 H38 L28 42 L24 56 Z" fill="#fff"/>`,
-  bucket: `<ellipse cx="36" cy="22" rx="16" ry="5" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 22 L24 52 Q36 58 48 52 L52 22" fill="none" stroke="#fff" stroke-width="3"/>`,
-  table: `<ellipse cx="36" cy="20" rx="16" ry="5" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 20 V52 Q36 58 52 52 V20 M20 34 Q36 40 52 34 M20 46 Q36 52 52 46" fill="none" stroke="#fff" stroke-width="3"/>`,
-  brain: `<circle cx="36" cy="36" r="14" fill="none" stroke="#fff" stroke-width="3"/><circle cx="36" cy="18" r="4" fill="#fff"/><circle cx="54" cy="36" r="4" fill="#fff"/><circle cx="36" cy="54" r="4" fill="#fff"/><circle cx="18" cy="36" r="4" fill="#fff"/>`,
-  speech: `<path d="M14 16 H58 V46 H34 L24 56 V46 H14 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M24 26 V36 M31 22 V40 M38 26 V36 M45 30 V32" stroke="#fff" stroke-width="3"/>`,
-  shield: `<path d="M36 14 L56 22 V36 Q56 52 36 60 Q16 52 16 36 V22 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M28 36 L34 42 L46 30" fill="none" stroke="#fff" stroke-width="3"/>`,
-  lock: `<rect x="24" y="34" width="24" height="20" rx="3" fill="#fff"/><path d="M28 34 V26 Q28 16 36 16 Q44 16 44 26 V34" fill="none" stroke="#fff" stroke-width="3"/>`,
-  coin: `<circle cx="36" cy="36" r="20" fill="none" stroke="#fff" stroke-width="3"/><text x="36" y="46" font-family="Arial" font-size="26" font-weight="700" text-anchor="middle" fill="#fff">$</text>`,
-  stack: `<rect x="18" y="18" width="36" height="9" rx="2" fill="#fff"/><rect x="18" y="31" width="36" height="9" rx="2" fill="#fff"/><rect x="18" y="44" width="36" height="9" rx="2" fill="#fff"/>`,
-  box: `<path d="M36 14 L56 24 V48 L36 58 L16 48 V24 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M16 24 L36 34 L56 24 M36 34 V58" fill="none" stroke="#fff" stroke-width="3"/>`,
-  key: `<circle cx="27" cy="36" r="8" fill="none" stroke="#fff" stroke-width="3"/><path d="M35 36 H56 M48 36 V44 M55 36 V42" fill="none" stroke="#fff" stroke-width="3"/>`,
-  github: `<text x="36" y="44" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle" fill="#fff">GH</text>`,
-  vercel: `<path d="M36 16 L58 54 H14 Z" fill="#fff"/>`,
-  terminal: `<rect x="14" y="18" width="44" height="36" rx="4" fill="none" stroke="#fff" stroke-width="3"/><text x="22" y="46" font-family="Consolas, monospace" font-size="18" fill="#fff">&gt;_</text>`,
-  gear: `<circle cx="36" cy="36" r="15" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="6 4"/><circle cx="36" cy="36" r="6" fill="#fff"/>`,
-  film: `<rect x="14" y="20" width="44" height="32" rx="3" fill="none" stroke="#fff" stroke-width="3"/><path d="M14 30 H58 M14 42 H58" stroke="#fff" stroke-width="2"/>`,
-  doc: `<path d="M22 14 H44 L54 24 V58 H22 Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M30 36 H46 M30 44 H46" stroke="#fff" stroke-width="3"/>`,
-  mic: `<rect x="29" y="14" width="14" height="28" rx="7" fill="#fff"/><path d="M20 36 Q20 52 36 52 Q52 52 52 36 M36 52 V60" fill="none" stroke="#fff" stroke-width="3"/>`,
-  chart: `<path d="M16 56 H56" stroke="#fff" stroke-width="3"/><rect x="20" y="36" width="8" height="18" fill="#fff"/><rect x="32" y="26" width="8" height="28" fill="#fff"/><rect x="44" y="18" width="8" height="36" fill="#fff"/>`,
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Official AWS Architecture Icons (PNG, 128 px) live in docs/diagrams/icons. Keys map to those files.
+// Aliases keep the diagram definitions short. Services without an AWS icon use a neutral one.
+const ICON_FILE = {
+  user: "user",
+  client: "client",
+  lambda: "lambda",
+  bucket: "bucket",
+  table: "table",
+  bedrock: "bedrock",
+  polly: "polly",
+  role: "role",
+  sts: "sts",
+  budgets: "budgets",
+  cfn: "cfn",
+  console: "console",
+  object: "object",
+  github: "github",
+  actions: "actions",
 };
+const ICON_ALIAS = {
+  monitor: "client",
+  brain: "bedrock",
+  speech: "polly",
+  shield: "role",
+  key: "sts",
+  coin: "budgets",
+  gear: "lambda",
+  film: "object",
+  doc: "object",
+  terminal: "console",
+  vercel: "client",
+  stack: "cfn",
+};
+const ICON_DIR = join(dirname(fileURLToPath(import.meta.url)), "icons");
+const iconCache = new Map();
+
+/** Data URI of an icon file. Embedding keeps every SVG self-contained, so it renders on any machine. */
+function iconHref(key) {
+  const name = ICON_FILE[key] ?? ICON_FILE[ICON_ALIAS[key]] ?? ICON_FILE.client;
+  if (!iconCache.has(name)) {
+    const data = readFileSync(join(ICON_DIR, `${name}.png`)).toString("base64");
+    iconCache.set(name, `data:image/png;base64,${data}`);
+  }
+  return iconCache.get(name);
+}
 
 const ICON_SIZE = 72;
 const esc = (s) =>
@@ -92,9 +118,8 @@ function nodeSvg(id, n) {
       .join("");
     return `<g class="node" data-id="${id}" ${focus}><title>${tip}</title><rect x="${n.x - n.w / 2}" y="${n.y - n.h / 2}" width="${n.w}" height="${n.h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/>${body}</g>`;
   }
-  const tone = TONE[n.tone] ?? n.tone;
   const top = n.y - ICON_SIZE / 2 - 6;
-  return `<g class="node" data-id="${id}" ${focus}><title>${tip}</title><g transform="translate(${n.x - ICON_SIZE / 2} ${top})"><rect width="${ICON_SIZE}" height="${ICON_SIZE}" rx="12" fill="${tone}"/><g>${GLYPH[n.icon] ?? GLYPH.box}</g></g><text x="${n.x}" y="${top + ICON_SIZE + 18}" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">${tspans}</text></g>`;
+  return `<g class="node" data-id="${id}" ${focus}><title>${tip}</title><image href="${iconHref(n.icon)}" x="${n.x - ICON_SIZE / 2}" y="${top}" width="${ICON_SIZE}" height="${ICON_SIZE}" preserveAspectRatio="xMidYMid meet"/><text x="${n.x}" y="${top + ICON_SIZE + 18}" font-family="Arial" font-size="13" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">${tspans}</text></g>`;
 }
 
 function edgeSvg(id, e, nodes) {

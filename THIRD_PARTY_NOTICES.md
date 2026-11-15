@@ -11,3 +11,7 @@ All three families are licensed under the SIL Open Font License, Version 1.1 ([t
 | Newsreader | `@fontsource/newsreader` | Display headings only | Latin, 500 | Copyright 2020 The Newsreader Project Authors |
 
 The choice of families is recorded in `docs/adr/0009-visual-identity.md`. Add a weight or subset by importing its stylesheet in `apps/booth/app/layout.tsx` and updating the table above.
+
+## AWS Architecture Icons (docs/diagrams/icons)
+
+The icons in docs/diagrams/icons are the official AWS Architecture Icons, copied from the Python diagrams package (site-packages/resources), resized to 128 pixels. They depict architecture in the diagrams under docs/diagrams/svg only. AWS owns the icons. Check AWS's usage terms before reusing them outside this repository.

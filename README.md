@@ -106,17 +106,13 @@ npm test
 
 ### Run the studio locally
 
-```bash
-npm run dev --workspace @ghost-narrator/booth
-```
+Start the studio with `npm run dev --workspace @ghost-narrator/booth`.
 
 Outside production, the Booth keeps data in memory when `DDB_TABLE` is not set. The live pipeline needs AWS resources that are not deployed. Setup details are in [`apps/booth/README.md`](apps/booth/README.md).
 
 ### Run the analysis locally
 
-```bash
-npm run analysis:local -- --clip path/to/clip.mp4
-```
+Run the analysis on a clip with `npm run analysis:local -- --clip path/to/clip.mp4`.
 
 The default run uses fake adapters, so it makes no AWS call and has no cost. The report says so. A live run needs `--live --confirm-cost`. See the [local analysis section of the runbook](docs/RUNBOOK.md).
 
@@ -179,6 +175,7 @@ The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
 | [`docs/COST.md`](docs/COST.md) | Cost plan, labeled Verified or Assumption |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Local analysis, deploy plan, rollback and teardown |
 | [`docs/GATE.md`](docs/GATE.md) | Build-or-fall-back scorecard |
+| [`docs/GATE-TASKS.md`](docs/GATE-TASKS.md) | Gate task packets for the build-or-fall-back gates |
 | [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md) | What is not built, not verified or pending |
 | [`docs/adr/`](docs/adr/README.md) | Architecture decision records |
 | [`.kiro/specs/ghost-narrator/requirements.md`](.kiro/specs/ghost-narrator/requirements.md) | The requirements, the single source of requirement ids |

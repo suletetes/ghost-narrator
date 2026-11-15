@@ -42,3 +42,6 @@ evidence/booth-e2e/html/data/
 # objects and scratch from local analysis runs (npm run analysis:local)
 evidence/runs/*-local-run/objects/
 evidence/runs/*-local-run/work/
+
+# intermediate DOT sources from docs/diagrams/generate.py (the PNG and SVG are committed)
+docs/diagrams/img/*.dot

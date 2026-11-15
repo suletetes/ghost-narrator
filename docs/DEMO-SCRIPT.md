@@ -27,7 +27,7 @@ Checked against `apps/booth/app`, `apps/booth/components` and `apps/booth/e2e` (
 | Title card reading on real clips | No recorded run | Depends on T-026 and a real run |
 | Speech map on a real clip | No recorded run | Depends on T-026 |
 | Gap drag | No | Specified in `ghost-narrator-ui/ui.md` (UD-022). Not built. Do not show |
-| Extended pause | No | Not built. Do not show |
+| Extended pause | Not in this script | The code exists and unit tests cover it. `core/src/pauses.ts` places the pauses, `core/src/webvtt/serialize.ts` writes one NOTE block per pause, and `apps/booth/components/player/player-logic.ts` keeps the video paused until the audio of an extended cue ends. Tests: `core/test/pauses.test.ts`, `apps/booth/test/player.test.tsx`. No journey in `apps/booth/e2e` covers it. Add it only after a journey covers it. Whether to show it is the owner's decision |
 | Listen mode | Not in this script | The code exists, but no journey covers it. Add it only after a journey covers it |
 | Kiro artifacts | Yes, as files | Show the files in `.kiro/`. Do not show a Kiro hook or agent run, because none is recorded (see `evidence/README.md`) |
 

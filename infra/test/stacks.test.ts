@@ -7,7 +7,7 @@ import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-s
 import { WORKER_FUNCTION_NAME, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
 
 const config = {
-  workerImageUri: "111111111111.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:test",
+  workerImageUri: "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:test",
   budgetAlertEmail: "alerts@example.com",
   githubRepository: "owner/ghost-narrator",
 };

@@ -31,6 +31,22 @@ Names only. These are in `.env.example`. Values live in `.env.local` (ignored), 
 
 AWS access keys are not used. Vercel reaches AWS through an IAM role with OIDC federation (REQ-SEC-001).
 
+## Local analysis run (gate G1, demo bundle)
+
+Runs the real pipeline on one clip without a bucket, a table or a Lambda. The object store is a folder and the project is kept in memory. It needs Node 22 and `ffmpeg` and `ffprobe` on `PATH`.
+
+Fake run (no AWS, no cost). The drafter and the measurer are the fake adapters, and the report says so. Use it to check the stages and the timings of ffmpeg on your machine:
+
+    npm run analysis:local -- --clip path/to/clip.mp4
+
+Live run (calls Bedrock and Polly with your own credentials, can cost money). Set `AWS_REGION`, `BEDROCK_MODEL_ID` and `POLLY_VOICE_IDS` in the shell first, and sign in with your own profile. The script refuses without `--confirm-cost`:
+
+    npm run analysis:local -- --clip path/to/clip.mp4 --live --confirm-cost
+
+Output goes to `evidence/runs/<date>-local-run/` unless `--out` names another folder: `report.md` (mode, clip hash, per-stage state and time, counts), `report.json` and `analysis.json` (shots, cards, speech spans, cues and timeline, which is the seed of the demo bundle). The `objects/` folder holds keyframes and rendered audio, so keep it out of git. The report holds no cost figure. Read the cost from the AWS bill and record it in `docs/COST.md` with its source and date.
+
+For gate G1 the clip is 60 to 90 seconds. Record the clip name, its source and licence, the date and the report. A fake run does not count as a G1 result.
+
 ## Deploy plan (Planned, T-025 and T-033)
 
 1. Maintainer enables Bedrock model access in their own AWS account and records the model id (T-013).

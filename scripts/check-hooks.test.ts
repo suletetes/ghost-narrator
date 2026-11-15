@@ -114,10 +114,13 @@ describe("mcp.json", () => {
     }
   });
 
-  it("keeps unbuilt servers disabled", () => {
+  it("starts the projectionist server through the wrapper that builds it, or keeps it disabled", () => {
     const p = mcp.mcpServers["projectionist"];
     if (p && !existsSync(path.join(root, "mcp", "projectionist", "dist", "index.js"))) {
-      expect(p.disabled).toBe(true);
+      const wrapper = (p.args as string[])[0] ?? "";
+      const builds =
+        wrapper === "scripts/start-projectionist.mjs" && existsSync(path.join(root, wrapper));
+      expect(builds || p.disabled === true).toBe(true);
     }
   });
 });

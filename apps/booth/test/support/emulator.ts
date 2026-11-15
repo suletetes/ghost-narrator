@@ -13,7 +13,9 @@ export function emulatorEndpoint(): string | undefined {
 
 /**
  * Refuses to run the emulator tests against anything but a local address with the dummy key.
- * A run that points at real AWS fails here before any request is sent.
+ * A run that points at real AWS fails here before any request is sent. It also clears the
+ * profile and session token from this test process, so the SDK cannot pick up a real credential
+ * chain ahead of the dummy keys.
  */
 export function assertLocalEmulator(endpoint: string): void {
   const host = new URL(endpoint).hostname;
@@ -23,6 +25,8 @@ export function assertLocalEmulator(endpoint: string): void {
   if (process.env.AWS_ACCESS_KEY_ID !== "test") {
     throw new Error("Emulator tests need AWS_ACCESS_KEY_ID=test. Use dummy credentials only.");
   }
+  delete process.env.AWS_PROFILE;
+  delete process.env.AWS_SESSION_TOKEN;
 }
 
 const DUMMY_CREDENTIALS = { accessKeyId: "test", secretAccessKey: "test" };

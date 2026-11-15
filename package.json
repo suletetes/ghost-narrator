@@ -19,7 +19,7 @@
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts/tsconfig.json",
     "test": "vitest --run",
-    "test:props": "FC_NUM_RUNS=10000 FC_SEED=20261113 vitest --run core/test/properties.test.ts -t \"P1|P2|P7\"",
+    "test:props": "node scripts/run-props.mjs",
     "test:watch": "vitest",
     "style:check": "node scripts/check-style.mjs",
     "kiro:check": "node scripts/check-kiro-not-ignored.mjs",

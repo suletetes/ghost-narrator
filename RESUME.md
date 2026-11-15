@@ -1,5 +1,7 @@
 # RESUME: Ghost Narrator audit, fixes and verification
 
+> Superseded. This handoff predates PR #11. Current state is in `docs/AUDIT-2026-11-15.md` and `TODO.md`. The branch and PR named below no longer apply. The owner should decide whether to remove this file before submission.
+
 Use this file to resume the work. It records what was done, what the owner still has to decide, and what to run next. Read it fully before you change anything.
 
 ## 0. Credentials warning (read first)

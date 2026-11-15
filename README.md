@@ -2,155 +2,193 @@
 
 ![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node 22](https://img.shields.io/badge/node-22-green)
 
-A studio where AI drafts audio description from video frames, a human describer approves every line, and a scheduler places each approved line so it never collides with speech, other cues, or title cards read aloud.
+Ghost Narrator is a studio for audio description. An AI model drafts one description per shot of a video. A describer approves, edits, rejects or extends every line. A deterministic scheduler then places each approved line in the gaps between speech, read-aloud title cards and other cues, so no line collides with them.
 
-> **Status: pre-alpha, not deployed.** The repository holds the specifications, steering, the core library (scheduler, WebVTT, lifecycle), the Booth studio code with browser checks on a mocked API, the worker and MCP code, and AWS CDK stacks that synthesize. Nothing is deployed. No real clip has been run through the pipeline, and no demo bundle from a real run exists. Unbuilt or unrun items are labeled Planned or Not done with an owner. The gate results are in [`docs/GATE.md`](docs/GATE.md), and the Kiro usage record is in [`KIRO_USAGE.md`](KIRO_USAGE.md).
+> **Status: pre-alpha and not deployed.** The repository holds the specifications, the core scheduler, the WebVTT codec, the studio, the worker and MCP code, and AWS CDK stacks that synthesize. No real clip has run through the live pipeline, and nothing is deployed. Work that is not finished is labeled **Planned** or **Not done**, with the owner task id. The status of each item is in [`KNOWN-LIMITATIONS`](docs/KNOWN-LIMITATIONS.md).
 
-## The claim
+## Contents
+
+- [The scheduling guarantee](#the-scheduling-guarantee)
+- [Who it is for](#who-it-is-for)
+- [How it works](#how-it-works)
+- [Repository layout](#repository-layout)
+- [Getting started](#getting-started)
+- [Quality gates](#quality-gates)
+- [Security and accessibility](#security-and-accessibility)
+- [Documentation](#documentation)
+- [Contributing, security and license](#contributing-security-and-license)
+
+## The scheduling guarantee
+
+The claim is precise, and it is the only claim the project makes about scheduling:
 
 > No description is ever scheduled on top of speech, on top of another description, or on top of a title card being read aloud, and every approved line fits its window or becomes a labeled pause.
 
-The claim is about scheduling. It says nothing about whether a description is good or sufficient. Ghost Narrator supports a WCAG 1.2.5 workflow. It does not claim that any video or page conforms to WCAG.
+The guarantee covers placement only. It says nothing about whether a description is accurate or sufficient. The product supports a WCAG 1.2.5 (audio description, prerecorded) workflow. It does not claim that any video or page conforms to WCAG.
 
-## Problem and audience
+## Who it is for
 
-Audio description narrates what is on screen for people who cannot see it. Writing it by hand and placing it between lines of dialogue is slow.
+- **Describers** who want a first draft that they can check line by line.
+- **Video producers and educators** who must publish audio description for short clips.
+- **Accessibility reviewers** who need to see why each line sits where it does.
 
-Audience: describers, video producers, educators and accessibility teams who need to produce audio description for short clips, and blind and low-vision viewers who use it.
-
-Sourced context (not yet re-fetched. Retrieval dates are pending, Assumption A-23. The same rows are in `.kiro/specs/ghost-narrator/requirements.md` section 0.2):
+Sourced context. Each fact was fetched and read on 2026-11-15 and is labeled Verified (requirements section 0.2). Pages change, so the facts need a new fetch before the submission.
 
 | Fact | Source |
 |---|---|
 | At least 2.2 billion people have a vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment) |
-| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html) and [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) |
+| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html), [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) and the levels in the [WCAG 2.2 quick reference](https://www.w3.org/WAI/WCAG22/quickref/) |
 | There is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist | [W3C technique H96](https://www.w3.org/WAI/WCAG22/Techniques/html/H96), an advisory technique last reviewed September 2023 |
 | The ADA Title II web rule compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an interim final rule published in April 2026. The date for smaller entities is 2028-04-26 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) |
-| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 32](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) |
+| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 31](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) |
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Clip] --> B[Shots, title cards,<br/>speech map]
-  B --> C[AI draft per shot]
-  C --> D[Human review gate]
-  D --> E[Scheduler]
-  E --> F[WebVTT export]
-```
+![System overview: the Booth studio, AWS services, the worker container and local tools](docs/diagrams/svg/01-system-overview.svg)
 
-1. Detect shots, title cards and speech with ffmpeg.
-2. A vision model drafts one line per shot. Title cards are read with OCR into read-aloud blocks.
-3. A describer approves, edits, rejects or extends each line. Nothing unapproved goes further.
-4. The scheduler places approved lines in gaps. A line that does not fit is shifted, shortened, marked as an extended pause, or left unplaced for a human.
-5. Export WebVTT (`kind="descriptions"`) and optionally an audio mix.
+The diagram is also available as [SVG](docs/diagrams/svg/01-system-overview.svg). In the SVG, click a box to highlight its connections.
 
-Full architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The pipeline runs in eight worker stages. Each stage writes its record to DynamoDB, so a failed run keeps the stages it finished.
 
 ```mermaid
 flowchart LR
-  Booth[Booth<br/>Next.js on Vercel] --> S3[(S3)]
-  Booth --> DDB[(DynamoDB)]
-  Booth --> Worker[Lambda container<br/>ffmpeg]
-  Worker --> Bedrock[Amazon Bedrock]
-  Booth --> Polly[Amazon Polly]
-  Booth --> Core[core<br/>scheduler, WebVTT]
+  A[1 probe] --> B[2 shots]
+  B --> C[3 title cards and OCR]
+  C --> D[4 speech map]
+  D --> E[5 drafts per shot]
+  E --> F[6 critic]
+  F --> G[7 measure audio]
+  G --> H[8 schedule]
+  H --> I[Describer review]
+  I --> J[WebVTT export]
 ```
+
+1. **Probe and detect.** ffmpeg reads the clip, finds shot cuts, finds black title-card spans, and maps speech and silence.
+2. **Draft.** A vision model describes one keyframe per shot. A critic pass checks length and speculation. Title cards are read with OCR and become read-aloud blocks.
+3. **Review.** A describer approves, edits, rejects or extends each cue. Only a person can change a status, and every decision is recorded.
+4. **Measure and schedule.** Amazon Polly renders each approved cue, and the measured audio length sets its duration. The scheduler places cues in shot order with a margin on each side. A cue that does not fit is shifted within tolerance, marked as an extended pause, or left unplaced with a reason.
+5. **Export.** The export contains WebVTT with `kind="descriptions"`, a sidecar JSON file that lists the pauses, and an optional audio mix. It contains approved and extended cues only.
+
+The scheduler is deterministic code in `core/`. No model decides timing. Architecture details are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Repository layout
 
 | Path | Contents | Status |
 |---|---|---|
-| `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. The scheduler uses exact dynamic programming (ADR 0014). Property P4 is recorded as an expected failure with a fixed seed. It fails for other seeds (`evidence/pbt/`) |
-| `apps/booth/` | Next.js studio | Projects, upload, cue review, timeline, voice settings, export and a labelled demo sample. Not deployed. Browser checks (20 Playwright tests, axe) run against a mocked API. The run recorded in `evidence/a11y/README.md` passed all 20. No live pipeline run is recorded |
-| `apps/usher/` | CLI, Kiro hook and Kiro Power for videos without description tracks | The `usher:lint` command and its tests exist. Other parts are Planned (T-023) |
-| `worker/` | Lambda container running ffmpeg | Code and tests exist. ffmpeg is not installed here, so media tests skip. No real clip run. Deployment is not done (T-033) |
-| `mcp/projectionist/` | Local MCP server | Four tools, tested over stdio. Enabled in `.kiro/settings/mcp.json`. Not run on a real clip |
-| `infra/` | AWS CDK | Stacks for storage, data, worker, budgets and GitHub OIDC. `cdk synth` works with no AWS credentials. Nothing is deployed (T-033, owner) |
-| `published/` | Public-domain or CC0 described films | Empty. Print rights are an open owner decision. Planned (T-026) |
-| `evidence/` | Redacted logs, test seeds, Crew outputs | Script runs, property runs, a Bedrock vision call and a browser run exist. No Kiro hook or Crew run is recorded |
-| `docs/` | Architecture, cost, runbook, ADRs, gate | See below |
-| `.kiro/` | Specs, steering, hooks, agents, Crew, MCP settings | Present |
-| `ghost-narrator-ui/` | UI specification, design tokens, audit prompt, [Stitch prompt pack](ghost-narrator-ui/STITCH_PROMPT.md) | Present. The Booth reads a synced copy of `tokens.css` (`npm run tokens:sync`, checked by `npm run tokens:check`). Screen review against the UI prompt is open (T-022) |
+| `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. Property P4 is an expected failure for some seeds (ADR 0014, `evidence/pbt/`) |
+| `apps/booth/` | Next.js studio: projects, upload, cue review, timeline, voice settings, export, labeled demo | Built and tested. Not deployed. Browser checks run against a mocked API. No live pipeline run is recorded |
+| `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without a description track | `usher lint` is built and tested. The remaining parts are Planned (T-023) |
+| `worker/` | Lambda container with ffmpeg: the eight stages, the mix, shorten and measure events | Built and tested with fake adapters. Not deployed (T-033). The container image is not built |
+| `mcp/projectionist/` | Local MCP server with four tools: `detect_shots`, `detect_speech`, `extract_frames`, `read_title_cards` | Built and tested over stdio. Not run on a real clip |
+| `infra/` | AWS CDK stacks: storage, data, worker, deploy role, budgets | `cdk synth` works with no AWS credentials. Nothing is deployed (T-033, owner) |
+| `published/` | Public-domain or CC0 described films | Empty. Planned (T-026) |
+| `evidence/` | Redacted run logs, property-test seeds, browser results | Contains only runs that happened |
+| `ghost-narrator-ui/` | UI specification, design tokens and the Stitch prompt pack | Specification. The Booth reads a synced copy of `tokens.css` |
+| `docs/` | Architecture, cost, runbook, ADRs, gate scorecard, diagrams | See [Documentation](#documentation) |
+| `.kiro/` | Specs, steering, hooks, agents, Crew workflow and MCP settings | Present. Kept tracked on purpose |
 
-## Quick start for contributors
+## Getting started
+
+### Prerequisites
+
+- Node.js 22 (see `.nvmrc`). Node 20 stops the TypeScript scripts with a message that names the version.
+- npm (bundled with Node 22).
+- ffmpeg and ffprobe on the `PATH`, only for the media tests and the local analysis run. Those tests skip when the binaries are missing.
+
+### Install and verify
 
 ```bash
 nvm use
 npm install
 npm run typecheck
 npm test
-npm run style:check
-npm run kiro:check
-npm run spec:check
-npm run links:check
-npm run ui:contrast
 ```
 
-The Booth studio starts locally with `npm run dev --workspace @ghost-narrator/booth`. Without `DDB_TABLE`, outside production, it keeps data in memory. The live pipeline needs AWS resources that are not deployed. See [`apps/booth/README.md`](apps/booth/README.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md).
+### Run the studio locally
 
-## Stack
+```bash
+npm run dev --workspace @ghost-narrator/booth
+```
 
-| Layer | Choice |
-|---|---|
-| Language | TypeScript strict, Node 22, npm workspaces |
-| Web | Next.js 16 App Router, React 19, plain CSS with `--gn-*` tokens (ADR 0013, Proposed), on Vercel |
-| Models | Amazon Bedrock vision (model id from `BEDROCK_MODEL_ID`), Amazon Polly Neural |
-| Storage and data | S3, DynamoDB on-demand |
-| Worker | Lambda container image with ffmpeg |
-| Infra | AWS CDK TypeScript (aws-cdk-lib 2.277.0). IAM roles with OIDC, no access keys |
-| Tests | Vitest, fast-check, Testing Library with jsdom, axe, Playwright |
+Outside production, the Booth keeps data in memory when `DDB_TABLE` is not set. The live pipeline needs AWS resources that are not deployed. Setup details are in [`apps/booth/README.md`](apps/booth/README.md).
 
-## Roadmap
+### Run the analysis locally
 
-| Date | Milestone | Task |
+```bash
+npm run analysis:local -- --clip path/to/clip.mp4
+```
+
+The default run uses fake adapters, so it makes no AWS call and has no cost. The report says so. A live run needs `--live --confirm-cost`. See the [local analysis section of the runbook](docs/RUNBOOK.md).
+
+### Configuration
+
+Set configuration through environment variables. [`.env.example`](.env.example) lists the names only, and it never holds values.
+
+| Name | Used by | Purpose |
 |---|---|---|
-| 2026-11-13 | Gate: build or fall back ([`docs/GATE.md`](docs/GATE.md), packets in [`docs/GATE-TASKS.md`](docs/GATE-TASKS.md)) | T-014 to T-018 |
-| Nov 14 to Nov 20 | Core: scheduler, WebVTT, lifecycle, ten properties | T-020 |
-| Nov 16 to Nov 24 | Worker and Bedrock drafter | T-021 |
-| Nov 20 to Nov 29 | Booth studio and demo mode | T-022, T-026 |
-| Nov 28 to Dec 1 | Security, accessibility, cost controls, deploy | T-030 to T-033 |
-| Dec 1 to Dec 2 | Demo video and write-up | T-034 to T-037 |
-| 2026-12-03 | Submit (deadline Fri 2026-12-04 2:00 PM PT) | T-038 |
+| `AWS_REGION` | Booth, worker, scripts | AWS region for every client |
+| `BEDROCK_MODEL_ID` | Worker, Booth | Vision model id. It is never hardcoded |
+| `BEDROCK_CHEAP_MODEL_ID` | Development | Cheaper model for tests and public generation |
+| `POLLY_VOICE_IDS` | Worker, Booth | Comma-separated Neural voice ids that a project may use |
+| `S3_BUCKET` | Booth, worker | Private media bucket |
+| `DDB_TABLE` | Booth, worker | Single DynamoDB table |
+| `WORKER_FUNCTION_NAME` | Booth | Lambda that runs the worker |
+| `INVITE_CODE`, `DAILY_GENERATION_CAP` | Booth | Gate on public generation |
+| `WORKER_IMAGE_URI`, `BUDGET_ALERT_EMAIL`, `GITHUB_REPOSITORY` | Infra (CDK) | Deploy-time settings. Values come from the owner |
 
-Full list: [`.kiro/specs/ghost-narrator/tasks.md`](.kiro/specs/ghost-narrator/tasks.md).
+## Quality gates
 
-## Kiroween 2026
+Run these checks before you open a pull request. Each command exits non-zero on failure.
 
-Entry for [Kiroween 2026](https://kiroween.devpost.com). Category: Decision pending (D-013), due 2026-11-20 (ADR 0011, owner confirmation needed). The Kiro artifacts are in [`.kiro/`](.kiro/):
+| Command | Checks |
+|---|---|
+| `npm run lint` | ESLint over the repository |
+| `npm run format:check` | Prettier formatting |
+| `npm run typecheck` | TypeScript in every workspace, and the scripts |
+| `npm test` | Vitest: unit, integration, property and browser-component tests |
+| `npm run test:props` | Property tests P1, P2 and P7 at 10,000 runs with a fixed seed |
+| `npm run style:check` | No em dash, en dash or banned phrases in text files |
+| `npm run kiro:check` | `.kiro/` is not ignored by git |
+| `npm run spec:check` | Requirement ids, decision ids, task graph and traceability |
+| `npm run links:check` | Relative links and images resolve |
+| `npm run ui:contrast` | Every token pair meets the contrast target |
+| `npm run tokens:check` | The Booth token copy matches the specification |
+| `npm run usher:lint` | Usher lints the repository for videos without a description track |
 
-- Specs: `ghost-narrator`, `projectionist-core`, `booth-studio`, `usher-cli`, `projectionist-mcp`
-- Steering, hooks, six custom agents, a Crew workflow and MCP settings
+The last full run is recorded in [`docs/AUDIT-2026-11-15.md`](docs/AUDIT-2026-11-15.md). The CI pipeline runs most of these checks on every push and pull request.
 
-How Kiro is used, with status per item: [`KIRO_USAGE.md`](KIRO_USAGE.md). Official rules: [`kiroween.md`](kiroween.md). Submission tracking: [`docs/SUBMISSION-CHECKLIST.md`](docs/SUBMISSION-CHECKLIST.md).
+![CI pipeline: file checks, then code checks](docs/diagrams/svg/10-ci-pipeline.svg)
+
+The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
+
+## Security and accessibility
+
+**Security.** Model output is parsed against a strict schema, and free text is rejected rather than repaired. Video text, OCR output and filenames are treated as data. The worker's IAM role has five grants and nothing else. The Booth role may invoke the worker function and nothing more. Deployment uses GitHub OIDC with no access keys. Presigned links expire after 300 seconds. The trust boundaries and the threats they address are described in [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md).
+
+**Accessibility.** The studio is checked against WCAG 2.2 AA with axe, with keyboard passes and a 320 px reflow check. Those checks are automated and partial. A screen reader pass and a human review are still Planned, and the project does not claim conformance. See [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md).
 
 ## Documentation
 
-| Doc | Topic |
+| Document | Topic |
 |---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, pipeline, interfaces |
-| [`docs/GATE.md`](docs/GATE.md) | 2026-11-13 build or fall back scorecard |
-| [`docs/GATE-TASKS.md`](docs/GATE-TASKS.md) | Eleven task packets for the gate, with one Kiro prompt each in [`docs/kiro-prompts/`](docs/kiro-prompts/) |
-| [`IMPLEMENT.md`](IMPLEMENT.md) | Paste-into-Kiro prompt for the gate work, in dependency order |
-| [`docs/COST.md`](docs/COST.md) | Spend plan, Verified and Assumption |
-| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Deploy, monitor, roll back, tear down (plan only) |
-| [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md) | Trust boundaries and threats |
-| [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Commitments and test plan |
-| [`docs/TESTING.md`](docs/TESTING.md) | Commands, layers, ten properties |
-| [`docs/DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) | Video storyboard |
-| [`docs/AUDIT.md`](docs/AUDIT.md) | Audit method, severity scale, findings and fix commits |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components, pipeline, interfaces and diagrams |
+| [`docs/diagrams/svg/`](docs/diagrams/svg/01-system-overview.svg) | The 14 architecture diagrams as SVG, starting with the system overview |
+| [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md) | Trust boundaries, threats and data retention |
+| [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md) | Accessibility commitments and test plan |
+| [`docs/TESTING.md`](docs/TESTING.md) | Test commands, layers and the ten core properties |
+| [`docs/COST.md`](docs/COST.md) | Cost plan, labeled Verified or Assumption |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Local analysis, deploy plan, rollback and teardown |
+| [`docs/GATE.md`](docs/GATE.md) | Build-or-fall-back scorecard |
 | [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md) | What is not built, not verified or pending |
-| [`docs/adr/`](docs/adr/README.md) | Decision records |
-| [`docs/strategy/`](docs/strategy/README.md) | Research behind the project choice |
+| [`docs/adr/`](docs/adr/README.md) | Architecture decision records |
+| [`.kiro/specs/ghost-narrator/requirements.md`](.kiro/specs/ghost-narrator/requirements.md) | The requirements, the single source of requirement ids |
+| [`.kiro/specs/ghost-narrator/tasks.md`](.kiro/specs/ghost-narrator/tasks.md) | Task list with owners and dates |
+| [`KIRO_USAGE.md`](KIRO_USAGE.md) | How Kiro was used in this project, with the status of each item |
+| [`CHANGELOG.md`](CHANGELOG.md) | Notable changes |
 
-## Honesty rules
+## Contributing, security and license
 
-Planned work is labeled Planned with an owner task id. Prices and statistics are labeled Verified or Assumption. Evidence in `evidence/` comes only from runs that happened.
-
-## Security and conduct
-
-[`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`CHANGELOG.md`](CHANGELOG.md).
-
-## License
-
-MIT. See [`LICENSE`](LICENSE).
+- Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you open a pull request. It lists the setup and the ground rules.
+- Report a security issue as described in [`SECURITY.md`](SECURITY.md). Do not open a public issue for it.
+- The project follows [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+- Licensed under the MIT License. See [`LICENSE`](LICENSE). Third-party notices, including the AWS Architecture Icons used in the diagrams, are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

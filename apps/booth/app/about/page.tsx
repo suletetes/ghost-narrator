@@ -245,12 +245,12 @@ export default function AboutPage() {
 
         <section className="gn-panel" aria-labelledby="about-facts">
           <h2 id="about-facts" className="gn-subtitle">
-            Sourced facts (Assumption A-23)
+            Sourced facts
           </h2>
           <p>
-            These are the only statistics and dates this site uses. Each is an assumption until its
-            source is fetched and its retrieval date is recorded (REQ-PRD-005). No retrieval date is
-            recorded yet.
+            These are the only statistics and dates this site uses. Each was checked against its
+            source on 2026-11-15 (REQ-PRD-005). Sources change, so the check is repeated before the
+            submission.
           </p>
           <ul>
             <li>
@@ -300,7 +300,7 @@ export default function AboutPage() {
                 href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882"
                 className="gn-link"
               >
-                Directive (EU) 2019/882, Article 32
+                Directive (EU) 2019/882, Article 31
               </a>
             </li>
           </ul>

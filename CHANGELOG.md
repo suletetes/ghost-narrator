@@ -8,10 +8,18 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 
 ### Fixed
 
+- Windows portability: LF line endings through `.gitattributes`, Windows-safe test setup, a Node 22 guard (`scripts/require-node-22.mjs`).
+- Bedrock cross-region inference IAM grant, generated CDK resource names, optional `BOOTH_ORIGINS` CORS, S3 lifecycle rules.
+- Sourced facts re-fetched on 2026-11-15 and relabeled Verified. The European Accessibility Act citation is Article 31(2).
+
 - Booth: audit CSV export neutralises cells that start with `=`, `+`, `-` or `@`. A stored review whose cue status disagrees with its decision log is discarded. Booth text is at least 12 px, inline hex colors use tokens, inputs show the 2 px focus ring. `npm run ui:measure` re-runs the responsive and keyboard checks on demand.
 - Booth: `/studio/listen` no longer reads `window` during render (React hydration error 418). Touch targets are 44 px on tablet, phone and coarse pointers.
 
 ### Added
+
+- `npm run analysis:local` for a local analysis run, and `scripts/report-task-status.mjs`.
+- Architecture diagrams as SVG in `docs/diagrams/svg/` with official AWS icons, linked from the READMEs.
+- Root README rewritten.
 
 - MIT license, Node 22 pin, npm workspaces and strict TypeScript base config.
 - Style gate (`npm run style:check`) and `.kiro` guard (`npm run kiro:check`), each with tests.

@@ -35,3 +35,32 @@ npm run validate:vtt -- core/test/fixtures/valid.vtt
 ```
 
 `validate:vtt` runs TypeScript with Node type stripping (`--experimental-strip-types`), so it needs Node 22.6 or newer. Files under `src/webvtt/` import with the `.ts` extension for that reason.
+
+## Diagrams
+
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
+
+### Scheduler
+
+[![Scheduler: fit approved cues into gaps, or label a pause](../docs/diagrams/svg/05-scheduler.svg)](../docs/diagrams/svg/05-scheduler.svg)
+
+[SVG](../docs/diagrams/svg/05-scheduler.svg)
+
+The scheduler is deterministic code, and no model decides timing. Inputs are integer milliseconds: speech spans, read-aloud blocks, shots, approved and extended cues with measured durations, and the configuration (margin 250 ms, tolerance 2000 ms, pause maximum 8000 ms, pause budget 60000 ms).
+
+A gap is time with no speech and no read-aloud block. Each cue keeps the margin on both sides, keeps shot order, and may shift within the tolerance. A cue that fits no gap is returned unplaced with its reason. An extended cue becomes a labeled pause, and only when the pause fits the maximum and the budget.
+
+### Cue review lifecycle
+
+[![Cue review lifecycle (human decisions only)](../docs/diagrams/svg/04-review-lifecycle.svg)](../docs/diagrams/svg/04-review-lifecycle.svg)
+
+[SVG](../docs/diagrams/svg/04-review-lifecycle.svg)
+
+This is the complete transition table from core/src/lifecycle.ts. Only a human can change a status. Any other actor gets an error and no side effect.
+
+- draft: edit (stays draft), approve, reject.
+- approved: edit (back to draft), extend (video pauses, only when the pause fits the maximum and the budget), reject.
+- extended: approve, edit (back to draft), reject.
+- rejected: restore (back to draft). Rejected cues stay in the record for audit.
+- flag: writes an audit row and leaves the status unchanged, from any status.
+

@@ -2,7 +2,7 @@
 
 A custom MCP server that gives Kiro media analysis tools over stdio.
 
-Status: the four tools run. The server is enabled in `.kiro/settings/mcp.json` after a build.
+Status: the four tools run. The server is enabled in `.kiro/settings/mcp.json`. It starts through `scripts/start-projectionist.mjs`, which builds `dist/` first when it is missing.
 
 ## Build and run
 
@@ -36,3 +36,16 @@ Errors return `{ "error": { "code", "message" } }` with `isError` set. Every too
 - `catalogId` needs `published/CATALOG.json`, which T-026 creates. Until then every catalog id returns `E_NOT_FOUND`. The file shape used here (catalog id to a path under `published/`) is not owner-confirmed.
 - The shared-code location (Assumption A-29) is not owner-confirmed. The server imports the worker package directly.
 - The real-clip test is skipped when ffmpeg is not installed.
+
+## Diagrams
+
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
+
+### Projectionist MCP server
+
+[![Projectionist MCP server: four tools behind a path sandbox](../../docs/diagrams/svg/11-projectionist-mcp.svg)](../../docs/diagrams/svg/11-projectionist-mcp.svg)
+
+[SVG](../../docs/diagrams/svg/11-projectionist-mcp.svg)
+
+The server exposes four tools over stdio: detect_shots, detect_speech, extract_frames and read_title_cards. Every input path passes the sandbox first: the path must resolve inside WORKDIR, and symbolic links are resolved before the check. ffmpeg runs only with fixed argument arrays, a 120 second timeout and one retry. Card text read by OCR is untrusted data, and the OCR path runs only when BEDROCK_MODEL_ID and credentials are set.
+

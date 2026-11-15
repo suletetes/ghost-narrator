@@ -110,6 +110,48 @@ export async function patchProject(
     }
     throw error;
   }
-  await repo.putProject(next);
-  return ok({ project: publicProject(next) });
+  const owned: Partial<Project> = {};
+  if (input.voiceId !== undefined) owned.voiceId = input.voiceId;
+  if (input.speakingRate !== undefined) owned.speakingRate = input.speakingRate;
+  if (cast?.ok) owned.cast = cast.value;
+  let saved: Project;
+  try {
+    saved = await saveSettings(repo, projectId, owned);
+  } catch (error) {
+    if (error instanceof VersionConflictError) {
+      return err(
+        "E_VERSION_CONFLICT",
+        "The project changed while the settings were saved. Reload and try again.",
+      );
+    }
+    throw error;
+  }
+  return ok({ project: publicProject(saved) });
+}
+
+/** Attempts to save the settings before the project is reported as changed too often. */
+const SETTINGS_SAVE_ATTEMPTS = 3;
+
+/**
+ * Sets only the settings the Booth changed, on the project as it is stored now. The write applies only
+ * to the copy it read, so a field the worker saved after the Booth's read (for example the duration)
+ * is kept. On a conflict the project is read again and the settings are applied again (V-4).
+ */
+async function saveSettings(
+  repo: BoothRepository,
+  projectId: string,
+  owned: Partial<Project>,
+): Promise<Project> {
+  for (let attempt = 1; attempt <= SETTINGS_SAVE_ATTEMPTS; attempt++) {
+    const stored = await repo.getProject(projectId);
+    if (!stored) throw new VersionConflictError();
+    const merged: Project = { ...stored, ...owned };
+    try {
+      await repo.writeProject(merged, stored);
+      return merged;
+    } catch (error) {
+      if (!(error instanceof VersionConflictError)) throw error;
+    }
+  }
+  throw new VersionConflictError();
 }

@@ -33,6 +33,14 @@ export class MemoryRepository implements BoothRepository {
     this.projects.set(project.id, structuredClone(project));
   }
 
+  async writeProject(project: Project, seen: Project): Promise<void> {
+    const stored = this.projects.get(project.id);
+    if (!stored || JSON.stringify(stored) !== JSON.stringify(seen)) {
+      throw new VersionConflictError();
+    }
+    this.projects.set(project.id, structuredClone(project));
+  }
+
   async getProject(id: string): Promise<Project | null> {
     const found = this.projects.get(id);
     return found ? structuredClone(found) : null;

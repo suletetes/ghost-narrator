@@ -86,6 +86,12 @@ export interface SessionRecord {
  */
 export interface BoothRepository {
   putProject(project: Project): Promise<void>;
+  /**
+   * Replace the project only when the stored project still equals `seen`, the copy the caller read.
+   * A different stored project throws VersionConflictError and changes nothing (V-4). A worker write
+   * to the same item between the read and this write is therefore not overwritten.
+   */
+  writeProject(project: Project, seen: Project): Promise<void>;
   getProject(id: string): Promise<Project | null>;
   listProjects(): Promise<Project[]>;
   /** Removes the project, its cues and its decisions. A missing project is not an error. */

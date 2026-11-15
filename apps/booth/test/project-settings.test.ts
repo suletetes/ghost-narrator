@@ -121,6 +121,28 @@ describe("PATCH project settings (REQ-STU-012, A-12)", () => {
     expect((await repo.getProject(PROJECT))?.voiceId).toBe("Joanna");
   });
 
+  it("keeps a project field the worker saves after the Booth read the project (V-4)", async () => {
+    const { repo, owner } = await world([]);
+    const listCues = repo.listCues.bind(repo);
+    let workerSaved = false;
+    repo.listCues = async (projectId) => {
+      if (!workerSaved) {
+        workerSaved = true;
+        const stored = await repo.getProject(PROJECT);
+        if (stored) await repo.putProject({ ...stored, durationMs: 61_000 });
+      }
+      return listCues(projectId);
+    };
+    const r = await patchProject(deps(repo, new SpyMeasurer()), owner, PROJECT, {
+      voiceId: "Matthew",
+    });
+    expect(r.ok).toBe(true);
+    expect(await repo.getProject(PROJECT)).toMatchObject({
+      voiceId: "Matthew",
+      durationMs: 61_000,
+    });
+  });
+
   it("refuses a voice outside POLLY_VOICE_IDS and a rate outside 0.5 to 2.0 before measuring", async () => {
     const { repo, owner } = await world([cue("c1")]);
     const measurer = new SpyMeasurer();

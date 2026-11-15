@@ -104,6 +104,24 @@ export class DynamoRepository implements BoothRepository {
     );
   }
 
+  /** Writes the project only when the stored body is the copy the caller read (V-4). */
+  async writeProject(project: Project, seen: Project): Promise<void> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: writeItem({ pk: PROJECTS, sk: project.id }, project),
+          ConditionExpression: "#body = :seen",
+          ExpressionAttributeNames: { "#body": "body" },
+          ExpressionAttributeValues: { ":seen": { S: JSON.stringify(seen) } },
+        }),
+      );
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) throw new VersionConflictError();
+      throw error;
+    }
+  }
+
   async getProject(id: string): Promise<Project | null> {
     const out = await this.client.send(
       new GetItemCommand({ TableName: this.table, Key: toKey({ pk: PROJECTS, sk: id }) }),

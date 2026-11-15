@@ -27,3 +27,7 @@ Node 22.20.0 was put first on PATH for each command (the machine default is 20.1
 Skipped on purpose: the Docker image build (the daemon was not confirmed running and `FFMPEG_IMAGE` is an owner value), any AWS call, any model call, any Polly call. The worker bundle step was checked with esbuild only.
 
 The full list of findings is in `docs/AUDIT-2026-11-15.md`.
+
+## Follow-up in the same session
+
+The owner approved a ten task plan for the open items. Work ran on the same branch with direct commands, no workflow. The results are in `docs/AUDIT-2026-11-15.md` (follow-up table). One decision was reversed during the work: `engine-strict=true` was added and then removed, because it blocked installs on Node 22.20.0 through a dependency's engines field. ffmpeg 9.0.2 (gyan.dev essentials build) was downloaded to the temp folder, outside the repository, to run the real-clip tests. No AWS call was made.

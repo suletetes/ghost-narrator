@@ -16,6 +16,7 @@ Link the task id (for example T-020) and REQ ids.
 - [ ] `npm run kiro:check`
 - [ ] `npm run spec:check`
 - [ ] `npm run links:check`
+- [ ] `npm audit --omit=dev --audit-level=high`
 - [ ] `npm run ui:contrast`
 - [ ] `npm run tokens:check`
 - [ ] `npm run build -w mcp/projectionist`

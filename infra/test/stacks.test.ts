@@ -2,7 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
-import { readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
+import { readBoothOrigins, readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
 import { baseModelId, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
 
@@ -28,6 +28,58 @@ function templates(): Record<string, Template> {
     names.map((name) => [name, Template.fromStack(app.node.findChild(name) as cdk.Stack)]),
   );
 }
+
+describe("BOOTH_ORIGINS and the bucket CORS rule", () => {
+  const corsOf = (context: Record<string, string>): unknown => {
+    const app = buildApp(config, { ...CONTEXT, ...context });
+    const template = Template.fromStack(app.node.findChild("GhostNarratorStorage") as cdk.Stack);
+    const [bucket] = Object.values(template.findResources("AWS::S3::Bucket"));
+    return (bucket as { Properties: { CorsConfiguration?: unknown } }).Properties.CorsConfiguration;
+  };
+
+  it("makes no CORS rule when BOOTH_ORIGINS is not set", () => {
+    expect(corsOf({})).toBeUndefined();
+  });
+
+  it("makes one exact rule for the listed origins", () => {
+    expect(
+      corsOf({ BOOTH_ORIGINS: "https://booth.example.com, https://b.example.org:8443" }),
+    ).toEqual({
+      CorsRules: [
+        {
+          AllowedHeaders: ["Content-Type", "Range"],
+          AllowedMethods: ["PUT", "GET", "HEAD"],
+          AllowedOrigins: ["https://booth.example.com", "https://b.example.org:8443"],
+          ExposedHeaders: ["ETag", "Content-Range", "Accept-Ranges"],
+          MaxAge: 3000,
+        },
+      ],
+    });
+  });
+
+  it("refuses a wildcard, a path, plain http and an empty list, naming the key and no value", () => {
+    for (const bad of [
+      "*",
+      "https://*.vercel.app",
+      "https://example.com/app",
+      "http://example.com",
+      " , ",
+    ]) {
+      let message = "";
+      try {
+        readBoothOrigins(() => bad);
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message, bad).toMatch(/BOOTH_ORIGINS/);
+      if (bad.trim().length > 3) expect(message, bad).not.toContain(bad.trim());
+    }
+  });
+
+  it("allows http://localhost with a port for local runs", () => {
+    expect(readBoothOrigins(() => "http://localhost:3000")).toEqual(["http://localhost:3000"]);
+  });
+});
 
 describe("baseModelId", () => {
   it("strips a geography prefix and leaves a plain model id alone", () => {

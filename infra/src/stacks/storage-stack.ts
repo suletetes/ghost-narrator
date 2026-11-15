@@ -8,11 +8,20 @@ export const MEDIA_RETENTION_DAYS = 30;
 /** Prefixes that expire. Source video and frames never stay longer than the retention period. */
 export const EXPIRING_PREFIXES = ["uploads/", "frames/"] as const;
 
+export type StorageStackProps = cdk.StackProps & {
+  /**
+   * Origins of the Booth that may PUT an upload to a presigned URL and GET media. Empty means no CORS
+   * rule, so a browser upload fails until the owner sets BOOTH_ORIGINS. The presigned signature, not
+   * the origin, authorizes each request.
+   */
+  readonly boothOrigins?: readonly string[];
+};
+
 /** Private bucket for uploads, frames and exports. Public access is blocked on every setting. */
 export class StorageStack extends cdk.Stack {
   readonly bucket: s3.Bucket;
 
-  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, props?: StorageStackProps) {
     super(scope, id, props);
 
     this.bucket = new s3.Bucket(this, "MediaBucket", {
@@ -21,6 +30,18 @@ export class StorageStack extends cdk.Stack {
       enforceSSL: true,
       objectOwnership: s3.ObjectOwnership.BUCKET_OWNER_ENFORCED,
       removalPolicy: cdk.RemovalPolicy.RETAIN,
+      cors:
+        props?.boothOrigins && props.boothOrigins.length > 0
+          ? [
+              {
+                allowedMethods: [s3.HttpMethods.PUT, s3.HttpMethods.GET, s3.HttpMethods.HEAD],
+                allowedOrigins: [...props.boothOrigins],
+                allowedHeaders: ["Content-Type", "Range"],
+                exposedHeaders: ["ETag", "Content-Range", "Accept-Ranges"],
+                maxAge: 3000,
+              },
+            ]
+          : [],
       lifecycleRules: EXPIRING_PREFIXES.map((prefix) => ({
         id: `expire-${prefix.replace("/", "")}`,
         enabled: true,

@@ -358,7 +358,7 @@ describe.skipIf(endpoint === undefined)("DynamoDB emulator", () => {
   describe("production factory", () => {
     it("builds a DynamoDB repository from DDB_TABLE that reaches the emulator", async () => {
       const id = uniqueName("factory");
-      const prod = getRepository({ DDB_TABLE: table, AWS_REGION: "us-east-1" });
+      const prod = getRepository({ ...process.env, DDB_TABLE: table, AWS_REGION: "us-east-1" });
       await prod.putProject(project(id));
       expect(await prod.getProject(id)).toEqual(project(id));
     });

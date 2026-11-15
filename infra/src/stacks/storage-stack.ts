@@ -2,11 +2,16 @@ import * as cdk from "aws-cdk-lib";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import type { Construct } from "constructs";
 
-/** Uploads and extracted frames expire after this many days (A-17). */
+/** Regenerable objects expire after this many days (A-17). */
 export const MEDIA_RETENTION_DAYS = 30;
 
-/** Prefixes that expire. Source video and frames never stay longer than the retention period. */
-export const EXPIRING_PREFIXES = ["uploads/", "frames/"] as const;
+/**
+ * Prefixes that expire. Everything under them can be made again: frames and keyframes by a new analysis,
+ * the description cache by a new draft, rendered cue audio by measuring the cue again. The source video
+ * and exports under `projects/` are not listed, because retention for them is decision D-010. Nothing is
+ * written under `uploads/`, so it is not listed either.
+ */
+export const EXPIRING_PREFIXES = ["frames/", "keyframes/", "cache/", "audio/"] as const;
 
 export type StorageStackProps = cdk.StackProps & {
   /**
@@ -17,7 +22,7 @@ export type StorageStackProps = cdk.StackProps & {
   readonly boothOrigins?: readonly string[];
 };
 
-/** Private bucket for uploads, frames and exports. Public access is blocked on every setting. */
+/** Private bucket for the source video, frames, audio and exports. Public access is blocked on every setting. */
 export class StorageStack extends cdk.Stack {
   readonly bucket: s3.Bucket;
 

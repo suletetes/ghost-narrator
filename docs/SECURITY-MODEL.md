@@ -49,17 +49,16 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 
 A project owner can delete a project, its video, frames, cues and audit records (REQ-SEC-010). Retention periods are in the table below (Assumption A-17, decision D-010, owner task T-031).
 
-The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`. Each rule expires objects 30 days after they are written. Today those rules cover `uploads/` and `frames/` only. The app writes no object under `uploads/`, so the source video, the exports and the keyframes are not expired by any lifecycle rule. `infra/test/retention-docs.test.ts` fails when this table and the rules disagree.
+The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`. Each rule expires objects 30 days after they are written. The rules cover `frames/`, `keyframes/`, `cache/` and `audio/`, which an analysis, a draft or a measurement can make again. The source video and the exports under `projects/` are not expired by any lifecycle rule, because retention for them is decision D-010. The app writes no object under `uploads/`. `infra/test/retention-docs.test.ts` fails when this table and the rules disagree.
 
 | Object | Written under | Lifecycle rule | Period | Status |
 |---|---|---|---|---|
 | Source video | `projects/<id>/source` | none | Not expired; owner must confirm retention before any expiry rule is added. | Decision pending (D-010, A-17) |
 | Exports | `projects/<id>/exports/` | none | Not expired; owner must confirm retention before any expiry rule is added. | Decision pending (D-010, A-17) |
 | Title-card frames | `frames/<id>/` | `frames/` | 30 days after the write, by S3 lifecycle rule | Assumption (A-17) |
-| Keyframes | `keyframes/<id>/` | none | Not expired; owner must confirm retention before any expiry rule is added. | Decision pending (D-010, A-17) |
-| Rendered cue audio | `audio/<id>/` | none | Life of the project, deleted with it (REQ-SEC-010) | Assumption (A-17) |
-| Description cache | `cache/<id>/` | none | Life of the project, deleted with it (REQ-SEC-010) | Assumption (A-17) |
-| Reserved upload prefix | nothing is written under it | `uploads/` | 30 days after the write, by S3 lifecycle rule | Assumption (A-17) |
+| Keyframes | `keyframes/<id>/` | `keyframes/` | 30 days after the write, by S3 lifecycle rule. A new analysis writes them again | Assumption (A-17) |
+| Rendered cue audio | `audio/<id>/` | `audio/` | 30 days after the write, by S3 lifecycle rule. Listen mode skips a cue whose audio is gone and says so, and the mix export returns `E_AUDIO_UNAVAILABLE`. Measuring the cue again writes it | Assumption (A-17) |
+| Description cache | `cache/<id>/` | `cache/` | 30 days after the write, by S3 lifecycle rule. A miss costs one new draft call | Assumption (A-17) |
 | Cues, decisions and audit records | DynamoDB table, not S3 | none | Until the owner deletes the project (REQ-SEC-010) | Assumption (A-17) |
 | Published and demo projects | not applicable (no owner) | none | Kept, read-only (REQ-SEC-019) | Built (`core/src/authz.ts:88` to `:96`). Visitors may still flag a cue, which writes an audit record |
 

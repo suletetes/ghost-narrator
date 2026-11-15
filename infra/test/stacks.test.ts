@@ -304,7 +304,7 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
-  it("expires uploads and frames after 30 days and nothing else (A-17)", () => {
+  it("expires frames, keyframes, cache and audio after 30 days and nothing else (A-17)", () => {
     const rules = stacks.GhostNarratorStorage!.findResources("AWS::S3::Bucket");
     const [bucket] = Object.values(rules);
     const lifecycle = (

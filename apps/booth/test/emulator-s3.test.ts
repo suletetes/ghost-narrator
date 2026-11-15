@@ -96,7 +96,7 @@ describe.skipIf(endpoint === undefined)("S3 emulator", () => {
   }, 120_000);
 
   it("works through the production getStorage factory, which reads AWS_ENDPOINT_URL", async () => {
-    const prod = getStorage({ S3_BUCKET: bucket, AWS_REGION: "us-east-1" });
+    const prod = getStorage({ ...process.env, S3_BUCKET: bucket, AWS_REGION: "us-east-1" });
     await prod.putText("prod/check.txt", "from getStorage", "text/plain");
     expect(await prod.exists("prod/check.txt")).toBe(true);
   });

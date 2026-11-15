@@ -7,6 +7,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
+    "mock:dev": "node ../../scripts/require-node-22.mjs && node ../../scripts/mock-dev.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit -p tsconfig.json"

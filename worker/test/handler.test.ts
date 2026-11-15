@@ -5,10 +5,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Project } from "../../core/src/index";
 import { err, ok, type ErrorCode, type Result } from "../../core/src/result";
 import type { Artifacts } from "../src/artifacts";
-import { objectDescriptionCache } from "../src/cache";
+import { imageHash, objectDescriptionCache } from "../src/cache";
 import { FakeDrafter, type FakeDrafterOptions } from "../src/drafter/fake";
 import {
   DEFAULT_ANALYSIS_CONFIG,
+  PROMPT_VERSION,
   runAnalysis,
   type AnalysisDeps,
   type RetryRequest,
@@ -504,6 +505,46 @@ describe("shot draft cache (REQ-DRF-004, REQ-DRF-011)", () => {
     expect(r.artifacts.cards[0]?.readAloud.text).toBe("CARD TEXT");
     expect(r.artifacts.cues.map((c) => c.text)).not.toContain("CARD TEXT");
     expect(s.drafter.draftCalls).toHaveLength(1);
+  });
+});
+
+describe("draft provenance (REQ-AUD-003)", () => {
+  it("records the model id, prompt version and keyframe hash on each drafted cue, drafted or cached", async () => {
+    const identicalFrames = async (_timeMs: number, outPath: string): Promise<Result<void>> => {
+      await writeFile(outPath, "same-frame");
+      return ok(undefined);
+    };
+    const s = setup({ media: { frame: identicalFrames } });
+    const r = await run(s);
+    const keyframe = s.store.objects.get("keyframes/p1/shot-1.jpg");
+    if (!keyframe) throw new Error("no keyframe stored");
+    const hash = imageHash(keyframe);
+    expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(r.artifacts.cues).toHaveLength(3);
+    for (const cue of r.artifacts.cues) {
+      expect(cue.provenance).toEqual({
+        modelId: "model-a",
+        promptVersion: PROMPT_VERSION,
+        imageHashes: [hash],
+      });
+    }
+  });
+
+  it("records the model id and prompt version on a critic shortened draft (REQ-CRT-006)", async () => {
+    const s = setup({
+      media: { cuts: ok(NO_CUTS) },
+      drafter: {
+        draft: () => ok({ text: TWENTY_ONE_WORDS, confidence: 0.6 }),
+        critique: () => ok({ findings: [], shortened: "A short cue." }),
+      },
+    });
+    const r = await run(s);
+    const shortened = r.artifacts.cues.find((c) => c.replacesCueId !== undefined);
+    expect(shortened?.provenance).toEqual({
+      modelId: "model-a",
+      promptVersion: PROMPT_VERSION,
+      imageHashes: [],
+    });
   });
 });
 

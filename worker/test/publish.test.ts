@@ -119,6 +119,22 @@ describe("publishArtifacts: cues", () => {
     expect(state.cues.has("c2")).toBe(false);
   });
 
+  it("REQ-AUD-003: keeps the provenance of a drafted cue in the stored cue", async () => {
+    const { publisher, state } = memoryPublisher();
+    const provenance = {
+      modelId: "m-1",
+      promptVersion: "draft-v1",
+      imageHashes: ["ab".repeat(32)],
+    };
+    await publishArtifacts(
+      publisher,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c1", { provenance })] }),
+      newId,
+    );
+    expect(state.cues.get("c1")?.provenance).toEqual(provenance);
+  });
+
   it("never overwrites a cue the Booth already holds, even when its text changed", async () => {
     const { publisher, state } = memoryPublisher();
     await publisher.putCue(PROJECT_ID, { ...boothCue("c1"), status: "approved", version: 4 });

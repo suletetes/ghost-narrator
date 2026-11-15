@@ -83,6 +83,7 @@ function boothCueFrom(cue: Cue): BoothCue {
     ...(cue.source === undefined ? {} : { source: cue.source }),
     ...(cue.measuredHash === undefined ? {} : { measuredHash: cue.measuredHash }),
     ...(cue.replacesCueId === undefined ? {} : { replacesCueId: cue.replacesCueId }),
+    ...(cue.provenance === undefined ? {} : { provenance: cue.provenance }),
     version: 1,
   };
 }

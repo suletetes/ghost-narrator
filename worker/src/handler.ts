@@ -569,7 +569,7 @@ export async function runAnalysis(
    * nor resets the count. A shot with no keyframe is listed as failed.
    */
   function draftStage(only: Set<string> | null): StageWork {
-    const pushDraft = (shot: Shot, text: string, confidence: number) => {
+    const pushDraft = (shot: Shot, text: string, confidence: number, hash: string | null) => {
       state.artifacts.cues.push({
         id: deps.newId(),
         shotId: shot.id,
@@ -578,6 +578,11 @@ export async function runAnalysis(
         status: "draft",
         confidence,
         source: "shot",
+        provenance: {
+          modelId: deps.modelId,
+          promptVersion: PROMPT_VERSION,
+          imageHashes: hash === null ? [] : [hash],
+        },
       });
     };
     return async (ctx) => {
@@ -602,7 +607,7 @@ export async function runAnalysis(
         const cached = hash === null ? null : await deps.cache.get(projectId, hash, scope);
         if (cached !== null && cached.confidence !== undefined) {
           unavailableInRow = 0;
-          pushDraft(shot, cached.text, cached.confidence);
+          pushDraft(shot, cached.text, cached.confidence, hash);
           continue;
         }
         const drafted = await deps.drafter.draft({
@@ -620,7 +625,7 @@ export async function runAnalysis(
               confidence: drafted.value.confidence,
             });
           }
-          pushDraft(shot, drafted.value.text, drafted.value.confidence);
+          pushDraft(shot, drafted.value.text, drafted.value.confidence, hash);
           continue;
         }
         ctx.failShot(shot.id, drafted.error.code);
@@ -672,7 +677,15 @@ export async function runAnalysis(
             shortenedCount(state.artifacts.cues, cue.id),
             deps.newId(),
           );
-          if (made.ok) state.artifacts.cues.push(made.value);
+          if (made.ok) {
+            // The shortened text is made from text alone, so it has no keyframe hash.
+            made.value.provenance = {
+              modelId: deps.modelId,
+              promptVersion: PROMPT_VERSION,
+              imageHashes: [],
+            };
+            state.artifacts.cues.push(made.value);
+          }
         }
       }
     };

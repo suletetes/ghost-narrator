@@ -68,6 +68,15 @@ export interface Cue {
   measuredHash?: string;
   /** Set on a shorter draft that replaces an unplaced cue (REQ-CRT-006, REQ-REV-015). */
   replacesCueId?: string;
+  /** How a drafted cue was made, so the draft can be traced (REQ-AUD-003). */
+  provenance?: CueProvenance;
+}
+
+export interface CueProvenance {
+  modelId: string;
+  promptVersion: string;
+  /** SHA-256 hex of each keyframe the drafter read. */
+  imageHashes: string[];
 }
 
 export interface PlacedCue {

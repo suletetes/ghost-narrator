@@ -1,7 +1,7 @@
 # Traceability: Ghost Narrator
 
 **Version:** 0.2
-**Status:** Pre-alpha. The Status column is written by `node scripts/report-task-status.mjs --write` from the files on disk. Built means every planned code and test file exists and some file cites a requirement id of the row. Path check needed means something exists or is cited, but a planned file is missing, so the planned path changed or the file was not written. Not started means nothing was found. The script does not run tests. Whether the tests pass is the result of `npm test`. Counts on 2026-11-15: Path check needed 51, Built 61, Not started 2.
+**Status:** Pre-alpha. The Status column is written by `node scripts/report-task-status.mjs --write` from the files on disk. Built means every planned code and test file exists and some file cites a requirement id of the row. Path check needed means something exists or is cited, but a planned file is missing, so the planned path changed or the file was not written. Not started means nothing was found. `scripts/check-gate-tasks.test.ts` fails when the column is out of date, so run `--write` after adding or moving a planned file. The script does not run tests. Whether the tests pass is the result of `npm test`. Counts on 2026-11-15: Path check needed 51, Built 61, Not started 2.
 **Rule:** Every REQ id in `requirements.md` has at least one row here. A task named in a row lists that REQ id in its own REQ line (`npm run spec:check` enforces this).
 
 Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are tasks in `projectionist-core`, `booth-studio`, `usher-cli` and `projectionist-mcp`.

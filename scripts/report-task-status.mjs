@@ -112,15 +112,21 @@ export function applyStatuses(lines, results) {
   return out.join("\n");
 }
 
-function main(argv) {
-  const text = readFileSync(TRACE, "utf8");
-  const { lines, rows } = parseTraceability(text);
+/** Reads the traceability table and the repository, and returns each row with its computed status. */
+export function computeStatuses() {
+  const { lines, rows } = parseTraceability(readFileSync(TRACE, "utf8"));
   const cites = repoCiter();
   const exists = (p) => pathExists(ROOT, p);
   const results = rows.map((row) => ({
     ...row,
+    current: row.status,
     ...classifyRow(row, { exists, cites: () => cites(row.ids) }),
   }));
+  return { lines, results };
+}
+
+function main(argv) {
+  const { lines, results } = computeStatuses();
   if (argv.includes("--write")) {
     writeFileSync(TRACE, applyStatuses(lines, results));
     process.stdout.write(`Rewrote ${results.length} status cells in ${TRACE}\n`);

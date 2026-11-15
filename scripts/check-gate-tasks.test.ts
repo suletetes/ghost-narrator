@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+// @ts-expect-error plain ESM script without type declarations
+import * as report from "./report-task-status.mjs";
 
 const root = path.resolve(__dirname, "..");
 const read = (rel: string): string => readFileSync(path.join(root, rel), "utf8");
@@ -120,12 +122,12 @@ describe("gate task packets", () => {
     expect(all).not.toMatch(/\b\d{12}\b/);
   });
 
-  it("traceability rows stay Not started", () => {
-    const rows = read(".kiro/specs/ghost-narrator/traceability.md")
-      .split("\n")
-      .filter((l) => l.startsWith("| REQ-"));
-    expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) expect(row.trimEnd().endsWith("| Not started |")).toBe(true);
+  it("traceability statuses are the ones the status script computes, not hand typed words", () => {
+    const { results } = report.computeStatuses();
+    expect(results.length).toBeGreaterThan(0);
+    for (const row of results) {
+      expect(row.current, row.ids.join(", ")).toBe(row.status);
+    }
   });
 });
 

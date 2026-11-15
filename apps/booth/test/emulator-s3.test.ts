@@ -1,5 +1,10 @@
 // @vitest-environment node
-import { CreateBucketCommand, GetObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
+import {
+  CreateBucketCommand,
+  DeleteBucketCommand,
+  GetObjectCommand,
+  ListObjectsV2Command,
+} from "@aws-sdk/client-s3";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getStorage, s3Storage, type ObjectStorage } from "../lib/storage";
 import {
@@ -27,6 +32,7 @@ describe.skipIf(endpoint === undefined)("S3 emulator", () => {
   afterAll(async () => {
     if (!client) return;
     await storage.deletePrefix("");
+    await client.send(new DeleteBucketCommand({ Bucket: bucket }));
     await client.destroy();
   });
 

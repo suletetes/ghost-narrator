@@ -21,7 +21,8 @@ import {
   uniqueName,
 } from "./support/emulator";
 
-// Runs only when AWS_ENDPOINT_URL points at a local Moto server. Without it, every test is skipped.
+// Runs only when AWS_ENDPOINT_URL points at a local Moto server on 127.0.0.1. Without it, every test
+// is skipped. Use the IP address, not localhost, to match the S3 suite's addressing assumptions.
 const endpoint = emulatorEndpoint();
 
 const NOW = "2026-11-13T10:00:00.000Z";
@@ -105,9 +106,10 @@ describe.skipIf(endpoint === undefined)("DynamoDB emulator", () => {
   const table = uniqueName("booth-test");
   let client: ReturnType<typeof dynamoTestClient>;
   let repo: DynamoRepository;
+  let restoreEnv: () => void = () => {};
 
   beforeAll(async () => {
-    assertLocalEmulator(endpoint ?? "");
+    restoreEnv = assertLocalEmulator(endpoint ?? "");
     client = dynamoTestClient(endpoint ?? "");
     await client.send(
       new CreateTableCommand({
@@ -127,6 +129,7 @@ describe.skipIf(endpoint === undefined)("DynamoDB emulator", () => {
   });
 
   afterAll(async () => {
+    restoreEnv();
     if (!client) return;
     await client.send(new DeleteTableCommand({ TableName: table }));
     client.destroy();

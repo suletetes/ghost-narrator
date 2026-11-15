@@ -14,22 +14,26 @@ import {
   uniqueName,
 } from "./support/emulator";
 
-// Runs only when AWS_ENDPOINT_URL points at a local Moto server. Without it, every test is skipped.
+// Runs only when AWS_ENDPOINT_URL points at a local Moto server on 127.0.0.1. Without it, every test
+// is skipped. Use the IP address, not localhost: the factory test relies on path-style addressing,
+// which the SDK picks only for IP hosts.
 const endpoint = emulatorEndpoint();
 
 describe.skipIf(endpoint === undefined)("S3 emulator", () => {
   const bucket = uniqueName("booth-test");
   let client: ReturnType<typeof s3TestClient>;
   let storage: ObjectStorage;
+  let restoreEnv: () => void = () => {};
 
   beforeAll(async () => {
-    assertLocalEmulator(endpoint ?? "");
+    restoreEnv = assertLocalEmulator(endpoint ?? "");
     client = s3TestClient(endpoint ?? "");
     storage = s3Storage(client, bucket);
     await client.send(new CreateBucketCommand({ Bucket: bucket }));
   });
 
   afterAll(async () => {
+    restoreEnv();
     if (!client) return;
     await storage.deletePrefix("");
     await client.send(new DeleteBucketCommand({ Bucket: bucket }));

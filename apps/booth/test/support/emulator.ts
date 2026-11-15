@@ -12,21 +12,35 @@ export function emulatorEndpoint(): string | undefined {
 }
 
 /**
- * Refuses to run the emulator tests against anything but a local address with the dummy key.
- * A run that points at real AWS fails here before any request is sent. It also clears the
- * profile and session token from this test process, so the SDK cannot pick up a real credential
- * chain ahead of the dummy keys.
+ * Refuses to run the emulator tests against anything but the IP address 127.0.0.1 with the dummy
+ * key. A run that points at real AWS fails here before any request is sent. The host must be an IP
+ * address because the SDK uses path-style S3 addressing only for IP hosts, and `getStorage` does not
+ * set `forcePathStyle` itself. `localhost` would switch it to bucket-subdomain addressing.
+ *
+ * It also clears the profile and session token from this test process, so the SDK cannot pick up a
+ * real credential chain ahead of the dummy keys. The returned function restores those values. Call
+ * it in `afterAll`.
  */
-export function assertLocalEmulator(endpoint: string): void {
+export function assertLocalEmulator(endpoint: string): () => void {
   const host = new URL(endpoint).hostname;
-  if (host !== "127.0.0.1" && host !== "localhost") {
-    throw new Error(`Emulator tests refuse to run against ${host}. Use 127.0.0.1 or localhost.`);
+  if (host !== "127.0.0.1") {
+    throw new Error(`Emulator tests refuse to run against ${host}. Use 127.0.0.1.`);
   }
   if (process.env.AWS_ACCESS_KEY_ID !== "test") {
     throw new Error("Emulator tests need AWS_ACCESS_KEY_ID=test. Use dummy credentials only.");
   }
+  const saved = {
+    AWS_PROFILE: process.env.AWS_PROFILE,
+    AWS_SESSION_TOKEN: process.env.AWS_SESSION_TOKEN,
+  };
   delete process.env.AWS_PROFILE;
   delete process.env.AWS_SESSION_TOKEN;
+  return () => {
+    for (const [name, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  };
 }
 
 const DUMMY_CREDENTIALS = { accessKeyId: "test", secretAccessKey: "test" };

@@ -6,7 +6,7 @@ Ghost Narrator is pre-alpha. Read `README.md` for status and `.kiro/steering/pro
 
 ```bash
 nvm use            # Node 22, from .nvmrc
-npm install       # stops with an engines error under any other major version
+npm install
 npm run typecheck
 npm test
 npm run style:check
@@ -18,8 +18,7 @@ npm run ui:contrast
 
 ### Node on Windows
 
-The repository needs Node 22 or newer (.nvmrc, engines, and engine-strict=true in .npmrc). Under Node 20, 
-pm install stops with an engines message, and usher:lint and alidate:vtt need the type-stripping flag that only Node 22 has.
+The repository needs Node 22 or newer (.nvmrc and engines). Under Node 20, usher:lint and alidate:vtt stop with a message that names the Node version, because they need the type-stripping flag that only Node 22 has. Some dev dependencies (jsdom 31) ask for Node 22.22.2 or newer. npm prints a warning on older 22.x releases, and the suite still ran on 22.20.0.
 
 nvm-windows fails with 'C:\Users\<name>' is not recognized when its root folder has a space in the path. Reinstall it with root C:\nvm and symlink C:\nodejs, or install Node 22 from nodejs.org and remove the older Node from PATH.
 

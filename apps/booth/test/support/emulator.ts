@@ -26,8 +26,10 @@ export function assertLocalEmulator(endpoint: string): () => void {
   if (host !== "127.0.0.1") {
     throw new Error(`Emulator tests refuse to run against ${host}. Use 127.0.0.1.`);
   }
-  if (process.env.AWS_ACCESS_KEY_ID !== "test") {
-    throw new Error("Emulator tests need AWS_ACCESS_KEY_ID=test. Use dummy credentials only.");
+  if (process.env.AWS_ACCESS_KEY_ID !== "test" || process.env.AWS_SECRET_ACCESS_KEY !== "test") {
+    throw new Error(
+      "Emulator tests need AWS_ACCESS_KEY_ID=test and AWS_SECRET_ACCESS_KEY=test. Use dummy credentials only.",
+    );
   }
   const saved = {
     AWS_PROFILE: process.env.AWS_PROFILE,

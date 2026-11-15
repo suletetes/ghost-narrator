@@ -29,13 +29,20 @@ export interface BoothTimeline {
   corrections: SpeechCorrection[];
 }
 
-/** A cue as the Booth stores it: the core cue with a version. */
-export type BoothCue = Cue & { version: number };
+/**
+ * A cue as the Booth stores it: the core cue with a version.
+ *
+ * `attempt` is the id of the analysis run that drafted the cue. The Booth sends a new `attempt` on
+ * every analysis run (`attempt` in the event, apps/booth/lib/analysis.ts). A redraft comes from a
+ * new attempt. Cues written before this field existed have no `attempt`.
+ */
+export type BoothCue = Cue & { version: number; attempt?: string };
 
 /**
- * Idempotency key of a root draft cue: one draft per shot. A retry that drafts a shot again gets a
- * new cue id, so the id check alone would write a second cue for the same shot (V-3). Shortened
- * drafts (with `replacesCueId`) have no key and are never gated by it.
+ * Lookup key of a root draft cue: the shot it drafts. A retry that drafts a shot again gets a new
+ * cue id, so the id check alone would write a second cue for the same shot (V-3). The stored draft
+ * under this key is then compared by attempt (see `publishArtifacts`). Shortened drafts (with
+ * `replacesCueId`) have no key and are never gated by it.
  */
 export function draftKey(cue: Pick<Cue, "shotId" | "source" | "replacesCueId">): string | null {
   if (cue.source !== "shot" || cue.replacesCueId !== undefined) return null;
@@ -71,7 +78,7 @@ function isUntouchedDraft(cue: BoothCue): boolean {
 }
 
 /** Copies the fields the Booth cue has. Worker-only fields (critic findings) are not stored. */
-function boothCueFrom(cue: Cue): BoothCue {
+function boothCueFrom(cue: Cue, attempt: string | undefined): BoothCue {
   return {
     id: cue.id,
     shotId: cue.shotId,
@@ -84,19 +91,22 @@ function boothCueFrom(cue: Cue): BoothCue {
     ...(cue.measuredHash === undefined ? {} : { measuredHash: cue.measuredHash }),
     ...(cue.replacesCueId === undefined ? {} : { replacesCueId: cue.replacesCueId }),
     ...(cue.provenance === undefined ? {} : { provenance: cue.provenance }),
+    ...(attempt === undefined ? {} : { attempt }),
     version: 1,
   };
 }
 
 /**
  * Publishes the artifacts of one run. `newId` makes ids for speech spans that are written fresh.
- * Returns how many cues and whether the timeline were written.
+ * `attempt` is the analysis run's id from the Booth (see `BoothCue`). Returns how many cues and
+ * whether the timeline were written.
  */
 export async function publishArtifacts(
   publisher: BoothPublisher,
   projectId: string,
   artifacts: Artifacts,
   newId: () => string,
+  attempt?: string,
 ): Promise<PublishResult> {
   const existing = await publisher.listCueIds(projectId);
   const drafts = await publisher.listDrafts(projectId);
@@ -105,11 +115,21 @@ export async function publishArtifacts(
     if (cue.duration === undefined || existing.has(cue.id)) continue;
     const key = draftKey(cue);
     const stored = key === null ? undefined : drafts.get(key);
+    // The same attempt already drafted this shot (a redelivered event): nothing to write (V-3).
+    if (stored !== undefined && attempt !== undefined && stored.attempt === attempt) continue;
+    // A redraft from a new attempt is stored even when a person has changed the shot's draft, so
+    // the redraft is not dropped (V-3b). Without attempts, a changed draft is left as it is.
+    const newAttempt = attempt !== undefined && stored?.attempt !== attempt;
+    if (stored !== undefined && !isUntouchedDraft(stored) && !newAttempt) continue;
     // A shot retry replaces the shot's untouched draft, keeping its stored id, so the shot keeps
-    // one cue. A draft a person has changed is left as it is.
-    if (stored !== undefined && !isUntouchedDraft(stored)) continue;
-    const written = boothCueFrom({ ...cue, id: stored?.id ?? cue.id, duration: cue.duration });
-    if (stored === undefined) {
+    // one cue. A changed draft that a redraft leaves in place keeps its cue, and the redraft is
+    // added as a new cue.
+    const replaces = stored !== undefined && isUntouchedDraft(stored);
+    const written = boothCueFrom(
+      { ...cue, id: replaces ? stored.id : cue.id, duration: cue.duration },
+      attempt,
+    );
+    if (!replaces) {
       await publisher.putCue(projectId, written);
     } else if (!(await publisher.replaceDraft(projectId, written, stored.version))) {
       continue;

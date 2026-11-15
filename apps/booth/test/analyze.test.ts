@@ -90,7 +90,7 @@ describe("start a run", () => {
     const launcher = new SpyLauncher();
     const r = await startRun(deps(repo, launcher), owner, PROJECT, {});
     expect(r.ok).toBe(true);
-    expect(launcher.calls).toEqual([{ projectId: PROJECT }]);
+    expect(launcher.calls).toEqual([{ projectId: PROJECT, attempt: expect.any(String) }]);
     if (r.ok) expect(r.value.run).toMatchObject({ active: true, cancelRequested: false });
   });
 
@@ -173,7 +173,9 @@ describe("start a run", () => {
     const launcher = new SpyLauncher();
     const r = await startRun(deps(repo, launcher), owner, PROJECT, { retry: true });
     expect(r.ok).toBe(true);
-    expect(launcher.calls).toEqual([{ projectId: PROJECT, retry: { resume: true } }]);
+    expect(launcher.calls).toEqual([
+      { projectId: PROJECT, attempt: expect.any(String), retry: { resume: true } },
+    ]);
   });
 
   it("REQ-DRF-013: a shot retry sends only that shot id to the worker", async () => {
@@ -181,7 +183,9 @@ describe("start a run", () => {
     const launcher = new SpyLauncher();
     const r = await startRun(deps(repo, launcher), owner, PROJECT, { shotIds: ["s4"] });
     expect(r.ok).toBe(true);
-    expect(launcher.calls).toEqual([{ projectId: PROJECT, retry: { shotIds: ["s4"] } }]);
+    expect(launcher.calls).toEqual([
+      { projectId: PROJECT, attempt: expect.any(String), retry: { shotIds: ["s4"] } },
+    ]);
   });
 
   it("REQ-DRF-013: a shot retry is allowed after every stage is done", async () => {
@@ -205,7 +209,9 @@ describe("start a run", () => {
       shotIds: ["s4"],
     });
     expect(r.ok).toBe(true);
-    expect(launcher.calls).toEqual([{ projectId: PROJECT, retry: { shotIds: ["s4"] } }]);
+    expect(launcher.calls).toEqual([
+      { projectId: PROJECT, attempt: expect.any(String), retry: { shotIds: ["s4"] } },
+    ]);
   });
 
   it("refuses a retry that names both shot ids and card ids, and starts nothing", async () => {

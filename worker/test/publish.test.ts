@@ -379,4 +379,48 @@ describe("runAnalysisEvent publishes the run", () => {
     expect(state.timeline?.shots.length).toBeGreaterThan(0);
     expect(state.timeline?.version).toBe(1);
   });
+
+  it("V-3b: a shotIds redraft is stored when the shot's first draft was edited by a person", async () => {
+    const repo = memoryRepository(PROJECT);
+    const store = memoryStore({ [PROJECT.videoKey]: new Uint8Array([1, 2, 3]) });
+    const deps: AnalysisDeps = {
+      repo: repo.repo,
+      store: store.store,
+      media: fakeMedia().port,
+      drafter: new FakeDrafter(),
+      measurer: new FakeMeasurer(store.store, VOICES),
+      cache: objectDescriptionCache(store.store),
+      modelId: "model-a",
+      voiceIds: VOICES,
+      newId,
+      workDir,
+      now: () => NOW,
+      monotonicMs: () => performance.now(),
+    };
+    const { publisher, state } = memoryPublisher();
+    await runAnalysisEvent(
+      deps,
+      { kind: "analysis", projectId: PROJECT_ID, attempt: "attempt-1" },
+      publisher,
+    );
+    const shotId = state.timeline?.shots[0]?.id ?? "";
+    const first = [...state.cues.values()].find((c) => c.shotId === shotId);
+    expect(first).toBeDefined();
+    // A person edits the shot's draft, so the Booth stores version 2.
+    state.cues.set(first!.id, { ...first!, text: "Person edit.", version: 2 });
+
+    const redraft = await runAnalysisEvent(
+      deps,
+      {
+        kind: "analysis",
+        projectId: PROJECT_ID,
+        retry: { shotIds: [shotId] },
+        attempt: "attempt-2",
+      },
+      publisher,
+    );
+    expect(redraft.ok).toBe(true);
+    // The redraft is a second cue for the shot: the person's edit stays and the new draft is stored.
+    expect([...state.cues.values()].filter((c) => c.shotId === shotId)).toHaveLength(2);
+  });
 });

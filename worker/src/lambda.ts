@@ -45,7 +45,11 @@ export interface AnalysisEvent {
   kind: "analysis";
   projectId: string;
   retry?: RetryRequest;
+  /** The Booth's id for this run, stored on each cue it drafts (see `BoothCue`). */
+  attempt?: string;
 }
+
+const ATTEMPT_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
 
 /** Checks the event the Booth sends. Anything else is refused before any AWS call. */
 export function parseAnalysisEvent(event: unknown): Result<AnalysisEvent> {
@@ -57,7 +61,15 @@ export function parseAnalysisEvent(event: unknown): Result<AnalysisEvent> {
   if (typeof body.projectId !== "string" || !PROJECT_ID_PATTERN.test(body.projectId)) {
     return err("E_VALIDATION", "The project id is not valid.");
   }
-  if (body.retry === undefined) return ok({ kind: "analysis", projectId: body.projectId });
+  if (body.attempt !== undefined) {
+    if (typeof body.attempt !== "string" || !ATTEMPT_PATTERN.test(body.attempt)) {
+      return err("E_VALIDATION", "attempt must be 1 to 64 letters, digits or hyphens.");
+    }
+  }
+  const attempt = typeof body.attempt === "string" ? { attempt: body.attempt } : {};
+  if (body.retry === undefined) {
+    return ok({ kind: "analysis", projectId: body.projectId, ...attempt });
+  }
   if (typeof body.retry !== "object" || body.retry === null) {
     return err("E_VALIDATION", "The retry request is not an object.");
   }
@@ -75,7 +87,7 @@ export function parseAnalysisEvent(event: unknown): Result<AnalysisEvent> {
     }
     retryOut[field] = ids;
   }
-  return ok({ kind: "analysis", projectId: body.projectId, retry: retryOut });
+  return ok({ kind: "analysis", projectId: body.projectId, retry: retryOut, ...attempt });
 }
 
 /** Most approved cues one mix can include. A project has at most 500 cues (booth limits). */
@@ -316,6 +328,7 @@ export async function runAnalysisEvent(
     parsed.value.projectId,
     result.value.artifacts,
     deps.newId,
+    parsed.value.attempt,
   );
   console.info(
     `published ${published.cuesWritten} cue(s), timeline ${published.timelineWritten ? "written" : "not written"}`,

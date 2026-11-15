@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
 import type { Session } from "@ghost-narrator/core";
 import { authorizeProject, err, ok } from "@ghost-narrator/core";
@@ -31,7 +32,15 @@ export interface RunView {
  * and the Worker writes stage records while it works.
  */
 export interface RunLauncher {
-  start(input: { projectId: string; retry?: RetryRequest | undefined }): Promise<Result<null>>;
+  /**
+   * `attempt` is a new id for every run. The Worker stores it on each cue the run drafts, so a
+   * redraft from a later run is told apart from the draft it replaces (worker/src/publish.ts).
+   */
+  start(input: {
+    projectId: string;
+    attempt: string;
+    retry?: RetryRequest | undefined;
+  }): Promise<Result<null>>;
 }
 
 export interface AnalysisDeps {
@@ -184,6 +193,7 @@ export async function startRun(
   }
   const launched = await deps.launcher.start({
     projectId,
+    attempt: randomUUID(),
     ...(retry.value !== undefined ? { retry: retry.value } : {}),
   });
   if (!launched.ok) {

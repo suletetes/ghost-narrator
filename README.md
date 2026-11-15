@@ -106,17 +106,13 @@ npm test
 
 ### Run the studio locally
 
-```bash
-npm run dev --workspace @ghost-narrator/booth
-```
+Start the studio with `npm run dev --workspace @ghost-narrator/booth`.
 
 Outside production, the Booth keeps data in memory when `DDB_TABLE` is not set. The live pipeline needs AWS resources that are not deployed. Setup details are in [`apps/booth/README.md`](apps/booth/README.md).
 
 ### Run the analysis locally
 
-```bash
-npm run analysis:local -- --clip path/to/clip.mp4
-```
+Run the analysis on a clip with `npm run analysis:local -- --clip path/to/clip.mp4`.
 
 The default run uses fake adapters, so it makes no AWS call and has no cost. The report says so. A live run needs `--live --confirm-cost`. See the [local analysis section of the runbook](docs/RUNBOOK.md).
 

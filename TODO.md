@@ -33,14 +33,16 @@ Fixes are listed in `docs/AUDIT-2026-11-15.md`, section "System correctness pass
 - Enable Bedrock model access for the chosen model in the stack region, and push the worker image (or run `.github/workflows/deploy-worker.yml` after setting its variables).
 - Live checks: one analysis run end to end, the CSP header on the deployed URL, a failed run landing in `WorkerFailureQueue`.
 
-Left open on purpose (Low):
+Closed in the follow-up on the same branch (2026-11-16):
 
-- Session id rotation when a visitor becomes a describer. The spec keeps the id so owned projects stay with it. A visitor owns nothing, so the risk is low.
-- The session cookie has no `__Host-` prefix.
-- `style-src` still allows `'unsafe-inline'`, because Next.js and the studio set inline style attributes.
-- No route sets `maxDuration`. The Vercel default applies to the export mix and other long routes.
-- `artifacts/<id>.json` has no lifecycle rule. A resume after the file expired would continue from empty shots, so a rule needs a resume guard first. Project delete removes the file.
-- `readProject` returns a null schedule instead of a coded error when the schedule cannot be computed.
+- The session token rotates when a visitor becomes a describer. The session id and owned projects stay.
+- The session cookie is `__Host-gn_session`. Existing `gn_session` cookies are ignored, so their holders start as new visitors.
+- In production, style elements need the nonce. Only style attributes are allowed inline (`style-src-attr`). A browser test refuses a style element without the nonce.
+- The routes that wait on the worker set `maxDuration = 300` (the Vercel Hobby maximum), and the worker call stops at 280 s with a coded error.
+- `artifacts/<id>.json` expires after 30 days. A resume whose artifacts are gone starts from the first stage.
+- `readProject` returns `scheduleError` next to a null schedule, and the studio shows it.
+
+No Low item is left open. The owner steps above stay open until a deploy.
 
 ## Code and spec work (FEAT-001)
 

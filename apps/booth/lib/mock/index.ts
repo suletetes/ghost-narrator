@@ -207,12 +207,16 @@ export async function seedMock(repo: BoothRepository, now: Date = new Date()): P
       "He stops at a door and reads a folded letter.",
       24000,
       4000,
-      "draft",
+      "approved",
       0.61,
     ),
     cue("c4", "shot-2", "The door opens onto an empty hall.", 31000, 3000, "draft", 0.79),
     cue("c5", "shot-3", "Candles gutter as the wind rises.", 53000, 2500, "rejected", 0.42),
-    cue("c6", "shot-3", "Ada lowers the lantern and listens.", 40000, 9000, "extended", 0.7),
+    cue("c6", "shot-3", "Ada lowers the lantern and listens.", 40000, 6000, "extended", 0.7),
+    {
+      ...cue("card-1", "shot-1", "Mock title card: The long night", 3000, 3500, "approved", 0.97),
+      source: "title-card",
+    },
   ];
   for (const c of reviewCues) await repo.putCue(review.id, c);
   await repo.appendDecision(
@@ -228,6 +232,11 @@ export async function seedMock(repo: BoothRepository, now: Date = new Date()): P
     decision("d3", "c5", "reject", "draft", "rejected", 6, now, "Not visible in the frame."),
   );
   await repo.appendDecision(review.id, decision("d4", "c6", "extend", "draft", "extended", 3, now));
+  await repo.appendDecision(
+    review.id,
+    decision("d5", "c3", "approve", "draft", "approved", 2, now),
+  );
+  for (const name of STAGE_NAMES) await repo.putStage(stage(review.id, name, "done", now));
 
   // 2. Analyzing: a run is active and the pipeline is part way through.
   const analyzing = project(
@@ -287,6 +296,7 @@ export async function seedMock(repo: BoothRepository, now: Date = new Date()): P
     cue("e3", "shot-3", "Dawn lights the empty gallery.", 38000, 2500, "approved", 0.91),
   ];
   for (const c of exportedCues) await repo.putCue(exported.id, c);
+  for (const name of STAGE_NAMES) await repo.putStage(stage(exported.id, name, "done", now));
   for (const [i, c] of exportedCues.entries()) {
     await repo.appendDecision(
       exported.id,

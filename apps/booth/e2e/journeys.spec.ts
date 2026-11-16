@@ -172,7 +172,7 @@ test("review: the approve action takes focus and runs with Enter, and the cue sh
   await expect(approve).toBeVisible();
   await approve.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Status: Approved")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Cue 1, Approved/ }).first()).toBeVisible();
 });
 
 test("schedule: the timeline shows the placed cue, and saving the voice and rate is announced", async ({
@@ -183,6 +183,7 @@ test("schedule: the timeline shows the placed cue, and saving the voice and rate
   await page.goto(`/app/${PROJECT}`);
   await expect(page.getByRole("button", { name: /Cue 1, Draft/ }).first()).toBeVisible();
   await expect(page.getByRole("group", { name: "Cues" })).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("button", { name: "Save voice and rate" }).click();
   await expect(page.locator("#gn-live")).toContainText("Settings saved. Cues were measured again.");
 });
@@ -206,7 +207,9 @@ test("keyboard only: the cue is approved and the voice and rate are saved with T
   await expect(page.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
   await tabTo(page, page.getByRole("button", { name: "Approve", exact: true }));
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Status: Approved")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Cue 1, Approved/ }).first()).toBeVisible();
+  await tabTo(page, page.getByRole("button", { name: "Settings", exact: true }));
+  await page.keyboard.press("Enter");
   await tabTo(page, page.getByRole("button", { name: "Save voice and rate" }));
   await page.keyboard.press("Enter");
   await expect(page.locator("#gn-live")).toContainText("Settings saved. Cues were measured again.");

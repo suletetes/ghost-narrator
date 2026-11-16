@@ -51,7 +51,8 @@ export function projectPrefix(projectId: string): string {
 /**
  * Every prefix that holds objects for one project. The Booth writes the source video and exports under
  * `projects/`. The cue measurer writes rendered audio under `audio/`. The worker writes keyframes,
- * title-card frames and cached descriptions under `keyframes/`, `frames/` and `cache/`. Deleting a
+ * title-card frames, cached descriptions and the run output under `keyframes/`, `frames/`, `cache/`
+ * and `artifacts/`. Deleting a
  * project removes all of them (REQ-SEC-010).
  */
 export function projectPrefixes(projectId: string): string[] {
@@ -61,6 +62,8 @@ export function projectPrefixes(projectId: string): string[] {
     `keyframes/${projectId}/`,
     `frames/${projectId}/`,
     `cache/${projectId}/`,
+    // The worker keeps the run output, including cue text and title-card text, in one object.
+    `artifacts/${projectId}.json`,
   ];
 }
 

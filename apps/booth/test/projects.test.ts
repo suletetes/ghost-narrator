@@ -377,6 +377,8 @@ describe("delete project", () => {
     storage.keys.add(`keyframes/${id}/shot-1.jpg`);
     storage.keys.add(`frames/${id}/card-1.jpg`);
     storage.keys.add(`cache/${id}/descriptions/${hash}.json`);
+    // The worker run output holds cue text and title-card text (audit finding 16).
+    storage.keys.add(`artifacts/${id}.json`);
     const otherAudio = `audio/${otherId}/cue-1/${hash}.mp3`;
     storage.keys.add(otherAudio);
 

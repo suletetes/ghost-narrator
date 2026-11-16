@@ -414,6 +414,12 @@ export async function runAnalysis(
 
   async function probeStage(ctx: StageContext): Promise<void> {
     await ctx.checkpoint();
+    // Refuse an oversized source before it is downloaded into the Lambda scratch space (audit
+    // finding 7). The size after download is checked too, for stores that cannot report it.
+    const stored = deps.store.sizeOf ? await deps.store.sizeOf(state.project.videoKey) : null;
+    if (stored !== null && stored > config.maxFileBytes) {
+      throw new StageError("E_INGEST_TOO_LARGE", "The file is larger than the configured limit.");
+    }
     await ensureSource();
     const { size } = await stat(state.source);
     if (size > config.maxFileBytes) {

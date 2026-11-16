@@ -271,6 +271,23 @@ describe("probe, shots and keyframes (REQ-SHT-002, REQ-SHT-004, REQ-ING-002)", (
     });
   });
 
+  it("refuses an oversized stored source before downloading it", async () => {
+    const s = setup();
+    let downloads = 0;
+    const download = s.store.store.download.bind(s.store.store);
+    s.store.store.download = async (key, localPath) => {
+      downloads += 1;
+      return download(key, localPath);
+    };
+    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, maxFileBytes: 2 });
+    expect(stage(r.stages, "probe")).toMatchObject({
+      state: "failed",
+      errorCode: "E_INGEST_TOO_LARGE",
+    });
+    expect(downloads).toBe(0);
+    expect(s.media.calls).toHaveLength(0);
+  });
+
   it("maps an unexpected storage error to the stage code and stores no error text", async () => {
     const s = setup();
     s.store.store.download = async () => {

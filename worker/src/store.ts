@@ -19,6 +19,8 @@ export interface ObjectStore {
   getBytes(key: string): Promise<Uint8Array | null>;
   putBytes(key: string, body: Uint8Array, contentType: string): Promise<void>;
   exists(key: string): Promise<boolean>;
+  /** Stored size in bytes, or null when missing. Lets the worker refuse a large source before downloading it. */
+  sizeOf?(key: string): Promise<number | null>;
 }
 
 export function assertObjectKey(key: string): void {
@@ -34,6 +36,16 @@ function isMissing(error: unknown): boolean {
 /** S3 adapter. The bucket is private, and the Worker reaches it through its IAM role (REQ-SEC-010). */
 export function createS3ObjectStore(client: S3Client, bucket: string): ObjectStore {
   return {
+    async sizeOf(key) {
+      assertObjectKey(key);
+      try {
+        const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+        return head.ContentLength ?? null;
+      } catch (error) {
+        if (isMissing(error)) return null;
+        throw error;
+      }
+    },
     async download(key, localPath) {
       assertObjectKey(key);
       const response = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));

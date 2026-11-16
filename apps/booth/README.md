@@ -34,6 +34,14 @@ npm run build --workspace @ghost-narrator/booth
 
 The shell was generated with `npx create-next-app@latest booth --ts --app --eslint --no-tailwind --use-npm --no-git --no-src-dir --yes` (Next.js 16, React 19) and then trimmed: the sample page, the fonts fetched from Google at build time, and the experimental flags were removed. Set `XDG_CONFIG_HOME` to a writable directory if the generator fails creating its config folder.
 
+## Mock mode
+
+`npm run mock:dev` starts the Booth with sample projects in every state (in review, analyzing, exported, empty, analysis failed) and a describer session that owns them. Use it to view the project, studio, audit and export pages without AWS. The code is in `lib/mock/`.
+
+- Every project title starts with `Mock:` and a banner on every page says the data is mock.
+- Nothing is a pipeline run. Storage signs no real links, so the video does not play.
+- It is ignored when `NODE_ENV` is `production`, even if `BOOTH_MOCK=1` is set (`test/mock.test.ts`).
+
 ## Planned
 
 | Item | Status | Owner |

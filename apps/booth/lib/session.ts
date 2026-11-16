@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Session } from "@ghost-narrator/core";
 import { actorLabel, err, ok } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
+import { MOCK_SESSION, mockEnabled, mockReady } from "./mock";
 import type { BoothRepository, SessionRecord } from "./repository/types";
 
 /** Cookie that holds the random session token. Its value is never stored, only its SHA-256. */
@@ -70,6 +71,10 @@ export async function resolveSession(
   repo: BoothRepository,
   now: Date,
 ): Promise<Result<ResolvedSession>> {
+  if (mockEnabled()) {
+    await mockReady();
+    return ok({ session: MOCK_SESSION, newToken: null });
+  }
   const token = readCookie(request, SESSION_COOKIE);
   if (token !== null && TOKEN_PATTERN.test(token)) {
     const idHash = hashSessionToken(token);

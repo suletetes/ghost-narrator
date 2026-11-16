@@ -1,6 +1,7 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoRepository } from "./dynamo";
 import { MemoryRepository } from "./memory";
+import { mockEnabled, startSeedMock } from "../mock";
 import type { BoothRepository } from "./types";
 
 let shared: BoothRepository | null = null;
@@ -13,12 +14,18 @@ let shared: BoothRepository | null = null;
  */
 export function getRepository(env: NodeJS.ProcessEnv = process.env): BoothRepository {
   const table = env.DDB_TABLE?.trim();
-  if (!table && env.NODE_ENV === "production") {
+  if (!table && !mockEnabled(env) && env.NODE_ENV === "production") {
     throw new Error(
       "DDB_TABLE is not set. Production needs the DynamoDB table name; the in-memory store is for local development and tests only.",
     );
   }
   if (shared) return shared;
+  if (mockEnabled(env)) {
+    const memory = new MemoryRepository();
+    startSeedMock(memory);
+    shared = memory;
+    return shared;
+  }
   shared = table
     ? new DynamoRepository(
         new DynamoDBClient(env.AWS_REGION ? { region: env.AWS_REGION } : {}),

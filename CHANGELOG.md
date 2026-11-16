@@ -17,6 +17,11 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 
 ### Added
 
+- Booth landing page: animated scheduler picture with a pause control, the four steps as tabs, and a "Try the scheduler" widget that runs the core scheduler in the browser. Motion turns off with reduced motion.
+- Booth `/about`: on-this-page navigation, a WCAG 1.2.5 and 1.2.7 explainer, a glossary, a questions accordion and a "What we do not claim" section.
+- Shared components `LinkButton`, `Tabs`, `Accordion`, `Badge`, `Card` and `Skeleton`, and a favicon, icon and Apple touch icon.
+- Mock mode (`npm run mock:dev`) with labeled sample projects, development only.
+
 - `npm run analysis:local` for a local analysis run, and `scripts/report-task-status.mjs`.
 - Architecture diagrams as SVG in `docs/diagrams/svg/` with official AWS icons, linked from the READMEs.
 - Root README rewritten.

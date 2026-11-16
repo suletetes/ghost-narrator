@@ -5,8 +5,10 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/newsreader/latin-400.css";
 import "@fontsource/newsreader/latin-500.css";
 import "./globals.css";
+import "./ui.css";
 import { LIVE_REGION_ID } from "../src/announce";
 import { SiteHeader } from "./components/shell";
+import { mockEnabled } from "../lib/mock";
 
 // Every page renders per request. The CSP nonce set in proxy.ts only reaches Next.js inline scripts
 // when the HTML is not prerendered at build time (BS-T02 fix).
@@ -24,6 +26,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="gn-skip-link" href="#main-content">
           Skip to main content
         </a>
+        {mockEnabled() ? (
+          <div className="gn-mock-banner" role="note">
+            Mock data. Sample projects for viewing pages. Nothing here is a pipeline run, and
+            nothing is saved to AWS.
+          </div>
+        ) : null}
         <SiteHeader />
         <main id="main-content" tabIndex={-1} className="gn-main gn-main--full">
           {children}

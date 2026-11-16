@@ -19,9 +19,11 @@ export const draftedCueSchema = z
 
 export type DraftedCue = z.infer<typeof draftedCueSchema>;
 
-/** OCR output. Empty text is valid: the card had no readable text (REQ-TIT-006). */
-export const ocrOutputSchema = z.object({
-  text: z.string().max(500),
-});
+/** OCR output. Empty text is valid: the card had no readable text (REQ-TIT-006). Strict, like the draft schema. */
+export const ocrOutputSchema = z
+  .object({
+    text: z.string().max(500),
+  })
+  .strict();
 
 export type OcrOutput = z.infer<typeof ocrOutputSchema>;

@@ -6,7 +6,14 @@ import {
 } from "@aws-sdk/client-bedrock-runtime";
 import { err, ok, type Result } from "../../../core/src/result";
 import { criticOutputSchema, type CriticOutput } from "./critic";
-import { buildCriticPrompt, buildDraftPrompt, buildOcrPrompt } from "./prompt";
+import {
+  buildCriticPrompt,
+  buildDraftPrompt,
+  buildOcrPrompt,
+  CRITIC_SYSTEM,
+  DRAFT_SYSTEM,
+  OCR_SYSTEM,
+} from "./prompt";
 import { draftedCueSchema, ocrOutputSchema, type DraftedCue, type OcrOutput } from "./schemas";
 import { isImageRef, type DraftInput, type ImageRef, type VisionDrafter } from "./port";
 
@@ -91,7 +98,7 @@ export class BedrockDrafter implements VisionDrafter {
       { text: buildDraftPrompt(input) },
       ...images.value.map((bytes) => imageBlock(bytes)),
     ];
-    return this.askForJson(content, draftedCueSchema);
+    return this.askForJson(DRAFT_SYSTEM, content, draftedCueSchema);
   }
 
   async readCard(frame: ImageRef): Promise<Result<{ text: string }>> {
@@ -101,14 +108,18 @@ export class BedrockDrafter implements VisionDrafter {
       { text: buildOcrPrompt() },
       ...images.value.map((bytes) => imageBlock(bytes)),
     ];
-    const result = await this.askForJson<OcrOutput>(content, ocrOutputSchema);
+    const result = await this.askForJson<OcrOutput>(OCR_SYSTEM, content, ocrOutputSchema);
     if (!result.ok) return result;
     return ok({ text: result.value.text.trim() });
   }
 
   /** Critic pass over one cue. Text only, no images, so the model has nothing else to read. */
   async critique(input: { text: string; neighbors: string[] }): Promise<Result<CriticOutput>> {
-    return this.askForJson<CriticOutput>([{ text: buildCriticPrompt(input) }], criticOutputSchema);
+    return this.askForJson<CriticOutput>(
+      CRITIC_SYSTEM,
+      [{ text: buildCriticPrompt(input) }],
+      criticOutputSchema,
+    );
   }
 
   private async loadImages(refs: ImageRef[]): Promise<Result<Uint8Array[]>> {
@@ -127,11 +138,12 @@ export class BedrockDrafter implements VisionDrafter {
    * service error returns `E_VISION_UNAVAILABLE` at once, with no retry.
    */
   private async askForJson<T>(
+    system: string,
     content: ContentBlock[],
     schema: { safeParse(value: unknown): { success: true; data: T } | { success: false } },
   ): Promise<Result<T>> {
     for (let attempt = 1; attempt <= SCHEMA_ATTEMPTS; attempt++) {
-      const answer = await this.converse(content);
+      const answer = await this.converse(system, content);
       if (!answer.ok) return answer;
       const parsed = parseModelJson(answer.value, schema);
       if (parsed !== null) return ok(parsed);
@@ -139,7 +151,7 @@ export class BedrockDrafter implements VisionDrafter {
     return err("E_VISION_INVALID", "The model output did not match the schema.");
   }
 
-  private async converse(content: ContentBlock[]): Promise<Result<string>> {
+  private async converse(system: string, content: ContentBlock[]): Promise<Result<string>> {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
@@ -153,6 +165,8 @@ export class BedrockDrafter implements VisionDrafter {
         this.options.client.converse(
           {
             modelId: this.options.modelId,
+            // Rules live in the system field. The user message holds only data and images.
+            system: [{ text: system }],
             messages: [{ role: "user", content }],
             inferenceConfig: { maxTokens: MAX_OUTPUT_TOKENS, temperature: 0 },
           },

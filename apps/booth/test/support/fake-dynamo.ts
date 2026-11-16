@@ -100,8 +100,9 @@ export class FakeDynamo {
   }
 
   /**
-   * Handles a transaction of conditional puts. Each put needs its stored item to exist with the
-   * `version` the condition names. If any put fails, nothing is written and the transaction is
+   * Handles a transaction of puts. A versioned put needs its stored item to exist with the
+   * `version` the condition names. An `attribute_not_exists(sk)` put needs no stored item. A put
+   * with no condition always passes. If any put fails, nothing is written and the transaction is
    * cancelled with ConditionalCheckFailed, as DynamoDB does.
    */
   private transactWrite(command: TransactWriteItemsCommand): unknown {
@@ -111,8 +112,13 @@ export class FakeDynamo {
     });
     const cancelled = puts.map((put) => {
       const stored = this.items.get(FakeDynamo.keyOf(put.Item as Item));
-      const expected = put.ExpressionAttributeValues?.[":expected"]?.N;
-      const ok = stored !== undefined && stored.version?.N === expected;
+      let ok = true;
+      if (put.ConditionExpression === "attribute_not_exists(sk)") {
+        ok = stored === undefined;
+      } else if (put.ConditionExpression?.includes(":expected")) {
+        const expected = put.ExpressionAttributeValues?.[":expected"]?.N;
+        ok = stored !== undefined && stored.version?.N === expected;
+      }
       return ok ? { Code: "None" } : { Code: "ConditionalCheckFailed" };
     });
     if (cancelled.some((c) => c.Code !== "None")) {

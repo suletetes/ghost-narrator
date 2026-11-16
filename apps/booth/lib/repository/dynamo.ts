@@ -22,6 +22,7 @@ import type {
   FlagRecord,
   StoredCue,
   Timeline,
+  TransitionCommit,
 } from "./types";
 
 /**
@@ -186,6 +187,51 @@ export class DynamoRepository implements BoothRepository {
         error.CancellationReasons?.some((r) => r.Code === "ConditionalCheckFailed")
       ) {
         throw new VersionConflictError();
+      }
+      throw error;
+    }
+  }
+
+  async commitTransition(projectId: string, commit: TransitionCommit): Promise<void> {
+    const partition = projectPartition(projectId);
+    const cueItems = commit.cues.map((w) => ({
+      Put: {
+        TableName: this.table,
+        Item: this.cueItem(projectId, w.cue),
+        ConditionExpression: "attribute_exists(sk) AND #v = :expected",
+        ExpressionAttributeNames: { "#v": "version" },
+        ExpressionAttributeValues: { ":expected": { N: String(w.expectedVersion) } },
+      },
+    }));
+    const decisionItems = commit.decisions.map((d) => ({
+      Put: {
+        TableName: this.table,
+        Item: writeItem({ pk: partition, sk: `DEC#${d.id}` }, d),
+        ConditionExpression: "attribute_not_exists(sk)",
+      },
+    }));
+    const flagItems = commit.flags.map((f) => ({
+      Put: { TableName: this.table, Item: writeItem({ pk: partition, sk: `FLAG#${f.id}` }, f) },
+    }));
+    const idempotencyItem = {
+      Put: {
+        TableName: this.table,
+        Item: this.idempotencyItem(commit.idempotency.scope, commit.idempotency.record),
+      },
+    };
+    try {
+      await this.client.send(
+        new TransactWriteItemsCommand({
+          TransactItems: [...cueItems, ...decisionItems, ...flagItems, idempotencyItem],
+        }),
+      );
+    } catch (error) {
+      if (error instanceof TransactionCanceledException) {
+        const reasons = error.CancellationReasons ?? [];
+        const failed = reasons.findIndex((r) => r.Code === "ConditionalCheckFailed");
+        if (failed >= 0 && failed < cueItems.length) throw new VersionConflictError();
+        const decision = commit.decisions[failed - cueItems.length];
+        if (decision !== undefined) throw new DuplicateDecisionError(decision.id);
       }
       throw error;
     }
@@ -398,12 +444,13 @@ export class DynamoRepository implements BoothRepository {
     return readBody<IdempotencyRecord>(out.Item as Item | undefined);
   }
 
+  private idempotencyItem(scope: string, record: IdempotencyRecord): Item {
+    return writeItem({ pk: "IDEMPOTENCY", sk: scope }, record);
+  }
+
   async putIdempotency(scope: string, record: IdempotencyRecord): Promise<void> {
     await this.client.send(
-      new PutItemCommand({
-        TableName: this.table,
-        Item: writeItem({ pk: "IDEMPOTENCY", sk: scope }, record),
-      }),
+      new PutItemCommand({ TableName: this.table, Item: this.idempotencyItem(scope, record) }),
     );
   }
 }

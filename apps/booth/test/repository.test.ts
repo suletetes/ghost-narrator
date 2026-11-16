@@ -502,3 +502,52 @@ describe("getRepository without DDB_TABLE (VR-04)", () => {
     expect(getRepository({ NODE_ENV: "development" })).toBeInstanceOf(MemoryRepository);
   });
 });
+
+describe.each(backends)("commitTransition: %s (audit finding 3)", (_name, make) => {
+  const scope = "s|c1|approve|k1";
+  const record = { response: { ok: true }, expiresAt: "2026-11-14T10:00:00.000Z" };
+
+  it("stores the cue, the decision and the idempotency record together", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await repo.commitTransition("p1", {
+      cues: [{ cue: { ...cue("c1"), status: "approved", version: 2 }, expectedVersion: 1 }],
+      decisions: [decision("d1", "2026-11-13T10:00:00.000Z")],
+      flags: [],
+      idempotency: { scope, record },
+    });
+    expect((await repo.listCues("p1"))[0]?.status).toBe("approved");
+    expect((await repo.listDecisions("p1")).map((d) => d.id)).toEqual(["d1"]);
+    expect(await repo.getIdempotency(scope)).toEqual(record);
+  });
+
+  it("writes nothing when the decision id is already stored", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await repo.appendDecision("p1", decision("d1", "2026-11-13T09:00:00.000Z"));
+    await expect(
+      repo.commitTransition("p1", {
+        cues: [{ cue: { ...cue("c1"), status: "approved", version: 2 }, expectedVersion: 1 }],
+        decisions: [decision("d1", "2026-11-13T10:00:00.000Z")],
+        flags: [],
+        idempotency: { scope, record },
+      }),
+    ).rejects.toBeInstanceOf(DuplicateDecisionError);
+    expect((await repo.listCues("p1"))[0]?.version).toBe(1);
+    expect(await repo.getIdempotency(scope)).toBeNull();
+  });
+
+  it("writes nothing when the cue version is stale", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await expect(
+      repo.commitTransition("p1", {
+        cues: [{ cue: { ...cue("c1"), status: "approved", version: 3 }, expectedVersion: 2 }],
+        decisions: [decision("d1", "2026-11-13T10:00:00.000Z")],
+        flags: [],
+        idempotency: { scope, record },
+      }),
+    ).rejects.toBeInstanceOf(VersionConflictError);
+    expect(await repo.listDecisions("p1")).toEqual([]);
+  });
+});

@@ -257,6 +257,17 @@ describe("transition: approve a draft (REQ-REV-003, REQ-REV-014)", () => {
       "short",
     ]);
   });
+
+  it("lists the rejection of the replaced cue before the approval, whatever the ids", async () => {
+    for (let i = 0; i < 8; i++) {
+      const { repo, owner, deps } = await world([
+        cue("long", { status: "draft", shotId: "s2" }),
+        cue("short", { replacesCueId: "long", shotId: "s2" }),
+      ]);
+      await applyTransition(deps, owner, PROJECT, input({ cueId: "short", action: "approve" }));
+      expect((await repo.listDecisions(PROJECT)).map((d) => d.cueId)).toEqual(["long", "short"]);
+    }
+  });
 });
 
 describe("transition: reject, restore and extend", () => {

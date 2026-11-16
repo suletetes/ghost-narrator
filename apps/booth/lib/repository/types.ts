@@ -107,6 +107,13 @@ export interface BoothRepository {
    * is thrown (REQ-STU-027). Cues are the only mutable project records besides the project.
    */
   writeCues(projectId: string, writes: CueWrite[]): Promise<void>;
+  /**
+   * Writes one review step as a unit: the cues (each only at its expected version), the decisions,
+   * any flags and the idempotency record. Either all are stored or none is (REQ-AUD-001), so a status
+   * change never exists without its decision. A stale cue throws VersionConflictError. A decision id
+   * that is already stored throws DuplicateDecisionError.
+   */
+  commitTransition(projectId: string, commit: TransitionCommit): Promise<void>;
   listCues(projectId: string): Promise<StoredCue[]>;
 
   /** Append one decision. A decision id that is already stored is refused (DuplicateDecisionError). */
@@ -175,6 +182,14 @@ export class VersionConflictError extends Error {
     super("The record changed after it was read. Nothing was written.");
     this.name = "VersionConflictError";
   }
+}
+
+/** Everything one review step writes. See `BoothRepository.commitTransition`. */
+export interface TransitionCommit {
+  cues: CueWrite[];
+  decisions: Decision[];
+  flags: FlagRecord[];
+  idempotency: { scope: string; record: IdempotencyRecord };
 }
 
 /** One cue write. It applies only when the stored cue still has `expectedVersion`. */

@@ -108,7 +108,7 @@ export function CueList({
           {visible.length} of {cues.length} cues
         </span>
       </div>
-      <div className="gn-chips" role="group" aria-label="Filter cues by status">
+      <div className="gn-chips" role="group" aria-label="Status filter">
         {FILTERS.map((f) => {
           const count = f.id === "all" ? cues.length : cues.filter((c) => matches(c, f.id)).length;
           return (

@@ -62,6 +62,24 @@ function writeItem(key: Key, record: unknown): Item {
   return { ...toKey(key), body: { S: JSON.stringify(record) } };
 }
 
+/**
+ * Name of the table TTL attribute (infra/src/stacks/data-stack.ts). DynamoDB deletes an item some
+ * time after this epoch second passes, so it only cleans up. Every read still checks its own expiry.
+ */
+export const TTL_ATTRIBUTE = "ttl";
+
+/** How long a COUNTER item lives. The longest window is a UTC day (the daily cap), so two days. */
+export const COUNTER_TTL_SECONDS = 2 * 24 * 60 * 60;
+
+/** Extra time a session or idempotency item stays after its own expiry, so a late read still sees it expired. */
+const EXPIRY_GRACE_SECONDS = 60 * 60;
+
+function ttlAt(expiresAtIso: string): Item {
+  const at = Date.parse(expiresAtIso);
+  if (!Number.isFinite(at)) return {};
+  return { [TTL_ATTRIBUTE]: { N: String(Math.ceil(at / 1000) + EXPIRY_GRACE_SECONDS) } };
+}
+
 /** Reads every page of a query. */
 async function queryAll(
   client: DynamoDBClient,
@@ -94,6 +112,7 @@ export class DynamoRepository implements BoothRepository {
   constructor(
     private readonly client: DynamoDBClient,
     private readonly table: string,
+    private readonly nowMs: () => number = Date.now,
   ) {}
 
   async putProject(project: Project): Promise<void> {
@@ -281,7 +300,10 @@ export class DynamoRepository implements BoothRepository {
     await this.client.send(
       new PutItemCommand({
         TableName: this.table,
-        Item: writeItem({ pk: `SESSION#${record.idHash}`, sk: "META" }, record),
+        Item: {
+          ...writeItem({ pk: `SESSION#${record.idHash}`, sk: "META" }, record),
+          ...ttlAt(record.expiresAt),
+        },
       }),
     );
   }
@@ -360,10 +382,14 @@ export class DynamoRepository implements BoothRepository {
         new UpdateItemCommand({
           TableName: this.table,
           Key: toKey({ pk: "COUNTER", sk: key }),
-          UpdateExpression: "ADD #n :one",
+          UpdateExpression: "ADD #n :one SET #ttl = if_not_exists(#ttl, :ttl)",
           ConditionExpression: "attribute_not_exists(#n) OR #n < :cap",
-          ExpressionAttributeNames: { "#n": "count" },
-          ExpressionAttributeValues: { ":one": { N: "1" }, ":cap": { N: String(limit) } },
+          ExpressionAttributeNames: { "#n": "count", "#ttl": TTL_ATTRIBUTE },
+          ExpressionAttributeValues: {
+            ":one": { N: "1" },
+            ":cap": { N: String(limit) },
+            ":ttl": { N: String(Math.ceil(this.nowMs() / 1000) + COUNTER_TTL_SECONDS) },
+          },
         }),
       );
       return true;
@@ -445,7 +471,7 @@ export class DynamoRepository implements BoothRepository {
   }
 
   private idempotencyItem(scope: string, record: IdempotencyRecord): Item {
-    return writeItem({ pk: "IDEMPOTENCY", sk: scope }, record);
+    return { ...writeItem({ pk: "IDEMPOTENCY", sk: scope }, record), ...ttlAt(record.expiresAt) };
   }
 
   async putIdempotency(scope: string, record: IdempotencyRecord): Promise<void> {

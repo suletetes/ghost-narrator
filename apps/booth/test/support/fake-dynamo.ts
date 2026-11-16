@@ -152,7 +152,14 @@ export class FakeDynamo {
         $metadata: {},
       });
     }
-    this.items.set(key, { ...(input.Key as Item), [name]: { N: String(count + 1) } });
+    // `SET #ttl = if_not_exists(#ttl, :ttl)` keeps the first expiry the counter got.
+    const ttlName = input.ExpressionAttributeNames?.["#ttl"];
+    const ttlValue = input.ExpressionAttributeValues?.[":ttl"];
+    const ttl =
+      ttlName === undefined || ttlValue === undefined
+        ? {}
+        : { [ttlName]: current?.[ttlName] ?? ttlValue };
+    this.items.set(key, { ...(input.Key as Item), [name]: { N: String(count + 1) }, ...ttl });
     return {};
   }
 }

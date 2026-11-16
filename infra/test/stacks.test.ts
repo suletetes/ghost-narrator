@@ -337,6 +337,13 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
+  it("expires items through the ttl attribute the Booth writes (audit finding 9)", () => {
+    stacks.GhostNarratorData!.hasResourceProperties("AWS::DynamoDB::Table", {
+      // Must match TTL_ATTRIBUTE in apps/booth/lib/repository/dynamo.ts.
+      TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
+    });
+  });
+
   it("runs the worker as a container Lambda whose image comes from WORKER_IMAGE_URI", () => {
     stacks.GhostNarratorWorker!.hasResourceProperties("AWS::Lambda::Function", {
       PackageType: "Image",

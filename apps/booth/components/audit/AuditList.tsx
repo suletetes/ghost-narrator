@@ -50,22 +50,21 @@ export function AuditList({ projectId }: { projectId: string }) {
 
   return (
     <div className="gn-stack">
-      <p>
-        <a href={`/app/${projectId}`} className="gn-link">
-          Back to the studio
-        </a>
-      </p>
-      <h1 className="gn-headline" style={{ margin: 0 }}>
-        Audit log
-      </h1>
-      <p>
+      <div className="gn-xp-head gn-row" style={{ justifyContent: "space-between" }}>
+        <h1 className="gn-headline" style={{ margin: 0 }}>
+          Audit log
+        </h1>
         <a
           href={`/api/projects/${projectId}/audit?format=json`}
           download={`audit-log-${projectId}.json`}
-          className="gn-link"
+          className="gn-button gn-button--sm"
         >
           Download the audit log as JSON
         </a>
+      </div>
+      <p className="gn-hint" style={{ margin: 0 }}>
+        Every decision on every cue, in the order it was recorded. Entries are never edited or
+        removed.
       </p>
       {entries === null && !error && <p>Loading the audit log.</p>}
       {error && <p role="alert">{error}</p>}
@@ -87,9 +86,13 @@ export function AuditList({ projectId }: { projectId: string }) {
             <tbody>
               {entries.map((e) => (
                 <tr key={e.id}>
-                  <td className="gn-mono">{e.at}</td>
+                  <td className="gn-mono">
+                    <time dateTime={e.at}>{e.at.replace("T", " ").slice(0, 19)} UTC</time>
+                  </td>
                   <td className="gn-mono">{e.cueId}</td>
-                  <td>{e.action}</td>
+                  <td>
+                    <span className="gn-tag">{e.action}</span>
+                  </td>
                   <td>{e.from && e.to ? `${e.from} to ${e.to}` : "Flag, status unchanged"}</td>
                   <td className="gn-mono">{e.actor}</td>
                   <td>{e.note ?? (e.previousText ? "Text changed" : "")}</td>

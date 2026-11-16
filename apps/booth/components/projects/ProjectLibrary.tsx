@@ -260,7 +260,11 @@ export function ProjectLibrary() {
                         {p.title}
                       </a>
                     </td>
-                    <td>{p.state}</td>
+                    <td>
+                      <span className="gn-tag" data-state={p.state}>
+                        {p.state}
+                      </span>
+                    </td>
                     <td className="gn-mono">
                       {p.clipLengthMs > 0
                         ? `${Math.round(p.clipLengthMs / 1000)} s`
@@ -277,7 +281,8 @@ export function ProjectLibrary() {
                             setToDelete(p);
                           }}
                         >
-                          Delete {p.title}
+                          <span aria-hidden="true">Delete</span>
+                          <span className="gn-visually-hidden">Delete {p.title}</span>
                         </Button>
                       )}
                     </td>

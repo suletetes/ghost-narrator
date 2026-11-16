@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   bucketOrigin,
   contentSecurityPolicy,
+  CSP_REPORT_GROUP,
+  CSP_REPORT_PATH,
   generateNonce,
   securityHeaders,
   staticSecurityHeaders,
@@ -19,6 +21,7 @@ describe("securityHeaders", () => {
       "Referrer-Policy",
       "Permissions-Policy",
       "Strict-Transport-Security",
+      "Reporting-Endpoints",
     ]);
   });
 
@@ -43,10 +46,30 @@ describe("securityHeaders", () => {
 
   it("allows inline style attributes only, and style elements with the nonce, outside development", () => {
     const directives = contentSecurityPolicy(false, NONCE).split("; ");
-    expect(directives).toContain(`style-src 'self' 'nonce-${NONCE}'`);
+    expect(directives).toContain("style-src 'self' 'unsafe-inline'");
     expect(directives).toContain(`style-src-elem 'self' 'nonce-${NONCE}'`);
     expect(directives).toContain("style-src-attr 'unsafe-inline'");
     expect(contentSecurityPolicy(true, NONCE)).toContain("style-src-elem 'self' 'unsafe-inline'");
+  });
+
+  it("keeps the nonce and any hash out of the style-src fallback, so old browsers keep style attributes", () => {
+    for (const dev of [false, true]) {
+      const fallback =
+        contentSecurityPolicy(dev, NONCE)
+          .split("; ")
+          .find((d) => d.startsWith("style-src ")) ?? "";
+      expect(fallback).toContain("'unsafe-inline'");
+      // CSP3 6.7.3.2: a nonce or hash in the list turns 'unsafe-inline' off.
+      expect(fallback).not.toMatch(/'nonce-|'sha(256|384|512)-/);
+    }
+  });
+
+  it("reports violations through report-uri and report-to with a matching endpoint", () => {
+    const directives = contentSecurityPolicy(false, NONCE).split("; ");
+    expect(directives).toContain(`report-uri ${CSP_REPORT_PATH}`);
+    expect(directives).toContain(`report-to ${CSP_REPORT_GROUP}`);
+    const endpoint = staticSecurityHeaders().find((h) => h.key === "Reporting-Endpoints");
+    expect(endpoint?.value).toBe(`${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"`);
   });
 
   it("uses the nonce for scripts and never unsafe-inline for scripts", () => {

@@ -78,7 +78,7 @@ export function failureResponse(
  * of the body is not read, so a request without a length header cannot make the server buffer more
  * than the bound (REQ-SEC-005).
  */
-async function readBounded(request: Request, maxBytes: number): Promise<Result<string>> {
+export async function readBounded(request: Request, maxBytes: number): Promise<Result<string>> {
   const tooLarge = err<string>("E_VALIDATION", `Request body is larger than ${maxBytes} bytes.`);
   const declared = request.headers.get("content-length");
   if (declared !== null && Number(declared) > maxBytes) return tooLarge;

@@ -5,7 +5,16 @@
  * script-src. Style elements need the nonce too. Only style attributes are allowed inline
  * (`style-src-attr`), because Next.js and the studio set them. Development also needs
  * `'unsafe-eval'` and inline style elements for hot reload.
+ *
+ * Violations are reported to `CSP_REPORT_PATH` through both `report-uri` (older browsers) and
+ * `report-to` with the `Reporting-Endpoints` header (browsers that support it ignore report-uri).
  */
+
+/** Same-origin route that receives CSP violation reports (app/api/csp-report/route.ts). */
+export const CSP_REPORT_PATH = "/api/csp-report";
+
+/** Name of the Reporting-Endpoints entry the CSP `report-to` directive names. */
+export const CSP_REPORT_GROUP = "csp";
 export interface HeaderEntry {
   key: string;
   value: string;
@@ -38,10 +47,13 @@ export function contentSecurityPolicy(
   // set (for example the route announcer), stay allowed through style-src-attr. `next dev` injects
   // style elements for hot reload, so development keeps 'unsafe-inline' for elements too.
   const styleElements = isDev ? "'self' 'unsafe-inline'" : `'self' 'nonce-${nonce}'`;
+  // style-src is read only by browsers that do not know style-src-elem and style-src-attr (before
+  // Baseline, December 2022). It must not hold the nonce: a nonce in a source list turns
+  // 'unsafe-inline' off (CSP3 section 6.7.3.2), which would block every style attribute there.
   return [
     "default-src 'self'",
     `script-src ${script}`,
-    `style-src ${styleElements}`,
+    "style-src 'self' 'unsafe-inline'",
     `style-src-elem ${styleElements}`,
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
@@ -52,6 +64,8 @@ export function contentSecurityPolicy(
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    `report-uri ${CSP_REPORT_PATH}`,
+    `report-to ${CSP_REPORT_GROUP}`,
   ].join("; ");
 }
 
@@ -66,6 +80,7 @@ export function staticSecurityHeaders(): HeaderEntry[] {
       value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
     },
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+    { key: "Reporting-Endpoints", value: `${CSP_REPORT_GROUP}="${CSP_REPORT_PATH}"` },
   ];
 }
 

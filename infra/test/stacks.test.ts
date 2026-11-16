@@ -2,7 +2,13 @@ import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
-import { readBoothOrigins, readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
+import {
+  readBoothOrigins,
+  readBoothRoleName,
+  readConfig,
+  readVercelContext,
+  REQUIRED_ENV,
+} from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
 import { baseModelId, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
 
@@ -448,5 +454,118 @@ describe("readConfig", () => {
 
   it("lists every required name", () => {
     expect(REQUIRED_ENV).toEqual(["WORKER_IMAGE_URI", "BUDGET_ALERT_EMAIL", "GITHUB_REPOSITORY"]);
+  });
+});
+
+describe("the Booth OIDC role (audit finding 1, ADR 0003)", () => {
+  const VERCEL = { VERCEL_TEAM_SLUG: "acme-team", VERCEL_PROJECT_NAME: "ghost-booth" };
+
+  function boothAccess(): Template {
+    const app = buildApp(config, { ...CONTEXT, ...VERCEL });
+    return Template.fromStack(app.node.findChild("GhostNarratorBoothAccess") as cdk.Stack);
+  }
+
+  type Statement = { Action: string | string[]; Resource: unknown; Condition?: unknown };
+  function roleStatements(template: Template): Statement[] {
+    return Object.values(template.findResources("AWS::IAM::Policy")).flatMap(
+      (p) =>
+        (p as { Properties: { PolicyDocument: { Statement: Statement[] } } }).Properties
+          .PolicyDocument.Statement,
+    );
+  }
+
+  it("makes no Booth role when the Vercel context is not set", () => {
+    const app = buildApp(config, CONTEXT);
+    expect(app.node.tryFindChild("GhostNarratorBoothAccess")).toBeUndefined();
+  });
+
+  it("trusts only the production environment of one Vercel project with the STS audience", () => {
+    const template = boothAccess();
+    template.hasResourceProperties("AWS::IAM::OIDCProvider", {
+      Url: "https://oidc.vercel.com/acme-team",
+      ClientIdList: ["sts.amazonaws.com"],
+    });
+    template.hasResourceProperties("AWS::IAM::Role", {
+      MaxSessionDuration: 3600,
+      AssumeRolePolicyDocument: {
+        Statement: [
+          Match.objectLike({
+            Action: "sts:AssumeRoleWithWebIdentity",
+            Condition: {
+              StringEquals: {
+                "oidc.vercel.com/acme-team:aud": "sts.amazonaws.com",
+                "oidc.vercel.com/acme-team:sub":
+                  "owner:acme-team:project:ghost-booth:environment:production",
+              },
+            },
+          }),
+        ],
+      },
+    });
+  });
+
+  it("grants exactly the table, bucket prefix and worker actions, with no wildcard action or resource", () => {
+    const statements = roleStatements(boothAccess());
+    const actions = statements.flatMap((s) => (Array.isArray(s.Action) ? s.Action : [s.Action]));
+    expect([...actions].sort()).toEqual(
+      [
+        "dynamodb:DeleteItem",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:Query",
+        "dynamodb:UpdateItem",
+        "lambda:InvokeFunction",
+        "s3:DeleteObject",
+        "s3:GetObject",
+        "s3:ListBucket",
+        "s3:PutObject",
+      ].sort(),
+    );
+    for (const action of actions) expect(action).not.toContain("*");
+    const resources = JSON.stringify(statements.map((s) => s.Resource));
+    expect(resources).not.toMatch(/"\*"/);
+    for (const prefix of ["projects/", "audio/", "keyframes/", "frames/", "cache/", "artifacts/"]) {
+      expect(resources).toContain(`/${prefix}*`);
+    }
+  });
+
+  it("outputs the role ARN for AWS_ROLE_ARN", () => {
+    boothAccess().hasOutput("BoothRoleArn", {});
+  });
+});
+
+describe("readVercelContext", () => {
+  const read = (values: Record<string, unknown>) => () =>
+    readVercelContext((key) => values[key]);
+
+  it("returns nothing when neither key is set", () => {
+    expect(read({})()).toBeUndefined();
+  });
+
+  it("returns both trimmed slugs when both are set", () => {
+    expect(read({ VERCEL_TEAM_SLUG: " acme ", VERCEL_PROJECT_NAME: "booth" })()).toEqual({
+      teamSlug: "acme",
+      projectName: "booth",
+    });
+  });
+
+  it("refuses one key alone or a value that is not a slug, naming the key and no value", () => {
+    const cases: Array<[Record<string, unknown>, string]> = [
+      [{ VERCEL_TEAM_SLUG: "acme" }, "VERCEL_PROJECT_NAME"],
+      [{ VERCEL_PROJECT_NAME: "booth" }, "VERCEL_TEAM_SLUG"],
+      [{ VERCEL_TEAM_SLUG: "Acme:Team*", VERCEL_PROJECT_NAME: "booth" }, "VERCEL_TEAM_SLUG"],
+      [{ VERCEL_TEAM_SLUG: "acme", VERCEL_PROJECT_NAME: "x/../y" }, "VERCEL_PROJECT_NAME"],
+    ];
+    for (const [values, key] of cases) {
+      let message = "";
+      try {
+        read(values)();
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toContain(key);
+      expect(message).not.toContain("Acme:Team*");
+      expect(message).not.toContain("x/../y");
+    }
   });
 });

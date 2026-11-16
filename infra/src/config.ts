@@ -126,3 +126,29 @@ export function readConfig(env: Readonly<Record<string, string | undefined>>): I
   }
   return { workerImageUri, budgetAlertEmail, githubRepository };
 }
+
+const VERCEL_SLUG = /^[a-z0-9][a-z0-9-]{0,99}$/;
+
+/**
+ * Reads the optional CDK context keys VERCEL_TEAM_SLUG and VERCEL_PROJECT_NAME. Both set means the
+ * Booth OIDC role is made. Neither set means it is not. One without the other, or a value that is
+ * not a Vercel slug, stops the synth, and the message names the key, never a value.
+ */
+export function readVercelContext(
+  get: (key: string) => unknown,
+): { teamSlug: string; projectName: string } | undefined {
+  const team = get("VERCEL_TEAM_SLUG");
+  const project = get("VERCEL_PROJECT_NAME");
+  if (team === undefined && project === undefined) return undefined;
+  for (const [key, value] of [
+    ["VERCEL_TEAM_SLUG", team],
+    ["VERCEL_PROJECT_NAME", project],
+  ] as const) {
+    if (typeof value !== "string" || !VERCEL_SLUG.test(value.trim())) {
+      throw new Error(
+        `CDK context ${key} is missing or not a Vercel slug. Pass both VERCEL_TEAM_SLUG and VERCEL_PROJECT_NAME with -c.`,
+      );
+    }
+  }
+  return { teamSlug: (team as string).trim(), projectName: (project as string).trim() };
+}

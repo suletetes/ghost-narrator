@@ -30,11 +30,12 @@ export async function acceptInvite(
   session: Session,
   provided: unknown,
   expected: string,
+  recordKey: string = session.id,
 ): Promise<Result<Session>> {
   if (!verifyInvite(provided, expected)) {
     return err("E_AUTH_INVITE", "The invite code is not correct.");
   }
-  return markDescriber(repo, session);
+  return markDescriber(repo, session, recordKey);
 }
 
 /**

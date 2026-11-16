@@ -74,6 +74,11 @@ export const EMPTY_TIMELINE: Timeline = {
 /** One server-side session. `idHash` is the SHA-256 of the session cookie token (never the raw token). */
 export interface SessionRecord {
   idHash: string;
+  /**
+   * The stable session id, when it differs from `idHash`. A token rotation on promotion stores the
+   * same session under a new token hash and keeps this id, so owned projects stay with it.
+   */
+  sessionId?: string;
   class: SessionClass;
   createdAt: string;
   expiresAt: string;

@@ -59,6 +59,8 @@ export interface ResolvedSession {
   session: Session;
   /** Set when a new visitor session was created, so the response sends its cookie. */
   newToken: string | null;
+  /** The key of the stored record (the hash of this request's token). Null when nothing is stored. */
+  recordKey?: string | null;
 }
 
 /**
@@ -86,7 +88,11 @@ export async function resolveSession(
     const idHash = hashSessionToken(token);
     const record = await repo.getSession(idHash);
     if (record && Date.parse(record.expiresAt) > now.getTime()) {
-      return ok({ session: { id: idHash, class: record.class }, newToken: null });
+      return ok({
+        session: { id: record.sessionId ?? idHash, class: record.class },
+        newToken: null,
+        recordKey: idHash,
+      });
     }
     if (record && record.class === "describer") {
       return err(
@@ -109,20 +115,47 @@ export async function resolveSession(
     expiresAt: new Date(now.getTime() + SESSION_MAX_AGE_SECONDS * 1000).toISOString(),
   };
   await repo.putSession(record);
-  return ok({ session: { id: idHash, class: "visitor" }, newToken: fresh });
+  return ok({ session: { id: idHash, class: "visitor" }, newToken: fresh, recordKey: idHash });
 }
 
 /**
  * Mark the session as a describer after the invite code was accepted (REQ-SEC-025). The session
- * id and its owned projects do not change.
+ * id and its owned projects do not change. `recordKey` is the stored record's key, which differs
+ * from the id after a token rotation.
  */
 export async function markDescriber(
   repo: BoothRepository,
   session: Session,
+  recordKey: string = session.id,
 ): Promise<Result<Session>> {
-  const record = await repo.getSession(session.id);
+  const record = await repo.getSession(recordKey);
   if (!record)
     return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
   await repo.putSession({ ...record, class: "describer" });
   return ok({ id: session.id, class: "describer" });
+}
+
+/**
+ * Gives the stored session a new token and returns it. The session id, the class, the expiry and the
+ * owned projects stay. The old token stops working: its record expires now and drops to visitor, so
+ * a request with it starts a fresh visitor session. Called after a promotion, so a token seen before
+ * the invite code was entered never carries describer rights.
+ */
+export async function rotateSessionToken(
+  repo: BoothRepository,
+  recordKey: string,
+  now: Date,
+): Promise<Result<string>> {
+  const record = await repo.getSession(recordKey);
+  if (!record || Date.parse(record.expiresAt) <= now.getTime()) {
+    return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
+  }
+  const token = newSessionToken();
+  await repo.putSession({
+    ...record,
+    idHash: hashSessionToken(token),
+    sessionId: record.sessionId ?? record.idHash,
+  });
+  await repo.putSession({ ...record, class: "visitor", expiresAt: now.toISOString() });
+  return ok(token);
 }

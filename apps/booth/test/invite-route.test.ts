@@ -34,6 +34,52 @@ describe("invite route (audit findings 5 and 6)", () => {
     expect(res.headers.get("set-cookie")).toMatch(/gn_session=/);
   });
 
+  it("rotates the token on promotion: the old token is a visitor, the new one a describer, the id stays", async () => {
+    const repo = new MemoryRepository();
+    repoHolder.repo = repo;
+    vi.stubEnv("INVITE_CODE", CODE);
+    vi.stubEnv("BOOTH_MOCK", "0");
+    const visitor = await resolveSession(new Request("http://localhost/"), repo, new Date());
+    if (!visitor.ok || !visitor.value.newToken) throw new Error("setup failed");
+    const oldCookie = `gn_session=${visitor.value.newToken}`;
+
+    const res = await invite(
+      new Request("http://localhost/api/session/invite", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": "203.0.113.9",
+          cookie: oldCookie,
+        },
+        body: JSON.stringify({ inviteCode: CODE }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    const newToken = /gn_session=([A-Za-z0-9_-]{43})/.exec(
+      res.headers.get("set-cookie") ?? "",
+    )?.[1];
+    expect(newToken).toBeDefined();
+    expect(newToken).not.toBe(visitor.value.newToken);
+
+    const withNew = await resolveSession(
+      new Request("http://localhost/", { headers: { cookie: `gn_session=${newToken}` } }),
+      repo,
+      new Date(),
+    );
+    expect(withNew.ok && withNew.value.session).toEqual({
+      id: visitor.value.session.id,
+      class: "describer",
+    });
+
+    const withOld = await resolveSession(
+      new Request("http://localhost/", { headers: { cookie: oldCookie } }),
+      repo,
+      new Date(),
+    );
+    expect(withOld.ok && withOld.value.session.class).toBe("visitor");
+    expect(withOld.ok && withOld.value.session.id).not.toBe(visitor.value.session.id);
+  });
+
   it("refuses more than the per-address limit in one minute, even with fresh sessions", async () => {
     repoHolder.repo = new MemoryRepository();
     vi.stubEnv("INVITE_CODE", CODE);

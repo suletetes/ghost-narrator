@@ -337,7 +337,14 @@ describe("sessions", () => {
       repo,
       now,
     );
-    expect(again).toEqual({ ok: true, value: { session: first.value.session, newToken: null } });
+    expect(again).toEqual({
+      ok: true,
+      value: {
+        session: first.value.session,
+        newToken: null,
+        recordKey: hashSessionToken(first.value.newToken),
+      },
+    });
   });
 
   it("starts a new visitor session for a malformed cookie", async () => {

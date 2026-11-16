@@ -7,11 +7,19 @@ export const MEDIA_RETENTION_DAYS = 30;
 
 /**
  * Prefixes that expire. Everything under them can be made again: frames and keyframes by a new analysis,
- * the description cache by a new draft, rendered cue audio by measuring the cue again. The source video
+ * the description cache by a new draft, rendered cue audio by measuring the cue again, and the run
+ * artifacts by a new analysis (a resume with no artifacts starts from the first stage,
+ * worker/src/handler.ts). The source video
  * and exports under `projects/` are not listed, because retention for them is decision D-010. Nothing is
  * written under `uploads/`, so it is not listed either.
  */
-export const EXPIRING_PREFIXES = ["frames/", "keyframes/", "cache/", "audio/"] as const;
+export const EXPIRING_PREFIXES = [
+  "frames/",
+  "keyframes/",
+  "cache/",
+  "audio/",
+  "artifacts/",
+] as const;
 
 export type StorageStackProps = cdk.StackProps & {
   /**

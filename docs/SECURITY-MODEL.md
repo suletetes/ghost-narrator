@@ -49,7 +49,7 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 
 A project owner can delete a project, its video, frames, cues and audit records (REQ-SEC-010). Retention periods are in the table below (Assumption A-17, decision D-010, owner task T-031).
 
-The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`. Each rule expires objects 30 days after they are written. The rules cover `frames/`, `keyframes/`, `cache/` and `audio/`, which an analysis, a draft or a measurement can make again. The source video and the exports under `projects/` are not expired by any lifecycle rule, because retention for them is decision D-010. The app writes no object under `uploads/`. `infra/test/retention-docs.test.ts` fails when this table and the rules disagree.
+The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`. Each rule expires objects 30 days after they are written. The rules cover `frames/`, `keyframes/`, `cache/`, `audio/` and `artifacts/`, which an analysis, a draft or a measurement can make again. The source video and the exports under `projects/` are not expired by any lifecycle rule, because retention for them is decision D-010. The app writes no object under `uploads/`. `infra/test/retention-docs.test.ts` fails when this table and the rules disagree.
 
 | Object | Written under | Lifecycle rule | Period | Status |
 |---|---|---|---|---|
@@ -59,6 +59,7 @@ The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/sta
 | Keyframes | `keyframes/<id>/` | `keyframes/` | 30 days after the write, by S3 lifecycle rule. A new analysis writes them again | Assumption (A-17) |
 | Rendered cue audio | `audio/<id>/` | `audio/` | 30 days after the write, by S3 lifecycle rule. Listen mode skips a cue whose audio is gone and says so, and the mix export returns `E_AUDIO_UNAVAILABLE`. Measuring the cue again writes it | Assumption (A-17) |
 | Description cache | `cache/<id>/` | `cache/` | 30 days after the write, by S3 lifecycle rule. A miss costs one new draft call | Assumption (A-17) |
+| Worker run artifacts (shots, speech spans, card text, cue drafts) | `artifacts/<id>.json` | `artifacts/` | 30 days after the last write, by S3 lifecycle rule. A resume after that starts from the first stage, and a shot or card retry answers `E_NOT_FOUND`. Project delete removes it at once | Assumption (A-17) |
 | Cues, decisions and audit records | DynamoDB table, not S3 | none | Until the owner deletes the project (REQ-SEC-010) | Assumption (A-17) |
 | Published and demo projects | not applicable (no owner) | none | Kept, read-only (REQ-SEC-019) | Built (`core/src/authz.ts:88` to `:96`). Visitors may still flag a cue, which writes an audit record |
 

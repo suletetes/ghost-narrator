@@ -17,7 +17,13 @@ export default defineConfig({
     baseURL: "http://localhost:3100",
     trace: "off",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // Three engines: WebKit is the engine closest to Safari. They catch engine differences in current
+  // versions only. Old browsers are covered by the CSP reports (app/api/csp-report/route.ts).
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  ],
   webServer: {
     command: "npx next start -p 3100",
     url: "http://localhost:3100/",

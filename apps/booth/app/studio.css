@@ -1073,3 +1073,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.gn-st-reload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gn-space-2);
+  padding: var(--gn-space-2) var(--gn-space-4);
+  background: var(--gn-danger-bg);
+  border-bottom: var(--gn-hairline) solid var(--gn-danger);
+  font-size: var(--gn-text-sm);
+}

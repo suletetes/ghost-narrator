@@ -55,15 +55,20 @@ export function StudioView({ projectId }: { projectId: string }) {
   const [listening, setListening] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pane, setPane] = useState<Pane>("cues");
+  // A reload that fails keeps the last good view and shows this message above it.
+  const [reloadError, setReloadError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     try {
       const res = await fetch(`/api/projects/${projectId}`, { cache: "no-store" });
       if (!res.ok) {
-        setLoad({ status: "error", message: await failureText(res) });
+        const message = await failureText(res);
+        setLoad((prev) => (prev.status === "ready" ? prev : { status: "error", message }));
+        setReloadError(message);
         return;
       }
       const body = (await res.json()) as StudioData & { voices: string[] };
+      setReloadError(null);
       setLoad({ status: "ready", ...body });
       setSelectedId((current) =>
         current !== null && body.cues.some((c) => c.id === current)
@@ -71,10 +76,9 @@ export function StudioView({ projectId }: { projectId: string }) {
           : (body.cues[0]?.id ?? null),
       );
     } catch {
-      setLoad({
-        status: "error",
-        message: "The project could not be loaded. Check the connection.",
-      });
+      const message = "The project could not be loaded. Check the connection.";
+      setLoad((prev) => (prev.status === "ready" ? prev : { status: "error", message }));
+      setReloadError(message);
     }
   }, [projectId]);
 
@@ -91,15 +95,18 @@ export function StudioView({ projectId }: { projectId: string }) {
     const urls: Record<string, string> = {};
     try {
       const wanted = load.cues.filter((c) => c.status === "approved" || c.status === "extended");
-      for (const cue of wanted) {
-        const res = await fetch(`/api/projects/${projectId}/cues/${cue.id}/audio`, {
-          cache: "no-store",
-        });
-        if (res.ok) {
-          const body = (await res.json()) as { url: string };
-          urls[cue.id] = body.url;
-        }
-      }
+      // The links are asked for together. A cue whose audio is missing is listed as missing.
+      await Promise.all(
+        wanted.map(async (cue) => {
+          const res = await fetch(`/api/projects/${projectId}/cues/${cue.id}/audio`, {
+            cache: "no-store",
+          });
+          if (res.ok) {
+            const body = (await res.json()) as { url: string };
+            urls[cue.id] = body.url;
+          }
+        }),
+      );
       const result = playableCues(load, urls);
       setListen({ status: "ready", cues: result.cues, missing: result.missing });
     } catch {
@@ -182,6 +189,14 @@ export function StudioView({ projectId }: { projectId: string }) {
         onSettings={() => setSettingsOpen(true)}
       />
 
+      {reloadError && (
+        <div className="gn-st-reload" role="alert">
+          <span>{reloadError} The view below may be out of date.</span>
+          <Button size="sm" onClick={() => void reload()}>
+            Try again
+          </Button>
+        </div>
+      )}
       <div className="gn-st-summary" role="status" aria-live="polite">
         <div className="gn-st-summary-counts">
           <span className="gn-st-strong">{counts.total} cues.</span>
@@ -366,7 +381,12 @@ export function StudioView({ projectId }: { projectId: string }) {
           {analyzed && (
             <details className="gn-st-details">
               <summary>Speech map</summary>
-              <SpeechMap projectId={projectId} data={load} onSaved={() => void reload()} />
+              <SpeechMap
+                projectId={projectId}
+                data={load}
+                onSaved={() => void reload()}
+                onStale={() => void reload()}
+              />
             </details>
           )}
         </section>

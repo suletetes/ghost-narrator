@@ -210,3 +210,39 @@ describe("ReviewPanel instruction flag (REQ-SEC-023)", () => {
     expect(screen.queryByText(/Flagged for review/)).toBeNull();
   });
 });
+
+describe("stale data recovery (audit finding 17)", () => {
+  it("reloads once when the server reports a version conflict", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          { error: { code: "E_VERSION_CONFLICT", message: "Changed.", correlationId: "x" } },
+          { status: 409 },
+        ),
+      ),
+    );
+    const onChanged = vi.fn();
+    render(<ReviewPanel projectId="p1" cue={cue({ status: "draft" })} onChanged={onChanged} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await screen.findByRole("alert");
+    expect(onChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reload for an error that is not about stale data", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          { error: { code: "E_RATE_LIMITED", message: "Wait.", correlationId: "x" } },
+          { status: 429 },
+        ),
+      ),
+    );
+    const onChanged = vi.fn();
+    render(<ReviewPanel projectId="p1" cue={cue({ status: "draft" })} onChanged={onChanged} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await screen.findByRole("alert");
+    expect(onChanged).not.toHaveBeenCalled();
+  });
+});

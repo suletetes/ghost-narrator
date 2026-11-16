@@ -61,8 +61,8 @@ function scheduleFor(speech: Array<{ id: string; start: number; end: number }>) 
   );
 }
 
-function renderMap(onSaved = vi.fn()) {
-  render(<SpeechMap projectId="p1" data={DATA} onSaved={onSaved} />);
+function renderMap(onSaved = vi.fn(), onStale = vi.fn()) {
+  render(<SpeechMap projectId="p1" data={DATA} onSaved={onSaved} onStale={onStale} />);
   return onSaved;
 }
 
@@ -165,6 +165,23 @@ describe("schedule preview and announcement (AC-STU-4)", () => {
     );
     expect(onSaved).not.toHaveBeenCalled();
     expect(announceMock).not.toHaveBeenCalledWith(expect.stringMatching(/^Speech map saved/));
+  });
+
+  it("asks the page to reload when the server says the map is out of date (audit finding 17)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          { error: { code: "E_VERSION_CONFLICT", message: "Changed.", correlationId: "x" } },
+          { status: 409 },
+        ),
+      ),
+    );
+    const onStale = vi.fn();
+    renderMap(vi.fn(), onStale);
+    fireEvent.click(screen.getByRole("button", { name: "Save speech map" }));
+    await screen.findByRole("alert");
+    expect(onStale).toHaveBeenCalledTimes(1);
   });
 
   it("refuses a span that ends before it starts without sending a request", () => {

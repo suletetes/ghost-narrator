@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { allowedActions } from "@ghost-narrator/core";
 import type { DecisionAction } from "@ghost-narrator/core";
 import { announce, announceAlert } from "../../src/announce";
+import { isStaleFailure } from "../../src/stale";
 import { Button } from "../ui/Button";
 import { StatusChip } from "../ui/StatusChip";
 import { CUE_STATUS_TEXT } from "./CueList";
@@ -83,6 +84,7 @@ export function ReviewPanel({
         const message = await failureText(res);
         setError(message);
         announceAlert(message);
+        if (isStaleFailure(message)) onChanged();
         return;
       }
       setEditing(false);

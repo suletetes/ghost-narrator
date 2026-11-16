@@ -63,9 +63,9 @@ describe("AuditList download", () => {
         .getAllByRole("cell")
         .map((cell) => cell.textContent);
     expect(rows.slice(1).map(cellsOf)).toEqual([
-      ["2026-11-13T10:00:00.000Z", "c1", "approve", "draft to approved", "describer:abc", ""],
+      ["2026-11-13 10:00:00 UTC", "c1", "approve", "draft to approved", "describer:abc", ""],
       [
-        "2026-11-13T10:05:00.000Z",
+        "2026-11-13 10:05:00 UTC",
         "c1",
         "reject",
         "approved to rejected",

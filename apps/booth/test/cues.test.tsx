@@ -151,7 +151,7 @@ describe("CueList placement (AC-STU-2)", () => {
         schedule={SCHEDULE}
       />,
     );
-    expect(screen.getByText("Window 1200 to 2400 ms.")).toBeTruthy();
+    expect(screen.getByText("Window 0:01.200 to 0:02.400.")).toBeTruthy();
   });
 
   it("AC-STU-2: shows the pause window for an extended cue", () => {
@@ -163,7 +163,7 @@ describe("CueList placement (AC-STU-2)", () => {
         schedule={SCHEDULE}
       />,
     );
-    expect(screen.getByText("Pause window 3000 to 3800 ms.")).toBeTruthy();
+    expect(screen.getByText("Pause window 0:03.000 to 0:03.800.")).toBeTruthy();
   });
 
   it("AC-STU-2: shows the reason for an approved cue the scheduler did not place", () => {

@@ -57,6 +57,29 @@ export function readWorkerContext(get: (key: string) => unknown): WorkerContext 
 const ROLE_NAME = /^[A-Za-z0-9+=,.@_-]{1,64}$/;
 
 /**
+ * Reads the optional CDK context key WORKER_RESERVED_CONCURRENCY, a whole number from 1 to 100. Unset
+ * means no reservation, because a new account may have too small a concurrency limit to reserve any
+ * (audit finding 8). A bad value stops the synth, and the message names the key, never a value.
+ */
+export function readWorkerReservedConcurrency(get: (key: string) => unknown): number | undefined {
+  const value = get("WORKER_RESERVED_CONCURRENCY");
+  if (value === undefined) return undefined;
+  const text = typeof value === "number" ? String(value) : value;
+  if (typeof text !== "string" || !/^\d{1,3}$/.test(text.trim())) {
+    throw new Error(
+      "CDK context WORKER_RESERVED_CONCURRENCY must be a whole number from 1 to 100. Pass it with -c WORKER_RESERVED_CONCURRENCY=<n>.",
+    );
+  }
+  const count = Number(text.trim());
+  if (count < 1 || count > 100) {
+    throw new Error(
+      "CDK context WORKER_RESERVED_CONCURRENCY must be a whole number from 1 to 100. Pass it with -c WORKER_RESERVED_CONCURRENCY=<n>.",
+    );
+  }
+  return count;
+}
+
+/**
  * Reads the optional CDK context key BOOTH_ROLE_NAME, the existing IAM role the Booth runs as. Unset
  * means no Booth grant is made. A value that is not an IAM role name stops the synth, and the message
  * names the key, never a value.

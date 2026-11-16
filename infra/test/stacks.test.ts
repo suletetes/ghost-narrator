@@ -7,6 +7,7 @@ import {
   readBoothRoleName,
   readConfig,
   readVercelContext,
+  readWorkerReservedConcurrency,
   REQUIRED_ENV,
 } from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
@@ -567,5 +568,58 @@ describe("readVercelContext", () => {
       expect(message).not.toContain("Acme:Team*");
       expect(message).not.toContain("x/../y");
     }
+  });
+});
+
+describe("worker invoke settings (audit finding 8)", () => {
+  const workerTemplate = (context: Record<string, string> = {}): Template => {
+    const app = buildApp(config, { ...CONTEXT, ...context });
+    return Template.fromStack(app.node.findChild("GhostNarratorWorker") as cdk.Stack);
+  };
+
+  it("runs on x86_64 with 2048 MB of scratch space and no reserved concurrency by default", () => {
+    const template = workerTemplate();
+    template.hasResourceProperties("AWS::Lambda::Function", {
+      Architectures: ["x86_64"],
+      EphemeralStorage: { Size: 2048 },
+      ReservedConcurrentExecutions: Match.absent(),
+    });
+  });
+
+  it("reserves the given concurrency when WORKER_RESERVED_CONCURRENCY is set", () => {
+    workerTemplate({ WORKER_RESERVED_CONCURRENCY: "3" }).hasResourceProperties(
+      "AWS::Lambda::Function",
+      { ReservedConcurrentExecutions: 3 },
+    );
+  });
+
+  it("never retries a failed async run and sends the event to an encrypted queue", () => {
+    const template = workerTemplate();
+    const [queueId] = Object.keys(template.findResources("AWS::SQS::Queue"));
+    template.hasResourceProperties("AWS::SQS::Queue", { SqsManagedSseEnabled: true });
+    template.hasResourceProperties("AWS::Lambda::EventInvokeConfig", {
+      Qualifier: "$LATEST",
+      MaximumRetryAttempts: 0,
+      MaximumEventAgeInSeconds: 60,
+      DestinationConfig: { OnFailure: { Destination: { "Fn::GetAtt": [queueId, "Arn"] } } },
+    });
+    template.hasResourceProperties("AWS::IAM::Policy", {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(["sqs:SendMessage"]),
+            Resource: { "Fn::GetAtt": [queueId, "Arn"] },
+          }),
+        ]),
+      },
+    });
+  });
+
+  it("refuses a reserved concurrency that is not a whole number from 1 to 100", () => {
+    for (const bad of ["0", "101", "-1", "2.5", "many", ""]) {
+      expect(() => readWorkerReservedConcurrency(() => bad)).toThrow(/WORKER_RESERVED_CONCURRENCY/);
+    }
+    expect(readWorkerReservedConcurrency(() => undefined)).toBeUndefined();
+    expect(readWorkerReservedConcurrency(() => " 10 ")).toBe(10);
   });
 });

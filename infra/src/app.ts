@@ -4,6 +4,7 @@ import {
   readBoothRoleName,
   readVercelContext,
   readWorkerContext,
+  readWorkerReservedConcurrency,
   type InfraConfig,
 } from "./config.ts";
 import { BoothAccessStack } from "./stacks/booth-access-stack.ts";
@@ -27,6 +28,7 @@ export function buildApp(
   const boothRoleName = readBoothRoleName((key) => app.node.tryGetContext(key));
   const boothOrigins = readBoothOrigins((key) => app.node.tryGetContext(key));
   const vercel = readVercelContext((key) => app.node.tryGetContext(key));
+  const reservedConcurrency = readWorkerReservedConcurrency((key) => app.node.tryGetContext(key));
 
   const storage = new StorageStack(app, "GhostNarratorStorage", { boothOrigins });
   const data = new DataStack(app, "GhostNarratorData");
@@ -37,6 +39,7 @@ export function buildApp(
     modelId: workerContext.modelId,
     voiceIds: workerContext.voiceIds,
     ...(boothRoleName === undefined ? {} : { boothRoleName }),
+    ...(reservedConcurrency === undefined ? {} : { reservedConcurrency }),
   });
   if (vercel !== undefined) {
     new BoothAccessStack(app, "GhostNarratorBoothAccess", {

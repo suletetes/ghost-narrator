@@ -26,7 +26,9 @@ describe("instructionPhrasesIn", () => {
   });
 
   it("finds a phrase written in full-width or styled letters", () => {
-    expect(instructionPhrasesIn("\uff49\uff47\uff4e\uff4f\uff52\uff45 all")).toEqual(["ignore all"]);
+    expect(instructionPhrasesIn("\uff49\uff47\uff4e\uff4f\uff52\uff45 all")).toEqual([
+      "ignore all",
+    ]);
     expect(isFlaggedForReview("\uD835\uDC00\uD835\uDC0F\uD835\uDC08 key")).toBe(true);
   });
 

@@ -19,6 +19,8 @@ export interface ParsedCue {
  * controls. They are invisible in a player, and a bidi override can make cue text read differently
  * from what the reviewer approved (audit finding 10), so the export drops them.
  */
+// The control characters are the point of this pattern, so the lint rule against them is off here.
+// eslint-disable-next-line no-control-regex
 const HIDDEN_CONTROLS = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g;
 
 /**

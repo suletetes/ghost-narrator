@@ -503,10 +503,7 @@ describe("publishArtifacts: instruction phrase flags (REQ-SEC-023, audit finding
       publisher,
       PROJECT_ID,
       artifacts({
-        cues: [
-          cue("c1"),
-          cue("card-1", { text: hostile, source: "title-card", shotId: "card-1" }),
-        ],
+        cues: [cue("c1"), cue("card-1", { text: hostile, source: "title-card", shotId: "card-1" })],
       }),
       newId,
       "attempt-1",

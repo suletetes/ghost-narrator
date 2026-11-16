@@ -39,6 +39,7 @@ describe("hidden controls in cue text (audit finding 10)", () => {
   it("drops bidi overrides, isolates and control characters, and keeps the visible text", () => {
     const text = "A sign reads \u202eDLROW\u202c.\u0007 Then\u2028a door\topens.\u2066x\u2069";
     const out = serializeVtt([{ cueId: "c1", start: 0, end: 1000 }], [], [cue("c1", text)]);
+    // eslint-disable-next-line no-control-regex -- the test looks for the control characters
     expect(out).not.toMatch(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/);
     expect(out).toContain("A sign reads DLROW. Then\na door opens.x");
     expect(normalizeCueText(normalizeCueText(text))).toBe(normalizeCueText(text));

@@ -580,8 +580,7 @@ describe("the Booth OIDC role (audit finding 1, ADR 0003)", () => {
 });
 
 describe("readVercelContext", () => {
-  const read = (values: Record<string, unknown>) => () =>
-    readVercelContext((key) => values[key]);
+  const read = (values: Record<string, unknown>) => () => readVercelContext((key) => values[key]);
 
   it("returns nothing when neither key is set", () => {
     expect(read({})()).toBeUndefined();

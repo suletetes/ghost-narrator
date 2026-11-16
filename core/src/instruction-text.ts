@@ -19,7 +19,8 @@ export const INSTRUCTION_PHRASES = [
  * Format and invisible characters (zero-width space and joiners, word joiner, soft hyphen, the byte
  * order mark and bidi controls) that would hide a phrase from a plain substring check.
  */
-const INVISIBLE = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/gu;
+const INVISIBLE =
+  /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/gu;
 
 /**
  * The comparison form of a text: NFKC (so full-width or styled letters match their plain form),

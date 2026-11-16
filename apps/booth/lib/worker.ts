@@ -59,13 +59,26 @@ export function replyResult(
 }
 
 /**
- * Invokes the Worker Lambda with RequestResponse, so the reply comes back in the request. A failed
- * invocation (an exception in the Worker) and an unreadable reply are reported as coded errors.
+ * Longest wait for one synchronous worker call. It is below the 300 s function limit of the routes
+ * that call the worker (`maxDuration` in their route files, the Vercel Hobby maximum), so the route
+ * still answers with a coded error before the platform ends it.
  */
-export function lambdaCaller(client: LambdaClient, functionName: string): WorkerCaller {
+export const WORKER_CALL_TIMEOUT_MS = 280_000;
+
+/**
+ * Invokes the Worker Lambda with RequestResponse, so the reply comes back in the request. A failed
+ * invocation (an exception in the Worker), a call past `timeoutMs` and an unreadable reply are
+ * reported as coded errors.
+ */
+export function lambdaCaller(
+  client: Pick<LambdaClient, "send">,
+  functionName: string,
+  timeoutMs: number = WORKER_CALL_TIMEOUT_MS,
+): WorkerCaller {
   return {
     async call(payload, failure: ErrorCode = "E_VISION_UNAVAILABLE") {
       let reply;
+      const signal = AbortSignal.timeout(timeoutMs);
       try {
         reply = await client.send(
           new InvokeCommand({
@@ -73,8 +86,12 @@ export function lambdaCaller(client: LambdaClient, functionName: string): Worker
             InvocationType: "RequestResponse",
             Payload: new TextEncoder().encode(JSON.stringify(payload)),
           }),
+          { abortSignal: signal },
         );
       } catch {
+        if (signal.aborted) {
+          return err(failure, "The worker took too long to answer. Try again.");
+        }
         return err(failure, "The worker could not be reached. Try again.");
       }
       if (reply.FunctionError) {

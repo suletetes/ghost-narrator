@@ -8,6 +8,9 @@ import { shortenCue } from "../../../../../../../lib/shorten";
 import { unconfiguredWorker, workerFromEnv } from "../../../../../../../lib/worker";
 
 export const dynamic = "force-dynamic";
+// This route may wait on a synchronous worker call. 300 s is the Vercel Hobby maximum; the call
+// itself stops at WORKER_CALL_TIMEOUT_MS (lib/worker.ts), so a coded error comes back first.
+export const maxDuration = 300;
 
 type Params = { params: Promise<{ id: string; cueId: string }> };
 

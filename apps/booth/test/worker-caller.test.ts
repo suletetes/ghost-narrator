@@ -102,3 +102,33 @@ describe("worker configuration", () => {
     expect(r).toMatchObject({ ok: false, error: { code: "E_VISION_UNAVAILABLE" } });
   });
 });
+
+describe("lambdaCaller time limit (route maxDuration)", () => {
+  it("stops a call that outlives the limit and answers with the caller's code", async () => {
+    let aborted = false;
+    const client = {
+      send(_command: unknown, options?: { abortSignal?: AbortSignal }) {
+        return new Promise((_resolve, reject) => {
+          options?.abortSignal?.addEventListener("abort", () => {
+            aborted = true;
+            reject(new Error("aborted"));
+          });
+        });
+      },
+    } as unknown as LambdaClient;
+    const r = await lambdaCaller(client, "worker", 20).call({ kind: "mix" }, "E_AUDIO_UNAVAILABLE");
+    expect(aborted).toBe(true);
+    expect(r).toEqual({
+      ok: false,
+      error: {
+        code: "E_AUDIO_UNAVAILABLE",
+        message: "The worker took too long to answer. Try again.",
+      },
+    });
+  });
+
+  it("keeps the limit below the 300 s route maximum", async () => {
+    const { WORKER_CALL_TIMEOUT_MS } = await import("../lib/worker");
+    expect(WORKER_CALL_TIMEOUT_MS).toBeLessThan(300_000);
+  });
+});

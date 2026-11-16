@@ -8,6 +8,9 @@ import { exportSchema } from "../../../../../lib/project-schemas";
 import { PROJECT_ID_PATTERN } from "../../../../../lib/projects";
 
 export const dynamic = "force-dynamic";
+// This route may wait on a synchronous worker call. 300 s is the Vercel Hobby maximum; the call
+// itself stops at WORKER_CALL_TIMEOUT_MS (lib/worker.ts), so a coded error comes back first.
+export const maxDuration = 300;
 
 /** Builds the WebVTT and sidecar, with an optional audio mix. A visitor may export without the mix. */
 async function handlePOST(

@@ -1,3 +1,4 @@
+import { awsClientConfig } from "./aws";
 import { randomUUID } from "node:crypto";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
 import type { Session } from "@ghost-narrator/core";
@@ -330,5 +331,5 @@ export function lambdaLauncher(client: LambdaClient, functionName: string): RunL
 export function launcherFromEnv(env: NodeJS.ProcessEnv = process.env): RunLauncher {
   const name = env.WORKER_FUNCTION_NAME?.trim();
   if (!name) return unconfiguredLauncher();
-  return lambdaLauncher(new LambdaClient(env.AWS_REGION ? { region: env.AWS_REGION } : {}), name);
+  return lambdaLauncher(new LambdaClient(awsClientConfig(env)), name);
 }

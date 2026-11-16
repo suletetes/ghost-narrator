@@ -1,3 +1,4 @@
+import { awsClientConfig } from "./aws";
 import { mockEnabled, mockStorage } from "./mock";
 import {
   DeleteObjectsCommand,
@@ -105,6 +106,6 @@ export function getStorage(env: NodeJS.ProcessEnv = process.env): ObjectStorage 
   }
   const bucket = env.S3_BUCKET?.trim();
   if (!bucket) throw new Error("S3_BUCKET is not set.");
-  shared = s3Storage(new S3Client(env.AWS_REGION ? { region: env.AWS_REGION } : {}), bucket);
+  shared = s3Storage(new S3Client(awsClientConfig(env)), bucket);
   return shared;
 }

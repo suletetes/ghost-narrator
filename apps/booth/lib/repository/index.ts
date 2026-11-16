@@ -1,3 +1,4 @@
+import { awsClientConfig } from "../aws";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoRepository } from "./dynamo";
 import { MemoryRepository } from "./memory";
@@ -30,10 +31,7 @@ export function getRepository(env: NodeJS.ProcessEnv = process.env): BoothReposi
     return shared;
   }
   shared = table
-    ? new DynamoRepository(
-        new DynamoDBClient(env.AWS_REGION ? { region: env.AWS_REGION } : {}),
-        table,
-      )
+    ? new DynamoRepository(new DynamoDBClient(awsClientConfig(env)), table)
     : new MemoryRepository();
   return shared;
 }

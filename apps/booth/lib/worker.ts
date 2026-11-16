@@ -1,3 +1,4 @@
+import { awsClientConfig } from "./aws";
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { err, ok } from "@ghost-narrator/core";
 import type { ErrorCode, Result } from "@ghost-narrator/core";
@@ -90,5 +91,5 @@ export function workerFromEnv(
 ): WorkerCaller | null {
   const name = env.WORKER_FUNCTION_NAME?.trim();
   if (!name) return null;
-  return lambdaCaller(new LambdaClient(env.AWS_REGION ? { region: env.AWS_REGION } : {}), name);
+  return lambdaCaller(new LambdaClient(awsClientConfig(env)), name);
 }

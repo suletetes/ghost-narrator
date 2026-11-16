@@ -60,9 +60,22 @@ export interface BoothPublisher {
    * has written the cue since the worker read it. The Booth bumps the version on every write.
    */
   replaceDraft(projectId: string, cue: BoothCue, storedVersion: number): Promise<boolean>;
+  /** Every stored cue, so an approved title-card cue keeps its read-aloud block. */
+  listCues(projectId: string): Promise<BoothCue[]>;
   getTimeline(projectId: string): Promise<BoothTimeline | null>;
-  putTimeline(projectId: string, timeline: BoothTimeline): Promise<void>;
+  /**
+   * Writes the timeline only when the stored version is still `priorVersion` (null: none stored).
+   * Returns false when a person changed it since the read (REQ-SPC-005), so the caller reads again.
+   */
+  putTimeline(
+    projectId: string,
+    timeline: BoothTimeline,
+    priorVersion: number | null,
+  ): Promise<boolean>;
 }
+
+/** How many times the timeline is read and written again after a person changed it mid-write. */
+export const TIMELINE_WRITE_ATTEMPTS = 3;
 
 export interface PublishResult {
   cuesWritten: number;
@@ -142,19 +155,40 @@ export async function publishArtifacts(
     artifacts.shots.length > 0 || artifacts.speech.length > 0 || artifacts.cards.length > 0;
   if (!hasTimelineOutput) return { cuesWritten, timelineWritten: false };
 
-  const prior = await publisher.getTimeline(projectId);
-  const keepPersonEdits = prior !== null && prior.corrections.length > 0;
-  const speech: IdentifiedSpeechSpan[] =
-    keepPersonEdits && prior !== null
-      ? prior.speech
-      : artifacts.speech.map((span) => ({ id: newId(), start: span.start, end: span.end }));
-  const timeline: BoothTimeline = {
-    version: (prior?.version ?? 0) + 1,
-    speech,
-    readAloud: artifacts.cards.map((card) => card.readAloud),
-    shots: artifacts.shots,
-    corrections: prior?.corrections ?? [],
-  };
-  await publisher.putTimeline(projectId, timeline);
-  return { cuesWritten, timelineWritten: true };
+  // An approved or extended title-card cue keeps its block, even when a rerun no longer finds the
+  // card, so the scheduler never meets a card cue without its block.
+  const keptCardIds = new Set(
+    (await publisher.listCues(projectId))
+      .filter(
+        (c) => c.source === "title-card" && (c.status === "approved" || c.status === "extended"),
+      )
+      .map((c) => c.id),
+  );
+  for (let tries = 0; tries < TIMELINE_WRITE_ATTEMPTS; tries++) {
+    const prior = await publisher.getTimeline(projectId);
+    const keepPersonEdits = prior !== null && prior.corrections.length > 0;
+    const speech: IdentifiedSpeechSpan[] =
+      keepPersonEdits && prior !== null
+        ? prior.speech
+        : artifacts.speech.map((span) => ({ id: newId(), start: span.start, end: span.end }));
+    const readAloud = artifacts.cards.map((card) => card.readAloud);
+    for (const block of prior?.readAloud ?? []) {
+      if (keptCardIds.has(block.id) && !readAloud.some((b) => b.id === block.id)) {
+        readAloud.push(block);
+      }
+    }
+    readAloud.sort((a, b) => a.start - b.start);
+    const timeline: BoothTimeline = {
+      version: (prior?.version ?? 0) + 1,
+      speech,
+      readAloud,
+      shots: artifacts.shots,
+      corrections: prior?.corrections ?? [],
+    };
+    if (await publisher.putTimeline(projectId, timeline, prior?.version ?? null)) {
+      return { cuesWritten, timelineWritten: true };
+    }
+  }
+  // A person kept changing the timeline. Their version stands, and the run's cues are kept.
+  return { cuesWritten, timelineWritten: false };
 }

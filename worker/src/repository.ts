@@ -320,12 +320,29 @@ export class DynamoBoothPublisher implements BoothPublisher {
     return readBody<BoothTimeline>(out.Item as Item | undefined);
   }
 
-  async putTimeline(projectId: string, timeline: BoothTimeline): Promise<void> {
-    await this.client.send(
-      new PutItemCommand({
-        TableName: this.table,
-        Item: versionedItemOf(partition(projectId), "TIMELINE", timeline),
-      }),
-    );
+  async putTimeline(
+    projectId: string,
+    timeline: BoothTimeline,
+    priorVersion: number | null,
+  ): Promise<boolean> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: versionedItemOf(partition(projectId), "TIMELINE", timeline),
+          ...(priorVersion === null
+            ? { ConditionExpression: "attribute_not_exists(sk)" }
+            : {
+                ConditionExpression: "#version = :prior",
+                ExpressionAttributeNames: { "#version": "version" },
+                ExpressionAttributeValues: { ":prior": { N: String(priorVersion) } },
+              }),
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (isConditionFailed(error)) return false;
+      throw error;
+    }
   }
 }

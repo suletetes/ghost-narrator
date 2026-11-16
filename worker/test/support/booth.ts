@@ -35,6 +35,13 @@ export class FakeDynamo {
         if (stored !== command.input.ExpressionAttributeValues?.[":stored"]?.N) {
           throw conditionFailed();
         }
+      } else if (condition === "attribute_not_exists(sk)") {
+        if (this.items.has(key)) throw conditionFailed();
+      } else if (condition === "#version = :prior") {
+        const stored = (this.items.get(key) as { version?: { N: string } } | undefined)?.version?.N;
+        if (stored !== command.input.ExpressionAttributeValues?.[":prior"]?.N) {
+          throw conditionFailed();
+        }
       } else if (condition === "#body = :seen") {
         // The stored body must equal the body the worker read.
         const seen = command.input.ExpressionAttributeValues?.[":seen"]?.S;
@@ -97,12 +104,17 @@ export function memoryPublisher(initialTimeline: BoothTimeline | null = null) {
       state.cueWrites += 1;
       return true;
     },
+    async listCues() {
+      return [...state.cues.values()].map((c) => structuredClone(c));
+    },
     async getTimeline() {
       return state.timeline === null ? null : structuredClone(state.timeline);
     },
-    async putTimeline(_projectId, timeline) {
+    async putTimeline(_projectId, timeline, priorVersion) {
+      if ((state.timeline?.version ?? null) !== priorVersion) return false;
       state.timeline = structuredClone(timeline);
       state.timelineWrites += 1;
+      return true;
     },
   };
   return { publisher, state };

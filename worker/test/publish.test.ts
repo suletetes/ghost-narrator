@@ -329,13 +329,17 @@ describe("DynamoBoothPublisher", () => {
     expect(fake.items.has(`PROJECT#${PROJECT_ID}|CUE#c1`)).toBe(true);
     expect(await publisher.listCueIds(PROJECT_ID)).toEqual(new Set(["c1"]));
 
-    await publisher.putTimeline(PROJECT_ID, {
-      version: 1,
-      speech: [],
-      readAloud: [],
-      shots: [],
-      corrections: [],
-    });
+    await publisher.putTimeline(
+      PROJECT_ID,
+      {
+        version: 1,
+        speech: [],
+        readAloud: [],
+        shots: [],
+        corrections: [],
+      },
+      null,
+    );
     expect(fake.items.has(`PROJECT#${PROJECT_ID}|TIMELINE`)).toBe(true);
     expect(await publisher.getTimeline(PROJECT_ID)).toEqual({
       version: 1,
@@ -427,5 +431,66 @@ describe("runAnalysisEvent publishes the run", () => {
     expect(redraft.ok).toBe(true);
     // The redraft is a second cue for the shot: the person's edit stays and the new draft is stored.
     expect([...state.cues.values()].filter((c) => c.shotId === shotId)).toHaveLength(2);
+  });
+});
+
+describe("publishArtifacts: timeline races and title cards (audit findings 10 and 18)", () => {
+  it("keeps a speech correction a person saved between the worker's read and write", async () => {
+    const { publisher, state } = memoryPublisher({
+      version: 1,
+      speech: [],
+      readAloud: [],
+      shots: [],
+      corrections: [],
+    });
+    let raced = false;
+    const racing = {
+      ...publisher,
+      async putTimeline(id: string, timeline: BoothTimeline, prior: number | null) {
+        if (!raced) {
+          raced = true;
+          // The person's edit lands first and bumps the version.
+          state.timeline = {
+            version: 2,
+            speech: [{ id: "person", start: 5000, end: 6000 }],
+            readAloud: [],
+            shots: [],
+            corrections: [
+              { id: "x", actor: "describer:abc123", at: NOW.toISOString(), before: [], after: [] },
+            ] as unknown as BoothTimeline["corrections"],
+          };
+        }
+        return publisher.putTimeline(id, timeline, prior);
+      },
+    };
+    const result = await publishArtifacts(racing, PROJECT_ID, artifacts(), newId);
+    expect(result.timelineWritten).toBe(true);
+    expect(state.timeline?.version).toBe(3);
+    expect(state.timeline?.speech).toEqual([{ id: "person", start: 5000, end: 6000 }]);
+  });
+
+  it("keeps the block of an approved title-card cue when a rerun does not find the card", async () => {
+    const block = {
+      id: "card-1",
+      text: "THE END",
+      start: 2000,
+      end: 3000,
+      flagged: false,
+      textNotRead: false,
+    };
+    const { publisher, state } = memoryPublisher({
+      version: 1,
+      speech: [],
+      readAloud: [block],
+      shots: [],
+      corrections: [],
+    });
+    state.cues.set("card-1", {
+      ...boothCue("card-1"),
+      source: "title-card",
+      status: "approved",
+    });
+    await publishArtifacts(publisher, PROJECT_ID, artifacts({ cards: [] }), newId);
+    expect(state.timeline?.readAloud).toEqual([block]);
   });
 });

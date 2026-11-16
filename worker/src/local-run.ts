@@ -167,11 +167,16 @@ export function localPublisher() {
       cues.set(cue.id, structuredClone(cue));
       return true;
     },
+    async listCues() {
+      return [...cues.values()].map((c) => structuredClone(c));
+    },
     async getTimeline() {
       return timeline === null ? null : structuredClone(timeline);
     },
-    async putTimeline(_id, next) {
+    async putTimeline(_id, next, priorVersion) {
+      if ((timeline?.version ?? null) !== priorVersion) return false;
       timeline = structuredClone(next);
+      return true;
     },
   };
   return { publisher, cues: () => [...cues.values()], timeline: () => timeline };

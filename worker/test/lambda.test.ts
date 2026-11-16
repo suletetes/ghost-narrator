@@ -333,7 +333,7 @@ describe("DynamoBoothPublisher", () => {
     const { client, fake } = dynamoFake();
     const publisher = new DynamoBoothPublisher(client, "table");
     await publisher.putCue(PROJECT_ID, cue);
-    await publisher.putTimeline(PROJECT_ID, timeline);
+    await publisher.putTimeline(PROJECT_ID, timeline, null);
 
     const storedCue = fake.items.get(`PROJECT#${PROJECT_ID}|CUE#c1`);
     expect(storedCue?.version).toEqual({ N: "3" });

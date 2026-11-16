@@ -309,3 +309,9 @@ section[id] {
   font-size: var(--gn-text-sm);
   text-align: center;
 }
+
+/* Session access badge in the header */
+.gn-access[data-access="describer"] {
+  color: var(--gn-success);
+  border-color: var(--gn-success);
+}

@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { announce, announceAlert } from "../../src/announce";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
+import { ACCESS_EVENT } from "../session/AccessControl";
 
 /** Shown before upload (AC-LIST-1). These match the server limits in lib/projects.ts. */
 const MAX_UPLOAD_MB = 500;
@@ -78,6 +79,10 @@ export function ProjectLibrary() {
 
   useEffect(() => {
     void reload();
+    // A visitor who enters the invite code sees the projects a describer can open.
+    const onAccess = () => void reload();
+    window.addEventListener(ACCESS_EVENT, onAccess);
+    return () => window.removeEventListener(ACCESS_EVENT, onAccess);
   }, [reload]);
 
   async function createAndUpload(event: FormEvent<HTMLFormElement>) {

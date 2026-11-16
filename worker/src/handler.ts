@@ -255,7 +255,12 @@ export async function runAnalysis(
     if (first === -1) {
       return err("E_STATE_ILLEGAL_TRANSITION", "Every stage is done. Nothing to resume.");
     }
-    plan = fullPlan().slice(first);
+    // The probe stage always stores its result. A done probe with no stored result means the
+    // artifact file is gone (it expires with the media, infra storage-stack.ts), so the run starts
+    // again from the first stage instead of continuing from empty shots.
+    const lost = isDone("probe") && artifacts.probe === null;
+    plan = lost ? fullPlan() : fullPlan().slice(first);
+    if (lost) artifacts = emptyArtifacts();
   } else if (retry.cardIds !== undefined) {
     const ids = validateRetryIds(retry.cardIds);
     if (!ids.ok) return ids;

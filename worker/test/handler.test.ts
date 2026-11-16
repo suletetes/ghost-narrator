@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Project } from "../../core/src/index";
 import { err, ok, type ErrorCode, type Result } from "../../core/src/result";
-import type { Artifacts } from "../src/artifacts";
+import { emptyArtifacts, type Artifacts } from "../src/artifacts";
 import { imageHash, objectDescriptionCache } from "../src/cache";
 import { FakeDrafter, type FakeDrafterOptions } from "../src/drafter/fake";
 import {
@@ -809,6 +809,22 @@ describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
     expect(resumed.outcome).toBe("done");
     expect(resumed.stages.every((x) => x.state === "done")).toBe(true);
     expect(s.repo.state.project?.state).toBe("drafted");
+  });
+
+  it("starts a resume from the first stage when the stored artifacts are gone", async () => {
+    const s = setup({ media: { silence: err("E_FFMPEG", "silence failed") } });
+    const first = await run(s);
+    expect(first.outcome).toBe("failed");
+    expect(stage(first.stages, "probe").state).toBe("done");
+    // The artifact file expired: the stage records say probe and shots are done, the file is empty.
+    s.repo.state.artifacts = emptyArtifacts();
+    const media = fakeMedia();
+    s.deps.media = media.port;
+    const resumed = await run(s, { resume: true });
+    expect(resumed.outcome).toBe("done");
+    expect(media.calls.map((c) => c.op)).toContain("probe");
+    expect(resumed.artifacts.probe).not.toBeNull();
+    expect(resumed.artifacts.shots.length).toBeGreaterThan(0);
   });
 
   it("refuses a retry that names two modes, and a shot id that does not exist", async () => {

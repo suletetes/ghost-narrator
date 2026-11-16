@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../lib/route";
 import { runSchedule } from "../../../../../lib/schedule";
 import { openRoute, requireDescriber } from "../../../../../lib/api";
 import { errorResponse, failureResponse, parseBody } from "../../../../../lib/http";
@@ -7,7 +8,7 @@ import { PROJECT_ID_PATTERN } from "../../../../../lib/projects";
 export const dynamic = "force-dynamic";
 
 /** Runs the scheduler on the server. The result is the one that is saved (REQ-STU-003). */
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
@@ -28,3 +29,5 @@ export async function POST(
     Response.json({ schedule: result.value }, { headers: { "Cache-Control": "no-store" } }),
   );
 }
+
+export const POST = withRoute(handlePOST);

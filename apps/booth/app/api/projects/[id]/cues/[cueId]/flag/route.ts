@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../../../lib/route";
 import { flagCue } from "../../../../../../../lib/flags";
 import { openRoute } from "../../../../../../../lib/api";
 import { errorResponse, failureResponse, parseBody } from "../../../../../../../lib/http";
@@ -8,7 +9,7 @@ import { PROJECT_ID_PATTERN } from "../../../../../../../lib/projects";
 export const dynamic = "force-dynamic";
 
 /** Flags a cue for review. Writes one audit record and never changes the cue status. */
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ id: string; cueId: string }> },
 ): Promise<Response> {
@@ -31,3 +32,5 @@ export async function POST(
     Response.json(result.value, { status: 201, headers: { "Cache-Control": "no-store" } }),
   );
 }
+
+export const POST = withRoute(handlePOST);

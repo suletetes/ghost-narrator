@@ -35,7 +35,8 @@ export async function openRoute(
   deps: RouteDeps = {},
 ): Promise<Result<RouteContext>> {
   const repo = deps.repo ?? getRepository();
-  const storage = deps.storage ?? getStorage();
+  // Storage is made on first use, so a route that never touches S3 works without S3_BUCKET.
+  let storage = deps.storage;
   const now = deps.now ?? new Date();
   const correlationId = newCorrelationId();
   const resolved = await resolveSession(request, repo, now);
@@ -43,7 +44,10 @@ export async function openRoute(
   const newToken = resolved.value.newToken;
   return ok({
     repo,
-    storage,
+    get storage(): ObjectStorage {
+      storage ??= getStorage();
+      return storage;
+    },
     session: resolved.value.session,
     now,
     correlationId,

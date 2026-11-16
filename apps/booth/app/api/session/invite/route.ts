@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../lib/route";
 import { z } from "zod";
 import { acceptInvite } from "../../../../lib/gate";
 import { failureResponse, newCorrelationId, parseBody } from "../../../../lib/http";
@@ -13,7 +14,7 @@ const bodySchema = z.object({ inviteCode: z.string().min(1).max(200) }).strict()
  * session id does not change, so owned projects stay with it. This route is not in the booth
  * design 6.1 table; it is the only way a session becomes a describer.
  */
-export async function POST(request: Request): Promise<Response> {
+async function handlePOST(request: Request): Promise<Response> {
   const correlationId = newCorrelationId();
   const repo = getRepository();
   const body = await parseBody(bodySchema, request, 1024);
@@ -43,3 +44,5 @@ export async function POST(request: Request): Promise<Response> {
     ),
   );
 }
+
+export const POST = withRoute(handlePOST);

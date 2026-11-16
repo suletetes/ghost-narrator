@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../lib/route";
 import { exportProject } from "../../../../../lib/export";
 import { mixerFromEnv } from "../../../../../lib/export";
 import { openRoute, refuseOverWriteLimit } from "../../../../../lib/api";
@@ -9,7 +10,7 @@ import { PROJECT_ID_PATTERN } from "../../../../../lib/projects";
 export const dynamic = "force-dynamic";
 
 /** Builds the WebVTT and sidecar, with an optional audio mix. A visitor may export without the mix. */
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
@@ -43,3 +44,5 @@ export async function POST(
   }
   return finish(Response.json(result.value, { headers: { "Cache-Control": "no-store" } }));
 }
+
+export const POST = withRoute(handlePOST);

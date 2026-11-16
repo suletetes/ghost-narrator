@@ -407,6 +407,7 @@ Every error has a stable code, a safe user message and a correlation id (REQ-SEC
 | `E_SESSION_EXPIRED` | any route with a session | The describer session expired during a request (REQ-SEC-025) | sign in again with the invite code |
 | `E_AUDIO_UNAVAILABLE` | listen | The audio object for the cue's current `measuredHash` is missing. This happens only when rendering failed after the measurement was stored (REQ-STU-010, section 10.1) | yes, by saving the cue text again, which measures and renders it |
 | `E_RUN_TIMEOUT` | analysis | A Worker invocation reached its time limit, or an active run's `updatedAt` is 900 seconds old. The stage in progress is marked failed (section 10.1, active run) | yes, from the failed stage (section 10.1, retry) |
+| `E_INTERNAL` | any route | An unexpected server error. The response carries only the code, a generic message and the correlation id. The error name is logged with the same id | yes, retry the request |
 
 `unplaced` is a scheduling result, not an error. The user text for each code is in `ghost-narrator-ui/ui.md` section 9. The HTTP status of each code is in `booth-studio/design.md` section 6.
 

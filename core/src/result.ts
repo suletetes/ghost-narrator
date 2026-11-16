@@ -18,7 +18,8 @@ export type ErrorCode =
   | "E_SESSION_EXPIRED"
   | "E_AUDIO_UNAVAILABLE"
   | "E_RATE_LIMITED"
-  | "E_RUN_TIMEOUT";
+  | "E_RUN_TIMEOUT"
+  | "E_INTERNAL";
 
 export interface CoreError {
   code: ErrorCode;

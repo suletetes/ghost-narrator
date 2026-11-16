@@ -23,6 +23,7 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   E_AUDIO_UNAVAILABLE: 503,
   E_RATE_LIMITED: 429,
   E_RUN_TIMEOUT: 502,
+  E_INTERNAL: 500,
 };
 
 export interface ApiErrorBody {

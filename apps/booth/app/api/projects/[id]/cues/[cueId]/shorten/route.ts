@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../../../lib/route";
 import { dailyCapFrom } from "../../../../../../../lib/gate";
 import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../../../lib/api";
 import { errorResponse, failureResponse, requireEmptyBody } from "../../../../../../../lib/http";
@@ -14,7 +15,7 @@ type Params = { params: Promise<{ id: string; cueId: string }> };
  * Asks for a shorter version of an unplaced approved cue (action A12). Returns 201 with the new
  * draft. The Worker call is synchronous, because the draft is shown in the same review.
  */
-export async function POST(request: Request, { params }: Params): Promise<Response> {
+async function handlePOST(request: Request, { params }: Params): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id, cueId } = await params;
@@ -48,3 +49,5 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
     Response.json(result.value, { status: 201, headers: { "Cache-Control": "no-store" } }),
   );
 }
+
+export const POST = withRoute(handlePOST);

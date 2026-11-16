@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../lib/route";
 import { editSpeech } from "../../../../../lib/schedule";
 import { openRoute, requireDescriber } from "../../../../../lib/api";
 import {
@@ -12,7 +13,7 @@ import { PROJECT_ID_PATTERN } from "../../../../../lib/projects";
 export const dynamic = "force-dynamic";
 
 /** Replaces the speech map. Each change is recorded as a correction (REQ-SPC-005, REQ-AUD-006). */
-export async function PATCH(
+async function handlePATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
@@ -40,3 +41,5 @@ export async function PATCH(
   }
   return finish(Response.json(result.value, { headers: { "Cache-Control": "no-store" } }));
 }
+
+export const PATCH = withRoute(handlePATCH);

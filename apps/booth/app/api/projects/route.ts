@@ -1,3 +1,4 @@
+import { withRoute } from "../../../lib/route";
 import { createProject, listProjects, PROJECT_PAGE_MAX, newProjectId } from "../../../lib/projects";
 import { CREATE_PROJECT_MAX_BYTES, createProjectSchema } from "../../../lib/project-schemas";
 import { fail, openRoute, refuseOverWriteLimit, requireDescriber } from "../../../lib/api";
@@ -6,7 +7,7 @@ import { failureResponse, parseBody } from "../../../lib/http";
 export const dynamic = "force-dynamic";
 
 /** Project library for this session: its own projects, plus published and demo projects. */
-export async function GET(request: Request): Promise<Response> {
+async function handleGET(request: Request): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { correlationId, session, repo, finish } = ctx.value;
@@ -28,7 +29,7 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 /** Create a project. Every body needs the describer session, so a visitor gets E_AUTH_INVITE (N-12). */
-export async function POST(request: Request): Promise<Response> {
+async function handlePOST(request: Request): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { correlationId, session, repo, storage, now, finish } = ctx.value;
@@ -51,3 +52,6 @@ export async function POST(request: Request): Promise<Response> {
     ),
   );
 }
+
+export const GET = withRoute(handleGET);
+export const POST = withRoute(handlePOST);

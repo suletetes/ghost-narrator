@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../lib/route";
 import { dailyCapFrom } from "../../../../../lib/gate";
 import { launcherFromEnv, startRun } from "../../../../../lib/analysis";
 import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../lib/api";
@@ -8,7 +9,7 @@ import { PROJECT_ID_PATTERN } from "../../../../../lib/projects";
 export const dynamic = "force-dynamic";
 
 /** Starts the analysis run, or retries it. Returns 202 at once; the Worker runs in the background. */
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
@@ -45,3 +46,5 @@ export async function POST(
     ),
   );
 }
+
+export const POST = withRoute(handlePOST);

@@ -417,6 +417,7 @@ Rules: reflow at 320 CSS pixels (REQ-A11Y-006). Usable at 200 percent zoom. Targ
 | `E_SESSION_EXPIRED` | Your session ended. Enter the invite code again. | Yes, after the invite code |
 | `E_AUDIO_UNAVAILABLE` | Audio for this cue is not ready. Save the cue text again to render it. | Yes |
 | `E_RUN_TIMEOUT` | Analysis stopped at [stage] because it ran too long. Finished stages are kept. | Yes, from the failed stage |
+| `E_INTERNAL` | Something went wrong on the server. Try again. | Yes |
 | `E_RATE_LIMITED` | Too many requests. Wait a minute. | Yes, after 60 seconds |
 
 | Unplaced reason | Plain sentence |

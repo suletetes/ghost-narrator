@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../../../lib/route";
 import { applyTransition } from "../../../../../../../lib/transition";
 import { openRoute, requireDescriber } from "../../../../../../../lib/api";
 import { errorResponse, failureResponse, parseBody } from "../../../../../../../lib/http";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ id: string; cueId: string }> };
 
-export async function POST(request: Request, { params }: Params): Promise<Response> {
+async function handlePOST(request: Request, { params }: Params): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id, cueId } = await params;
@@ -46,3 +47,5 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
     Response.json({ ...result.value, schedule }, { headers: { "Cache-Control": "no-store" } }),
   );
 }
+
+export const POST = withRoute(handlePOST);

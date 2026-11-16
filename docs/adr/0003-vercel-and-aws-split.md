@@ -19,3 +19,14 @@ Host the Booth on Vercel. Run the worker, storage, data and model calls on AWS. 
 - Vercel Hobby is free but non-commercial only. Vercel Pro is $20 per month. Both figures are Verified with sources in `docs/COST.md`.
 - Cross-origin and header rules need checking on the deployed URL (task T-033).
 - Nothing is deployed yet.
+
+## Implementation (2026-11-16)
+
+Audit finding 1 (`docs/AUDIT-2026-11-15.md`): the Booth had no credential path that met this decision. The chosen mechanism is Vercel OIDC Federation in Team issuer mode:
+
+- The `GhostNarratorBoothAccess` stack (`infra/src/stacks/booth-access-stack.ts`) makes an IAM OIDC provider for `https://oidc.vercel.com/<team>` and one role, `BoothRole`. The role trusts the audience `sts.amazonaws.com` and the subject `owner:<team>:project:<project>:environment:production` only. It is made when the CDK context keys `VERCEL_TEAM_SLUG` and `VERCEL_PROJECT_NAME` are both set.
+- The role may use the Booth's DynamoDB item actions on the table, get, put and delete objects under the Booth prefixes, list the bucket, and invoke the worker function. Nothing else.
+- The Booth builds every AWS client with `awsClientConfig` (`apps/booth/lib/aws.ts`). When `AWS_ROLE_ARN` is set, credentials come from `@vercel/oidc-aws-credentials-provider` (pinned 3.3.21, Apache-2.0). Without it, the default chain is used, which is what local runs with the maintainer's own profile need.
+- Source: Vercel docs, "Connect to Amazon Web Services" (vercel.com/docs/oidc/aws), read 2026-11-16.
+
+Status: written and tested by synth assertions. Not deployed (owner item T-033).

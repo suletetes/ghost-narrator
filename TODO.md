@@ -24,6 +24,24 @@ Current state: no gate waiver is recorded in `docs/GATE.md`. The owner has not r
 
 Findings, fixes and open items are in `docs/AUDIT-2026-11-15.md`, including a follow-up table for O-01 to O-10. Still open for the owner: set `BOOTH_ORIGINS` to the production origin (O-02), decide retention for the source video and exports (O-01, D-010), fix or remove the 51 requirement rows whose planned path changed and update the per-task notes in the five `tasks.md` files (O-05), wait for a CDK release that bundles a patched minimatch (O-04), record the demo bundle and run the live gates with AWS access (O-09, O-10).
 
+## System correctness pass (2026-11-16)
+
+Fixes are listed in `docs/AUDIT-2026-11-15.md`, section "System correctness pass". Owner steps before the fixes can work on a real account (`docs/deploy.md`):
+
+- Turn on Vercel OIDC Federation (Team issuer), then synth and deploy with `-c VERCEL_TEAM_SLUG=... -c VERCEL_PROJECT_NAME=...`.
+- Set `AWS_ROLE_ARN` (the `BoothRoleArn` output) and `AWS_REGION` in Vercel. Set `INVITE_CODE` to at least 16 characters.
+- Enable Bedrock model access for the chosen model in the stack region, and push the worker image (or run `.github/workflows/deploy-worker.yml` after setting its variables).
+- Live checks: one analysis run end to end, the CSP header on the deployed URL, a failed run landing in `WorkerFailureQueue`.
+
+Left open on purpose (Low):
+
+- Session id rotation when a visitor becomes a describer. The spec keeps the id so owned projects stay with it. A visitor owns nothing, so the risk is low.
+- The session cookie has no `__Host-` prefix.
+- `style-src` still allows `'unsafe-inline'`, because Next.js and the studio set inline style attributes.
+- No route sets `maxDuration`. The Vercel default applies to the export mix and other long routes.
+- `artifacts/<id>.json` has no lifecycle rule. A resume after the file expired would continue from empty shots, so a rule needs a resume guard first. Project delete removes the file.
+- `readProject` returns a null schedule instead of a coded error when the schedule cannot be computed.
+
 ## Code and spec work (FEAT-001)
 
 Done: Steps 0 to 17 of FEAT-001 are implemented and committed. FEAT-001 is not marked completed, because `spec:check` fails (see the spec drift item).

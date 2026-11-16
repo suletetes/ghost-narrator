@@ -13,17 +13,19 @@ This file covers two targets: the Booth (Next.js app, Vercel) and the AWS stacks
 
 ## Part 1: Booth on Vercel
 
-The Booth reads and writes AWS through its server routes. It needs AWS credentials in Vercel project settings, not in the repository.
+The Booth reads and writes AWS through its server routes. It gets short-lived AWS credentials through Vercel OIDC federation: Vercel signs a token for each function call, and the Booth exchanges it for the `BoothRole` from the `GhostNarratorBoothAccess` stack (ADR 0003, `apps/booth/lib/aws.ts`). No access key exists anywhere. Deploy Part 2 first, so the role exists.
 
 1. Create a Vercel project from the GitHub repository. Set the root directory to `apps/booth`. Vercel reads the Node version from `.nvmrc` (22).
-2. Set these environment variables in the Vercel project settings, for the Production environment. Use the names from `.env.example`:
-   - `AWS_REGION`
-   - `BEDROCK_MODEL_ID` (set it to the cheap model for development and public generation, REQ-DRF-003), `POLLY_VOICE_IDS`
+2. In the Vercel project settings, turn on OIDC Federation with the Team issuer mode. Note the team slug and the project name. Part 2 needs both.
+3. Set these environment variables in the Vercel project settings, for the Production environment. Use the names from `.env.example`:
+   - `AWS_ROLE_ARN`: the `BoothRoleArn` output of the `GhostNarratorBoothAccess` stack.
+   - `AWS_REGION`: the region of the stacks. Set it explicitly. Vercel otherwise sets it to the region of the function, which can differ, and the CSP builds the media bucket host from it.
+   - `POLLY_VOICE_IDS`
    - `S3_BUCKET`, `DDB_TABLE`, `WORKER_FUNCTION_NAME`
-   - `INVITE_CODE`, `DAILY_GENERATION_CAP`
-   - AWS credentials for the Booth runtime. Use a role with the least permissions the Booth needs, and never a long-lived access key in the repository.
-3. Deploy the production branch. Do not enable preview deployments for the public URL until the owner approves them.
-4. Check the response headers on the deployed URL. The Content-Security-Policy is set per request by `apps/booth/proxy.ts`, with a fresh nonce for scripts (`apps/booth/next.config.ts` leaves it out on purpose). Record the output of `curl -I <url>` in `evidence/deploy/`, with the URL redacted if it is private.
+   - `INVITE_CODE` (at least 16 characters, from a password generator; a shorter code turns the invite form off), `DAILY_GENERATION_CAP`
+   The Booth does not call Bedrock, so it needs no `BEDROCK_MODEL_ID`. The worker gets the model id from the CDK context.
+4. Deploy the production branch. Do not enable preview deployments for the public URL until the owner approves them. The role trusts only the `production` environment, so a preview deployment gets no AWS access.
+5. Check the response headers on the deployed URL. The Content-Security-Policy is set per request by `apps/booth/proxy.ts`, with a fresh nonce for scripts (`apps/booth/next.config.ts` leaves it out on purpose). `connect-src` and `media-src` must name the media bucket host (`https://<S3_BUCKET>.s3.<AWS_REGION>.amazonaws.com`). Record the output of `curl -I <url>` in `evidence/deploy/`, with the URL redacted if it is private.
 
 ## Part 2: AWS stacks with CDK
 
@@ -36,15 +38,17 @@ Before any command that calls AWS:
 
 Steps, run from `infra/` by the maintainer:
 
-1. Set the required names, with values from the maintainer: `WORKER_IMAGE_URI`, `BUDGET_ALERT_EMAIL`, `GITHUB_REPOSITORY`. Pass the worker context with the synth command: `-c BEDROCK_MODEL_ID=<model id>` and `-c POLLY_VOICE_IDS=<comma separated voice ids>`. Synth fails and names the key when either one is missing. No default is used. Also pass `-c BOOTH_ORIGINS=<the Booth production origin>` so browser uploads to the media bucket work. Without it the bucket has no CORS rule.
-2. Run `npx cdk synth` and read the templates in `infra/cdk.out/`. Synth needs no AWS credentials.
+1. Set the required names, with values from the maintainer: `WORKER_IMAGE_URI`, `BUDGET_ALERT_EMAIL`, `GITHUB_REPOSITORY`. Pass the worker context with the synth command: `-c BEDROCK_MODEL_ID=<model id>` and `-c POLLY_VOICE_IDS=<comma separated voice ids>`. Synth fails and names the key when either one is missing. No default is used. Also pass `-c BOOTH_ORIGINS=<the Booth production origin>` so browser uploads to the media bucket work. Without it the bucket has no CORS rule. Pass `-c VERCEL_TEAM_SLUG=<team slug> -c VERCEL_PROJECT_NAME=<project name>` to make the Booth OIDC role (`GhostNarratorBoothAccess` stack). Without both, that stack is not made. Optional: `-c WORKER_RESERVED_CONCURRENCY=<1 to 100>` caps parallel worker runs. Leave it out on a new account, whose concurrency limit may be too low to reserve any.
+2. Run `npx cdk synth` and read the templates in `infra/cdk.out/`. Synth needs no AWS credentials. CI runs the same synth with test values.
 3. Bootstrap the account once with `npx cdk bootstrap aws://<account>/<region>`. This creates CDK's own bootstrap resources.
-4. Build and push the worker image from `worker/Dockerfile` to the registry, then set `WORKER_IMAGE_URI` to that image URI. Before the build, check by hand that the `FFMPEG_IMAGE` build argument contains `@sha256:`. Docker builds do not enforce the digest pin, and no script checks it.
+4. Build and push the worker image from `worker/Dockerfile` to the registry, then set `WORKER_IMAGE_URI` to that image URI. Before the build, check by hand that the `FFMPEG_IMAGE` build argument contains `@sha256:`. Docker builds do not enforce the digest pin. Build with `--platform linux/amd64 --provenance=false`, because the function runs on x86_64 and Lambda takes a single-platform manifest.
 5. Run `npx cdk diff` and check every change.
 6. Run `npx cdk deploy --all` only after the approval in the section above.
-7. Copy the stack outputs into the Vercel environment: `MediaBucketName` as `S3_BUCKET`, `TableName` as `DDB_TABLE` and `WorkerFunctionName` as `WORKER_FUNCTION_NAME`. The names are generated, so they differ per deploy. Record the budget alerts. Do not record account IDs in the repository.
+7. Copy the stack outputs into the Vercel environment: `MediaBucketName` as `S3_BUCKET`, `TableName` as `DDB_TABLE`, `WorkerFunctionName` as `WORKER_FUNCTION_NAME` and `BoothRoleArn` as `AWS_ROLE_ARN`. The names are generated, so they differ per deploy. Record the budget alerts. Do not record account IDs in the repository.
 
-GitHub Actions uses the deploy role from the `GhostNarratorDeploy` stack through OIDC. The role may only update the worker function code, for pushes to `main`. No access key is created.
+GitHub Actions uses the deploy role from the `GhostNarratorDeploy` stack through OIDC, for runs on `main`. The role may push to the one ECR repository named in `WORKER_IMAGE_URI` and update the worker function code. No access key is created. The manual workflow `.github/workflows/deploy-worker.yml` does the build, push and update. It runs only when the maintainer starts it, after setting the repository variables listed at its top. After it runs, set `WORKER_IMAGE_URI` to the pushed tag before the next `cdk deploy`, or that deploy points the function back at the old image.
+
+The worker is invoked asynchronously for an analysis run. A failed invocation is not retried. Its event goes to the `WorkerFailureQueue` (SQS, 14 days), so the maintainer can see it in the console.
 
 ## Rollback
 
@@ -57,7 +61,8 @@ GitHub Actions uses the deploy role from the `GhostNarratorDeploy` stack through
 | Item | Status | Owner |
 |---|---|---|
 | Deploy approval | Not done | Maintainer |
-| Vercel project and environment values | Not done | Maintainer |
+| Vercel project, OIDC Federation and environment values | Not done | Maintainer |
+| Bedrock model access for the chosen model in the stack region | Not done | Maintainer |
 | AWS account, region and bootstrap | Not done | Maintainer |
 | Worker image build and push | Not done | Maintainer |
 | `cdk deploy` | Not done | Maintainer, after approval |

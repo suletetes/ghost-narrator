@@ -7,14 +7,18 @@ import type { BoothRepository, StoredCue, Timeline } from "../repository/types";
 import type { ObjectStorage } from "../storage";
 
 /**
- * Mock mode (development only). `BOOTH_MOCK=1 npm run mock:dev` starts the Booth with sample projects in every
+ * Mock mode (development only). `npm run dev` starts the Booth with sample projects in every
  * state and a describer session that owns them, so every page can be viewed without AWS. Nothing
  * here is a pipeline run. Every project title says Mock, and the layout shows a banner.
  *
- * It is ignored when NODE_ENV is production.
+ * It is on by default under `next dev` (NODE_ENV development) and off with `BOOTH_MOCK=0`. Outside
+ * development it is on only with `BOOTH_MOCK=1`. It is never on when NODE_ENV is production, so a
+ * build served with `npm run start` or deployed to Vercel shows no mock data.
  */
 export function mockEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.BOOTH_MOCK === "1" && env.NODE_ENV !== "production";
+  if (env.NODE_ENV === "production") return false;
+  if (env.BOOTH_MOCK === "0") return false;
+  return env.BOOTH_MOCK === "1" || env.NODE_ENV === "development";
 }
 
 export const MOCK_SESSION: Session = { id: "mock-session-0000", class: "describer" };

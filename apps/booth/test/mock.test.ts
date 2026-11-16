@@ -3,10 +3,14 @@ import { MemoryRepository } from "../lib/repository/memory";
 import { MOCK_PROJECT_IDS, mockEnabled, seedMock } from "../lib/mock";
 
 describe("mock mode", () => {
-  it("is off unless BOOTH_MOCK is 1", () => {
-    expect(mockEnabled({ NODE_ENV: "development" })).toBe(false);
+  it("is on by default in development and off with BOOTH_MOCK=0", () => {
+    expect(mockEnabled({ NODE_ENV: "development" })).toBe(true);
     expect(mockEnabled({ BOOTH_MOCK: "0", NODE_ENV: "development" })).toBe(false);
-    expect(mockEnabled({ BOOTH_MOCK: "1", NODE_ENV: "development" })).toBe(true);
+  });
+
+  it("is off in tests unless BOOTH_MOCK is 1", () => {
+    expect(mockEnabled({ NODE_ENV: "test" })).toBe(false);
+    expect(mockEnabled({ BOOTH_MOCK: "1", NODE_ENV: "test" })).toBe(true);
   });
 
   it("never turns on in production, even when the variable is set", () => {

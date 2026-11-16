@@ -36,11 +36,12 @@ The shell was generated with `npx create-next-app@latest booth --ts --app --esli
 
 ## Mock mode
 
-`npm run mock:dev` starts the Booth with sample projects in every state (in review, analyzing, exported, empty, analysis failed) and a describer session that owns them. Use it to view the project, studio, audit and export pages without AWS. The code is in `lib/mock/`.
+`npm run dev` starts the Booth with sample projects in every state (in review, analyzing, exported, empty, analysis failed) and a describer session that owns them. Use it to view the project, studio, audit and export pages without AWS. The code is in `lib/mock/`.
 
 - Every project title starts with `Mock:` and a banner on every page says the data is mock.
 - Nothing is a pipeline run. Storage signs no real links, so the video does not play.
-- It is ignored when `NODE_ENV` is `production`, even if `BOOTH_MOCK=1` is set (`test/mock.test.ts`).
+- It is on by default in `npm run dev`. Set `BOOTH_MOCK=0` to run dev against the in-memory store with no sample data. `npm run mock:dev` still works and does the same as `npm run dev`.
+- It is never on when `NODE_ENV` is `production`, so `npm run start` and a Vercel deployment show no mock data, even if `BOOTH_MOCK=1` is set (`test/mock.test.ts`).
 
 ## Planned
 

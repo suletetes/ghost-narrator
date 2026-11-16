@@ -93,11 +93,15 @@ export function AnalysisProgress({ projectId }: { projectId: string }) {
   const allDone = stages !== null && stages.every((s) => s.state === "done");
 
   return (
-    <section aria-labelledby={`analysis-${projectId}`} className="gn-stack">
-      <h2 id={`analysis-${projectId}`} className="gn-headline" style={{ margin: 0 }}>
+    <section aria-labelledby={`analysis-${projectId}`} className="gn-analysis">
+      <h2 id={`analysis-${projectId}`} className="gn-st-h2">
         Analysis
       </h2>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="gn-st-error">
+          {error}
+        </p>
+      )}
       {stages === null && !error && <p>Loading analysis progress.</p>}
       {stages !== null && <StageList stages={stages} />}
       {starting && <p>Waiting for the worker to report progress.</p>}

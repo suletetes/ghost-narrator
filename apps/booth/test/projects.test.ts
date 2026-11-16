@@ -232,6 +232,40 @@ describe("read project (second session)", () => {
     if (read.ok) expect("ownerSessionId" in read.value.project).toBe(false);
   });
 
+  it("names the scheduler error instead of a bare null schedule, and keeps the cues readable", async () => {
+    const repo = new MemoryRepository();
+    const owner = await sessionFor(repo, true);
+    const created = await createProject(deps(repo, new FakeStorage()), owner, { title: "Mine" });
+    if (!created.ok) throw new Error("setup failed");
+    const stored = await repo.getProject(created.value.id);
+    if (!stored) throw new Error("setup failed");
+    await repo.putProject({ ...stored, durationMs: 10_000 });
+    // A speech span past the end of the clip, which the scheduler refuses.
+    await repo.putTimeline(created.value.id, {
+      version: 1,
+      speech: [{ id: "sp1", start: 9_000, end: 12_000 }],
+      readAloud: [],
+      shots: [],
+      corrections: [],
+    });
+    const read = await readProject({ repo }, owner, created.value.id);
+    expect(read.ok).toBe(true);
+    if (!read.ok) return;
+    expect(read.value.schedule).toBeNull();
+    expect(read.value.scheduleError).toMatchObject({ code: "E_VALIDATION" });
+    expect(read.value.cues).toEqual([]);
+  });
+
+  it("has no schedule error for a project that is not analyzed yet", async () => {
+    const repo = new MemoryRepository();
+    const owner = await sessionFor(repo, true);
+    const created = await createProject(deps(repo, new FakeStorage()), owner, { title: "Mine" });
+    if (!created.ok) throw new Error("setup failed");
+    const read = await readProject({ repo }, owner, created.value.id);
+    expect(read.ok && read.value.schedule).toBeNull();
+    expect(read.ok && read.value.scheduleError).toBeNull();
+  });
+
   it("includes one stage record per stage, in pipeline order (booth design 6.1)", async () => {
     const repo = new MemoryRepository();
     const owner = await sessionFor(repo, true);

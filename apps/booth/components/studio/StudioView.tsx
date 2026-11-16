@@ -197,6 +197,15 @@ export function StudioView({ projectId }: { projectId: string }) {
           </Button>
         </div>
       )}
+      {load.scheduleError && (
+        <div className="gn-st-reload" role="alert">
+          <span>
+            The schedule could not be computed ({load.scheduleError.code}:{" "}
+            {load.scheduleError.message}). No cue is shown as placed. Check the speech map and the
+            cues, or run the analysis again.
+          </span>
+        </div>
+      )}
       <div className="gn-st-summary" role="status" aria-live="polite">
         <div className="gn-st-summary-counts">
           <span className="gn-st-strong">{counts.total} cues.</span>

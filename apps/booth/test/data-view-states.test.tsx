@@ -129,6 +129,26 @@ describe("studio states (AC-STU-10)", () => {
     ).toBeTruthy();
     await waitFor(() => expect(screen.getByRole("heading", { name: "Timeline" })).toBeTruthy());
   });
+
+  it("names the scheduler error when the schedule could not be computed", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (String(input) === "/api/projects/p1") {
+          return Response.json({
+            ...studioBody(10_000),
+            scheduleError: { code: "E_VALIDATION", message: "Speech span 1 ends after the clip." },
+          });
+        }
+        return pending();
+      }),
+    );
+    render(<StudioView projectId="p1" />);
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.map((a) => a.textContent).join(" ")).toContain(
+      "The schedule could not be computed (E_VALIDATION: Speech span 1 ends after the clip.)",
+    );
+  });
 });
 
 describe("ProjectLibrary pages (audit, project list pagination)", () => {

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { Cue, Project, Result, Schedule, Session } from "@ghost-narrator/core";
+import type { Cue, ErrorCode, Project, Result, Schedule, Session } from "@ghost-narrator/core";
 import { schedule } from "@ghost-narrator/core";
 import { authorizeProject, err, ok } from "@ghost-narrator/core";
 import type { BoothRepository } from "./repository/types";
@@ -176,7 +176,10 @@ export async function listProjects(
 /**
  * Read one project for the studio: its cues, its timeline, the schedule the core scheduler gives for
  * them, and a short-lived link to the video when it is stored. Non-owners get E_NOT_FOUND (REQ-SEC-018).
- * The schedule is null when the project has no duration yet (not analyzed).
+ * The schedule is null when the project has no duration yet (not analyzed). When the scheduler
+ * refuses the stored input, the schedule is null too and `scheduleError` says why, so the studio
+ * can tell a broken schedule from a project that is not analyzed. The cues stay readable, so a
+ * person can still fix them.
  */
 export async function readProject(
   deps: Pick<ProjectDeps, "repo"> & { storage?: ObjectStorage | undefined; now?: Date | undefined },
@@ -188,6 +191,8 @@ export async function readProject(
     cues: Cue[];
     timeline: Timeline;
     schedule: Schedule | null;
+    /** Set when the scheduler refused the stored input. Null otherwise. */
+    scheduleError: { code: ErrorCode; message: string } | null;
     /** One record per analysis stage, in pipeline order (booth design 6.1). */
     stages: StageRecord[];
     videoUrl: string | null;
@@ -222,6 +227,10 @@ export async function readProject(
     cues,
     timeline,
     schedule: scheduled && scheduled.ok ? scheduled.value : null,
+    scheduleError:
+      scheduled && !scheduled.ok
+        ? { code: scheduled.error.code, message: scheduled.error.message }
+        : null,
     stages,
     videoUrl,
     instructionFlaggedCueIds,

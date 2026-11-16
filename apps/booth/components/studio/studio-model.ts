@@ -29,6 +29,8 @@ export interface StudioData {
     /** Why each approved cue is unplaced, keyed by cue id (REQ-SCH-018). Absent in older responses. */
     reasons?: Record<string, UnplacedReason> | undefined;
   } | null;
+  /** Why the schedule is null when the scheduler refused the stored input. Absent in older responses. */
+  scheduleError?: { code: string; message: string } | null | undefined;
   videoUrl: string | null;
 }
 

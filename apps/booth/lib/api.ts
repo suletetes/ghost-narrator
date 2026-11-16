@@ -39,7 +39,9 @@ export async function openRoute(
   let storage = deps.storage;
   const now = deps.now ?? new Date();
   const correlationId = newCorrelationId();
-  const resolved = await resolveSession(request, repo, now);
+  const resolved = await resolveSession(request, repo, now, {
+    persist: request.method !== "GET" && request.method !== "HEAD",
+  });
   if (!resolved.ok) return err(resolved.error.code, resolved.error.message);
   const newToken = resolved.value.newToken;
   return ok({

@@ -63,13 +63,15 @@ export interface ResolvedSession {
 
 /**
  * Find the session for this request. A valid cookie for a live session returns that session. A
- * missing, malformed or expired cookie starts a new visitor session with a new token. An expired
+ * missing, malformed or expired cookie starts a new visitor session with a new token. With
+ * `persist: false` (GET and HEAD) that new visitor session is not stored and no cookie is set. An expired
  * record and its cookie end together after 30 days, so no owned project is lost early.
  */
 export async function resolveSession(
   request: Request,
   repo: BoothRepository,
   now: Date,
+  options: { persist?: boolean } = {},
 ): Promise<Result<ResolvedSession>> {
   if (mockEnabled()) {
     await mockReady();
@@ -91,6 +93,11 @@ export async function resolveSession(
   }
   const fresh = newSessionToken();
   const idHash = hashSessionToken(fresh);
+  // A read with no session needs none stored. Reads stay free of writes, so a crawler cannot grow
+  // the table. The visitor gets a stored session and its cookie on its first write.
+  if (options.persist === false) {
+    return ok({ session: { id: idHash, class: "visitor" }, newToken: null });
+  }
   const record: SessionRecord = {
     idHash,
     class: "visitor",

@@ -45,10 +45,19 @@ export function errorResponse(
   correlationId: string = newCorrelationId(),
 ): Response {
   const body: ApiErrorBody = { error: { code, message, correlationId } };
-  return Response.json(body, {
+  const response = Response.json(body, {
     status: STATUS_BY_CODE[code] ?? 500,
     headers: { "Cache-Control": "no-store" },
   });
+  // An expired session clears its cookie, so the next request starts a new visitor session instead
+  // of failing again with the same cookie (audit, session lockout).
+  if (code === "E_SESSION_EXPIRED") {
+    response.headers.append(
+      "Set-Cookie",
+      "gn_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
+    );
+  }
+  return response;
 }
 
 /** Map a failed core result to its HTTP response. */

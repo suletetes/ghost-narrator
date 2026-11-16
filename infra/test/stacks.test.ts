@@ -11,6 +11,7 @@ import {
   REQUIRED_ENV,
 } from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
+import { ecrRepositoryOf } from "../src/stacks/deploy-stack.ts";
 import { baseModelId, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
 
 const config = {
@@ -405,7 +406,7 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
-  it("lets the deploy role update and read only the worker function", () => {
+  it("lets the deploy role update the worker function and push only to the worker repository", () => {
     stacks.GhostNarratorDeploy!.hasResourceProperties("AWS::IAM::Policy", {
       PolicyDocument: {
         Statement: [
@@ -414,9 +415,45 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
             Effect: "Allow",
             Resource: { "Fn::ImportValue": Match.stringLikeRegexp("WorkerFunction") },
           },
+          {
+            Action: [
+              "ecr:BatchCheckLayerAvailability",
+              "ecr:BatchGetImage",
+              "ecr:CompleteLayerUpload",
+              "ecr:GetDownloadUrlForLayer",
+              "ecr:InitiateLayerUpload",
+              "ecr:PutImage",
+              "ecr:UploadLayerPart",
+            ],
+            Effect: "Allow",
+            Resource: {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  { Ref: "AWS::Partition" },
+                  ":ecr:us-east-1:",
+                  { Ref: "AWS::AccountId" },
+                  ":repository/ghost-narrator-worker",
+                ],
+              ],
+            },
+          },
+          { Action: "ecr:GetAuthorizationToken", Effect: "Allow", Resource: "*" },
         ],
       },
     });
+  });
+
+  it("reads the ECR repository from the image URI and refuses a URI that is not ECR", () => {
+    expect(ecrRepositoryOf("123456789012.dkr.ecr.eu-west-1.amazonaws.com/team/worker:v1")).toEqual({
+      region: "eu-west-1",
+      name: "team/worker",
+    });
+    expect(ecrRepositoryOf("ghcr.io/owner/worker:v1")).toBeNull();
+    expect(() =>
+      buildApp({ ...config, workerImageUri: "ghcr.io/owner/worker:v1" }, CONTEXT),
+    ).toThrow(/WORKER_IMAGE_URI/);
   });
 
   it("creates no IAM access keys in any stack", () => {

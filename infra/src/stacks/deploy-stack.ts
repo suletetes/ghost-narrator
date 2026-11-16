@@ -10,7 +10,22 @@ export const DEPLOY_BRANCH_REF = "refs/heads/main";
 export type DeployStackProps = cdk.StackProps & {
   readonly githubRepository: string;
   readonly workerFunctionArn: string;
+  /** WORKER_IMAGE_URI. Names the ECR repository the deploy role may push to. */
+  readonly workerImageUri: string;
 };
+
+const ECR_IMAGE_URI =
+  /^[^./]+\.dkr\.ecr\.([a-z0-9-]+)\.amazonaws\.com(?:\.cn)?\/([a-z0-9][a-z0-9._/-]*)(?::[\w.-]+|@sha256:[a-f0-9]{64})$/;
+
+/**
+ * The region and repository name of a private ECR image URI, or null when the URI is not one. The
+ * deploy role is granted push only on that repository, in this stack's account.
+ */
+export function ecrRepositoryOf(imageUri: string): { region: string; name: string } | null {
+  const match = ECR_IMAGE_URI.exec(imageUri);
+  if (match === null) return null;
+  return { region: match[1] as string, name: match[2] as string };
+}
 
 /**
  * GitHub OIDC trust with one deploy role for the worker function. The role may only update that
@@ -46,6 +61,35 @@ export class DeployStack extends cdk.Stack {
         actions: ["lambda:UpdateFunctionCode", "lambda:GetFunction"],
         resources: [props.workerFunctionArn],
       }),
+    );
+
+    // The manual deploy workflow (.github/workflows/deploy-worker.yml) pushes the image before it
+    // updates the function. Push and read go to the one worker repository. GetAuthorizationToken
+    // takes no resource ARN, so it is the only statement on "*".
+    const repository = ecrRepositoryOf(props.workerImageUri);
+    if (repository === null) {
+      throw new Error(
+        "WORKER_IMAGE_URI is not a private ECR image URI (<account>.dkr.ecr.<region>.amazonaws.com/<name>:<tag>).",
+      );
+    }
+    this.workerDeployRole.addToPolicy(
+      new iam.PolicyStatement({
+        actions: [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:BatchGetImage",
+          "ecr:CompleteLayerUpload",
+          "ecr:GetDownloadUrlForLayer",
+          "ecr:InitiateLayerUpload",
+          "ecr:PutImage",
+          "ecr:UploadLayerPart",
+        ],
+        resources: [
+          `arn:${this.partition}:ecr:${repository.region}:${this.account}:repository/${repository.name}`,
+        ],
+      }),
+    );
+    this.workerDeployRole.addToPolicy(
+      new iam.PolicyStatement({ actions: ["ecr:GetAuthorizationToken"], resources: ["*"] }),
     );
   }
 }

@@ -53,6 +53,7 @@ export function buildApp(
   new DeployStack(app, "GhostNarratorDeploy", {
     githubRepository: config.githubRepository,
     workerFunctionArn: worker.functionArn,
+    workerImageUri: config.workerImageUri,
   });
   new BudgetStack(app, "GhostNarratorBudgets", { alertEmail: config.budgetAlertEmail });
 

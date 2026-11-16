@@ -130,3 +130,26 @@ describe("studio states (AC-STU-10)", () => {
     await waitFor(() => expect(screen.getByRole("heading", { name: "Timeline" })).toBeTruthy());
   });
 });
+
+describe("ProjectLibrary pages (audit, project list pagination)", () => {
+  it("loads the next page with the cursor and adds it to the list", async () => {
+    const item = (id: string, title: string) => ({
+      id,
+      title,
+      state: "created",
+      clipLengthMs: 0,
+      owned: true,
+    });
+    const fetchMock = vi.fn(async (url: string) =>
+      url.includes("cursor=50")
+        ? Response.json({ projects: [item("b", "Second page")], nextCursor: null })
+        : Response.json({ projects: [item("a", "First page")], nextCursor: "50" }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<ProjectLibrary />);
+    fireEvent.click(await screen.findByRole("button", { name: "Load more projects" }));
+    expect(await screen.findByText("Second page")).toBeTruthy();
+    expect(screen.getByText("First page")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Load more projects" })).toBeNull();
+  });
+});

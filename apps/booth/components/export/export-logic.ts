@@ -39,7 +39,7 @@ export function blockedCues(view: ExportView): BlockedCue[] {
         !paused.has(c.id),
     )
     .map((c) => {
-      const code: UnplacedReason | undefined = schedule.reasons[c.id];
+      const code: UnplacedReason | undefined = schedule.reasons?.[c.id];
       return {
         id: c.id,
         text: c.text,

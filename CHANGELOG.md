@@ -17,6 +17,8 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 
 ### Added
 
+- Booth studio (`/app/[projectId]`) laid out as the Stitch S05 workspace: cue list with status filters, player frame and timeline with ruler and lane key, cue inspector, summary bar, project tabs, Settings dialog, Listen mode, and pane tabs below 1024 px. Analysis shows as a stage stepper (S04). Export (S09) and audit (S10) pages share the project bar. Differences from Stitch are listed in `ghost-narrator-ui/ui.md` section 19.
+
 - Booth landing page: animated scheduler picture with a pause control, the four steps as tabs, and a "Try the scheduler" widget that runs the core scheduler in the browser. Motion turns off with reduced motion.
 - Booth `/about`: on-this-page navigation, a WCAG 1.2.5 and 1.2.7 explainer, a glossary, a questions accordion and a "What we do not claim" section.
 - Shared components `LinkButton`, `Tabs`, `Accordion`, `Badge`, `Card` and `Skeleton`, and a favicon, icon and Apple touch icon.

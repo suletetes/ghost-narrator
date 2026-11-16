@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -69,3 +69,33 @@ jobs:
 
       - name: Build booth
         run: npm run build -w apps/booth
+
+      # A real synth with test values and no AWS credentials, so a stack that only fails at synth
+      # (bad context, a cross-stack error) fails here. No lookup and no AWS call is made.
+      - name: CDK synth (test values)
+        working-directory: infra
+        env:
+          WORKER_IMAGE_URI: 123456789012.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:ci
+          BUDGET_ALERT_EMAIL: alerts@example.com
+        # GITHUB_REPOSITORY is the runner's own value (owner/name), which readConfig accepts.
+        run: >-
+          npx cdk synth --quiet --no-lookups --no-version-reporting -o "$RUNNER_TEMP/cdk.out"
+          -c BEDROCK_MODEL_ID=ci-model -c POLLY_VOICE_IDS=Joanna
+          -c VERCEL_TEAM_SLUG=ci-team -c VERCEL_PROJECT_NAME=ci-booth
+
+  worker-bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Builds the bundle stage of worker/Dockerfile inside the Lambda base image: npm ci and the
+      # esbuild bundle. The final stage needs the owner's pinned ffmpeg image, so it is not built
+      # here. FFMPEG_IMAGE=scratch only fills the ARG of the stage this target skips.
+      - name: Build the worker bundle stage
+        run: >-
+          docker build --platform linux/amd64 --target build
+          --build-arg FFMPEG_IMAGE=scratch -f worker/Dockerfile .

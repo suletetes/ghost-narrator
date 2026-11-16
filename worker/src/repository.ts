@@ -85,6 +85,15 @@ function itemOf(pk: string, sk: string, record: unknown): Item {
  * A Booth item that a versioned write checks. The Booth's conditions read the top-level `version`
  * attribute, so the Worker writes it too, equal to the version in the body.
  */
+/**
+ * The RUN item as the Booth writes it: the body, plus `active` as a top-level boolean that the Booth
+ * claim condition reads (apps/booth/lib/repository/dynamo.ts runItem). A RUN written without it would
+ * count as inactive, so a second run could start.
+ */
+function runItemOf(pk: string, body: Record<string, unknown>): Item {
+  return { ...itemOf(pk, "RUN", body), active: { BOOL: body.active === true } };
+}
+
 function versionedItemOf(pk: string, sk: string, record: { version: number }): Item {
   return { ...itemOf(pk, sk, record), version: { N: String(record.version) } };
 }
@@ -182,7 +191,7 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
       await this.client.send(
         new PutItemCommand({
           TableName: this.table,
-          Item: itemOf(partition(projectId), "RUN", { ...seen.body, cancelRequested: false }),
+          Item: runItemOf(partition(projectId), { ...seen.body, cancelRequested: false }),
           ConditionExpression: "#body = :seen",
           ExpressionAttributeNames: { "#body": "body" },
           ExpressionAttributeValues: { ":seen": { S: seen.raw } },
@@ -191,6 +200,41 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
     } catch (error) {
       if (isConditionFailed(error)) return;
       throw error;
+    }
+  }
+
+  /**
+   * Ends the run this invocation belongs to, so the Booth can start, retry or delete straight away.
+   * The write is conditional on the run record read here, and is skipped when the stored run has
+   * another `attempt` (a newer run the Booth started). A run with no `attempt` is ended too.
+   */
+  async endRun(projectId: string, attempt: string | undefined, nowIso: string): Promise<void> {
+    for (let i = 0; i < PATCH_ATTEMPTS; i++) {
+      const seen = await this.readRun(projectId);
+      if (seen === null || seen.body.active !== true) return;
+      const storedAttempt = seen.body.attempt;
+      if (attempt !== undefined && typeof storedAttempt === "string" && storedAttempt !== attempt) {
+        return;
+      }
+      try {
+        await this.client.send(
+          new PutItemCommand({
+            TableName: this.table,
+            Item: runItemOf(partition(projectId), {
+              ...seen.body,
+              active: false,
+              cancelRequested: false,
+              updatedAt: nowIso,
+            }),
+            ConditionExpression: "#body = :seen",
+            ExpressionAttributeNames: { "#body": "body" },
+            ExpressionAttributeValues: { ":seen": { S: seen.raw } },
+          }),
+        );
+        return;
+      } catch (error) {
+        if (!isConditionFailed(error)) throw error;
+      }
     }
   }
 

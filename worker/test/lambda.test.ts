@@ -344,3 +344,40 @@ describe("DynamoBoothPublisher", () => {
     expect(JSON.parse(storedTimeline?.body?.S ?? "{}")).toMatchObject({ version: 2 });
   });
 });
+
+describe("run end (audit findings 2 and 9)", () => {
+  const key = `PROJECT#${PROJECT_ID}|RUN`;
+  const active = {
+    active: true,
+    cancelRequested: false,
+    startedAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    attempt: "attempt-1",
+  };
+
+  it("ends the run it belongs to and writes active as a top-level attribute", async () => {
+    const { client, fake } = dynamoFake();
+    fake.items.set(key, runItem(active));
+    const repo = new DynamoAnalysisRepository(client, "table", memoryStore().store);
+    await repo.endRun(PROJECT_ID, "attempt-1", "2026-01-01T00:05:00.000Z");
+    const item = fake.items.get(key);
+    expect(JSON.parse(item?.body?.S ?? "{}").active).toBe(false);
+    expect(item?.active).toEqual({ BOOL: false });
+  });
+
+  it("leaves a newer run with another attempt active", async () => {
+    const { client, fake } = dynamoFake();
+    fake.items.set(key, runItem({ ...active, attempt: "attempt-2" }));
+    const repo = new DynamoAnalysisRepository(client, "table", memoryStore().store);
+    await repo.endRun(PROJECT_ID, "attempt-1", "2026-01-01T00:05:00.000Z");
+    expect(JSON.parse(fake.items.get(key)?.body?.S ?? "{}").active).toBe(true);
+  });
+
+  it("keeps the top-level active attribute when it clears a cancel request", async () => {
+    const { client, fake } = dynamoFake();
+    fake.items.set(key, runItem({ ...active, cancelRequested: true }));
+    const repo = new DynamoAnalysisRepository(client, "table", memoryStore().store);
+    await repo.clearCancelRequested(PROJECT_ID);
+    expect(fake.items.get(key)?.active).toEqual({ BOOL: true });
+  });
+});

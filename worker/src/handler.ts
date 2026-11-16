@@ -356,6 +356,9 @@ export async function runAnalysis(
         await deps.repo.putStage(snapshot(record));
       },
       failShot(shotId, errorCode) {
+        // A shot is listed once per code, even when two of its cues fail the same way.
+        if (record.failedShots.some((f) => f.shotId === shotId && f.errorCode === errorCode))
+          return;
         record.failedShots.push({ shotId, errorCode });
       },
     };
@@ -512,6 +515,44 @@ export async function runAnalysis(
       read.push(await readCardText(titles(), card));
     }
     state.artifacts.cards = read;
+    syncCardCues();
+  }
+
+  /**
+   * Each card with read text gets one draft cue that reads it aloud as written (REQ-TIT-005). The cue
+   * has the card id, so the scheduler places it at its read-aloud block (N-09). A person reviews it
+   * like any draft. It is never sent to the drafter or the critic, so the text is not rewritten.
+   * A card whose text changed on a retry replaces its unmeasured cue.
+   */
+  function syncCardCues(): void {
+    for (const card of state.artifacts.cards) {
+      const block = card.readAloud;
+      const index = state.artifacts.cues.findIndex((c) => c.id === block.id);
+      if (block.textNotRead || block.text === "") {
+        if (index >= 0 && state.artifacts.cues[index]?.measuredHash === undefined) {
+          state.artifacts.cues.splice(index, 1);
+        }
+        continue;
+      }
+      const existing = index >= 0 ? state.artifacts.cues[index] : undefined;
+      if (existing !== undefined && existing.text === block.text) continue;
+      const shot =
+        state.artifacts.shots.find((s) => s.start <= block.start && block.start < s.end) ??
+        state.artifacts.shots[0];
+      if (shot === undefined) continue;
+      const cue: CueRecord = {
+        id: block.id,
+        shotId: shot.id,
+        text: block.text,
+        anchor: block.start,
+        status: "draft",
+        // OCR returns no confidence. 0.5 marks it as unknown, so the reviewer reads it closely.
+        confidence: 0.5,
+        source: "title-card",
+      };
+      if (index >= 0) state.artifacts.cues[index] = cue;
+      else state.artifacts.cues.push(cue);
+    }
   }
 
   /**
@@ -544,6 +585,7 @@ export async function runAnalysis(
         next.push(await readCardText(titles(), await ensureCardFrame(card)));
       }
       state.artifacts.cards = next;
+      syncCardCues();
     };
   }
 
@@ -587,10 +629,15 @@ export async function runAnalysis(
     };
     return async (ctx) => {
       const targets = state.artifacts.shots.filter((shot) =>
-        only === null ? !state.artifacts.cues.some((c) => c.shotId === shot.id) : only.has(shot.id),
+        only === null
+          ? !state.artifacts.cues.some((c) => c.shotId === shot.id && c.source !== "title-card")
+          : only.has(shot.id),
       );
       if (only !== null) {
-        state.artifacts.cues = state.artifacts.cues.filter((c) => !only.has(c.shotId));
+        // A shot retry redraws the shot cues. Title-card cues belong to their card, so they stay.
+        state.artifacts.cues = state.artifacts.cues.filter(
+          (c) => c.source === "title-card" || !only.has(c.shotId),
+        );
       }
       let unavailableInRow = 0;
       for (const [index, shot] of targets.entries()) {
@@ -612,7 +659,10 @@ export async function runAnalysis(
         }
         const drafted = await deps.drafter.draft({
           keyframes: [frame],
-          previousCues: state.artifacts.cues.map((c) => ({ id: c.id, text: c.text })),
+          // Card text reaches the drafter once, as a read-aloud block, not again as a previous cue.
+          previousCues: state.artifacts.cues
+            .filter((c) => c.source !== "title-card")
+            .map((c) => ({ id: c.id, text: c.text })),
           cast: state.project.cast ?? [],
           readAloud: state.artifacts.cards.map((c) => c.readAloud),
           promptVersion: PROMPT_VERSION,
@@ -657,6 +707,7 @@ export async function runAnalysis(
       const targets = state.artifacts.cues.filter(
         (c) =>
           c.status === "draft" &&
+          c.source !== "title-card" &&
           c.replacesCueId === undefined &&
           c.criticFindings === undefined &&
           (only === null || only.has(c.shotId)),

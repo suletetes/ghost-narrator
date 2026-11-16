@@ -23,5 +23,8 @@ export default defineConfig({
     url: "http://localhost:3100/",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    // The CSP allows only the media bucket host (src/security-headers.ts bucketOrigin). These test
+    // values make it the host of the mocked upload link in e2e/journeys.spec.ts. No AWS call is made.
+    env: { S3_BUCKET: "upload-bucket", AWS_REGION: "us-east-1" },
   },
 });

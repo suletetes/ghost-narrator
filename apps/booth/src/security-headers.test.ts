@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bucketOrigin,
   contentSecurityPolicy,
   generateNonce,
   securityHeaders,
@@ -48,10 +49,35 @@ describe("securityHeaders", () => {
   });
 
   it("lets the video and cue audio play from the S3 links the server signs (REQ-STU-010)", () => {
-    const media = contentSecurityPolicy(false, NONCE)
-      .split("; ")
-      .find((d) => d.startsWith("media-src "));
-    expect(media).toBe("media-src 'self' blob: https://*.amazonaws.com");
+    const origin = "https://media-bucket-1a2b.s3.eu-west-1.amazonaws.com";
+    const directives = contentSecurityPolicy(false, NONCE, origin).split("; ");
+    expect(directives.find((d) => d.startsWith("media-src "))).toBe(
+      `media-src 'self' blob: ${origin}`,
+    );
+    expect(directives.find((d) => d.startsWith("connect-src "))).toBe(
+      `connect-src 'self' ${origin}`,
+    );
+  });
+
+  it("allows only the media bucket host, never every amazonaws.com host (audit finding 11)", () => {
+    expect(contentSecurityPolicy(false, NONCE)).not.toContain("amazonaws.com");
+    expect(contentSecurityPolicy(false, NONCE, null)).toContain("connect-src 'self';");
+    expect(bucketOrigin({ S3_BUCKET: "media-bucket-1a2b", AWS_REGION: "eu-west-1" })).toBe(
+      "https://media-bucket-1a2b.s3.eu-west-1.amazonaws.com",
+    );
+  });
+
+  it("allows no bucket when S3_BUCKET or AWS_REGION is missing or not a plain name", () => {
+    for (const env of [
+      {},
+      { S3_BUCKET: "media" },
+      { AWS_REGION: "us-east-1" },
+      { S3_BUCKET: "media; script-src *", AWS_REGION: "us-east-1" },
+      { S3_BUCKET: "media", AWS_REGION: "us-east-1 *" },
+      { S3_BUCKET: "Media.Bucket", AWS_REGION: "us-east-1" },
+    ]) {
+      expect(bucketOrigin(env)).toBeNull();
+    }
   });
 
   it("generates a different nonce for each call", () => {

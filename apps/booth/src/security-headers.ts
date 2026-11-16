@@ -10,16 +10,37 @@ export interface HeaderEntry {
   value: string;
 }
 
-export function contentSecurityPolicy(isDev: boolean, nonce: string): string {
+const BUCKET_NAME = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/;
+const REGION = /^[a-z]{2}(-[a-z]+)+-\d{1,2}$/;
+
+/**
+ * The origin of the media bucket, as the presigned URLs the Booth makes use it (virtual-hosted
+ * style: `https://<bucket>.s3.<region>.amazonaws.com`). The CSP allows this one host, not every
+ * amazonaws.com host (audit finding 11). Null when S3_BUCKET or AWS_REGION is unset or not a
+ * plain name, so the CSP allows no bucket at all, which fails visibly instead of widening.
+ */
+export function bucketOrigin(env: Record<string, string | undefined>): string | null {
+  const bucket = env.S3_BUCKET?.trim() ?? "";
+  const region = env.AWS_REGION?.trim() ?? "";
+  if (!BUCKET_NAME.test(bucket) || !REGION.test(region)) return null;
+  return `https://${bucket}.s3.${region}.amazonaws.com`;
+}
+
+export function contentSecurityPolicy(
+  isDev: boolean,
+  nonce: string,
+  mediaOrigin: string | null = null,
+): string {
   const script = ["'self'", `'nonce-${nonce}'`, ...(isDev ? ["'unsafe-eval'"] : [])].join(" ");
+  const media = mediaOrigin === null ? "" : ` ${mediaOrigin}`;
   return [
     "default-src 'self'",
     `script-src ${script}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self' https://*.amazonaws.com",
-    "media-src 'self' blob: https://*.amazonaws.com",
+    `connect-src 'self'${media}`,
+    `media-src 'self' blob:${media}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -42,9 +63,13 @@ export function staticSecurityHeaders(): HeaderEntry[] {
 }
 
 /** Full header set for one response. The CSP carries that response's nonce. */
-export function securityHeaders(isDev: boolean, nonce: string): HeaderEntry[] {
+export function securityHeaders(
+  isDev: boolean,
+  nonce: string,
+  mediaOrigin: string | null = null,
+): HeaderEntry[] {
   return [
-    { key: "Content-Security-Policy", value: contentSecurityPolicy(isDev, nonce) },
+    { key: "Content-Security-Policy", value: contentSecurityPolicy(isDev, nonce, mediaOrigin) },
     ...staticSecurityHeaders(),
   ];
 }

@@ -5,7 +5,8 @@ import { axeViolations } from "./axe";
  * Four journeys: create, review, schedule and export. The browser runs the real UI. Every network
  * call to /api and the storage upload is answered by the test (page.route). Server rules are tested
  * by the unit tests in apps/booth/test. These journeys check the UI against the response contract.
- * Upload links use a *.amazonaws.com host because the Booth CSP allows only that host for PUT.
+ * The upload link uses the bucket host that playwright.config.ts gives the server through S3_BUCKET
+ * and AWS_REGION, because the Booth CSP allows only the media bucket host for PUT.
  */
 
 const PROJECT = "0123456789abcdef0123456789abcdef";

@@ -41,6 +41,7 @@ The shell was generated with `npx create-next-app@latest booth --ts --app --esli
 - Every project title starts with `Mock:` and a banner on every page says the data is mock.
 - Nothing is a pipeline run. Storage signs no real links, so the video does not play.
 - It is on by default in `npm run dev`. Set `BOOTH_MOCK=0` to run dev against the in-memory store with no sample data. `npm run mock:dev` still works and does the same as `npm run dev`.
+- It turns off when any real setting is present (`DDB_TABLE`, `S3_BUCKET`, `INVITE_CODE`, `WORKER_FUNCTION_NAME`, `VERCEL`, `AWS_LAMBDA_FUNCTION_NAME`). A request that does not come to `localhost` or `127.0.0.1` gets a visitor session, not the mock describer.
 - It is never on when `NODE_ENV` is `production`, so `npm run start` and a Vercel deployment show no mock data, even if `BOOTH_MOCK=1` is set (`test/mock.test.ts`).
 
 ## Planned

@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Session } from "@ghost-narrator/core";
 import { actorLabel, err, ok } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
-import { MOCK_SESSION, mockEnabled, mockReady } from "./mock";
+import { MOCK_SESSION, isLocalRequest, mockEnabled, mockReady } from "./mock";
 import type { BoothRepository, SessionRecord } from "./repository/types";
 
 /** Cookie that holds the random session token. Its value is never stored, only its SHA-256. */
@@ -75,7 +75,11 @@ export async function resolveSession(
 ): Promise<Result<ResolvedSession>> {
   if (mockEnabled()) {
     await mockReady();
-    return ok({ session: MOCK_SESSION, newToken: null });
+    // A dev server reached from another machine hands out a visitor, not the mock describer.
+    const session: Session = isLocalRequest(request)
+      ? MOCK_SESSION
+      : { id: "mock-remote-visitor", class: "visitor" };
+    return ok({ session, newToken: null });
   }
   const token = readCookie(request, SESSION_COOKIE);
   if (token !== null && TOKEN_PATTERN.test(token)) {

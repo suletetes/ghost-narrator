@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MemoryRepository } from "../lib/repository/memory";
-import { MOCK_PROJECT_IDS, mockEnabled, seedMock } from "../lib/mock";
+import { MOCK_PROJECT_IDS, isLocalRequest, mockEnabled, seedMock } from "../lib/mock";
 
 describe("mock mode", () => {
   it("is on by default in development and off with BOOTH_MOCK=0", () => {
@@ -35,5 +35,30 @@ describe("mock mode", () => {
     expect(new Set(cues.map((c) => c.status))).toEqual(
       new Set(["approved", "draft", "rejected", "extended"]),
     );
+  });
+});
+
+describe("mock gate (audit finding 11)", () => {
+  it.each([
+    [{ NODE_ENV: "development" }, true],
+    [{ NODE_ENV: "development", BOOTH_MOCK: "0" }, false],
+    [{ NODE_ENV: "development", DDB_TABLE: "t" }, false],
+    [{ NODE_ENV: "development", S3_BUCKET: "b" }, false],
+    [{ NODE_ENV: "development", INVITE_CODE: "c" }, false],
+    [{ NODE_ENV: "development", WORKER_FUNCTION_NAME: "w" }, false],
+    [{ NODE_ENV: "development", VERCEL: "1" }, false],
+    [{ NODE_ENV: "development", AWS_LAMBDA_FUNCTION_NAME: "f" }, false],
+    [{ BOOTH_MOCK: "1" }, false],
+    [{ NODE_ENV: "production", BOOTH_MOCK: "1" }, false],
+    [{ NODE_ENV: "test", BOOTH_MOCK: "1" }, true],
+  ])("for %o is %s", (env, expected) => {
+    expect(mockEnabled(env as NodeJS.ProcessEnv)).toBe(expected);
+  });
+
+  it("treats only this machine as local", () => {
+    expect(isLocalRequest(new Request("http://localhost:3000/app"))).toBe(true);
+    expect(isLocalRequest(new Request("http://127.0.0.1:3000/app"))).toBe(true);
+    expect(isLocalRequest(new Request("http://192.168.1.20:3000/app"))).toBe(false);
+    expect(isLocalRequest(new Request("https://example.app.github.dev/app"))).toBe(false);
   });
 });

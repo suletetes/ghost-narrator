@@ -11,16 +11,36 @@ import type { ObjectStorage } from "../storage";
  * state and a describer session that owns them, so every page can be viewed without AWS. Nothing
  * here is a pipeline run. Every project title says Mock, and the layout shows a banner.
  *
- * It is on by default under `next dev` (NODE_ENV development) and off with `BOOTH_MOCK=0`. Outside
- * development it is on only with `BOOTH_MOCK=1`. It is never on when NODE_ENV is production, so a
- * build served with `npm run start` or deployed to Vercel shows no mock data.
+ * It is on by default under `next dev` (NODE_ENV development) and off with `BOOTH_MOCK=0`. With
+ * NODE_ENV test it is on only with `BOOTH_MOCK=1`. It is never on in any other environment, and
+ * never when a real deployment setting is present, so a misconfigured server cannot hand every
+ * request a describer session (audit finding 11).
  */
+export const REAL_CONFIG_SIGNALS = [
+  "DDB_TABLE",
+  "S3_BUCKET",
+  "INVITE_CODE",
+  "WORKER_FUNCTION_NAME",
+  "VERCEL",
+  "AWS_LAMBDA_FUNCTION_NAME",
+] as const;
+
 export function mockEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.NODE_ENV === "production") return false;
   if (env.BOOTH_MOCK === "0") return false;
-  return env.BOOTH_MOCK === "1" || env.NODE_ENV === "development";
+  if (REAL_CONFIG_SIGNALS.some((name) => (env[name] ?? "").trim() !== "")) return false;
+  if (env.NODE_ENV === "development") return true;
+  return env.NODE_ENV === "test" && env.BOOTH_MOCK === "1";
 }
 
+/** True when the request names this machine, so a dev server reached over a network gets no describer. */
+export function isLocalRequest(request: Request): boolean {
+  try {
+    const host = new URL(request.url).hostname;
+    return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host === "::1";
+  } catch {
+    return false;
+  }
+}
 export const MOCK_SESSION: Session = { id: "mock-session-0000", class: "describer" };
 
 const VOICE = "mock-voice";

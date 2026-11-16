@@ -8,13 +8,16 @@ let shared: BoothRepository | null = null;
 
 /**
  * The repository for this server process. DynamoDB when `DDB_TABLE` is set. Without it, an
- * in-memory store is used outside production, for local development and tests. In production
- * (`NODE_ENV=production`) a missing `DDB_TABLE` throws, because a serverless host does not keep
+ * in-memory store is used only when NODE_ENV is development or test. Anywhere else a missing
+ * `DDB_TABLE` throws, because a serverless host does not keep
  * memory between requests and projects, decisions and audit records would be lost.
  */
 export function getRepository(env: NodeJS.ProcessEnv = process.env): BoothRepository {
   const table = env.DDB_TABLE?.trim();
-  if (!table && !mockEnabled(env) && env.NODE_ENV === "production") {
+  // The in-memory store is allowed only in development and tests. An unset NODE_ENV is not one of
+  // them, so a host that forgets it fails loudly instead of losing data per instance.
+  const localOnly = env.NODE_ENV === "development" || env.NODE_ENV === "test";
+  if (!table && !mockEnabled(env) && !localOnly) {
     throw new Error(
       "DDB_TABLE is not set. Production needs the DynamoDB table name; the in-memory store is for local development and tests only.",
     );

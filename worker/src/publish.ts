@@ -5,6 +5,7 @@ import type {
   Shot,
   SpeechCorrection,
 } from "../../core/src/index";
+import { instructionPhrasesIn } from "../../core/src/instruction-text";
 import type { Artifacts } from "./artifacts";
 
 /**
@@ -39,6 +40,40 @@ export interface BoothTimeline {
 export type BoothCue = Cue & { version: number; attempt?: string };
 
 /**
+ * A flag record as the Booth stores it (apps/booth/lib/repository/types.ts FlagRecord). The worker
+ * writes one when a cue it stores contains a listed instruction phrase (REQ-SEC-023, audit finding
+ * 10). The flag never changes the cue status, and the text stays as written.
+ */
+export interface BoothFlag {
+  id: string;
+  cueId: string;
+  action: "flag";
+  actor: "system:instruction-check";
+  at: string;
+  from: Cue["status"];
+  to: Cue["status"];
+  reason: "instruction-phrase";
+}
+
+/**
+ * The flag for a cue whose text contains a listed phrase, or null. The id comes from the cue id, so
+ * a redelivered event replaces the flag instead of adding a second one.
+ */
+export function instructionFlagFor(cue: BoothCue, at: string): BoothFlag | null {
+  if (instructionPhrasesIn(cue.text).length === 0) return null;
+  return {
+    id: `instruction-${cue.id}`,
+    cueId: cue.id,
+    action: "flag",
+    actor: "system:instruction-check",
+    at,
+    from: cue.status,
+    to: cue.status,
+    reason: "instruction-phrase",
+  };
+}
+
+/**
  * Lookup key of a root draft cue: the shot it drafts. A retry that drafts a shot again gets a new
  * cue id, so the id check alone would write a second cue for the same shot (V-3). The stored draft
  * under this key is then compared by attempt (see `publishArtifacts`). Shortened drafts (with
@@ -62,6 +97,8 @@ export interface BoothPublisher {
   replaceDraft(projectId: string, cue: BoothCue, storedVersion: number): Promise<boolean>;
   /** Every stored cue, so an approved title-card cue keeps its read-aloud block. */
   listCues(projectId: string): Promise<BoothCue[]>;
+  /** Stores a flag record (apps/booth/lib/repository/types.ts FlagRecord). Same id: replaced. */
+  putFlag(projectId: string, flag: BoothFlag): Promise<void>;
   getTimeline(projectId: string): Promise<BoothTimeline | null>;
   /**
    * Writes the timeline only when the stored version is still `priorVersion` (null: none stored).
@@ -120,6 +157,7 @@ export async function publishArtifacts(
   artifacts: Artifacts,
   newId: () => string,
   attempt?: string,
+  now: () => string = () => new Date().toISOString(),
 ): Promise<PublishResult> {
   const existing = await publisher.listCueIds(projectId);
   const drafts = await publisher.listDrafts(projectId);
@@ -149,6 +187,8 @@ export async function publishArtifacts(
     }
     if (key !== null) drafts.set(key, written);
     cuesWritten += 1;
+    const flag = instructionFlagFor(written, now());
+    if (flag !== null) await publisher.putFlag(projectId, flag);
   }
 
   const hasTimelineOutput =

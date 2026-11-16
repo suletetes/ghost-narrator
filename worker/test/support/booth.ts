@@ -7,6 +7,7 @@ import {
 import {
   draftKey,
   type BoothCue,
+  type BoothFlag,
   type BoothPublisher,
   type BoothTimeline,
 } from "../../src/publish";
@@ -78,6 +79,7 @@ export function dynamoFake() {
 export function memoryPublisher(initialTimeline: BoothTimeline | null = null) {
   const state = {
     cues: new Map<string, BoothCue>(),
+    flags: new Map<string, BoothFlag>(),
     timeline: initialTimeline,
     cueWrites: 0,
     timelineWrites: 0,
@@ -106,6 +108,9 @@ export function memoryPublisher(initialTimeline: BoothTimeline | null = null) {
     },
     async listCues() {
       return [...state.cues.values()].map((c) => structuredClone(c));
+    },
+    async putFlag(_projectId, flag) {
+      state.flags.set(flag.id, structuredClone(flag));
     },
     async getTimeline() {
       return state.timeline === null ? null : structuredClone(state.timeline);

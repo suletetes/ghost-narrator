@@ -365,6 +365,7 @@ async function runServiceEvent(
       getProject: (id) => repo.getProject(id),
       listCues: (id) => cues.listCues(id),
       putCue: (id, cue) => cues.putCue(id, cue),
+      putFlag: (id, flag) => cues.putFlag(id, flag),
       drafter: drafterFrom(settings, clients, store),
       measurer: measurerFrom(settings, clients, store, workDir),
       voiceIds: settings.voiceIds,

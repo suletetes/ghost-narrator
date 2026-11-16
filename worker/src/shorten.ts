@@ -9,7 +9,7 @@ import {
 } from "./drafter/critic";
 import type { CueMeasurer } from "./measure/types";
 import { RATE_DEFAULT } from "./measure/types";
-import type { BoothCue } from "./publish";
+import { instructionFlagFor, type BoothCue, type BoothFlag } from "./publish";
 
 /** The shorten request from the Booth: one approved cue that the scheduler could not place. */
 export interface ShortenEvent {
@@ -22,11 +22,15 @@ export interface ShortenDeps {
   getProject(projectId: string): Promise<Project | null>;
   listCues(projectId: string): Promise<BoothCue[]>;
   putCue(projectId: string, cue: BoothCue): Promise<void>;
+  /** Stores the instruction-phrase flag of a shortened draft (REQ-SEC-023). */
+  putFlag(projectId: string, flag: BoothFlag): Promise<void>;
   drafter: CriticModel;
   measurer: CueMeasurer;
   /** Voice ids from POLLY_VOICE_IDS. The first one is used when the project has no voice. */
   voiceIds: readonly string[];
   newId: () => string;
+  /** ISO time for the flag record. Defaults to the clock. */
+  now?: () => string;
 }
 
 /**
@@ -83,5 +87,7 @@ export async function shortenCue(
     version: 1,
   };
   await deps.putCue(event.projectId, draft);
+  const flag = instructionFlagFor(draft, deps.now?.() ?? new Date().toISOString());
+  if (flag !== null) await deps.putFlag(event.projectId, flag);
   return ok(draft);
 }

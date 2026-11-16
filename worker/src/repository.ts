@@ -8,7 +8,13 @@ import {
 import type { Project } from "../../core/src/index";
 import { emptyArtifacts, type Artifacts } from "./artifacts";
 import type { AnalysisRepository, ProjectPatch } from "./handler";
-import { draftKey, type BoothCue, type BoothPublisher, type BoothTimeline } from "./publish";
+import {
+  draftKey,
+  type BoothCue,
+  type BoothFlag,
+  type BoothPublisher,
+  type BoothTimeline,
+} from "./publish";
 import type { ObjectStore } from "./store";
 import type { StageRecord } from "./stages";
 
@@ -287,6 +293,15 @@ export class DynamoBoothPublisher implements BoothPublisher {
       new PutItemCommand({
         TableName: this.table,
         Item: versionedItemOf(partition(projectId), `CUE#${cue.id}`, cue),
+      }),
+    );
+  }
+
+  async putFlag(projectId: string, flag: BoothFlag): Promise<void> {
+    await this.client.send(
+      new PutItemCommand({
+        TableName: this.table,
+        Item: itemOf(partition(projectId), `FLAG#${flag.id}`, flag),
       }),
     );
   }

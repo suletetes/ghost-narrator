@@ -170,6 +170,9 @@ export function localPublisher() {
     async listCues() {
       return [...cues.values()].map((c) => structuredClone(c));
     },
+    async putFlag() {
+      // A local run shows no review panel, so flags are not kept.
+    },
     async getTimeline() {
       return timeline === null ? null : structuredClone(timeline);
     },

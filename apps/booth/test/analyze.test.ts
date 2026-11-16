@@ -346,3 +346,87 @@ describe("read stages", () => {
     });
   });
 });
+
+describe("run end and preconditions (audit findings 2 and 14)", () => {
+  it("ends the run once the last stage is done, so a new start is not blocked", async () => {
+    const { repo, owner } = await setup();
+    const launcher = new SpyLauncher();
+    const first = await startRun(deps(repo, launcher), owner, PROJECT, { retry: undefined });
+    expect(first.ok).toBe(true);
+    const later = new Date(NOW.getTime() + 60_000).toISOString();
+    for (const name of ALL_STAGES) await repo.putStage(stage(name, "done", later));
+    const read = await readStages(deps(repo, launcher, 20, new Date(later)), owner, PROJECT);
+    expect(read.ok && read.value.run.active).toBe(false);
+    const second = await startRun(
+      deps(repo, launcher, 20, new Date(NOW.getTime() + 120_000)),
+      owner,
+      PROJECT,
+      { shotIds: ["shot-1"] },
+    );
+    expect(second.ok).toBe(true);
+    expect(launcher.calls).toHaveLength(2);
+  });
+
+  it("keeps the run active while a stage is running, even after a failed stage", async () => {
+    const { repo, owner } = await setup();
+    await startRun(deps(repo, new SpyLauncher()), owner, PROJECT, {});
+    const later = new Date(NOW.getTime() + 1000).toISOString();
+    await repo.putStage(stage("probe", "done", later));
+    await repo.putStage(stage("shots", "running", later));
+    const read = await readStages(
+      deps(repo, new SpyLauncher(), 20, new Date(later)),
+      owner,
+      PROJECT,
+    );
+    expect(read.ok && read.value.run.active).toBe(true);
+  });
+
+  it("does not write when the stage list is read", async () => {
+    const { repo, owner } = await setup();
+    await startRun(deps(repo, new SpyLauncher()), owner, PROJECT, {});
+    const stale = new Date(NOW.getTime() + RUN_LIVENESS_MS + 1000);
+    const before = await repo.getRun(PROJECT);
+    const read = await readStages(deps(repo, new SpyLauncher(), 20, stale), owner, PROJECT);
+    expect(read.ok && read.value.run.active).toBe(false);
+    expect(await repo.getRun(PROJECT)).toEqual(before);
+  });
+
+  it("stores the attempt it sends the worker on the run record", async () => {
+    const { repo, owner } = await setup();
+    const launcher = new SpyLauncher();
+    await startRun(deps(repo, launcher), owner, PROJECT, {});
+    const sent = launcher.calls[0] as { attempt?: string };
+    expect((await repo.getRun(PROJECT))?.attempt).toBe(sent.attempt);
+  });
+
+  it("refuses a resume when every stage is done and spends no daily slot", async () => {
+    const { repo, owner } = await setup();
+    for (const name of ALL_STAGES) await repo.putStage(stage(name, "done", NOW.toISOString()));
+    const launcher = new SpyLauncher();
+    const result = await startRun(deps(repo, launcher, 1), owner, PROJECT, { retry: true });
+    expect(result.ok ? null : result.error.code).toBe("E_STATE_ILLEGAL_TRANSITION");
+    expect(launcher.calls).toHaveLength(0);
+    expect(await repo.claimGenerationSlot("2026-11-13", 1)).toBe(true);
+  });
+
+  it("refuses an unconfigured worker before claiming a daily slot", async () => {
+    const { repo, owner } = await setup();
+    const result = await startRun(deps(repo, unconfiguredLauncher(), 1), owner, PROJECT, {});
+    expect(result.ok ? null : result.error.code).toBe("E_VISION_UNAVAILABLE");
+    expect(await repo.claimGenerationSlot("2026-11-13", 1)).toBe(true);
+    expect((await repo.getRun(PROJECT))?.active ?? false).toBe(false);
+  });
+
+  it("refuses to start when no source video is stored", async () => {
+    const { repo, owner } = await setup();
+    const launcher = new SpyLauncher();
+    const result = await startRun(
+      { ...deps(repo, launcher), sourceExists: async () => false },
+      owner,
+      PROJECT,
+      {},
+    );
+    expect(result.ok ? null : result.error.message).toMatch(/Upload the video/);
+    expect(launcher.calls).toHaveLength(0);
+  });
+});

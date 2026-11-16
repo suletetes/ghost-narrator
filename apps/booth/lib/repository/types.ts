@@ -19,6 +19,8 @@ export interface RunRecord {
   cancelRequested: boolean;
   startedAt: string;
   updatedAt: string;
+  /** The id the Booth sent the Worker for this run. The Worker ends only the run with its id. */
+  attempt?: string;
 }
 
 /** A cue with the version the review gate checks. Every write increments `version` (REQ-STU-027). */

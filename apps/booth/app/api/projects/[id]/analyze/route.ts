@@ -15,7 +15,7 @@ export async function POST(
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
-  const { correlationId, session, repo, now, finish } = ctx.value;
+  const { correlationId, session, repo, storage, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
   const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
@@ -26,7 +26,13 @@ export async function POST(
   const body = await parseBody(analyzeSchema, request, ANALYZE_MAX_BYTES);
   if (!body.ok) return finish(failureResponse(body, correlationId));
   const started = await startRun(
-    { repo, launcher: launcherFromEnv(), now, cap: dailyCapFrom(process.env.DAILY_GENERATION_CAP) },
+    {
+      repo,
+      launcher: launcherFromEnv(),
+      now,
+      cap: dailyCapFrom(process.env.DAILY_GENERATION_CAP),
+      sourceExists: (key) => storage.exists(key),
+    },
     session,
     id,
     body.value,

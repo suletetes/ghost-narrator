@@ -41,6 +41,14 @@ describe("securityHeaders", () => {
     expect(contentSecurityPolicy(true, NONCE)).toContain("unsafe-eval");
   });
 
+  it("allows inline style attributes only, and style elements with the nonce, outside development", () => {
+    const directives = contentSecurityPolicy(false, NONCE).split("; ");
+    expect(directives).toContain(`style-src 'self' 'nonce-${NONCE}'`);
+    expect(directives).toContain(`style-src-elem 'self' 'nonce-${NONCE}'`);
+    expect(directives).toContain("style-src-attr 'unsafe-inline'");
+    expect(contentSecurityPolicy(true, NONCE)).toContain("style-src-elem 'self' 'unsafe-inline'");
+  });
+
   it("uses the nonce for scripts and never unsafe-inline for scripts", () => {
     const csp = contentSecurityPolicy(false, NONCE);
     const scriptSrc = csp.split("; ").find((d) => d.startsWith("script-src ")) ?? "";

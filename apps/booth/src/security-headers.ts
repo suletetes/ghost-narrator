@@ -2,8 +2,9 @@
  * Security headers for every Booth response (REQ-SEC-008).
  * The Content-Security-Policy is set per request by `proxy.ts`, with a fresh nonce for scripts.
  * Scripts never run from an inline block without that nonce, so `'unsafe-inline'` is not used for
- * script-src. Styles still allow `'unsafe-inline'`, because Next.js and the studio set inline
- * style attributes. Development also needs `'unsafe-eval'` for hot reload.
+ * script-src. Style elements need the nonce too. Only style attributes are allowed inline
+ * (`style-src-attr`), because Next.js and the studio set them. Development also needs
+ * `'unsafe-eval'` and inline style elements for hot reload.
  */
 export interface HeaderEntry {
   key: string;
@@ -33,10 +34,16 @@ export function contentSecurityPolicy(
 ): string {
   const script = ["'self'", `'nonce-${nonce}'`, ...(isDev ? ["'unsafe-eval'"] : [])].join(" ");
   const media = mediaOrigin === null ? "" : ` ${mediaOrigin}`;
+  // Style elements need the nonce or a same-origin file. Style attributes, which React and Next.js
+  // set (for example the route announcer), stay allowed through style-src-attr. `next dev` injects
+  // style elements for hot reload, so development keeps 'unsafe-inline' for elements too.
+  const styleElements = isDev ? "'self' 'unsafe-inline'" : `'self' 'nonce-${nonce}'`;
   return [
     "default-src 'self'",
     `script-src ${script}`,
-    "style-src 'self' 'unsafe-inline'",
+    `style-src ${styleElements}`,
+    `style-src-elem ${styleElements}`,
+    "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
     `connect-src 'self'${media}`,

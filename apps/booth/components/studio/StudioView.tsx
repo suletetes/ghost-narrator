@@ -327,7 +327,7 @@ export function StudioView({ projectId }: { projectId: string }) {
             </div>
           ) : (
             <div className="gn-st-section">
-              <AnalysisProgress projectId={projectId} />
+              <AnalysisProgress projectId={projectId} onFinished={() => void reload()} />
             </div>
           )}
 
@@ -393,7 +393,7 @@ export function StudioView({ projectId }: { projectId: string }) {
           {reviewing && (
             <details className="gn-st-details">
               <summary>Analysis</summary>
-              <AnalysisProgress projectId={projectId} />
+              <AnalysisProgress projectId={projectId} onFinished={() => void reload()} />
             </details>
           )}
         </aside>

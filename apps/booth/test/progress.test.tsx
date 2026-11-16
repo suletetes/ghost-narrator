@@ -155,4 +155,38 @@ describe("AnalysisProgress", () => {
     render(<AnalysisProgress projectId="p1" />);
     expect(await screen.findByRole("button", { name: "Retry from the failed stage" })).toBeTruthy();
   });
+
+  it("stops polling and calls onFinished once when the server reports the run ended", async () => {
+    let active = true;
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        stages: records(),
+        run: { active, cancelRequested: false, startedAt: "t", updatedAt: "t" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const onFinished = vi.fn();
+    render(<AnalysisProgress projectId="p1" onFinished={onFinished} />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    active = false;
+    await waitFor(() => expect(onFinished).toHaveBeenCalledTimes(1), { timeout: 4000 });
+    const calls = fetchMock.mock.calls.length;
+    await new Promise((r) => setTimeout(r, 2500));
+    expect(fetchMock.mock.calls.length).toBe(calls);
+    expect(onFinished).toHaveBeenCalledTimes(1);
+  }, 10_000);
+
+  it("resumes polling after a reload while the server reports an active run", async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        stages: records(),
+        run: { active: true, cancelRequested: false, startedAt: "t", updatedAt: "t" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AnalysisProgress projectId="p1" />);
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2), {
+      timeout: 4000,
+    });
+  }, 10_000);
 });

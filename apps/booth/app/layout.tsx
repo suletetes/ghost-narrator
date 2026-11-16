@@ -6,6 +6,7 @@ import "@fontsource/newsreader/latin-400.css";
 import "@fontsource/newsreader/latin-500.css";
 import "./globals.css";
 import "./ui.css";
+import "./studio.css";
 import { LIVE_REGION_ID } from "../src/announce";
 import { SiteHeader } from "./components/shell";
 import { mockEnabled } from "../lib/mock";
@@ -21,8 +22,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark">
-      <body className="gn-body">
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <body className="gn-body" suppressHydrationWarning>
         <a className="gn-skip-link" href="#main-content">
           Skip to main content
         </a>

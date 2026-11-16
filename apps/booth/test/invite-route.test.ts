@@ -31,7 +31,7 @@ describe("invite route (audit findings 5 and 6)", () => {
     vi.stubEnv("BOOTH_MOCK", "0");
     const res = await attempt(CODE);
     expect(res.status).toBe(200);
-    expect(res.headers.get("set-cookie")).toMatch(/gn_session=/);
+    expect(res.headers.get("set-cookie")).toMatch(/__Host-gn_session=/);
   });
 
   it("rotates the token on promotion: the old token is a visitor, the new one a describer, the id stays", async () => {
@@ -41,7 +41,7 @@ describe("invite route (audit findings 5 and 6)", () => {
     vi.stubEnv("BOOTH_MOCK", "0");
     const visitor = await resolveSession(new Request("http://localhost/"), repo, new Date());
     if (!visitor.ok || !visitor.value.newToken) throw new Error("setup failed");
-    const oldCookie = `gn_session=${visitor.value.newToken}`;
+    const oldCookie = `__Host-gn_session=${visitor.value.newToken}`;
 
     const res = await invite(
       new Request("http://localhost/api/session/invite", {
@@ -55,14 +55,14 @@ describe("invite route (audit findings 5 and 6)", () => {
       }),
     );
     expect(res.status).toBe(200);
-    const newToken = /gn_session=([A-Za-z0-9_-]{43})/.exec(
+    const newToken = /__Host-gn_session=([A-Za-z0-9_-]{43})/.exec(
       res.headers.get("set-cookie") ?? "",
     )?.[1];
     expect(newToken).toBeDefined();
     expect(newToken).not.toBe(visitor.value.newToken);
 
     const withNew = await resolveSession(
-      new Request("http://localhost/", { headers: { cookie: `gn_session=${newToken}` } }),
+      new Request("http://localhost/", { headers: { cookie: `__Host-gn_session=${newToken}` } }),
       repo,
       new Date(),
     );
@@ -118,6 +118,6 @@ describe("session reads and expiry", () => {
 
   it("clears the cookie when the session has expired", () => {
     const res = errorResponse("E_SESSION_EXPIRED", "Expired.", "c1");
-    expect(res.headers.get("set-cookie")).toMatch(/gn_session=;.*Max-Age=0/);
+    expect(res.headers.get("set-cookie")).toMatch(/__Host-gn_session=;.*Max-Age=0/);
   });
 });

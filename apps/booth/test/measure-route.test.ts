@@ -120,7 +120,7 @@ function cue(id: string, text: string): StoredCue {
 function request(path: string, token: string, body: unknown, method: string): Request {
   return new Request(`http://localhost${path}`, {
     method,
-    headers: { cookie: `gn_session=${token}`, "content-type": "application/json" },
+    headers: { cookie: `__Host-gn_session=${token}`, "content-type": "application/json" },
     body: JSON.stringify(body),
   });
 }

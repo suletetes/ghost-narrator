@@ -5,7 +5,9 @@ import {
   auditActorLabel,
   markDescriber,
   resolveSession,
+  SESSION_COOKIE,
   SESSION_MAX_AGE_SECONDS,
+  sessionCookie,
 } from "../lib/session";
 
 describe("expired session cookie (design 6.1, REQ-SEC-025)", () => {
@@ -17,7 +19,7 @@ describe("expired session cookie (design 6.1, REQ-SEC-025)", () => {
     const marked = await markDescriber(repo, first.value.session);
     if (!marked.ok) throw new Error("setup failed");
     const later = new Date(start.getTime() + (SESSION_MAX_AGE_SECONDS + 1) * 1000);
-    const cookie = `gn_session=${first.value.newToken}`;
+    const cookie = `__Host-gn_session=${first.value.newToken}`;
     const resolved = await resolveSession(
       new Request("http://localhost/", { headers: { cookie } }),
       repo,
@@ -40,5 +42,18 @@ describe("auditActorLabel (REQ-AUD-001, AC-AUTH-1)", () => {
       ok: true,
       value: "visitor:e1c699",
     });
+  });
+});
+
+describe("session cookie attributes", () => {
+  it("uses the __Host- prefix with Secure, Path=/ and no Domain, as the prefix requires", () => {
+    const cookie = sessionCookie("a".repeat(43));
+    expect(SESSION_COOKIE.startsWith("__Host-")).toBe(true);
+    expect(cookie.startsWith(`${SESSION_COOKIE}=`)).toBe(true);
+    const parts = cookie.split("; ");
+    expect(parts).toContain("Secure");
+    expect(parts).toContain("Path=/");
+    expect(parts).toContain("HttpOnly");
+    expect(parts.some((p) => p.toLowerCase().startsWith("domain="))).toBe(false);
   });
 });

@@ -5,8 +5,12 @@ import type { Result } from "@ghost-narrator/core";
 import { MOCK_SESSION, isLocalRequest, mockEnabled, mockReady } from "./mock";
 import type { BoothRepository, SessionRecord } from "./repository/types";
 
-/** Cookie that holds the random session token. Its value is never stored, only its SHA-256. */
-export const SESSION_COOKIE = "gn_session";
+/**
+ * Cookie that holds the random session token. Its value is never stored, only its SHA-256. The
+ * `__Host-` prefix makes the browser refuse it unless it is Secure, has `Path=/` and no Domain, so
+ * no subdomain can set or overwrite it.
+ */
+export const SESSION_COOKIE = "__Host-gn_session";
 
 /** A visitor session lasts 30 days (REQ-SEC-025, Assumption A-21). */
 export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;

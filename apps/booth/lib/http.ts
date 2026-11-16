@@ -54,7 +54,7 @@ export function errorResponse(
   if (code === "E_SESSION_EXPIRED") {
     response.headers.append(
       "Set-Cookie",
-      "gn_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
+      "__Host-gn_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
     );
   }
   return response;

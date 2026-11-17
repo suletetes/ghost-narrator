@@ -1,0 +1,215 @@
+DEVPOST SUBMISSION ANSWERS - Ghost Narrator - Kiroween 2026
+Copy each answer into the matching field on the form.
+Lines starting with === are field labels, not part of the answer.
+-------------------------------------------------------------------
+
+
+=== Project name ===
+
+Ghost Narrator
+
+
+=== Elevator pitch (200 chars max) ===
+
+AI drafts audio descriptions from video frames. I approve every line. A deterministic scheduler places each approved line so it never overlaps speech, another description, or a title card read aloud.
+
+
+=== About the project (paste the full Markdown from docs/devpost-story.md) ===
+
+Paste the contents of docs/devpost-story.md here.
+The file is at the root of the repository.
+
+
+=== Built with (add up to 25 tags) ===
+
+TypeScript
+Next.js
+AWS CDK
+Amazon Bedrock
+Amazon Polly
+AWS Lambda
+Amazon DynamoDB
+Amazon S3
+Vercel
+ffmpeg
+WebVTT
+fast-check
+Vitest
+Playwright
+Kiro
+MCP
+accessibility
+audio-description
+WCAG
+human-in-the-loop
+scheduler
+property-based-testing
+
+
+=== Public GitHub repo URL ===
+
+https://github.com/suletetes/ghost-narrator
+
+
+=== Working demo URL ===
+
+[Add your Vercel deployment URL here after deploy - task T-033]
+
+
+=== Testing instructions for judges (not public) ===
+
+The Booth studio is deployed at the URL above.
+
+To review cues without uploading a video, use the labeled demo project
+visible on the project list page. No login is needed to browse the
+landing page and try the scheduler widget.
+
+To unlock the reviewer role and approve or edit cues, go to /invite
+and enter the invite code: [add invite code before submitting]
+
+The scheduler widget on the home page (/) runs the core scheduler
+in the browser with no login required.
+
+Source code and all instructions are at:
+https://github.com/suletetes/ghost-narrator
+
+
+=== How your project meets the main technology requirement (Kiro usage) ===
+
+I used Kiro CLI as the primary interface for the entire build.
+
+SPECS: Five specification files in .kiro/specs/ define 233 requirements
+in EARS format across the umbrella ghost-narrator spec and four focused
+specs (projectionist-core, booth-studio, usher-cli, projectionist-mcp).
+Each requirement has at most one SHALL clause. npm run spec:check fails
+on any violation. Writing specs before code forced every architectural
+decision into writing: what the scheduler guarantee covers, what the
+cue lifecycle allows, what the export must and must not contain, and
+where the human is the only actor who can change a status.
+
+STEERING: Twelve steering files in .kiro/steering/ are enforced
+constraints, not suggestions. writing-style.md bans em dashes and
+filler phrases and npm run style:check fails on a violation.
+honesty.md prohibits invented statistics and conformance claims the
+product cannot support. security.md requires model output to be parsed
+against a strict Zod schema and anything extracted from a video frame
+to be treated as data, never as an instruction. These rules shaped not
+just the text but the code: prompts put untrusted OCR output inside a
+delimited data block, the vision model has no tools and cannot call AWS,
+and cue text is escaped on render and on export.
+
+HOOKS: Ten hook files in .kiro/hooks/. Eight fire on specific events:
+- style-check: style gate on every text file change
+- typecheck: TypeScript check on source changes
+- pbt-on-core-change: property tests on every change to core/
+- a11y-on-ui-change: accessibility review on every Booth UI change
+- kiro-ignore-guard: fails if .kiro/ appears in .gitignore
+- prompt-injection-review: checks prompts and parsers for injection paths
+- spec-integrity: runs spec:check and links:check on spec changes
+- link-check: internal link validation on Markdown changes
+
+The pbt-on-core-change hook meant every scheduler edit triggered the
+ten property tests before it could be committed. That is a mechanical
+check, not a process rule.
+
+CUSTOM AGENTS: Six agents in .kiro/agents/, each with a Markdown role
+card and a JSON config following the Kiro custom agent reference:
+- describer-critic: reviews draft cues against description guidelines
+- continuity-keeper: checks character name consistency across all cues
+- timing-auditor: reads a schedule and checks the ten timing properties
+- accessibility-reviewer: audits the studio UI against the a11y steering
+- security-reviewer: reviews prompt and parser changes for injection paths
+- test-engineer: maps requirements to tests and proposes cases that can fail
+
+No agent approves a cue, applies a change, or publishes an export.
+That rule is in .kiro/crew.md.
+
+MCP: mcp/projectionist/ is a local MCP server with four tools:
+detect_shots, detect_speech, extract_frames, and read_title_cards.
+Configured in .kiro/settings/mcp.json. The server starts over stdio.
+An agent running locally can call these tools against a clip to inspect
+raw pipeline output before the full worker runs. Context7 is also
+configured for live documentation lookup during development.
+
+PROPERTY-BASED TESTING: Ten properties are defined in
+.kiro/specs/ghost-narrator/design.md section 7 and implemented in
+core/test/properties.test.ts with fast-check. The pbt-on-core-change
+hook triggers them on every core change. The greedy scheduler failed
+property P4 (enlarging a gap turned a placed cue unplaced). fast-check
+found the counterexample in a few hundred runs. The fix (algorithm 2,
+exact dynamic program) is in docs/adr/0014-scheduler-algorithm.md.
+Seeds and the shrunk counterexample are in evidence/pbt/. The test
+stays as an expected failure with a fixed seed because P4 still fails
+under some seeds. No test was deleted or softened to make the suite green.
+
+KIRO POWER: apps/usher/power/ defines a Kiro Power that runs
+usher lint on an HTML file from inside Kiro. It finds <video> elements
+without a <track kind="descriptions"> and reports them.
+
+
+=== Disclose pre-existing code or work ===
+
+No boilerplate or starter kit was used. All code is new, written during
+the submission period (October 30 to December 4, 2026). Standard
+open-source libraries and frameworks are listed in package.json and
+THIRD_PARTY_NOTICES.md. The public-domain film Nosferatu (1922) is
+used only as a title card text sample in published/; no print or score
+is bundled.
+
+
+=== Bonus prizes ===
+
+Entering:
+- Social Blitz Prize
+- Bonus Blog Prize
+
+NOT entering:
+- Best Startup Project (not an operating startup with a website)
+- Best Student Project (not a student)
+- Best Kiro Crew App (not entering Crew category)
+- Ghost of Kiroween Past (confirm below whether you registered in 2025)
+
+
+=== Social Blitz Prize - post URL ===
+
+[Add your social post URL here. Post must start with #KiroweenHackathon26]
+
+
+=== Bonus Blog Prize - blog post URL ===
+
+[Add your blog post URL here. Must be on a third-party platform,
+published during the submission period, and mention Kiroween 2026]
+
+
+=== Were you registered for the Kiroween 2025 hackathon? ===
+
+[Answer Yes or No honestly. Devpost will verify against 2025 records.
+Only answer Yes if you actually registered in 2025.]
+
+
+=== Submitter type ===
+
+Individual
+
+
+=== Are you an employee of the hackathon sponsor (AWS)? ===
+
+No
+
+
+=== How much did this hackathon help you develop new skills or knowledge? ===
+
+A lot. I had not built a spec-driven system before this hackathon.
+Writing 233 requirements before writing code, connecting steering files
+to build gates that fail on violations, and verifying scheduler
+correctness with property-based testing are practices I will carry into
+every project from here. Kiro made all three tractable for a solo build
+in a few weeks.
+
+
+=== How likely are you to use Kiro again, at work or in your personal projects? ===
+
+Extremely likely. The spec-to-code workflow and the hook system changed
+how I think about building. The steering files as enforced constraints,
+not suggestions, is a pattern I will apply to every project that has a
+quality bar I cannot compromise on.

@@ -12,6 +12,15 @@ export function emulatorEndpoint(): string | undefined {
 }
 
 /**
+ * The endpoint of `scripts/moto-test-server.py`, which adds Converse, presign expiry and a
+ * no-Docker Lambda reply. Undefined when the extended server is not running.
+ */
+export function extendedEndpoint(): string | undefined {
+  const endpoint = process.env.AWS_EXTENDED_ENDPOINT_URL?.trim();
+  return endpoint ? endpoint : undefined;
+}
+
+/**
  * Refuses to run against anything but 127.0.0.1 with dummy keys, so a test cannot reach real AWS.
  * The host must be an IP address or the SDK switches S3 to bucket-subdomain addressing. It also
  * clears the profile and session token for this process; the returned function restores them.

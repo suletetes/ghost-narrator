@@ -18,7 +18,7 @@ Audits the studio UI and exported files against .kiro/steering/accessibility.md.
 
 ## Input
 
-changed UI files, ghost-narrator-ui/ui.md, screenshots if available
+changed UI files, screenshots if available
 
 ## Output
 

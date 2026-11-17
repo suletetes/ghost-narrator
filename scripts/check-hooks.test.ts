@@ -56,7 +56,7 @@ describe("kiro hooks", () => {
 
   it.each(hooks)("$file references files that exist", ({ data }) => {
     const prompt: string = data.then.prompt;
-    const refs = [...prompt.matchAll(/(?:\.kiro\/steering|ghost-narrator-ui)\/[\w./-]+\.md/g)];
+    const refs = [...prompt.matchAll(/(?:\.kiro\/steering)\/[\w./-]+\.md/g)];
     for (const m of refs) {
       expect(existsSync(path.join(root, m[0])), `${m[0]} does not exist`).toBe(true);
     }

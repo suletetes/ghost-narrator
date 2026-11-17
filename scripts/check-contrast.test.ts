@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ESM script without types
 import * as contrast from "./check-contrast.mjs";
 
-const css = readFileSync("ghost-narrator-ui/tokens.css", "utf8");
+const css = readFileSync("tokens.css", "utf8");
 
 describe("contrast math", () => {
   it("returns 21 for black on white and 1 for identical colors", () => {
@@ -171,30 +171,5 @@ describe("tokens.css rules", () => {
     expect(noComments).toMatch(/--gn-font-display:\s*"Newsreader"/);
     expect(noComments).toMatch(/--gn-font-sans:\s*"IBM Plex Sans"/);
     expect(noComments).toMatch(/--gn-font-mono:\s*"IBM Plex Mono"/);
-  });
-});
-
-describe("DESIGN.md", () => {
-  const design = readFileSync("ghost-narrator-ui/DESIGN.md", "utf8");
-
-  it("embeds exactly the table the script generates", () => {
-    const m = design.match(/<!-- contrast:start -->\n([\s\S]*?)\n<!-- contrast:end -->/);
-    expect(m, "contrast markers").not.toBeNull();
-    const expected = contrast.toMarkdown(contrast.run(css).rows);
-    expect((m as RegExpMatchArray)[1]).toBe(expected);
-  });
-
-  it("lists every color token value of both themes", () => {
-    const { raw } = contrast.run(css).themes;
-    for (const theme of ["dark", "light"] as const) {
-      for (const [name, value] of Object.entries(raw[theme] as Record<string, string>)) {
-        if (!/^#[0-9a-f]{6}$/i.test(value)) continue;
-        expect(design, `--gn-${name} ${theme} ${value}`).toContain(value);
-      }
-    }
-  });
-
-  it("no longer describes the retired identity", () => {
-    expect(design).not.toMatch(/lime|Inter\b|JetBrains|Gothic/);
   });
 });

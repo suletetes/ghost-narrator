@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Contrast gate for ghost-narrator-ui/tokens.css.
+// Contrast gate for tokens.css at the repository root.
 // Parses the dark and light themes, then checks every declared foreground and
 // background pair with the WCAG 2 relative luminance formula.
 // Text pairs need 4.5:1. Boundaries, focus ring and graphics need 3:1.
@@ -11,7 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const TOKENS_PATH = path.join(ROOT, "ghost-narrator-ui", "tokens.css");
+export const TOKENS_PATH = path.join(ROOT, "tokens.css");
 
 export const TEXT_MIN = 4.5;
 export const UI_MIN = 3;

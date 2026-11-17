@@ -1,5 +1,4 @@
-/* Studio for /app/[projectId]. Follows stitch_ghostnarrator/s05_cue_review_workspace with tokens
-   only (ADR 0013, no Tailwind). Hairlines, no shadows, radius 6px at most. */
+/* Studio for /app/[projectId]. Tokens only (ADR 0013, no Tailwind). Hairlines, no shadows, radius 6px at most. */
 
 .gn-st {
   display: flex;

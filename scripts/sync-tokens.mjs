@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Design token sync and drift gate.
-// ghost-narrator-ui/tokens.css is the only source of truth. Vercel builds
+// tokens.css at the repository root is the only source of truth. Vercel builds
 // apps/booth with that folder as the root, so the build cannot import files
 // outside it. This script keeps a copy inside the app. The copy is the source
 // minus the Tailwind v4 @theme mapping at the end, because apps/booth has no
@@ -12,7 +12,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const SOURCE = "ghost-narrator-ui/tokens.css";
+export const SOURCE = "tokens.css";
 export const TARGET = "apps/booth/app/tokens.css";
 export const STRIP_TAILWIND = true;
 const TAILWIND_MARKER = "/*\n * Tailwind v4 theme mapping.";

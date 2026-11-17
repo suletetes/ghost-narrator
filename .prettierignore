@@ -17,7 +17,7 @@ kiroween.md
 *.md
 
 # Compiled by Tailwind from stitch_ghostnarrator/assets/stitch.src.css (see README.txt there)
-stitch_ghostnarrator/assets/stitch.css
+
 
 # Raw gate evidence is saved unedited (evidence/README.md). Reformatting it would break that rule.
 evidence/gate/

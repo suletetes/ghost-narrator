@@ -574,7 +574,6 @@ export function checkRepo(root) {
     "README.md",
     "package.json",
     "docs/ARCHITECTURE.md",
-    "ghost-narrator-ui/ui.md",
     ".kiro/steering/product.md",
     ".kiro/specs/ghost-narrator/requirements.md",
     ".kiro/specs/ghost-narrator/design.md",

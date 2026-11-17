@@ -1,7 +1,7 @@
-/*
+﻿/*
  * Ghost Narrator design tokens.
  * Source of truth for color, type, space, radius, motion and layers.
- * Reference: ghost-narrator-ui/DESIGN.md and ghost-narrator-ui/ui.md.
+ * Reference: docs/adr/0009-visual-identity.md.
  * Components use these variables or the Tailwind theme names at the end.
  * Do not hardcode hex values in components.
  *

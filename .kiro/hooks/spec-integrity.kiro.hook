@@ -8,7 +8,6 @@
     "patterns": [
       ".kiro/specs/**/*.md",
       "docs/**/*.md",
-      "ghost-narrator-ui/**/*.md",
       "README.md"
     ]
   },

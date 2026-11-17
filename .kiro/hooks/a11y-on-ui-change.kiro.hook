@@ -8,13 +8,12 @@
     "patterns": [
       "apps/booth/**/*.tsx",
       "apps/booth/**/*.css",
-      "ghost-narrator-ui/**/*.css",
-      "ghost-narrator-ui/**/*.md"
+      "tokens.css"
     ]
   },
   "then": {
     "type": "askAgent",
-    "prompt": "UI changed. Follow .kiro/steering/accessibility.md and ghost-narrator-ui/UI_AUDIT_PROMPT.md. Run npm run ui:contrast when tokens changed. Check keyboard access, focus visibility, labels, contrast in both themes, live regions and reduced motion. Use the accessibility-reviewer agent (read-only) and write its report to evidence/accessibility-reviewer/. Do not claim a manual test that was not performed."
+    "prompt": "UI changed. Follow .kiro/steering/accessibility.md and the UI audit prompt in docs/. Run npm run ui:contrast when tokens changed. Check keyboard access, focus visibility, labels, contrast in both themes, live regions and reduced motion. Use the accessibility-reviewer agent (read-only) and write its report to evidence/accessibility-reviewer/. Do not claim a manual test that was not performed."
   },
   "workspaceFolderName": "ghost-narrator"
 }

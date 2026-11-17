@@ -5,7 +5,7 @@ fileMatchPattern: "{apps/booth/**,ghost-narrator-ui/**,**/*.tsx,**/*.css}"
 
 # Frontend steering
 
-Applies to `apps/booth`. Hosted on Vercel. Visual and interaction design lives in `ghost-narrator-ui/ui.md`, audit method in `ghost-narrator-ui/UI_AUDIT_PROMPT.md`.
+Applies to `apps/booth`. Hosted on Vercel. Visual and interaction design decisions are in `docs/adr/0009-visual-identity.md`.
 
 ## Stack
 
@@ -16,7 +16,7 @@ Applies to `apps/booth`. Hosted on Vercel. Visual and interaction design lives i
 
 ## Rules
 
-1. Tokens come from `ghost-narrator-ui/DESIGN.md` and `ghost-narrator-ui/tokens.css`, with behavior in `ghost-narrator-ui/ui.md`. Do not invent new colors or spacing in components. Run `npm run ui:contrast` after any token change.
+1. Tokens come from `docs/adr/0009-visual-identity.md` and `tokens.css` at the repository root, with the synced copy at `apps/booth/app/tokens.css`. Do not invent new colors or spacing in components. Run `npm run ui:contrast` after any token change.
 2. One component per file. Props typed. No `any`.
 3. Data access goes through typed functions that call the API. Components never talk to AWS directly.
 4. The scheduler and WebVTT logic are imported from `@ghost-narrator/core`. Never reimplemented in the UI.

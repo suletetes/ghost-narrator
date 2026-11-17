@@ -1,7 +1,6 @@
 /*
- * Booth global styles. Tokens come from tokens.css, a copy of
- * ghost-narrator-ui/tokens.css (the source of truth) without its Tailwind
- * mapping. Edit the source, then run npm run tokens:sync. npm run tokens:check fails when the copy drifts.
+ * Booth global styles. Tokens come from tokens.css at the repo root (the source of truth)
+ * without its Tailwind mapping. Edit the source, then run npm run tokens:sync. npm run tokens:check fails when the copy drifts.
  * Dark is the default. Light follows data-theme or prefers-color-scheme, and
  * reduced motion zeroes the motion tokens. All of that lives in tokens.css.
  *

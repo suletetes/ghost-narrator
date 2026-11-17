@@ -83,7 +83,7 @@ The scheduler is deterministic code in `core/`. No model decides timing. Archite
 | `infra/` | AWS CDK stacks: storage, data, worker, deploy role, budgets | `cdk synth` works with no AWS credentials. Nothing is deployed (T-033, owner) |
 | `published/` | Public-domain or CC0 described films | Empty. Planned (T-026) |
 | `evidence/` | Redacted run logs, property-test seeds, browser results | Contains only runs that happened |
-| `ghost-narrator-ui/` | UI specification, design tokens and the Stitch prompt pack | Specification. The Booth reads a synced copy of `tokens.css` |
+| `tokens.css` | Design token source of truth for color, type, space, motion | Synced to `apps/booth/app/tokens.css` via `npm run tokens:sync` |
 | `docs/` | Architecture, cost, runbook, ADRs, gate scorecard, diagrams | See [Documentation](#documentation) |
 | `.kiro/` | Specs, steering, hooks, agents, Crew workflow and MCP settings | Present. Kept tracked on purpose |
 

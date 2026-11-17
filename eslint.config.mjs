@@ -48,18 +48,6 @@ export default tseslint.config(
     rules: { "no-restricted-imports": "off" },
   },
   {
-    // Stitch reference screens ship a browser script and a CommonJS Tailwind config.
-    files: ["stitch_ghostnarrator/assets/stitch.js"],
-    languageOptions: {
-      globals: { document: "readonly", window: "readonly", Element: "readonly" },
-    },
-  },
-  {
-    files: ["stitch_ghostnarrator/assets/tailwind.config.cjs"],
-    languageOptions: { globals: { module: "writable" } },
-    rules: { "@typescript-eslint/no-require-imports": "off" },
-  },
-  {
     // On-demand browser measurement scripts run callbacks inside the page.
     files: ["scripts/measure-responsive.mjs", "scripts/measure-focus.mjs"],
     languageOptions: {

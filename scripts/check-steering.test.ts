@@ -40,7 +40,7 @@ describe("steering files", () => {
     const text = read(`.kiro/steering/${file}`);
     const refs = [
       ...text.matchAll(
-        /`((?:docs|ghost-narrator-ui|\.kiro|scripts|evidence)\/[\w./-]+\.(?:md|css|mjs|json))`/g,
+        /`((?:docs|\.kiro|scripts|evidence)\/[\w./-]+\.(?:md|css|mjs|json))`/g,
       ),
     ];
     for (const m of refs) {

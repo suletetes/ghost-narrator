@@ -1,0 +1,149 @@
+Ghost Narrator - What to finish before Dec 4 deadline
+Deadline: 2026-12-04 2:00 PM PT  |  Planned submit date: 2026-12-03
+=======================================================================
+
+
+MUST DO (submission will fail without these)
+--------------------------------------------
+
+1. DEPLOY THE APP
+   - Open an AWS account if you do not have one
+   - Run CDK stacks (see docs/deploy.md Part 2):
+       cd infra
+       npx cdk deploy --all -c VERCEL_TEAM_SLUG=<your-slug> -c VERCEL_PROJECT_NAME=<your-project>
+   - Create a Vercel project, root directory = apps/booth
+   - In Vercel project settings: turn on OIDC Federation (Team issuer mode)
+   - Set these env vars in Vercel (Production environment):
+       AWS_ROLE_ARN       (BoothRoleArn output from CDK)
+       AWS_REGION         (the region you deployed to)
+       S3_BUCKET
+       DDB_TABLE
+       WORKER_FUNCTION_NAME
+       POLLY_VOICE_IDS
+       INVITE_CODE        (at least 16 characters, from a password generator)
+       DAILY_GENERATION_CAP
+       BEDROCK_MODEL_ID
+   - Push the worker Docker image:
+       Run .github/workflows/deploy-worker.yml or push manually
+   - Enable Bedrock model access for your chosen model in the AWS console
+   - Deploy the Booth to Vercel (push main or trigger from dashboard)
+   - Verify the deployed URL opens logged out
+   - Record the deployed URL -- add it to devpost-answers.txt
+
+2. MAKE THE REPO PUBLIC
+   - Go to GitHub repo settings > Danger Zone > Change visibility > Public
+   - Confirm the MIT license is visible in the About section of the repo page
+   - Confirm .kiro/ is at the root and not gitignored (npm run kiro:check)
+
+3. RECORD THE DEMO VIDEO (under 3 minutes, YouTube, public)
+   Follow docs/DEMO-SCRIPT.md shot list. Quick summary:
+   - 0:00-0:15  Home page, explain the problem
+   - 0:15-0:35  Demo page with the labelled sample (say it is a sample)
+   - 0:35-1:05  Create a project in the studio
+   - 1:05-1:45  Review cues: approve with Enter, edit one, reject one
+   - 1:45-2:15  Timeline showing placed cues
+   - 2:15-2:35  Export page, download WebVTT
+   - 2:35-2:55  Show .kiro/ folder in the repo (specs, hooks, agents)
+   Rules: no copyrighted music, no third-party trademarks
+   Upload to YouTube as public or unlisted (no password)
+   Add the YouTube URL to devpost-answers.txt
+
+4. CHOOSE YOUR HACKATHON CATEGORY
+   Pick one on the Devpost form:
+   - Resurrection (bringing audio description tooling back with AI)   <- fits best
+   - Frankenstein (stitching AI + deterministic scheduler + human gate)
+   - Costume Contest (polished haunting UI)
+   - Skeleton Crew (needs two separate app folders -- skip unless you add a second app)
+   Decision pending as D-013. Due was 2026-11-20.
+
+5. SUBMIT THE DEVPOST FORM
+   Use devpost-answers.txt for every field.
+   Fields to fill yourself before submitting:
+   - Working demo URL  (from step 1)
+   - Demo video URL    (from step 3)
+   - Category          (from step 4)
+   - Invite code for judges
+   Submit before 2026-12-04 2:00 PM PT
+
+
+SHOULD DO (makes the submission stronger)
+-----------------------------------------
+
+6. RUN ONE REAL ANALYSIS END TO END (needs step 1 done)
+   - Upload a short public-domain clip (60-90 seconds, silent film works)
+   - Start analysis in the Booth
+   - Wait for all 8 stages to complete
+   - Approve a few cues in the studio
+   - Export the WebVTT
+   - Save the run log to evidence/gate/g1/
+   This satisfies gates G1, G2 (rate the cues yourself), G3 (check title card OCR),
+   G4 (already passed), G5 (already passed), G6 (record cost from AWS console).
+   Fill in docs/GATE.md with the results and dates.
+
+7. POST FOR SOCIAL BLITZ BONUS PRIZE
+   Post on any platform (X, LinkedIn, etc.)
+   First words must be: #KiroweenHackathon26
+   Talk about your favorite thing about Kiro and how it changed your approach.
+   Add the post URL to devpost-answers.txt before submitting.
+
+8. WRITE AND PUBLISH A BLOG POST (Bonus Blog Prize)
+   Platform: Dev.to, Hashnode, Medium, or any public blog
+   Must mention it is written as part of Kiroween 2026 hackathon
+   Must be published during the submission period (before Dec 4)
+   Add the blog post URL to devpost-answers.txt before submitting.
+
+9. REQUEST KIRO CREDITS (free 4,000 credits)
+   Deadline: 2026-12-01 12:00 PM PT  <-- before the submission deadline
+   Go to the Resources tab on the Devpost hackathon page
+   ID verification is required
+   Redeem codes before 2026-12-04
+
+
+NICE TO HAVE (improves the product, not required for submission)
+----------------------------------------------------------------
+
+10. RE-FETCH THE 5 SOURCED FACTS
+    The five facts in requirements.md section 0.2 were last fetched 2026-11-15.
+    Pages change. Re-fetch before submitting and update the Retrieved dates.
+    Facts to re-check:
+    - WHO 2.2 billion vision impairment figure
+    - WCAG 1.2.5 and 1.2.7 level confirmation
+    - W3C H96 (no native browser support for <track kind="descriptions">)
+    - ADA Title II web rule compliance date (2027-04-26)
+    - European Accessibility Act (2025-06-28)
+
+11. SET BOOTH_ORIGINS IN VERCEL (audit item O-02)
+    After deploy: set BOOTH_ORIGINS to your production Vercel URL
+    e.g. https://your-app.vercel.app
+    This tightens the CORS allowed origins.
+
+12. RUN npm audit BEFORE SUBMISSION
+    npm audit
+    Two moderate vulns (minimatch in aws-cdk-lib) are accepted -- see docs/DEPENDENCY-OVERRIDES.md
+    New advisories can appear. If any new ones show up, review them.
+
+13. RE-CHECK ALL GATES PASS ON A FRESH CLONE
+    git clone https://github.com/suletetes/ghost-narrator fresh-check
+    cd fresh-check
+    npm ci
+    npm run typecheck && npm test && npm run style:check && npm run kiro:check && npm run spec:check && npm run links:check
+
+
+AFTER SUBMISSION (before judging ends 2027-01-29)
+--------------------------------------------------
+
+14. Keep the app online through 2027-01-29 (ADR 0008)
+    Set AWS Budgets alarms at $25 and $50
+    Watch for unexpected costs
+    Teardown after the judging period ends (see docs/RUNBOOK.md)
+
+15. Watch the Devpost page for judge messages or questions
+
+
+QUICK REFERENCE - KEY DATES
+-----------------------------
+2026-12-01 12:00 PM PT  Kiro credit request deadline
+2026-12-03              Planned submission day
+2026-12-04 2:00 PM PT  HARD DEADLINE - no extensions
+2026-12-16              Judging starts
+2027-01-29              Judging ends, app can go offline after this

@@ -58,13 +58,29 @@ For gate G1 the clip is 60 to 90 seconds. Record the clip name, its source and l
 
 1. Maintainer enables Bedrock model access in their own AWS account and records the model id (T-013).
 2. Create AWS Budgets alarms at $25 and $50 before anything else.
-3. Run `npx cdk synth` in `infra/` and review the template.
+3. Run `npx cdk synth` in `infra/` and review the five templates. Synth needs no AWS credentials but does need owner values: set `WORKER_IMAGE_URI`, `BUDGET_ALERT_EMAIL` and `GITHUB_REPOSITORY`, then pass `-c BEDROCK_MODEL_ID=<id> -c POLLY_VOICE_IDS=<voice,voice>`. Missing values fail with a message that names the variable.
 4. With maintainer approval, `cdk deploy` the stacks: S3, DynamoDB, Lambda container, Budgets, OIDC role.
 5. Build and push the worker image. Test with a tiny clip.
 6. Set environment variables in the Vercel project. Deploy the Booth.
 7. Verify headers on the deployed URL with `curl -I` and save the output in `evidence/deploy/`.
 8. Open the app logged out. Confirm demo mode works without sign-in (REQ-DEM-001).
 9. Confirm the invite code and daily cap reject requests as designed.
+
+### Live smoke checklist
+
+Local emulator runs do not prove the deployed system works. Check these in a throwaway account with a tiny clip and stop when a step fails. Save commands and outputs under `evidence/deploy/`.
+
+1. Record the account id, region, Bedrock model id, voice ids and the five stack outputs.
+2. Confirm the Vercel OIDC role assumes with `aws sts get-caller-identity` from a preview deployment.
+3. Upload one short clip through a presigned link and read it back before the 300 second expiry.
+4. Start an analysis run. Check each of the eight stage records reaches `done` in DynamoDB.
+5. Confirm one Bedrock draft and one Polly synthesis happened, with no `E_VISION_UNAVAILABLE`.
+6. Approve one cue and export. Check the WebVTT cue and the pause sidecar against the clip.
+7. Check CloudWatch for throttling, timeouts and function errors during the run.
+8. Confirm the budget alarms exist and that no other resource was created.
+9. Run the teardown steps below and confirm the account is empty of project resources.
+
+A passing local suite plus a passing checklist is the evidence needed to move the status off pre-alpha. Neither alone is enough.
 
 ## Monitoring through judging (to 2027-01-29)
 

@@ -2,8 +2,16 @@ import * as cdk from "aws-cdk-lib";
 import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
-import { readBoothOrigins, readBoothRoleName, readConfig, REQUIRED_ENV } from "../src/config.ts";
+import {
+  readBoothOrigins,
+  readBoothRoleName,
+  readConfig,
+  readVercelContext,
+  readWorkerReservedConcurrency,
+  REQUIRED_ENV,
+} from "../src/config.ts";
 import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
+import { ecrRepositoryOf } from "../src/stacks/deploy-stack.ts";
 import { baseModelId, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
 
 const config = {
@@ -304,7 +312,7 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
-  it("expires frames, keyframes, cache and audio after 30 days and nothing else (A-17)", () => {
+  it("expires regenerable objects after 30 days, including source videos and exports (A-17, D-010)", () => {
     const rules = stacks.GhostNarratorStorage!.findResources("AWS::S3::Bucket");
     const [bucket] = Object.values(rules);
     const lifecycle = (
@@ -317,6 +325,8 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
       expect(rule.ExpirationInDays).toBe(MEDIA_RETENTION_DAYS);
       expect(rule.Status).toBe("Enabled");
     }
+    const prefixes = lifecycle.map((r) => r.Prefix);
+    expect(prefixes).toContain("projects/");
   });
 
   it("uses an on-demand DynamoDB table with string keys pk and sk", () => {
@@ -327,6 +337,13 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
         { AttributeName: "sk", KeyType: "RANGE" },
       ],
       PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true },
+    });
+  });
+
+  it("expires items through the ttl attribute the Booth writes (audit finding 9)", () => {
+    stacks.GhostNarratorData!.hasResourceProperties("AWS::DynamoDB::Table", {
+      // Must match TTL_ATTRIBUTE in apps/booth/lib/repository/dynamo.ts.
+      TimeToLiveSpecification: { AttributeName: "ttl", Enabled: true },
     });
   });
 
@@ -391,7 +408,7 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
-  it("lets the deploy role update and read only the worker function", () => {
+  it("lets the deploy role update the worker function and push only to the worker repository", () => {
     stacks.GhostNarratorDeploy!.hasResourceProperties("AWS::IAM::Policy", {
       PolicyDocument: {
         Statement: [
@@ -400,9 +417,45 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
             Effect: "Allow",
             Resource: { "Fn::ImportValue": Match.stringLikeRegexp("WorkerFunction") },
           },
+          {
+            Action: [
+              "ecr:BatchCheckLayerAvailability",
+              "ecr:BatchGetImage",
+              "ecr:CompleteLayerUpload",
+              "ecr:GetDownloadUrlForLayer",
+              "ecr:InitiateLayerUpload",
+              "ecr:PutImage",
+              "ecr:UploadLayerPart",
+            ],
+            Effect: "Allow",
+            Resource: {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  { Ref: "AWS::Partition" },
+                  ":ecr:us-east-1:",
+                  { Ref: "AWS::AccountId" },
+                  ":repository/ghost-narrator-worker",
+                ],
+              ],
+            },
+          },
+          { Action: "ecr:GetAuthorizationToken", Effect: "Allow", Resource: "*" },
         ],
       },
     });
+  });
+
+  it("reads the ECR repository from the image URI and refuses a URI that is not ECR", () => {
+    expect(ecrRepositoryOf("123456789012.dkr.ecr.eu-west-1.amazonaws.com/team/worker:v1")).toEqual({
+      region: "eu-west-1",
+      name: "team/worker",
+    });
+    expect(ecrRepositoryOf("ghcr.io/owner/worker:v1")).toBeNull();
+    expect(() =>
+      buildApp({ ...config, workerImageUri: "ghcr.io/owner/worker:v1" }, CONTEXT),
+    ).toThrow(/WORKER_IMAGE_URI/);
   });
 
   it("creates no IAM access keys in any stack", () => {
@@ -448,5 +501,170 @@ describe("readConfig", () => {
 
   it("lists every required name", () => {
     expect(REQUIRED_ENV).toEqual(["WORKER_IMAGE_URI", "BUDGET_ALERT_EMAIL", "GITHUB_REPOSITORY"]);
+  });
+});
+
+describe("the Booth OIDC role (audit finding 1, ADR 0003)", () => {
+  const VERCEL = { VERCEL_TEAM_SLUG: "acme-team", VERCEL_PROJECT_NAME: "ghost-booth" };
+
+  function boothAccess(): Template {
+    const app = buildApp(config, { ...CONTEXT, ...VERCEL });
+    return Template.fromStack(app.node.findChild("GhostNarratorBoothAccess") as cdk.Stack);
+  }
+
+  type Statement = { Action: string | string[]; Resource: unknown; Condition?: unknown };
+  function roleStatements(template: Template): Statement[] {
+    return Object.values(template.findResources("AWS::IAM::Policy")).flatMap(
+      (p) =>
+        (p as { Properties: { PolicyDocument: { Statement: Statement[] } } }).Properties
+          .PolicyDocument.Statement,
+    );
+  }
+
+  it("makes no Booth role when the Vercel context is not set", () => {
+    const app = buildApp(config, CONTEXT);
+    expect(app.node.tryFindChild("GhostNarratorBoothAccess")).toBeUndefined();
+  });
+
+  it("trusts only the production environment of one Vercel project with the STS audience", () => {
+    const template = boothAccess();
+    template.hasResourceProperties("AWS::IAM::OIDCProvider", {
+      Url: "https://oidc.vercel.com/acme-team",
+      ClientIdList: ["sts.amazonaws.com"],
+    });
+    template.hasResourceProperties("AWS::IAM::Role", {
+      MaxSessionDuration: 3600,
+      AssumeRolePolicyDocument: {
+        Statement: [
+          Match.objectLike({
+            Action: "sts:AssumeRoleWithWebIdentity",
+            Condition: {
+              StringEquals: {
+                "oidc.vercel.com/acme-team:aud": "sts.amazonaws.com",
+                "oidc.vercel.com/acme-team:sub":
+                  "owner:acme-team:project:ghost-booth:environment:production",
+              },
+            },
+          }),
+        ],
+      },
+    });
+  });
+
+  it("grants exactly the table, bucket prefix and worker actions, with no wildcard action or resource", () => {
+    const statements = roleStatements(boothAccess());
+    const actions = statements.flatMap((s) => (Array.isArray(s.Action) ? s.Action : [s.Action]));
+    expect([...actions].sort()).toEqual(
+      [
+        "dynamodb:DeleteItem",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:Query",
+        "dynamodb:UpdateItem",
+        "lambda:InvokeFunction",
+        "s3:DeleteObject",
+        "s3:GetObject",
+        "s3:ListBucket",
+        "s3:PutObject",
+      ].sort(),
+    );
+    for (const action of actions) expect(action).not.toContain("*");
+    const resources = JSON.stringify(statements.map((s) => s.Resource));
+    expect(resources).not.toMatch(/"\*"/);
+    for (const prefix of ["projects/", "audio/", "keyframes/", "frames/", "cache/", "artifacts/"]) {
+      expect(resources).toContain(`/${prefix}*`);
+    }
+  });
+
+  it("outputs the role ARN for AWS_ROLE_ARN", () => {
+    boothAccess().hasOutput("BoothRoleArn", {});
+  });
+});
+
+describe("readVercelContext", () => {
+  const read = (values: Record<string, unknown>) => () => readVercelContext((key) => values[key]);
+
+  it("returns nothing when neither key is set", () => {
+    expect(read({})()).toBeUndefined();
+  });
+
+  it("returns both trimmed slugs when both are set", () => {
+    expect(read({ VERCEL_TEAM_SLUG: " acme ", VERCEL_PROJECT_NAME: "booth" })()).toEqual({
+      teamSlug: "acme",
+      projectName: "booth",
+    });
+  });
+
+  it("refuses one key alone or a value that is not a slug, naming the key and no value", () => {
+    const cases: Array<[Record<string, unknown>, string]> = [
+      [{ VERCEL_TEAM_SLUG: "acme" }, "VERCEL_PROJECT_NAME"],
+      [{ VERCEL_PROJECT_NAME: "booth" }, "VERCEL_TEAM_SLUG"],
+      [{ VERCEL_TEAM_SLUG: "Acme:Team*", VERCEL_PROJECT_NAME: "booth" }, "VERCEL_TEAM_SLUG"],
+      [{ VERCEL_TEAM_SLUG: "acme", VERCEL_PROJECT_NAME: "x/../y" }, "VERCEL_PROJECT_NAME"],
+    ];
+    for (const [values, key] of cases) {
+      let message = "";
+      try {
+        read(values)();
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toContain(key);
+      expect(message).not.toContain("Acme:Team*");
+      expect(message).not.toContain("x/../y");
+    }
+  });
+});
+
+describe("worker invoke settings (audit finding 8)", () => {
+  const workerTemplate = (context: Record<string, string> = {}): Template => {
+    const app = buildApp(config, { ...CONTEXT, ...context });
+    return Template.fromStack(app.node.findChild("GhostNarratorWorker") as cdk.Stack);
+  };
+
+  it("runs on x86_64 with 2048 MB of scratch space and no reserved concurrency by default", () => {
+    const template = workerTemplate();
+    template.hasResourceProperties("AWS::Lambda::Function", {
+      Architectures: ["x86_64"],
+      EphemeralStorage: { Size: 2048 },
+      ReservedConcurrentExecutions: Match.absent(),
+    });
+  });
+
+  it("reserves the given concurrency when WORKER_RESERVED_CONCURRENCY is set", () => {
+    workerTemplate({ WORKER_RESERVED_CONCURRENCY: "3" }).hasResourceProperties(
+      "AWS::Lambda::Function",
+      { ReservedConcurrentExecutions: 3 },
+    );
+  });
+
+  it("never retries a failed async run and sends the event to an encrypted queue", () => {
+    const template = workerTemplate();
+    const [queueId] = Object.keys(template.findResources("AWS::SQS::Queue"));
+    template.hasResourceProperties("AWS::SQS::Queue", { SqsManagedSseEnabled: true });
+    template.hasResourceProperties("AWS::Lambda::EventInvokeConfig", {
+      Qualifier: "$LATEST",
+      MaximumRetryAttempts: 0,
+      MaximumEventAgeInSeconds: 60,
+      DestinationConfig: { OnFailure: { Destination: { "Fn::GetAtt": [queueId, "Arn"] } } },
+    });
+    template.hasResourceProperties("AWS::IAM::Policy", {
+      PolicyDocument: {
+        Statement: Match.arrayWith([
+          Match.objectLike({
+            Action: Match.arrayWith(["sqs:SendMessage"]),
+            Resource: { "Fn::GetAtt": [queueId, "Arn"] },
+          }),
+        ]),
+      },
+    });
+  });
+
+  it("refuses a reserved concurrency that is not a whole number from 1 to 100", () => {
+    for (const bad of ["0", "101", "-1", "2.5", "many", ""]) {
+      expect(() => readWorkerReservedConcurrency(() => bad)).toThrow(/WORKER_RESERVED_CONCURRENCY/);
+    }
+    expect(readWorkerReservedConcurrency(() => undefined)).toBeUndefined();
+    expect(readWorkerReservedConcurrency(() => " 10 ")).toBe(10);
   });
 });

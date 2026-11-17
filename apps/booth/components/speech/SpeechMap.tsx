@@ -5,6 +5,7 @@ import type { Schedule } from "@ghost-narrator/core";
 import { scheduleInputFrom } from "../../lib/schedule-input";
 import { useSchedule } from "../../lib/useSchedule";
 import { announce, announceAlert } from "../../src/announce";
+import { isStaleFailure } from "../../src/stale";
 import type { StudioData } from "../studio/studio-model";
 import { Button } from "../ui/Button";
 import {
@@ -44,10 +45,13 @@ export function SpeechMap({
   projectId,
   data,
   onSaved,
+  onStale,
 }: {
   projectId: string;
   data: StudioData;
   onSaved: () => void;
+  /** Called when the server says the map on the page is out of date, so the page reloads it. */
+  onStale?: (() => void) | undefined;
 }) {
   const headingId = useId();
   const errorId = useId();
@@ -130,6 +134,7 @@ export function SpeechMap({
         const message = await failureText(res);
         setError(message);
         announceAlert(message);
+        if (isStaleFailure(message)) onStale?.();
         return;
       }
       const body = (await res.json()) as SavedSpeech;

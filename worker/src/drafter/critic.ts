@@ -17,24 +17,31 @@ export const LENGTH_LIMIT_WORDS = 20;
 /** At most this many shortened drafts for one cue (Assumption A-08, REQ-CRT-007). */
 export const MAX_SHORTENED_DRAFTS = 2;
 
-export const criticFindingSchema = z.object({
-  check: z.enum(CRITIC_CHECKS),
-  result: z.enum(CRITIC_RESULTS),
-  note: z.string().max(280),
-});
+export const criticFindingSchema = z
+  .object({
+    check: z.enum(CRITIC_CHECKS),
+    result: z.enum(CRITIC_RESULTS),
+    note: z.string().max(280),
+  })
+  .strict();
 
 export type CriticFinding = z.infer<typeof criticFindingSchema>;
 
-/** Critic model output. Unknown fields are dropped, and `findings` holds at most eight items. */
-export const criticOutputSchema = z.object({
-  findings: z.array(criticFindingSchema).max(8),
-  shortened: z
-    .string()
-    .min(1)
-    .max(500)
-    .refine((text) => text.trim().length > 0, "Shortened text must not be blank.")
-    .optional(),
-});
+/**
+ * Critic model output. The schema is strict: an unknown field fails validation, like the draft
+ * schema (audit finding 10). `findings` holds at most eight items.
+ */
+export const criticOutputSchema = z
+  .object({
+    findings: z.array(criticFindingSchema).max(8),
+    shortened: z
+      .string()
+      .min(1)
+      .max(500)
+      .refine((text) => text.trim().length > 0, "Shortened text must not be blank.")
+      .optional(),
+  })
+  .strict();
 
 export type CriticOutput = z.infer<typeof criticOutputSchema>;
 

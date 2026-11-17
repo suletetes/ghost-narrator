@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { announce, announceAlert } from "../../src/announce";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
+import { ACCESS_EVENT } from "../session/AccessControl";
 
 /** Shown before upload (AC-LIST-1). These match the server limits in lib/projects.ts. */
 const MAX_UPLOAD_MB = 500;
@@ -22,7 +23,7 @@ export interface ProjectListItem {
 type LoadState =
   | { status: "loading" }
   | { status: "error"; message: string }
-  | { status: "ready"; projects: ProjectListItem[] };
+  | { status: "ready"; projects: ProjectListItem[]; nextCursor: string | null };
 
 /** Turns a failed response into "CODE: message". Never shows a raw body or a stack trace. */
 async function failureText(res: Response): Promise<string> {
@@ -51,6 +52,7 @@ export function ProjectLibrary() {
   const [busy, setBusy] = useState(false);
   const [toDelete, setToDelete] = useState<ProjectListItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [moreError, setMoreError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
   const titleId = useId();
   const fileId = useId();
@@ -66,8 +68,11 @@ export function ProjectLibrary() {
         setLoad({ status: "error", message: await failureText(res) });
         return;
       }
-      const body = (await res.json()) as { projects: ProjectListItem[] };
-      setLoad({ status: "ready", projects: body.projects });
+      const body = (await res.json()) as {
+        projects: ProjectListItem[];
+        nextCursor?: string | null;
+      };
+      setLoad({ status: "ready", projects: body.projects, nextCursor: body.nextCursor ?? null });
     } catch {
       setLoad({
         status: "error",
@@ -76,8 +81,41 @@ export function ProjectLibrary() {
     }
   }, []);
 
+  /** Reads the next page and adds it to the list (the server pages by 50, REQ-STU-019). */
+  async function loadMore(cursor: string) {
+    setMoreError(null);
+    try {
+      const res = await fetch(`/api/projects?cursor=${encodeURIComponent(cursor)}`, {
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        setMoreError(await failureText(res));
+        return;
+      }
+      const body = (await res.json()) as {
+        projects: ProjectListItem[];
+        nextCursor?: string | null;
+      };
+      setLoad((prev) =>
+        prev.status === "ready"
+          ? {
+              status: "ready",
+              projects: [...prev.projects, ...body.projects],
+              nextCursor: body.nextCursor ?? null,
+            }
+          : prev,
+      );
+    } catch {
+      setMoreError("More projects could not be loaded. Check the connection.");
+    }
+  }
+
   useEffect(() => {
     void reload();
+    // A visitor who enters the invite code sees the projects a describer can open.
+    const onAccess = () => void reload();
+    window.addEventListener(ACCESS_EVENT, onAccess);
+    return () => window.removeEventListener(ACCESS_EVENT, onAccess);
   }, [reload]);
 
   async function createAndUpload(event: FormEvent<HTMLFormElement>) {
@@ -202,7 +240,8 @@ export function ProjectLibrary() {
               Video file
             </label>
             <p id={limitsId} className="gn-hint">
-              MP4 or WebM, {MAX_UPLOAD_MB} MB at most.
+              MP4 or WebM, {MAX_UPLOAD_MB} MB at most. The video and any exports are kept for 30
+              days. Cues and the audit log stay until you delete the project.
             </p>
             <input
               id={fileId}
@@ -240,52 +279,67 @@ export function ProjectLibrary() {
           <p>No projects yet. Create one above to start.</p>
         )}
         {load.status === "ready" && load.projects.length > 0 && (
-          <div className="gn-table-container">
-            <table className="gn-table">
-              <caption className="gn-visually-hidden">Projects you can open or delete</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Title</th>
-                  <th scope="col">State</th>
-                  <th scope="col">Clip length</th>
-                  <th scope="col">Access</th>
-                  <th scope="col">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {load.projects.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <a href={`/app/${p.id}`} className="gn-link">
-                        {p.title}
-                      </a>
-                    </td>
-                    <td>{p.state}</td>
-                    <td className="gn-mono">
-                      {p.clipLengthMs > 0
-                        ? `${Math.round(p.clipLengthMs / 1000)} s`
-                        : "Known after upload"}
-                    </td>
-                    <td>{p.owned ? "Yours" : "Published or demo"}</td>
-                    <td>
-                      {p.owned && (
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          onClick={() => {
-                            setDeleteError(null);
-                            setToDelete(p);
-                          }}
-                        >
-                          Delete {p.title}
-                        </Button>
-                      )}
-                    </td>
+          <>
+            <div className="gn-table-container">
+              <table className="gn-table">
+                <caption className="gn-visually-hidden">Projects you can open or delete</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">State</th>
+                    <th scope="col">Clip length</th>
+                    <th scope="col">Access</th>
+                    <th scope="col">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {load.projects.map((p) => (
+                    <tr key={p.id}>
+                      <td>
+                        <a href={`/app/${p.id}`} className="gn-link">
+                          {p.title}
+                        </a>
+                      </td>
+                      <td>
+                        <span className="gn-tag" data-state={p.state}>
+                          {p.state}
+                        </span>
+                      </td>
+                      <td className="gn-mono">
+                        {p.clipLengthMs > 0
+                          ? `${Math.round(p.clipLengthMs / 1000)} s`
+                          : "Known after upload"}
+                      </td>
+                      <td>{p.owned ? "Yours" : "Published or demo"}</td>
+                      <td>
+                        {p.owned && (
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            onClick={() => {
+                              setDeleteError(null);
+                              setToDelete(p);
+                            }}
+                          >
+                            <span aria-hidden="true">Delete</span>
+                            <span className="gn-visually-hidden">Delete {p.title}</span>
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {load.nextCursor !== null && (
+              <div className="gn-row">
+                <Button onClick={() => void loadMore(load.nextCursor as string)}>
+                  Load more projects
+                </Button>
+                {moreError && <p role="alert">{moreError}</p>}
+              </div>
+            )}
+          </>
         )}
       </section>
 

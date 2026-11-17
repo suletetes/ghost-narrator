@@ -30,7 +30,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Identity
 
-The hackathon build has no user accounts. A session cookie (`gn_session`, stored as a SHA-256 hash) ties a project to one browser session, and a correct invite code makes that session a describer (`apps/booth/lib/session.ts`, `apps/booth/app/api/session/invite/route.ts`). The audit log names a session, not a person. The design in `.kiro/specs/ghost-narrator/design.md` section 9.1 is the reference for owner checks, and the owner check on the project routes is built.
+The hackathon build has no user accounts. A session cookie (`__Host-gn_session`, stored as a SHA-256 hash) ties a project to one browser session, and a correct invite code makes that session a describer (`apps/booth/lib/session.ts`, `apps/booth/app/api/session/invite/route.ts`). The audit log names a session, not a person. The design in `.kiro/specs/ghost-narrator/design.md` section 9.1 is the reference for owner checks, and the owner check on the project routes is built.
 
 ## Accepted deviations
 
@@ -38,7 +38,7 @@ The hackathon build has no user accounts. A session cookie (`gn_session`, stored
 
 ## Decisions pending
 
-- **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided, due 2026-11-20 (ADR 0011, owner confirmation needed). The fallback is The Ferryman.
+- **Video retention.** Uploaded source videos and exports are kept for 30 days (decision D-010, the same period as frames, keyframes and audio). The 30-day clock starts at upload time. After it passes, the studio page shows no video preview, and the Listen mode skips cues with no audio. Cues, the schedule and the full audit log stay in the database until you delete the project. A new upload restarts the clock.
 - **Bedrock model id.** Not chosen. It comes from `BEDROCK_MODEL_ID` at deploy time.
 - **Open design decisions** D-004 to D-007 in `.kiro/specs/ghost-narrator/design.md` section 13 have no ADR yet.
 

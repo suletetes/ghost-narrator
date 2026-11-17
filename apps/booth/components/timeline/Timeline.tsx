@@ -29,6 +29,8 @@ export interface TimelineProps {
   shotStarts: number[];
   /** Enter on a block selects the cue it stands for (ui.md section 16). */
   onSelect?: (block: TimelineBlock) => void;
+  /** Block id drawn with the selection outline, for example `cue-c1`. */
+  selectedBlockId?: string | undefined;
 }
 
 const PATTERN_STYLE: Record<string, string> = {
@@ -44,10 +46,18 @@ const PATTERN_STYLE: Record<string, string> = {
  * (REQ-A11Y-005). Arrow keys move between blocks in time order. Left and Right move the playhead
  * by one frame, and Shift with them by one second (ui.md section 16). `[` and `]` jump to shots.
  */
-export function Timeline({ durationMs, rate, blocks, shotStarts, onSelect }: TimelineProps) {
+export function Timeline({
+  durationMs,
+  rate,
+  blocks,
+  shotStarts,
+  onSelect,
+  selectedBlockId,
+}: TimelineProps) {
   const ordered = orderBlocks(blocks);
   const [playhead, setPlayhead] = useState(0);
   const [focusIndex, setFocusIndex] = useState(0);
+  const [showList, setShowList] = useState(false);
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
 
   function movePlayheadBy(frames: number) {
@@ -92,25 +102,50 @@ export function Timeline({ durationMs, rate, blocks, shotStarts, onSelect }: Tim
     }
   }
 
+  const ticks = rulerTicks(durationMs);
+
   return (
-    <div className="gn-stack" onKeyDown={onKeyDown}>
-      <div
-        className="gn-timeline"
-        role="group"
-        aria-label="Timeline"
-        style={{ position: "relative", minHeight: "8rem" }}
-      >
+    <div className="gn-tl" onKeyDown={onKeyDown}>
+      <div className="gn-tl-head">
+        <span className="gn-st-eyebrow">Timeline</span>
+        <ul className="gn-tl-legend" aria-label="Lane key">
+          {LANE_ORDER.map((lane) => (
+            <li key={lane}>
+              <span
+                className={`gn-tl-swatch gn-tl-block--${lane}`}
+                data-pattern={LANE_PATTERN[lane]}
+                style={{ backgroundImage: PATTERN_STYLE[LANE_PATTERN[lane]] ?? "none" }}
+                aria-hidden="true"
+              />
+              {LANE_LABELS[lane]}
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="gn-button gn-button--ghost gn-button--sm"
+          aria-expanded={showList}
+          onClick={() => setShowList((v) => !v)}
+        >
+          {showList ? "Hide list" : "Show as list"}
+        </button>
+      </div>
+      <div className="gn-tl-body" role="group" aria-label="Timeline">
+        <div className="gn-tl-ruler gn-mono" aria-hidden="true">
+          {ticks.map((ms) => (
+            <span key={ms} style={{ left: `${percentOf(ms, durationMs)}%` }}>
+              {formatMs(ms).slice(0, -4)}
+            </span>
+          ))}
+        </div>
         {LANE_ORDER.map((lane: Lane) => {
           const laneBlocks = ordered.filter((b) => b.lane === lane);
           return (
-            <div
-              key={lane}
-              role="group"
-              aria-label={LANE_LABELS[lane]}
-              className="gn-timeline-lane"
-            >
-              <span className="gn-mono">{LANE_LABELS[lane]}</span>
-              <div style={{ position: "relative", height: "1.75rem" }}>
+            <div key={lane} role="group" aria-label={LANE_LABELS[lane]} className="gn-tl-lane">
+              <span className="gn-tl-label gn-mono" aria-hidden="true">
+                {LANE_LABELS[lane]}
+              </span>
+              <div className="gn-tl-track">
                 {laneBlocks.map((block) => {
                   const index = ordered.indexOf(block);
                   return (
@@ -120,26 +155,22 @@ export function Timeline({ durationMs, rate, blocks, shotStarts, onSelect }: Tim
                         buttons.current[index] = el;
                       }}
                       type="button"
+                      className={`gn-tl-block gn-tl-block--${lane}`}
+                      data-selected={block.id === selectedBlockId ? "true" : undefined}
                       tabIndex={index === focusIndex ? 0 : -1}
                       onFocus={() => setFocusIndex(index)}
                       onClick={() => onSelect?.(block)}
                       aria-label={`${block.label}, ${formatMs(block.start)} to ${formatMs(block.end)}`}
                       data-pattern={LANE_PATTERN[lane]}
                       style={{
-                        position: "absolute",
                         left: `${percentOf(block.start, durationMs)}%`,
                         width: `${Math.max(1, percentOf(block.end - block.start, durationMs))}%`,
-                        top: 0,
-                        bottom: 0,
-                        minWidth: "24px",
-                        minHeight: "24px",
                         backgroundImage: PATTERN_STYLE[LANE_PATTERN[lane]] ?? "none",
-                        overflow: "hidden",
-                        textAlign: "left",
-                        whiteSpace: "nowrap",
                       }}
                     >
-                      {block.label}
+                      {percentOf(block.end - block.start, durationMs) >= 8 && (
+                        <span aria-hidden="true">{shortLabel(block)}</span>
+                      )}
                     </button>
                   );
                 })}
@@ -147,23 +178,36 @@ export function Timeline({ durationMs, rate, blocks, shotStarts, onSelect }: Tim
             </div>
           );
         })}
-        <div
-          aria-hidden="true"
-          data-testid="playhead"
-          style={{
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            left: `${percentOf(playhead, durationMs)}%`,
-            width: "2px",
-            background: "var(--gn-playhead)",
-          }}
-        />
+        <div className="gn-tl-playhead-area" aria-hidden="true">
+          <div
+            data-testid="playhead"
+            className="gn-tl-playhead"
+            style={{ left: `${percentOf(playhead, durationMs)}%` }}
+          />
+        </div>
       </div>
-      <p className="gn-mono" aria-live="off" data-testid="playhead-readout">
+      <p className="gn-tl-readout gn-mono" aria-live="off" data-testid="playhead-readout">
         {formatFrame(frameAt(playhead, rate), rate)} at {formatMs(playhead)}
+        <span className="gn-st-muted"> Left and Right move one frame. [ and ] jump to shots.</span>
       </p>
-      <TimelineList blocks={ordered} />
+      <TimelineList blocks={ordered} visible={showList} />
     </div>
   );
+}
+
+/** The text drawn on a wide block. The full label stays in aria-label and the text list. */
+function shortLabel(block: TimelineBlock): string {
+  if (block.lane === "cues") return block.label.split(",")[0] ?? block.label;
+  if (block.lane === "pauses") return "Pause";
+  if (block.lane === "read-aloud") return "Title card";
+  return block.label;
+}
+
+/** Up to nine evenly spaced ruler labels, on whole seconds. */
+function rulerTicks(durationMs: number): number[] {
+  if (durationMs <= 0) return [0];
+  const step = Math.max(1000, Math.ceil(durationMs / 8 / 1000) * 1000);
+  const out: number[] = [];
+  for (let ms = 0; ms < durationMs; ms += step) out.push(ms);
+  return out;
 }

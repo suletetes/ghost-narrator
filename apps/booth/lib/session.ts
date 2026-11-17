@@ -2,11 +2,15 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Session } from "@ghost-narrator/core";
 import { actorLabel, err, ok } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
-import { MOCK_SESSION, mockEnabled, mockReady } from "./mock";
+import { MOCK_SESSION, isLocalRequest, mockEnabled, mockReady } from "./mock";
 import type { BoothRepository, SessionRecord } from "./repository/types";
 
-/** Cookie that holds the random session token. Its value is never stored, only its SHA-256. */
-export const SESSION_COOKIE = "gn_session";
+/**
+ * Cookie that holds the random session token. Its value is never stored, only its SHA-256. The
+ * `__Host-` prefix makes the browser refuse it unless it is Secure, has `Path=/` and no Domain, so
+ * no subdomain can set or overwrite it.
+ */
+export const SESSION_COOKIE = "__Host-gn_session";
 
 /** A visitor session lasts 30 days (REQ-SEC-025, Assumption A-21). */
 export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
@@ -59,28 +63,40 @@ export interface ResolvedSession {
   session: Session;
   /** Set when a new visitor session was created, so the response sends its cookie. */
   newToken: string | null;
+  /** The key of the stored record (the hash of this request's token). Null when nothing is stored. */
+  recordKey?: string | null;
 }
 
 /**
  * Find the session for this request. A valid cookie for a live session returns that session. A
- * missing, malformed or expired cookie starts a new visitor session with a new token. An expired
+ * missing, malformed or expired cookie starts a new visitor session with a new token. With
+ * `persist: false` (GET and HEAD) that new visitor session is not stored and no cookie is set. An expired
  * record and its cookie end together after 30 days, so no owned project is lost early.
  */
 export async function resolveSession(
   request: Request,
   repo: BoothRepository,
   now: Date,
+  options: { persist?: boolean } = {},
 ): Promise<Result<ResolvedSession>> {
   if (mockEnabled()) {
     await mockReady();
-    return ok({ session: MOCK_SESSION, newToken: null });
+    // A dev server reached from another machine hands out a visitor, not the mock describer.
+    const session: Session = isLocalRequest(request)
+      ? MOCK_SESSION
+      : { id: "mock-remote-visitor", class: "visitor" };
+    return ok({ session, newToken: null });
   }
   const token = readCookie(request, SESSION_COOKIE);
   if (token !== null && TOKEN_PATTERN.test(token)) {
     const idHash = hashSessionToken(token);
     const record = await repo.getSession(idHash);
     if (record && Date.parse(record.expiresAt) > now.getTime()) {
-      return ok({ session: { id: idHash, class: record.class }, newToken: null });
+      return ok({
+        session: { id: record.sessionId ?? idHash, class: record.class },
+        newToken: null,
+        recordKey: idHash,
+      });
     }
     if (record && record.class === "describer") {
       return err(
@@ -91,6 +107,11 @@ export async function resolveSession(
   }
   const fresh = newSessionToken();
   const idHash = hashSessionToken(fresh);
+  // A read with no session needs none stored. Reads stay free of writes, so a crawler cannot grow
+  // the table. The visitor gets a stored session and its cookie on its first write.
+  if (options.persist === false) {
+    return ok({ session: { id: idHash, class: "visitor" }, newToken: null });
+  }
   const record: SessionRecord = {
     idHash,
     class: "visitor",
@@ -98,20 +119,47 @@ export async function resolveSession(
     expiresAt: new Date(now.getTime() + SESSION_MAX_AGE_SECONDS * 1000).toISOString(),
   };
   await repo.putSession(record);
-  return ok({ session: { id: idHash, class: "visitor" }, newToken: fresh });
+  return ok({ session: { id: idHash, class: "visitor" }, newToken: fresh, recordKey: idHash });
 }
 
 /**
  * Mark the session as a describer after the invite code was accepted (REQ-SEC-025). The session
- * id and its owned projects do not change.
+ * id and its owned projects do not change. `recordKey` is the stored record's key, which differs
+ * from the id after a token rotation.
  */
 export async function markDescriber(
   repo: BoothRepository,
   session: Session,
+  recordKey: string = session.id,
 ): Promise<Result<Session>> {
-  const record = await repo.getSession(session.id);
+  const record = await repo.getSession(recordKey);
   if (!record)
     return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
   await repo.putSession({ ...record, class: "describer" });
   return ok({ id: session.id, class: "describer" });
+}
+
+/**
+ * Gives the stored session a new token and returns it. The session id, the class, the expiry and the
+ * owned projects stay. The old token stops working: its record expires now and drops to visitor, so
+ * a request with it starts a fresh visitor session. Called after a promotion, so a token seen before
+ * the invite code was entered never carries describer rights.
+ */
+export async function rotateSessionToken(
+  repo: BoothRepository,
+  recordKey: string,
+  now: Date,
+): Promise<Result<string>> {
+  const record = await repo.getSession(recordKey);
+  if (!record || Date.parse(record.expiresAt) <= now.getTime()) {
+    return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
+  }
+  const token = newSessionToken();
+  await repo.putSession({
+    ...record,
+    idHash: hashSessionToken(token),
+    sessionId: record.sessionId ?? record.idHash,
+  });
+  await repo.putSession({ ...record, class: "visitor", expiresAt: now.toISOString() });
+  return ok(token);
 }

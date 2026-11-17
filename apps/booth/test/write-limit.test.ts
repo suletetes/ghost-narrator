@@ -18,7 +18,7 @@ async function describerCookie(): Promise<string> {
   if (!visitor.ok || visitor.value.newToken === null) throw new Error("setup failed");
   const accepted = await acceptInvite(repo, visitor.value.session, "code", "code");
   if (!accepted.ok) throw new Error("setup failed");
-  return `gn_session=${visitor.value.newToken}`;
+  return `__Host-gn_session=${visitor.value.newToken}`;
 }
 
 function createRequest(cookie: string, n: number): Request {

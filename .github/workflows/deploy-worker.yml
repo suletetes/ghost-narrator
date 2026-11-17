@@ -1,0 +1,68 @@
+# Manual deploy of the worker image. Nothing runs this workflow on its own: the owner starts it
+# from the Actions tab on main, after setting the repository variables below (docs/deploy.md).
+#
+# Repository variables (names only, values live in GitHub settings):
+#   AWS_DEPLOY_ROLE_ARN    the WorkerDeployRole from the GhostNarratorDeploy stack
+#   AWS_REGION             the region of the stacks
+#   WORKER_ECR_REPOSITORY  the ECR repository name in WORKER_IMAGE_URI
+#   WORKER_FUNCTION_NAME   the WorkerFunctionName output of the GhostNarratorWorker stack
+#   FFMPEG_IMAGE           the ffmpeg image pinned by digest (worker/Dockerfile)
+#
+# The role trusts only pushes and runs on refs/heads/main (infra/src/stacks/deploy-stack.ts). No
+# access key is stored. This file never prints the environment or a secret.
+name: Deploy worker (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Assume the deploy role through GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@03f1aad4c6c7ffd436567f42f9384779290529bd # v2.1.7
+
+      # Lambda takes a single-platform image manifest, so provenance attestations are off.
+      - name: Build and push the worker image
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ vars.WORKER_ECR_REPOSITORY }}:${{ github.sha }}
+          FFMPEG_IMAGE: ${{ vars.FFMPEG_IMAGE }}
+        run: |
+          case "$FFMPEG_IMAGE" in
+            *@sha256:*) ;;
+            *) echo "FFMPEG_IMAGE must be pinned by digest (name@sha256:...)." >&2; exit 1 ;;
+          esac
+          docker build --platform linux/amd64 --provenance=false \
+            --build-arg FFMPEG_IMAGE="$FFMPEG_IMAGE" -f worker/Dockerfile -t "$IMAGE" .
+          docker push "$IMAGE"
+
+      - name: Point the worker function at the new image
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ vars.WORKER_ECR_REPOSITORY }}:${{ github.sha }}
+          FUNCTION: ${{ vars.WORKER_FUNCTION_NAME }}
+        run: |
+          aws lambda update-function-code --function-name "$FUNCTION" --image-uri "$IMAGE" \
+            --query LastUpdateStatus --output text
+          aws lambda wait function-updated --function-name "$FUNCTION"

@@ -5,6 +5,7 @@ import type {
   Shot,
   SpeechCorrection,
 } from "../../core/src/index";
+import { instructionPhrasesIn } from "../../core/src/instruction-text";
 import type { Artifacts } from "./artifacts";
 
 /**
@@ -39,6 +40,40 @@ export interface BoothTimeline {
 export type BoothCue = Cue & { version: number; attempt?: string };
 
 /**
+ * A flag record as the Booth stores it (apps/booth/lib/repository/types.ts FlagRecord). The worker
+ * writes one when a cue it stores contains a listed instruction phrase (REQ-SEC-023, audit finding
+ * 10). The flag never changes the cue status, and the text stays as written.
+ */
+export interface BoothFlag {
+  id: string;
+  cueId: string;
+  action: "flag";
+  actor: "system:instruction-check";
+  at: string;
+  from: Cue["status"];
+  to: Cue["status"];
+  reason: "instruction-phrase";
+}
+
+/**
+ * The flag for a cue whose text contains a listed phrase, or null. The id comes from the cue id, so
+ * a redelivered event replaces the flag instead of adding a second one.
+ */
+export function instructionFlagFor(cue: BoothCue, at: string): BoothFlag | null {
+  if (instructionPhrasesIn(cue.text).length === 0) return null;
+  return {
+    id: `instruction-${cue.id}`,
+    cueId: cue.id,
+    action: "flag",
+    actor: "system:instruction-check",
+    at,
+    from: cue.status,
+    to: cue.status,
+    reason: "instruction-phrase",
+  };
+}
+
+/**
  * Lookup key of a root draft cue: the shot it drafts. A retry that drafts a shot again gets a new
  * cue id, so the id check alone would write a second cue for the same shot (V-3). The stored draft
  * under this key is then compared by attempt (see `publishArtifacts`). Shortened drafts (with
@@ -60,9 +95,24 @@ export interface BoothPublisher {
    * has written the cue since the worker read it. The Booth bumps the version on every write.
    */
   replaceDraft(projectId: string, cue: BoothCue, storedVersion: number): Promise<boolean>;
+  /** Every stored cue, so an approved title-card cue keeps its read-aloud block. */
+  listCues(projectId: string): Promise<BoothCue[]>;
+  /** Stores a flag record (apps/booth/lib/repository/types.ts FlagRecord). Same id: replaced. */
+  putFlag(projectId: string, flag: BoothFlag): Promise<void>;
   getTimeline(projectId: string): Promise<BoothTimeline | null>;
-  putTimeline(projectId: string, timeline: BoothTimeline): Promise<void>;
+  /**
+   * Writes the timeline only when the stored version is still `priorVersion` (null: none stored).
+   * Returns false when a person changed it since the read (REQ-SPC-005), so the caller reads again.
+   */
+  putTimeline(
+    projectId: string,
+    timeline: BoothTimeline,
+    priorVersion: number | null,
+  ): Promise<boolean>;
 }
+
+/** How many times the timeline is read and written again after a person changed it mid-write. */
+export const TIMELINE_WRITE_ATTEMPTS = 3;
 
 export interface PublishResult {
   cuesWritten: number;
@@ -107,6 +157,7 @@ export async function publishArtifacts(
   artifacts: Artifacts,
   newId: () => string,
   attempt?: string,
+  now: () => string = () => new Date().toISOString(),
 ): Promise<PublishResult> {
   const existing = await publisher.listCueIds(projectId);
   const drafts = await publisher.listDrafts(projectId);
@@ -136,25 +187,48 @@ export async function publishArtifacts(
     }
     if (key !== null) drafts.set(key, written);
     cuesWritten += 1;
+    const flag = instructionFlagFor(written, now());
+    if (flag !== null) await publisher.putFlag(projectId, flag);
   }
 
   const hasTimelineOutput =
     artifacts.shots.length > 0 || artifacts.speech.length > 0 || artifacts.cards.length > 0;
   if (!hasTimelineOutput) return { cuesWritten, timelineWritten: false };
 
-  const prior = await publisher.getTimeline(projectId);
-  const keepPersonEdits = prior !== null && prior.corrections.length > 0;
-  const speech: IdentifiedSpeechSpan[] =
-    keepPersonEdits && prior !== null
-      ? prior.speech
-      : artifacts.speech.map((span) => ({ id: newId(), start: span.start, end: span.end }));
-  const timeline: BoothTimeline = {
-    version: (prior?.version ?? 0) + 1,
-    speech,
-    readAloud: artifacts.cards.map((card) => card.readAloud),
-    shots: artifacts.shots,
-    corrections: prior?.corrections ?? [],
-  };
-  await publisher.putTimeline(projectId, timeline);
-  return { cuesWritten, timelineWritten: true };
+  // An approved or extended title-card cue keeps its block, even when a rerun no longer finds the
+  // card, so the scheduler never meets a card cue without its block.
+  const keptCardIds = new Set(
+    (await publisher.listCues(projectId))
+      .filter(
+        (c) => c.source === "title-card" && (c.status === "approved" || c.status === "extended"),
+      )
+      .map((c) => c.id),
+  );
+  for (let tries = 0; tries < TIMELINE_WRITE_ATTEMPTS; tries++) {
+    const prior = await publisher.getTimeline(projectId);
+    const keepPersonEdits = prior !== null && prior.corrections.length > 0;
+    const speech: IdentifiedSpeechSpan[] =
+      keepPersonEdits && prior !== null
+        ? prior.speech
+        : artifacts.speech.map((span) => ({ id: newId(), start: span.start, end: span.end }));
+    const readAloud = artifacts.cards.map((card) => card.readAloud);
+    for (const block of prior?.readAloud ?? []) {
+      if (keptCardIds.has(block.id) && !readAloud.some((b) => b.id === block.id)) {
+        readAloud.push(block);
+      }
+    }
+    readAloud.sort((a, b) => a.start - b.start);
+    const timeline: BoothTimeline = {
+      version: (prior?.version ?? 0) + 1,
+      speech,
+      readAloud,
+      shots: artifacts.shots,
+      corrections: prior?.corrections ?? [],
+    };
+    if (await publisher.putTimeline(projectId, timeline, prior?.version ?? null)) {
+      return { cuesWritten, timelineWritten: true };
+    }
+  }
+  // A person kept changing the timeline. Their version stands, and the run's cues are kept.
+  return { cuesWritten, timelineWritten: false };
 }

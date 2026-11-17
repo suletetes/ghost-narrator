@@ -15,12 +15,24 @@ export interface ParsedCue {
 }
 
 /**
- * CRLF and lone CR become LF, each line is trimmed, blank lines are dropped and runs of
- * spaces collapse to one. Idempotent. Needed because a blank line would end a cue (REQ-EXP-002).
+ * Control characters (C0 except line feed, DEL, C1) and bidi embedding, override and isolate
+ * controls. They are invisible in a player, and a bidi override can make cue text read differently
+ * from what the reviewer approved (audit finding 10), so the export drops them.
+ */
+// The control characters are the point of this pattern, so the lint rule against them is off here.
+// eslint-disable-next-line no-control-regex
+const HIDDEN_CONTROLS = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g;
+
+/**
+ * CRLF, lone CR and the Unicode line and paragraph separators become LF, a tab becomes a space,
+ * hidden controls are removed, each line is trimmed, blank lines are dropped and runs of spaces
+ * collapse to one. Idempotent. Needed because a blank line would end a cue (REQ-EXP-002).
  */
 export function normalizeCueText(text: string): string {
   return text
-    .replace(/\r\n?/g, "\n")
+    .replace(/\r\n?|[\u2028\u2029]/g, "\n")
+    .replace(/\t/g, " ")
+    .replace(HIDDEN_CONTROLS, "")
     .split("\n")
     .map((line) => line.trim().replace(/ {2,}/g, " "))
     .filter((line) => line !== "")

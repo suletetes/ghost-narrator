@@ -337,7 +337,14 @@ describe("sessions", () => {
       repo,
       now,
     );
-    expect(again).toEqual({ ok: true, value: { session: first.value.session, newToken: null } });
+    expect(again).toEqual({
+      ok: true,
+      value: {
+        session: first.value.session,
+        newToken: null,
+        recordKey: hashSessionToken(first.value.newToken),
+      },
+    });
   });
 
   it("starts a new visitor session for a malformed cookie", async () => {
@@ -500,5 +507,113 @@ describe("getRepository without DDB_TABLE (VR-04)", () => {
 
   it("uses the in-memory store in development", () => {
     expect(getRepository({ NODE_ENV: "development" })).toBeInstanceOf(MemoryRepository);
+  });
+});
+
+describe.each(backends)("commitTransition: %s (audit finding 3)", (_name, make) => {
+  const scope = "s|c1|approve|k1";
+  const record = { response: { ok: true }, expiresAt: "2026-11-14T10:00:00.000Z" };
+
+  it("stores the cue, the decision and the idempotency record together", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await repo.commitTransition("p1", {
+      cues: [{ cue: { ...cue("c1"), status: "approved", version: 2 }, expectedVersion: 1 }],
+      decisions: [decision("d1", "2026-11-13T10:00:00.000Z")],
+      flags: [],
+      idempotency: { scope, record },
+    });
+    expect((await repo.listCues("p1"))[0]?.status).toBe("approved");
+    expect((await repo.listDecisions("p1")).map((d) => d.id)).toEqual(["d1"]);
+    expect(await repo.getIdempotency(scope)).toEqual(record);
+  });
+
+  it("writes nothing when the decision id is already stored", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await repo.appendDecision("p1", decision("d1", "2026-11-13T09:00:00.000Z"));
+    await expect(
+      repo.commitTransition("p1", {
+        cues: [{ cue: { ...cue("c1"), status: "approved", version: 2 }, expectedVersion: 1 }],
+        decisions: [decision("d1", "2026-11-13T10:00:00.000Z")],
+        flags: [],
+        idempotency: { scope, record },
+      }),
+    ).rejects.toBeInstanceOf(DuplicateDecisionError);
+    expect((await repo.listCues("p1"))[0]?.version).toBe(1);
+    expect(await repo.getIdempotency(scope)).toBeNull();
+  });
+
+  it("writes nothing when the cue version is stale", async () => {
+    const repo = make();
+    await repo.putCue("p1", cue("c1"));
+    await expect(
+      repo.commitTransition("p1", {
+        cues: [{ cue: { ...cue("c1"), status: "approved", version: 3 }, expectedVersion: 2 }],
+        decisions: [decision("d1", "2026-11-13T10:00:00.000Z")],
+        flags: [],
+        idempotency: { scope, record },
+      }),
+    ).rejects.toBeInstanceOf(VersionConflictError);
+    expect(await repo.listDecisions("p1")).toEqual([]);
+  });
+});
+
+describe("DynamoRepository expiry attribute (audit finding 9)", () => {
+  const NOW = Date.parse("2026-11-16T12:00:00.000Z");
+  const item = (fake: FakeDynamo, pk: string, sk: string) => fake.items.get(`${pk}\u0000${sk}`);
+  const make = () => {
+    const fake = new FakeDynamo();
+    const repo = new DynamoRepository(fake as unknown as DynamoDBClient, "t", () => NOW);
+    return { fake, repo };
+  };
+
+  it("stores a session with a ttl one hour after its own expiry", async () => {
+    const { fake, repo } = make();
+    await repo.putSession({
+      idHash: "h1",
+      class: "visitor",
+      createdAt: "2026-11-16T12:00:00.000Z",
+      expiresAt: "2026-12-16T12:00:00.000Z",
+    });
+    const expected = Date.parse("2026-12-16T12:00:00.000Z") / 1000 + 3600;
+    expect(item(fake, "SESSION#h1", "META")?.ttl).toEqual({ N: String(expected) });
+  });
+
+  it("stores an idempotency record with a ttl, also inside a transition commit", async () => {
+    const { fake, repo } = make();
+    const record = { response: { ok: 1 }, expiresAt: "2026-11-17T12:00:00.000Z" };
+    const expected = { N: String(Date.parse(record.expiresAt) / 1000 + 3600) };
+    await repo.putIdempotency("scope-a", record);
+    expect(item(fake, "IDEMPOTENCY", "scope-a")?.ttl).toEqual(expected);
+
+    await repo.putCue("p1", cue("c1"));
+    await repo.commitTransition("p1", {
+      cues: [{ cue: { ...cue("c1"), status: "approved", version: 2 }, expectedVersion: 1 }],
+      decisions: [decision("d1", "2026-11-16T12:00:00.000Z")],
+      flags: [],
+      idempotency: { scope: "scope-b", record },
+    });
+    expect(item(fake, "IDEMPOTENCY", "scope-b")?.ttl).toEqual(expected);
+  });
+
+  it("gives a counter a ttl two days out and keeps the first one on later claims", async () => {
+    const fake = new FakeDynamo();
+    let now = NOW;
+    const repo = new DynamoRepository(fake as unknown as DynamoDBClient, "t", () => now);
+    await repo.claimCounter("CAP#2026-11-16", 5);
+    now += 60 * 60 * 1000;
+    await repo.claimCounter("CAP#2026-11-16", 5);
+    const stored = item(fake, "COUNTER", "CAP#2026-11-16");
+    expect(stored?.count).toEqual({ N: "2" });
+    expect(stored?.ttl).toEqual({ N: String(NOW / 1000 + 2 * 24 * 60 * 60) });
+  });
+
+  it("writes no ttl on project, cue or decision items", async () => {
+    const { fake, repo } = make();
+    await repo.putProject(project("p1"));
+    await repo.putCue("p1", cue("c1"));
+    await repo.appendDecision("p1", decision("d1", "2026-11-16T12:00:00.000Z"));
+    for (const stored of fake.items.values()) expect(stored.ttl).toBeUndefined();
   });
 });

@@ -15,7 +15,7 @@ import { MEASURER_NOT_CONFIGURED, rateOf } from "./cue-measure";
 import type { BoothCueMeasurer } from "./cue-measure";
 import { instructionPhrasesIn } from "./instruction-text";
 import { EMPTY_TIMELINE, VersionConflictError } from "./repository/types";
-import type { BoothRepository, StoredCue } from "./repository/types";
+import type { BoothRepository, FlagRecord, StoredCue } from "./repository/types";
 import { auditActorLabel } from "./session";
 
 /** Write limit per session (REQ-SEC-024, Assumption A-20). */
@@ -75,6 +75,11 @@ export async function extendFits(
 export interface TransitionResult {
   cue: StoredCue;
   decisions: Decision[];
+}
+
+/** An ISO time `ms` milliseconds after `iso`. */
+function laterBy(iso: string, ms: number): string {
+  return new Date(Date.parse(iso) + ms).toISOString();
 }
 
 function versionConflict() {
@@ -184,66 +189,79 @@ export async function applyTransition(
     ...(input.note !== undefined ? { note: input.note } : {}),
   };
 
+  const idempotencyFor = (response: TransitionResult) => ({
+    scope,
+    record: {
+      response,
+      expiresAt: new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString(),
+    },
+  });
+  const flagsFor = (cue: StoredCue, text: string | undefined): FlagRecord[] =>
+    text !== undefined && instructionPhrasesIn(text).length > 0
+      ? [
+          {
+            // The text stays as written. The flag shows the review panel why the cue needs a look (REQ-SEC-023).
+            id: deps.newId(),
+            cueId: cue.id,
+            action: "flag",
+            actor: "system:instruction-check",
+            at: deps.now.toISOString(),
+            from: cue.status,
+            to: cue.status,
+            reason: "instruction-phrase",
+          },
+        ]
+      : [];
+
   let persisted: TransitionResult;
-  if (
-    input.action === "approve" &&
-    current.status === "draft" &&
-    current.replacesCueId !== undefined
-  ) {
-    const replaced = cues.find((c) => c.id === current.replacesCueId);
-    if (!replaced) return err("E_NOT_FOUND", "The cue this draft replaces was not found.");
-    const r = supersede(current, replaced, "human", {
-      ...base,
-      supersededDecisionId: deps.newId(),
-    });
-    if (!r.ok) return r;
-    const nextReplaced: StoredCue = { ...r.value.replaced, version: replaced.version + 1 };
-    const nextCue: StoredCue = { ...r.value.cue, version: current.version + 1 };
-    try {
-      await repo.writeCues(projectId, [
-        { cue: nextReplaced, expectedVersion: replaced.version },
-        { cue: nextCue, expectedVersion: current.version },
-      ]);
-    } catch (error) {
-      if (error instanceof VersionConflictError) return versionConflict();
-      throw error;
-    }
-    await repo.appendDecision(projectId, r.value.decisions[0]);
-    await repo.appendDecision(projectId, r.value.decisions[1]);
-    persisted = { cue: nextCue, decisions: [...r.value.decisions] };
-  } else {
-    const r = transition(working, input.action, "human", base);
-    if (!r.ok) return r;
-    working = { ...r.value.cue, version: current.version + 1 };
-    if (measured !== null) {
-      working = { ...working, measuredHash: measured.measuredHash, duration: measured.duration };
-    }
-    try {
-      await repo.writeCues(projectId, [{ cue: working, expectedVersion: current.version }]);
-    } catch (error) {
-      if (error instanceof VersionConflictError) return versionConflict();
-      throw error;
-    }
-    if (newText !== undefined && instructionPhrasesIn(newText).length > 0) {
-      // The text stays as written. The flag shows the review panel why the cue needs a look (REQ-SEC-023).
-      await repo.appendFlag(projectId, {
-        id: deps.newId(),
-        cueId: working.id,
-        action: "flag",
-        actor: "system:instruction-check",
-        at: deps.now.toISOString(),
-        from: working.status,
-        to: working.status,
-        reason: "instruction-phrase",
+  try {
+    if (
+      input.action === "approve" &&
+      current.status === "draft" &&
+      current.replacesCueId !== undefined
+    ) {
+      const replaced = cues.find((c) => c.id === current.replacesCueId);
+      if (!replaced) return err("E_NOT_FOUND", "The cue this draft replaces was not found.");
+      const r = supersede(current, replaced, "human", {
+        ...base,
+        supersededDecisionId: deps.newId(),
+      });
+      if (!r.ok) return r;
+      const nextReplaced: StoredCue = { ...r.value.replaced, version: replaced.version + 1 };
+      const nextCue: StoredCue = { ...r.value.cue, version: current.version + 1 };
+      // The rejection of the replaced cue is recorded first (REQ-REV-015): the approval is 1 ms later,
+      // so the order holds whatever the random ids are.
+      const [rejection, approval] = r.value.decisions;
+      const decisions = [rejection, { ...approval, at: laterBy(approval.at, 1) }];
+      persisted = { cue: nextCue, decisions };
+      await repo.commitTransition(projectId, {
+        cues: [
+          { cue: nextReplaced, expectedVersion: replaced.version },
+          { cue: nextCue, expectedVersion: current.version },
+        ],
+        decisions,
+        // A shortened draft can carry an instruction phrase too.
+        flags: flagsFor(nextCue, nextCue.text),
+        idempotency: idempotencyFor(persisted),
+      });
+    } else {
+      const r = transition(working, input.action, "human", base);
+      if (!r.ok) return r;
+      working = { ...r.value.cue, version: current.version + 1 };
+      if (measured !== null) {
+        working = { ...working, measuredHash: measured.measuredHash, duration: measured.duration };
+      }
+      persisted = { cue: working, decisions: [r.value.decision] };
+      await repo.commitTransition(projectId, {
+        cues: [{ cue: working, expectedVersion: current.version }],
+        decisions: [r.value.decision],
+        flags: flagsFor(working, newText),
+        idempotency: idempotencyFor(persisted),
       });
     }
-    await repo.appendDecision(projectId, r.value.decision);
-    persisted = { cue: working, decisions: [r.value.decision] };
+  } catch (error) {
+    if (error instanceof VersionConflictError) return versionConflict();
+    throw error;
   }
-
-  await repo.putIdempotency(scope, {
-    response: persisted,
-    expiresAt: new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString(),
-  });
   return ok(persisted);
 }

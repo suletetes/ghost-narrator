@@ -48,23 +48,38 @@ export function StageList({ stages }: { stages: StageRecord[] }) {
   }, [stages]);
 
   return (
-    <ol className="gn-stack" aria-label="Analysis stages" style={{ listStyle: "none", padding: 0 }}>
+    <ol className="gn-stages" aria-label="Analysis stages">
       {stages.map((s, index) => (
-        <li key={s.stage}>
-          <span className="gn-mono">{index + 1}.</span>{" "}
-          <span>{STAGE_LABELS[s.stage] ?? s.stage}</span>: <strong>{STATE_TEXT[s.state]}</strong>
-          {s.errorCode && <span> ({s.errorCode})</span>}
-          {s.failedShots.length > 0 && (
-            <ul>
-              {s.failedShots.map((f) => (
-                <li key={`${f.shotId}-${f.errorCode}`}>
-                  Shot {f.shotId}: {f.errorCode}
-                </li>
-              ))}
-            </ul>
-          )}
+        <li key={s.stage} className="gn-stage" data-state={s.state}>
+          <span className="gn-stage-dot gn-mono" aria-hidden="true">
+            {s.state === "done" ? <StageTick /> : index + 1}
+          </span>
+          <span className="gn-stage-body">
+            <span className="gn-stage-name">{STAGE_LABELS[s.stage] ?? s.stage}</span>
+            <span className="gn-stage-state">
+              <strong>{STATE_TEXT[s.state]}</strong>
+              {s.errorCode && <span className="gn-mono"> ({s.errorCode})</span>}
+            </span>
+            {s.failedShots.length > 0 && (
+              <ul className="gn-stage-fails">
+                {s.failedShots.map((f) => (
+                  <li key={`${f.shotId}-${f.errorCode}`}>
+                    Shot {f.shotId}: {f.errorCode}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </span>
         </li>
       ))}
     </ol>
+  );
+}
+
+function StageTick() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="2.5" />
+    </svg>
   );
 }

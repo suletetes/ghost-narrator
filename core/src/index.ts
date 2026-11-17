@@ -13,6 +13,7 @@ export * from "./scheduler";
 export * from "./speech";
 export * from "./export";
 export * from "./webvtt/index.ts";
+export * from "./instruction-text";
 
 /** Milliseconds from the start of the video. */
 export type Millis = number;

@@ -19,17 +19,24 @@ Names only. These are in `.env.example`. Values live in `.env.local` (ignored), 
 
 | Name | Meaning |
 |---|---|
-| `AWS_REGION` | Region for all AWS calls |
-| `BEDROCK_MODEL_ID` | Vision model id. Decision pending, task T-013 |
+| `AWS_REGION` | Region for all AWS calls. Set it explicitly on Vercel, which otherwise sets the function region. The CSP builds the media bucket host from it |
+| `AWS_ROLE_ARN` | Booth on Vercel only: the `BoothRoleArn` stack output. The Booth assumes it through Vercel OIDC (ADR 0003) |
+| `BEDROCK_MODEL_ID` | Vision model id, read by the worker only (CDK context). Decision pending, task T-013 |
 | `BEDROCK_CHEAP_MODEL_ID` | Named in docs only. No code path reads it (REQ-DRF-003). Development and public deployments set `BEDROCK_MODEL_ID` to the cheap model |
 | `POLLY_VOICE_IDS` | Comma separated list of Neural voice ids. A cue is measured only when the list names a voice (Assumption A-12) |
 | `S3_BUCKET` | Bucket for video, frames, exports |
 | `DDB_TABLE` | DynamoDB table name |
-| `INVITE_CODE` | Gate for generation endpoints, compared in constant time (REQ-SEC-026) |
+| `INVITE_CODE` | Gate for generation endpoints, compared in constant time (REQ-SEC-026). At least 16 characters, or the invite form is off. Attempts are rate limited per address and per hour |
 | `DAILY_GENERATION_CAP` | Maximum generations per UTC day, default 20 (Assumption A-15) |
 | `WORKER_FUNCTION_NAME` | Name of the Worker Lambda the Booth starts for an analysis run |
 
-AWS access keys are not used. Vercel reaches AWS through an IAM role with OIDC federation (REQ-SEC-001).
+AWS access keys are not used. Vercel reaches AWS through an IAM role with OIDC federation (REQ-SEC-001, ADR 0003).
+
+## Failed worker runs
+
+An analysis run is an asynchronous invoke with no retry. When the worker fails or times out, the Booth stops treating the run as active once the liveness window (15 minutes, `RUN_LIVENESS_MS`) passes, so a new run can start, and the invoke event lands in the `WorkerFailureQueue` (SQS, kept 14 days). The event holds ids only. Read it in the SQS console to find the project, then check the worker logs in CloudWatch for that request.
+
+Sessions, idempotency records and rate counters carry a `ttl` attribute. DynamoDB deletes them some time after it passes. Reads still check their own expiry, so a late delete changes nothing.
 
 ## Local analysis run (gate G1, demo bundle)
 

@@ -10,6 +10,7 @@ import type {
   FlagRecord,
   StoredCue,
   Timeline,
+  TransitionCommit,
 } from "./types";
 
 /**
@@ -80,6 +81,22 @@ export class MemoryRepository implements BoothRepository {
       if (byId.get(w.cue.id)?.version !== w.expectedVersion) throw new VersionConflictError();
     }
     for (const w of writes) byId.set(w.cue.id, structuredClone(w.cue));
+  }
+
+  async commitTransition(projectId: string, commit: TransitionCommit): Promise<void> {
+    const byId = this.cues.get(projectId) ?? new Map<string, StoredCue>();
+    for (const w of commit.cues) {
+      if (byId.get(w.cue.id)?.version !== w.expectedVersion) throw new VersionConflictError();
+    }
+    for (const d of commit.decisions) {
+      if (this.decisionIds.has(d.id)) throw new DuplicateDecisionError(d.id);
+    }
+    // Every check passed, so nothing below can fail part way.
+    this.cues.set(projectId, byId);
+    for (const w of commit.cues) byId.set(w.cue.id, structuredClone(w.cue));
+    for (const d of commit.decisions) await this.appendDecision(projectId, d);
+    for (const f of commit.flags) await this.appendFlag(projectId, f);
+    await this.putIdempotency(commit.idempotency.scope, commit.idempotency.record);
   }
 
   async listCues(projectId: string): Promise<StoredCue[]> {

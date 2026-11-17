@@ -3,6 +3,7 @@ import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as s3 from "aws-cdk-lib/aws-s3";
+import * as sqs from "aws-cdk-lib/aws-sqs";
 import type { Construct } from "constructs";
 
 /**
@@ -11,6 +12,9 @@ import type { Construct } from "constructs";
  * until the G1 measurement (A-28).
  */
 export const WORKER_TIMEOUT_SECONDS = 900;
+
+/** Lambda scratch space for the worker, in MB. Holds the source video and the extracted frames. */
+export const WORKER_EPHEMERAL_STORAGE_MB = 2048;
 
 /**
  * Key prefixes the worker reads or writes: the source video, keyframes, title-card frames, rendered cue
@@ -39,6 +43,8 @@ export type WorkerStackProps = cdk.StackProps & {
    * runs as (its OIDC role, ADR 0003). When set, that role may invoke this worker function and no other.
    */
   readonly boothRoleName?: string;
+  /** Optional. From WORKER_RESERVED_CONCURRENCY: caps parallel runs, and so the spend per minute. */
+  readonly reservedConcurrency?: number;
 };
 
 /**
@@ -110,12 +116,29 @@ export class WorkerStack extends cdk.Stack {
       }),
     );
 
+    // An async invoke that fails is not retried: a retry would start a second run of the same attempt
+    // while the Booth already shows the first one as failed (audit finding 8). The event goes to this
+    // queue instead, so the owner can see it. The queue holds only the event, which carries ids.
+    const failures = new sqs.Queue(this, "WorkerFailureQueue", {
+      encryption: sqs.QueueEncryption.SQS_MANAGED,
+      enforceSSL: true,
+      retentionPeriod: cdk.Duration.days(14),
+    });
+    failures.grantSendMessages(role);
+
     const worker = new lambda.CfnFunction(this, "WorkerFunction", {
       packageType: "Image",
       code: { imageUri: props.imageUri },
       role: role.roleArn,
       memorySize: 2048,
       timeout: WORKER_TIMEOUT_SECONDS,
+      // The image is built for linux/amd64 (worker/Dockerfile).
+      architectures: ["x86_64"],
+      // The source and frames sit in /tmp during a run. The default 512 MB is below the upload limit.
+      ephemeralStorage: { size: WORKER_EPHEMERAL_STORAGE_MB },
+      ...(props.reservedConcurrency === undefined
+        ? {}
+        : { reservedConcurrentExecutions: props.reservedConcurrency }),
       environment: {
         variables: {
           S3_BUCKET: props.bucket.bucketName,
@@ -125,6 +148,16 @@ export class WorkerStack extends cdk.Stack {
         },
       },
     });
+
+    const invokeConfig = new lambda.CfnEventInvokeConfig(this, "WorkerInvokeConfig", {
+      functionName: worker.ref,
+      qualifier: "$LATEST",
+      maximumRetryAttempts: 0,
+      maximumEventAgeInSeconds: 60,
+      destinationConfig: { onFailure: { destination: failures.queueArn } },
+    });
+    // Lambda checks that the role may send to the destination when the config is created.
+    invokeConfig.node.addDependency(role);
 
     this.functionArn = worker.attrArn;
 

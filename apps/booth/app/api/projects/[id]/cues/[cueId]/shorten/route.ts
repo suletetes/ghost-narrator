@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../../../lib/route";
 import { dailyCapFrom } from "../../../../../../../lib/gate";
 import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../../../lib/api";
 import { errorResponse, failureResponse, requireEmptyBody } from "../../../../../../../lib/http";
@@ -7,6 +8,9 @@ import { shortenCue } from "../../../../../../../lib/shorten";
 import { unconfiguredWorker, workerFromEnv } from "../../../../../../../lib/worker";
 
 export const dynamic = "force-dynamic";
+// This route may wait on a synchronous worker call. 300 s is the Vercel Hobby maximum; the call
+// itself stops at WORKER_CALL_TIMEOUT_MS (lib/worker.ts), so a coded error comes back first.
+export const maxDuration = 300;
 
 type Params = { params: Promise<{ id: string; cueId: string }> };
 
@@ -14,7 +18,7 @@ type Params = { params: Promise<{ id: string; cueId: string }> };
  * Asks for a shorter version of an unplaced approved cue (action A12). Returns 201 with the new
  * draft. The Worker call is synchronous, because the draft is shown in the same review.
  */
-export async function POST(request: Request, { params }: Params): Promise<Response> {
+async function handlePOST(request: Request, { params }: Params): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id, cueId } = await params;
@@ -48,3 +52,5 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
     Response.json(result.value, { status: 201, headers: { "Cache-Control": "no-store" } }),
   );
 }
+
+export const POST = withRoute(handlePOST);

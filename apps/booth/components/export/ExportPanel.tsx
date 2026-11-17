@@ -81,28 +81,21 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div className="gn-stack">
-      <p>
-        <a href={`/app/${projectId}`} className="gn-link">
-          Back to the studio
-        </a>
-      </p>
-      <h1 className="gn-headline" style={{ margin: 0 }}>
-        Export
-      </h1>
-      <p className="gn-hint">
-        Browsers do not play a description track by themselves (W3C H96). The fallback is the Booth
-        player for this video, which pauses for extended descriptions and shows a transcript.
-        Download links last 5 minutes.
-      </p>
-      <p>
-        <a href={`/app/${projectId}#listen-heading`} className="gn-link">
-          Open Listen mode in the studio
-        </a>
-      </p>
+    <div className="gn-xp">
+      <div className="gn-xp-head">
+        <h1 className="gn-headline" style={{ margin: 0 }}>
+          Export
+        </h1>
+        <p className="gn-hint" style={{ margin: 0 }}>
+          Browsers do not play a description track by themselves (W3C H96). The fallback is the
+          Booth player for this video, which pauses for extended descriptions and shows a
+          transcript. Download links last 5 minutes.
+        </p>
+      </div>
+
       {blocked.length > 0 && (
-        <section aria-labelledby="blocked-heading" className="gn-stack">
-          <h2 id="blocked-heading" className="gn-headline" style={{ margin: 0 }}>
+        <section aria-labelledby="blocked-heading" className="gn-xp-blocked">
+          <h2 id="blocked-heading" className="gn-st-h2">
             Export is turned off
           </h2>
           <p>
@@ -112,10 +105,16 @@ export function ExportPanel({ projectId }: { projectId: string }) {
           <ul>
             {blocked.map((c) => (
               <li key={c.id}>
-                {c.text} {c.reason}
+                <span className="gn-xp-cue">{c.text}</span>{" "}
+                <span className="gn-st-muted">{c.reason}</span>
               </li>
             ))}
           </ul>
+          <div>
+            <a href={`/app/${projectId}`} className="gn-button gn-button--sm">
+              Fix in the studio
+            </a>
+          </div>
         </section>
       )}
       {view === null && !viewFailed && (
@@ -126,45 +125,102 @@ export function ExportPanel({ projectId }: { projectId: string }) {
           The placement of the cues could not be read. The server checks it when you export.
         </p>
       )}
-      <label className="gn-row">
-        <input
-          type="checkbox"
-          checked={includeMix}
-          onChange={(e) => setIncludeMix(e.target.checked)}
-        />
-        Include the audio mix (describers only, uses one generation from the daily cap)
-      </label>
-      <div>
-        <Button
-          variant="primary"
-          disabled={busy || blocked.length > 0}
-          onClick={() => void exportNow()}
-        >
-          Export WebVTT and sidecar
-        </Button>
-      </div>
-      {error && <p role="alert">{error}</p>}
-      {links && (
-        <ul>
-          <li>
-            <a href={links.vtt} className="gn-link">
-              WebVTT file
-            </a>
-          </li>
-          <li>
-            <a href={links.sidecar} className="gn-link">
-              Extended pauses (sidecar, JSON)
-            </a>
-          </li>
-          {links.mix && (
+
+      <div className="gn-xp-grid">
+        <section aria-labelledby="files-heading" className="gn-panel gn-stack">
+          <h2 id="files-heading" className="gn-st-h2">
+            Files
+          </h2>
+          <ul className="gn-xp-files">
             <li>
-              <a href={links.mix} className="gn-link">
-                Audio mix
-              </a>
+              <span className="gn-mono gn-xp-ext">.vtt</span>
+              <span>
+                <strong>WebVTT descriptions track</strong>
+                <span className="gn-st-muted"> The approved and extended cues, in order.</span>
+              </span>
             </li>
+            <li>
+              <span className="gn-mono gn-xp-ext">.json</span>
+              <span>
+                <strong>Extended pauses sidecar</strong>
+                <span className="gn-st-muted"> Where the video pauses, and for how long.</span>
+              </span>
+            </li>
+            <li data-optional="true">
+              <span className="gn-mono gn-xp-ext">.mp3</span>
+              <span>
+                <strong>Audio mix (optional)</strong>
+                <span className="gn-st-muted"> Rendered speech mixed with the original audio.</span>
+              </span>
+            </li>
+          </ul>
+          <label className="gn-xp-check">
+            <input
+              type="checkbox"
+              checked={includeMix}
+              onChange={(e) => setIncludeMix(e.target.checked)}
+            />
+            Include the audio mix (describers only, uses one generation from the daily cap)
+          </label>
+          <div>
+            <Button
+              variant="primary"
+              size="lg"
+              disabled={busy || blocked.length > 0}
+              loading={busy}
+              onClick={() => void exportNow()}
+            >
+              Export WebVTT and sidecar
+            </Button>
+          </div>
+          {error && (
+            <p role="alert" className="gn-st-error">
+              {error}
+            </p>
           )}
-        </ul>
-      )}
+          {links && (
+            <ul className="gn-xp-links">
+              <li>
+                <a href={links.vtt} className="gn-button gn-button--sm">
+                  WebVTT file
+                </a>
+              </li>
+              <li>
+                <a href={links.sidecar} className="gn-button gn-button--sm">
+                  Extended pauses (sidecar, JSON)
+                </a>
+              </li>
+              {links.mix && (
+                <li>
+                  <a href={links.mix} className="gn-button gn-button--sm">
+                    Audio mix
+                  </a>
+                </li>
+              )}
+            </ul>
+          )}
+        </section>
+
+        <aside aria-labelledby="xp-notes" className="gn-panel gn-stack">
+          <h2 id="xp-notes" className="gn-st-h2">
+            Before you publish
+          </h2>
+          <ul className="gn-plain-list">
+            <li>
+              Exports hold exactly the approved and extended cues. Drafts and rejected cues never
+              appear.
+            </li>
+            <li>Each extended cue pauses the video. Check the pauses in Listen mode.</li>
+            <li>
+              This export supports a WCAG 1.2.5 workflow. It does not certify that the video
+              conforms.
+            </li>
+          </ul>
+          <a href={`/app/${projectId}`} className="gn-link">
+            Open the studio to listen
+          </a>
+        </aside>
+      </div>
     </div>
   );
 }

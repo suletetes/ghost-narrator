@@ -32,7 +32,10 @@ export function SettingsForm({
   speakingRate: number | undefined;
   onSaved: () => void;
 }) {
-  const [voice, setVoice] = useState(voiceId ?? voices[0] ?? "");
+  // Start on a voice the server offers. A stored voice that is no longer offered is not sent back.
+  const [voice, setVoice] = useState(
+    voiceId !== undefined && voices.includes(voiceId) ? voiceId : (voices[0] ?? ""),
+  );
   const [rate, setRate] = useState(String(speakingRate ?? 1));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -106,6 +109,12 @@ export function SettingsForm({
           onChange={(e) => setRate(e.target.value)}
         />
       </div>
+      {voices.length === 0 && (
+        <p className="gn-hint">
+          No voices are configured on this server (POLLY_VOICE_IDS), so the settings cannot be
+          saved.
+        </p>
+      )}
       {error && (
         <p id={errorId} role="alert">
           {error}

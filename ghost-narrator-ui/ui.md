@@ -417,6 +417,7 @@ Rules: reflow at 320 CSS pixels (REQ-A11Y-006). Usable at 200 percent zoom. Targ
 | `E_SESSION_EXPIRED` | Your session ended. Enter the invite code again. | Yes, after the invite code |
 | `E_AUDIO_UNAVAILABLE` | Audio for this cue is not ready. Save the cue text again to render it. | Yes |
 | `E_RUN_TIMEOUT` | Analysis stopped at [stage] because it ran too long. Finished stages are kept. | Yes, from the failed stage |
+| `E_INTERNAL` | Something went wrong on the server. Try again. | Yes |
 | `E_RATE_LIMITED` | Too many requests. Wait a minute. | Yes, after 60 seconds |
 
 | Unplaced reason | Plain sentence |
@@ -856,3 +857,15 @@ This table mirrors `.kiro/specs/ghost-narrator/design.md` section 5 and the `Cue
 | Rejected | Restore to draft | `A` | Draft | Restored to Draft |
 
 Every other pair is illegal and returns `E_STATE_ILLEGAL_TRANSITION`. Placed, Unplaced and Gap are scheduler results, not lifecycle states, and no UI action sets them. The system actor never produces Approved, Extended or Rejected.
+
+## 19. Stitch screens and the Booth: known differences
+
+The real project pages (`/app/[projectId]`, `/export`, `/audit`) follow the Stitch files in `stitch_ghostnarrator/` (S04, S05, S09, S10, S15) with `--gn-*` tokens and no Tailwind (ADR 0013). Where Stitch and a steering rule disagree, the rule wins. Differences, as of 2026-11-16:
+
+- Studio and `/demo` are still two components (`components/studio/StudioView.tsx` and `components/demo/PrototypeStudio.tsx`). They share the layout classes, not the code. Planned: merge them behind one data interface.
+- No drag handles on timeline cues. Timing is decided by the scheduler, and the speech map is edited as fields.
+- The inspector shows no source frame thumbnail and no critic findings, because the API returns neither yet.
+- Action buttons carry no key hints inside the button, so their accessible names stay "Approve", "Reject" and "Edit text". Single-key shortcuts exist only in `/demo`.
+- No theme switch or command menu button in the studio bar. The global header keeps Ctrl K.
+- The approve-all gate (S07) is not built (UD-015).
+- Status chips use small icons as well as text, so color never carries meaning alone.

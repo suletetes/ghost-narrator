@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Project } from "../../core/src/index";
 import { err, ok, type ErrorCode, type Result } from "../../core/src/result";
-import type { Artifacts } from "../src/artifacts";
+import { emptyArtifacts, type Artifacts } from "../src/artifacts";
 import { imageHash, objectDescriptionCache } from "../src/cache";
 import { FakeDrafter, type FakeDrafterOptions } from "../src/drafter/fake";
 import {
@@ -100,6 +100,11 @@ function stage(stages: StageRecord[], name: string): StageRecord {
   return found;
 }
 
+/** The shot cues of a run. Title-card cues (REQ-TIT-005) have their own tests below. */
+function shotCues(artifacts: Artifacts): Artifacts["cues"] {
+  return artifacts.cues.filter((c) => c.source !== "title-card");
+}
+
 /** Audio keys that a stored measuredHash should have but do not (T-021 acceptance). */
 function missingAudio(artifacts: Artifacts, objects: Map<string, Uint8Array>): string[] {
   return artifacts.cues
@@ -126,8 +131,8 @@ describe("full run, stages 1 to 8 (PC-T11, T-021)", () => {
   it("measures every cue, sets its duration and hash, and stores its audio object (REQ-SCH-001)", async () => {
     const s = setup();
     const r = await run(s);
-    expect(r.artifacts.cues).toHaveLength(3);
-    for (const cue of r.artifacts.cues) {
+    expect(shotCues(r.artifacts)).toHaveLength(3);
+    for (const cue of shotCues(r.artifacts)) {
       expect(cue.duration).toBeGreaterThanOrEqual(1000);
       expect(cue.measuredHash).toMatch(/^[0-9a-f]{64}$/);
       expect(cue.status).toBe("draft");
@@ -138,7 +143,7 @@ describe("full run, stages 1 to 8 (PC-T11, T-021)", () => {
   it("fails the audio check when a stored measuredHash has no object (T-021 acceptance)", async () => {
     const s = setup();
     const r = await run(s);
-    const [first] = r.artifacts.cues;
+    const [first] = shotCues(r.artifacts);
     if (!first?.measuredHash) throw new Error("no measured cue");
     const key = audioKey("p1", first.id, first.measuredHash);
     s.store.objects.delete(key);
@@ -148,13 +153,13 @@ describe("full run, stages 1 to 8 (PC-T11, T-021)", () => {
   it("returns the drafter text with the shot id, the anchor at the shot start, and status draft", async () => {
     const s = setup();
     const r = await run(s);
-    expect(r.artifacts.cues[0]).toMatchObject({
+    expect(shotCues(r.artifacts)[0]).toMatchObject({
       shotId: "shot-1",
       status: "draft",
       source: "shot",
       anchor: 0,
     });
-    expect(r.artifacts.cues[0]?.text).toBe("A fake description for keyframes/p1/shot-1.jpg.");
+    expect(shotCues(r.artifacts)[0]?.text).toBe("A fake description for keyframes/p1/shot-1.jpg.");
   });
 
   it("refuses a full run when every stage is already done (N-06)", async () => {
@@ -264,6 +269,23 @@ describe("probe, shots and keyframes (REQ-SHT-002, REQ-SHT-004, REQ-ING-002)", (
       state: "failed",
       errorCode: "E_INGEST_TOO_LARGE",
     });
+  });
+
+  it("refuses an oversized stored source before downloading it", async () => {
+    const s = setup();
+    let downloads = 0;
+    const download = s.store.store.download.bind(s.store.store);
+    s.store.store.download = async (key, localPath) => {
+      downloads += 1;
+      return download(key, localPath);
+    };
+    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, maxFileBytes: 2 });
+    expect(stage(r.stages, "probe")).toMatchObject({
+      state: "failed",
+      errorCode: "E_INGEST_TOO_LARGE",
+    });
+    expect(downloads).toBe(0);
+    expect(s.media.calls).toHaveLength(0);
   });
 
   it("maps an unexpected storage error to the stage code and stores no error text", async () => {
@@ -379,7 +401,7 @@ describe("drafting stop rule (N-03, A-06, REQ-DRF-018)", () => {
       { shotId: "shot-5", errorCode: "E_VISION_UNAVAILABLE" },
     ]);
     expect(s.drafter.draftCalls).toHaveLength(4);
-    expect(r.artifacts.cues.map((c) => c.text)).toEqual(["First draft."]);
+    expect(shotCues(r.artifacts).map((c) => c.text)).toEqual(["First draft."]);
     expect(stage(r.stages, "critic").state).toBe("waiting");
     expect(stage(r.stages, "measure").state).toBe("waiting");
   });
@@ -432,7 +454,7 @@ describe("drafting stop rule (N-03, A-06, REQ-DRF-018)", () => {
     const r = await run(s);
     expect(stage(r.stages, "drafts").state).toBe("done");
     expect(s.drafter.draftCalls).toHaveLength(5);
-    expect(r.artifacts.cues).toHaveLength(1);
+    expect(shotCues(r.artifacts)).toHaveLength(1);
   });
 
   it("counts a cached description as a success, so failures on both sides of it never stop the stage (REQ-DRF-018, REQ-DRF-011)", async () => {
@@ -464,7 +486,7 @@ describe("drafting stop rule (N-03, A-06, REQ-DRF-018)", () => {
       { shotId: "shot-5", errorCode: "E_VISION_UNAVAILABLE" },
     ]);
     expect(s.drafter.draftCalls).toHaveLength(4);
-    expect(r.artifacts.cues.map((c) => c.shotId)).toEqual(["shot-1", "shot-3"]);
+    expect(shotCues(r.artifacts).map((c) => c.shotId)).toEqual(["shot-1", "shot-3"]);
   });
 
   it("passes the previous cues, the cast list and the read-aloud blocks to each draft call (REQ-DRF-002, REQ-DRF-015)", async () => {
@@ -489,11 +511,11 @@ describe("shot draft cache (REQ-DRF-004, REQ-DRF-011)", () => {
     const s = setup({ media: { frame: identicalFrames } });
     const r = await run(s);
     expect(s.drafter.draftCalls).toHaveLength(1);
-    expect(r.artifacts.cues.map((c) => c.shotId)).toEqual(["shot-1", "shot-2", "shot-3"]);
-    expect(new Set(r.artifacts.cues.map((c) => c.text))).toEqual(
+    expect(shotCues(r.artifacts).map((c) => c.shotId)).toEqual(["shot-1", "shot-2", "shot-3"]);
+    expect(new Set(shotCues(r.artifacts).map((c) => c.text))).toEqual(
       new Set(["A fake description for keyframes/p1/shot-1.jpg."]),
     );
-    expect(r.artifacts.cues[1]?.confidence).toBe(0.5);
+    expect(shotCues(r.artifacts)[1]?.confidence).toBe(0.5);
   });
 
   it("does not return a title card's read text as a shot description (REQ-DRF-004)", async () => {
@@ -503,8 +525,31 @@ describe("shot draft cache (REQ-DRF-004, REQ-DRF-011)", () => {
     });
     const r = await run(s);
     expect(r.artifacts.cards[0]?.readAloud.text).toBe("CARD TEXT");
-    expect(r.artifacts.cues.map((c) => c.text)).not.toContain("CARD TEXT");
+    expect(shotCues(r.artifacts).map((c) => c.text)).not.toContain("CARD TEXT");
     expect(s.drafter.draftCalls).toHaveLength(1);
+  });
+
+  it("makes one draft title-card cue per read card, with the card id and text as written (REQ-TIT-005)", async () => {
+    const s = setup({
+      media: { frame: identicalFrames },
+      drafter: { readCard: () => ok({ text: "CARD TEXT" }) },
+    });
+    const r = await run(s);
+    const card = r.artifacts.cards[0]?.readAloud;
+    const cardCues = r.artifacts.cues.filter((c) => c.source === "title-card");
+    expect(cardCues).toHaveLength(1);
+    expect(cardCues[0]).toMatchObject({ id: card?.id, text: "CARD TEXT", status: "draft" });
+    expect(cardCues[0]?.criticFindings).toBeUndefined();
+    expect(cardCues[0]?.measuredHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("makes no title-card cue for a card with no read text", async () => {
+    const s = setup({
+      media: { frame: identicalFrames },
+      drafter: { readCard: () => ok({ text: "" }) },
+    });
+    const r = await run(s);
+    expect(r.artifacts.cues.some((c) => c.source === "title-card")).toBe(false);
   });
 });
 
@@ -520,8 +565,8 @@ describe("draft provenance (REQ-AUD-003)", () => {
     if (!keyframe) throw new Error("no keyframe stored");
     const hash = imageHash(keyframe);
     expect(hash).toMatch(/^[0-9a-f]{64}$/);
-    expect(r.artifacts.cues).toHaveLength(3);
-    for (const cue of r.artifacts.cues) {
+    expect(shotCues(r.artifacts)).toHaveLength(3);
+    for (const cue of shotCues(r.artifacts)) {
       expect(cue.provenance).toEqual({
         modelId: "model-a",
         promptVersion: PROMPT_VERSION,
@@ -539,7 +584,7 @@ describe("draft provenance (REQ-AUD-003)", () => {
       },
     });
     const r = await run(s);
-    const shortened = r.artifacts.cues.find((c) => c.replacesCueId !== undefined);
+    const shortened = shotCues(r.artifacts).find((c) => c.replacesCueId !== undefined);
     expect(shortened?.provenance).toEqual({
       modelId: "model-a",
       promptVersion: PROMPT_VERSION,
@@ -558,8 +603,8 @@ describe("critic (REQ-CRT-001 to REQ-CRT-007, A-07, A-08)", () => {
       },
     });
     const r = await run(s);
-    expect(r.artifacts.cues).toHaveLength(2);
-    const [original, shortened] = r.artifacts.cues;
+    expect(shotCues(r.artifacts)).toHaveLength(2);
+    const [original, shortened] = shotCues(r.artifacts);
     expect(original).toMatchObject({ status: "draft", text: TWENTY_ONE_WORDS });
     expect(original?.replacesCueId).toBeUndefined();
     expect(shortened).toMatchObject({
@@ -580,7 +625,7 @@ describe("critic (REQ-CRT-001 to REQ-CRT-007, A-07, A-08)", () => {
       drafter: { critique: () => ok({ findings: [], shortened: "Shorter." }) },
     });
     const r = await run(s);
-    expect(r.artifacts.cues).toHaveLength(1);
+    expect(shotCues(r.artifacts)).toHaveLength(1);
   });
 
   it("does not review again a cue the critic already reviewed before a stop (resume)", async () => {
@@ -602,7 +647,7 @@ describe("critic (REQ-CRT-001 to REQ-CRT-007, A-07, A-08)", () => {
     const resumed = await run(s, { resume: true });
     expect(resumed.outcome).toBe("done");
     expect(s.drafter.critiqueCalls).toHaveLength(5);
-    expect(resumed.artifacts.cues.every((c) => c.criticFindings !== undefined)).toBe(true);
+    expect(shotCues(resumed.artifacts).every((c) => c.criticFindings !== undefined)).toBe(true);
   });
 
   it("records a critic failure on the shot and keeps the stage done", async () => {
@@ -625,8 +670,8 @@ describe("measure and schedule (REQ-SCH-001, N-04, REQ-SCH-015)", () => {
       measureAndRender: async () => err("E_POLLY", "Amazon Polly did not return audio."),
     });
     const r = await run(s);
-    expect(r.artifacts.cues[0]?.duration).toBeUndefined();
-    expect(r.artifacts.cues[0]?.measuredHash).toBeUndefined();
+    expect(shotCues(r.artifacts)[0]?.duration).toBeUndefined();
+    expect(shotCues(r.artifacts)[0]?.measuredHash).toBeUndefined();
     expect(stage(r.stages, "measure")).toMatchObject({
       state: "done",
       failedShots: [{ shotId: "shot-1", errorCode: "E_POLLY" }],
@@ -640,7 +685,10 @@ describe("measure and schedule (REQ-SCH-001, N-04, REQ-SCH-015)", () => {
       measureAndRender: async () => ok(measured),
     });
     const r = await run(s);
-    expect(r.artifacts.cues[0]).toMatchObject({ duration: 4321, measuredHash: "f".repeat(64) });
+    expect(shotCues(r.artifacts)[0]).toMatchObject({
+      duration: 4321,
+      measuredHash: "f".repeat(64),
+    });
   });
 
   it("runs the scheduler with no approved cue, so nothing is placed", async () => {
@@ -719,12 +767,12 @@ describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
       },
     });
     const first = await run(s);
-    expect(first.artifacts.cues.map((c) => c.shotId)).toEqual(["shot-2"]);
+    expect(shotCues(first.artifacts).map((c) => c.shotId)).toEqual(["shot-2"]);
     s.deps.drafter = new FakeDrafter({ draft: () => ok({ text: "Redone.", confidence: 1 }) });
     const second = await run(s, { shotIds: ["shot-1"] });
     expect(second.outcome).toBe("done");
-    expect(second.artifacts.cues.map((c) => c.text)).toEqual(["Fine.", "Redone."]);
-    expect(second.artifacts.cues[1]?.measuredHash).toMatch(/^[0-9a-f]{64}$/);
+    expect(shotCues(second.artifacts).map((c) => c.text)).toEqual(["Fine.", "Redone."]);
+    expect(shotCues(second.artifacts)[1]?.measuredHash).toMatch(/^[0-9a-f]{64}$/);
     expect(missingAudio(second.artifacts, s.store.objects)).toEqual([]);
   });
 
@@ -749,7 +797,7 @@ describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
     const second = await run(s, { shotIds: ["shot-1"] });
     expect(stage(second.stages, "shots").state).toBe("done");
     expect(second.artifacts.shots[0]?.keyframeKeys).toEqual(["keyframes/p1/shot-1.jpg"]);
-    expect(second.artifacts.cues.map((c) => c.shotId)).toEqual(["shot-1"]);
+    expect(shotCues(second.artifacts).map((c) => c.shotId)).toEqual(["shot-1"]);
   });
 
   it("resumes from the first stage that is not done", async () => {
@@ -761,6 +809,22 @@ describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
     expect(resumed.outcome).toBe("done");
     expect(resumed.stages.every((x) => x.state === "done")).toBe(true);
     expect(s.repo.state.project?.state).toBe("drafted");
+  });
+
+  it("starts a resume from the first stage when the stored artifacts are gone", async () => {
+    const s = setup({ media: { silence: err("E_FFMPEG", "silence failed") } });
+    const first = await run(s);
+    expect(first.outcome).toBe("failed");
+    expect(stage(first.stages, "probe").state).toBe("done");
+    // The artifact file expired: the stage records say probe and shots are done, the file is empty.
+    s.repo.state.artifacts = emptyArtifacts();
+    const media = fakeMedia();
+    s.deps.media = media.port;
+    const resumed = await run(s, { resume: true });
+    expect(resumed.outcome).toBe("done");
+    expect(media.calls.map((c) => c.op)).toContain("probe");
+    expect(resumed.artifacts.probe).not.toBeNull();
+    expect(resumed.artifacts.shots.length).toBeGreaterThan(0);
   });
 
   it("refuses a retry that names two modes, and a shot id that does not exist", async () => {

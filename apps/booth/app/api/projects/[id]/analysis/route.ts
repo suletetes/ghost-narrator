@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../lib/route";
 import { readStages } from "../../../../../lib/analysis";
 import { openRoute } from "../../../../../lib/api";
 import { errorResponse, failureResponse, requireEmptyBody } from "../../../../../lib/http";
@@ -6,7 +7,7 @@ import { PROJECT_ID_PATTERN } from "../../../../../lib/projects";
 export const dynamic = "force-dynamic";
 
 /** Stage records for polling. The browser asks every 2 seconds while a run is active. No body. */
-export async function GET(
+async function handleGET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
@@ -23,3 +24,5 @@ export async function GET(
   if (!read.ok) return finish(failureResponse(read, correlationId));
   return finish(Response.json(read.value, { headers: { "Cache-Control": "no-store" } }));
 }
+
+export const GET = withRoute(handleGET);

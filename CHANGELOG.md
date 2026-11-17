@@ -8,6 +8,7 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 
 ### Fixed
 
+- System correctness pass (`docs/AUDIT-2026-11-15.md`, section "System correctness pass"): analysis runs end and settle, review steps write in one transaction, versioned timeline writes, title-card cues, coded route errors, invite attempt limits and form, stale data recovery, mock mode only in local development, Vercel OIDC role for the Booth, no async worker retries, DynamoDB TTL, prompt rules in the system field with strict schemas and instruction flags on worker text, CSP limited to the media bucket host, CDK synth and worker bundle build in CI. Follow-up: session token rotation on promotion, `__Host-` session cookie, inline style attributes only in the production CSP, bounded worker calls with `maxDuration`, 30-day expiry for run artifacts with a resume guard, and a named scheduler error in the studio.
 - Windows portability: LF line endings through `.gitattributes`, Windows-safe test setup, a Node 22 guard (`scripts/require-node-22.mjs`).
 - Bedrock cross-region inference IAM grant, generated CDK resource names, optional `BOOTH_ORIGINS` CORS, S3 lifecycle rules.
 - Sourced facts re-fetched on 2026-11-15 and relabeled Verified. The European Accessibility Act citation is Article 31(2).
@@ -16,6 +17,8 @@ Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell 
 - Booth: `/studio/listen` no longer reads `window` during render (React hydration error 418). Touch targets are 44 px on tablet, phone and coarse pointers.
 
 ### Added
+
+- Booth studio (`/app/[projectId]`) laid out as the Stitch S05 workspace: cue list with status filters, player frame and timeline with ruler and lane key, cue inspector, summary bar, project tabs, Settings dialog, Listen mode, and pane tabs below 1024 px. Analysis shows as a stage stepper (S04). Export (S09) and audit (S10) pages share the project bar. Differences from Stitch are listed in `ghost-narrator-ui/ui.md` section 19.
 
 - Booth landing page: animated scheduler picture with a pause control, the four steps as tabs, and a "Try the scheduler" widget that runs the core scheduler in the browser. Motion turns off with reduced motion.
 - Booth `/about`: on-this-page navigation, a WCAG 1.2.5 and 1.2.7 explainer, a glossary, a questions accordion and a "What we do not claim" section.

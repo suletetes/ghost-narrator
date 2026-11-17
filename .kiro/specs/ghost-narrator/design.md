@@ -407,6 +407,7 @@ Every error has a stable code, a safe user message and a correlation id (REQ-SEC
 | `E_SESSION_EXPIRED` | any route with a session | The describer session expired during a request (REQ-SEC-025) | sign in again with the invite code |
 | `E_AUDIO_UNAVAILABLE` | listen | The audio object for the cue's current `measuredHash` is missing. This happens only when rendering failed after the measurement was stored (REQ-STU-010, section 10.1) | yes, by saving the cue text again, which measures and renders it |
 | `E_RUN_TIMEOUT` | analysis | A Worker invocation reached its time limit, or an active run's `updatedAt` is 900 seconds old. The stage in progress is marked failed (section 10.1, active run) | yes, from the failed stage (section 10.1, retry) |
+| `E_INTERNAL` | any route | An unexpected server error. The response carries only the code, a generic message and the correlation id. The error name is logged with the same id | yes, retry the request |
 
 `unplaced` is a scheduling result, not an error. The user text for each code is in `ghost-narrator-ui/ui.md` section 9. The HTTP status of each code is in `booth-studio/design.md` section 6.
 
@@ -467,7 +468,7 @@ Project ids are random 128 bit values, not counters. Published and demo projects
 
 **Error codes.** A visitor write returns `E_AUTH_INVITE` (401) with the message "Enter the invite code to make changes". A session that expires during a request returns `E_SESSION_EXPIRED` (401). An owner mismatch returns `E_NOT_FOUND`. The build has no logout route. A session ends only when it expires (REQ-SEC-025, Assumption A-21).
 
-**Session lifecycle and code ownership.** The visitor cookie lasts 30 days (REQ-SEC-025, Assumption A-21). Entering the invite code marks the same cookie as a describer, so the session id and its owned projects do not change. The pure checks (session class, owner match, constant-time invite comparison) live in `core/src/authz.ts` (decision D-014). Cookie handling and storage live in Booth. Transitions run in Booth, and `worker/src/transition.ts` moves there in BS-T08 (decision D-015).
+**Session lifecycle and code ownership.** The visitor cookie lasts 30 days (REQ-SEC-025, Assumption A-21). Entering the invite code marks the same session as a describer, so the session id and its owned projects do not change. The cookie gets a new token at that moment, and the old token drops to a fresh visitor, so a token seen before the code was entered never carries describer rights (`rotateSessionToken` in `apps/booth/lib/session.ts`). The pure checks (session class, owner match, constant-time invite comparison) live in `core/src/authz.ts` (decision D-014). Cookie handling and storage live in Booth. Transitions run in Booth, and `worker/src/transition.ts` moves there in BS-T08 (decision D-015).
 
 **Honest limit of the hackathon build.** There are no user accounts. Anyone who knows the invite code can become a describer, and a session cookie is the only owner proof. This protects one visitor's projects from another visitor, and it makes the audit actor a session, not a named person. It does not prove who a person is. The README and `docs/KNOWN-LIMITATIONS.md` say so.
 

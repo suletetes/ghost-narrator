@@ -74,6 +74,9 @@ export function memoryStore(seed: Record<string, Uint8Array> = {}) {
     async exists(key) {
       return objects.has(key);
     },
+    async sizeOf(key) {
+      return objects.get(key)?.byteLength ?? null;
+    },
   };
   return { store, objects };
 }

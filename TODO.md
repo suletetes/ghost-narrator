@@ -22,7 +22,27 @@ Current state: no gate waiver is recorded in `docs/GATE.md`. The owner has not r
 
 ## Audit of 2026-11-15
 
-Findings, fixes and open items are in `docs/AUDIT-2026-11-15.md`, including a follow-up table for O-01 to O-10. Still open for the owner: set `BOOTH_ORIGINS` to the production origin (O-02), decide retention for the source video and exports (O-01, D-010), fix or remove the 51 requirement rows whose planned path changed and update the per-task notes in the five `tasks.md` files (O-05), wait for a CDK release that bundles a patched minimatch (O-04), record the demo bundle and run the live gates with AWS access (O-09, O-10).
+Findings, fixes and open items are in `docs/AUDIT-2026-11-15.md`, including a follow-up table for O-01 to O-10. Still open for the owner: set `BOOTH_ORIGINS` to the production origin (O-02), fix or remove the 51 requirement rows whose planned path changed and update the per-task notes in the five `tasks.md` files (O-05), wait for a CDK release that bundles a patched minimatch (O-04), record the demo bundle and run the live gates with AWS access (O-09, O-10). D-010 is closed: source videos and exports expire after 30 days.
+
+## System correctness pass (2026-11-16)
+
+Fixes are listed in `docs/AUDIT-2026-11-15.md`, section "System correctness pass". Owner steps before the fixes can work on a real account (`docs/deploy.md`):
+
+- Turn on Vercel OIDC Federation (Team issuer), then synth and deploy with `-c VERCEL_TEAM_SLUG=... -c VERCEL_PROJECT_NAME=...`.
+- Set `AWS_ROLE_ARN` (the `BoothRoleArn` output) and `AWS_REGION` in Vercel. Set `INVITE_CODE` to at least 16 characters.
+- Enable Bedrock model access for the chosen model in the stack region, and push the worker image (or run `.github/workflows/deploy-worker.yml` after setting its variables).
+- Live checks: one analysis run end to end, the CSP header on the deployed URL, a failed run landing in `WorkerFailureQueue`.
+
+Closed in the follow-up on the same branch (2026-11-16):
+
+- The session token rotates when a visitor becomes a describer. The session id and owned projects stay.
+- The session cookie is `__Host-gn_session`. Existing `gn_session` cookies are ignored, so their holders start as new visitors.
+- In production, style elements need the nonce. Only style attributes are allowed inline (`style-src-attr`). A browser test refuses a style element without the nonce.
+- The routes that wait on the worker set `maxDuration = 300` (the Vercel Hobby maximum), and the worker call stops at 280 s with a coded error.
+- `artifacts/<id>.json` expires after 30 days. A resume whose artifacts are gone starts from the first stage.
+- `readProject` returns `scheduleError` next to a null schedule, and the studio shows it.
+
+No Low item is left open. The owner steps above stay open until a deploy.
 
 ## Code and spec work (FEAT-001)
 

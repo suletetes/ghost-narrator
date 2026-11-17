@@ -365,6 +365,7 @@ async function runServiceEvent(
       getProject: (id) => repo.getProject(id),
       listCues: (id) => cues.listCues(id),
       putCue: (id, cue) => cues.putCue(id, cue),
+      putFlag: (id, flag) => cues.putFlag(id, flag),
       drafter: drafterFrom(settings, clients, store),
       measurer: measurerFrom(settings, clients, store, workDir),
       voiceIds: settings.voiceIds,
@@ -398,6 +399,19 @@ async function serviceHandler(event: unknown): Promise<ServiceResult> {
     return { ok: true, value: result.value };
   } finally {
     await rm(workDir, { recursive: true, force: true });
+  }
+}
+
+/** Ends the run and logs a failure by name only. A failed end leaves the Booth stale check as the fallback. */
+export async function endRunQuietly(
+  runs: Pick<DynamoAnalysisRepository, "endRun">,
+  projectId: string,
+  attempt: string | undefined,
+): Promise<void> {
+  try {
+    await runs.endRun(projectId, attempt, new Date().toISOString());
+  } catch (error) {
+    console.error(`run end failed: ${error instanceof Error ? error.name : "unknown"}`);
   }
 }
 
@@ -440,13 +454,19 @@ export async function handler(event: unknown): Promise<HandlerResult | ServiceRe
     const clients = clientsFor(process.env.AWS_REGION);
     const deps = analysisDepsFrom(settings.value, clients, workDir);
     const publisher = new DynamoBoothPublisher(clients.dynamo, settings.value.table);
-    const result = await runAnalysisEvent(deps, parsed.value, publisher);
-    if (!result.ok) {
-      console.error(`analysis not started: ${result.error.code}`);
-      return { outcome: "rejected", code: result.error.code };
+    const runs = new DynamoAnalysisRepository(clients.dynamo, settings.value.table, deps.store);
+    try {
+      const result = await runAnalysisEvent(deps, parsed.value, publisher);
+      if (!result.ok) {
+        console.error(`analysis not started: ${result.error.code}`);
+        return { outcome: "rejected", code: result.error.code };
+      }
+      console.info(`analysis ${result.value.outcome}`);
+      return { outcome: result.value.outcome };
+    } finally {
+      // Every outcome ends the run, so the Booth does not wait 900 s for the stale check.
+      await endRunQuietly(runs, parsed.value.projectId, parsed.value.attempt);
     }
-    console.info(`analysis ${result.value.outcome}`);
-    return { outcome: result.value.outcome };
   } finally {
     await rm(workDir, { recursive: true, force: true });
   }

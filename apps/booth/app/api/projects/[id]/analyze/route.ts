@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../lib/route";
 import { dailyCapFrom } from "../../../../../lib/gate";
 import { launcherFromEnv, startRun } from "../../../../../lib/analysis";
 import { openRoute, refuseOverWriteLimit, requireDescriber } from "../../../../../lib/api";
@@ -8,14 +9,14 @@ import { PROJECT_ID_PATTERN } from "../../../../../lib/projects";
 export const dynamic = "force-dynamic";
 
 /** Starts the analysis run, or retries it. Returns 202 at once; the Worker runs in the background. */
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
-  const { correlationId, session, repo, now, finish } = ctx.value;
+  const { correlationId, session, repo, storage, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
   const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
@@ -26,7 +27,13 @@ export async function POST(
   const body = await parseBody(analyzeSchema, request, ANALYZE_MAX_BYTES);
   if (!body.ok) return finish(failureResponse(body, correlationId));
   const started = await startRun(
-    { repo, launcher: launcherFromEnv(), now, cap: dailyCapFrom(process.env.DAILY_GENERATION_CAP) },
+    {
+      repo,
+      launcher: launcherFromEnv(),
+      now,
+      cap: dailyCapFrom(process.env.DAILY_GENERATION_CAP),
+      sourceExists: (key) => storage.exists(key),
+    },
     session,
     id,
     body.value,
@@ -39,3 +46,5 @@ export async function POST(
     ),
   );
 }
+
+export const POST = withRoute(handlePOST);

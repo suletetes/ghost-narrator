@@ -5,7 +5,9 @@ import type { FormEvent } from "react";
 import { allowedActions } from "@ghost-narrator/core";
 import type { DecisionAction } from "@ghost-narrator/core";
 import { announce, announceAlert } from "../../src/announce";
+import { isStaleFailure } from "../../src/stale";
 import { Button } from "../ui/Button";
+import { StatusChip } from "../ui/StatusChip";
 import { CUE_STATUS_TEXT } from "./CueList";
 import type { CueView } from "./CueList";
 
@@ -37,6 +39,8 @@ export function ReviewPanel({
   cue,
   unplaced = false,
   instructionFlagged = false,
+  number,
+  windowText,
   onChanged,
 }: {
   projectId: string;
@@ -45,6 +49,10 @@ export function ReviewPanel({
   unplaced?: boolean;
   /** The server flagged this cue's text for an instruction phrase. The text is shown as written. */
   instructionFlagged?: boolean;
+  /** Position of the cue in the list, shown as #N. */
+  number?: number | undefined;
+  /** Schedule window or reason text for the cue. */
+  windowText?: string | undefined;
   onChanged: () => void;
 }) {
   const [editing, setEditing] = useState(false);
@@ -76,6 +84,7 @@ export function ReviewPanel({
         const message = await failureText(res);
         setError(message);
         announceAlert(message);
+        if (isStaleFailure(message)) onChanged();
         return;
       }
       setEditing(false);
@@ -121,30 +130,36 @@ export function ReviewPanel({
     void send("edit", { text });
   }
 
+  const primary = actions.filter((a) => a === "approve" || a === "restore");
+  const secondary = actions.filter((a) => a !== "approve" && a !== "restore");
+
   return (
-    <section aria-labelledby={`${textId}-heading`} className="gn-stack">
-      <h2 id={`${textId}-heading`} className="gn-headline" style={{ margin: 0 }}>
-        Review cue
-      </h2>
-      <p>
-        Status: <strong>{CUE_STATUS_TEXT[cue.status]}</strong>. Spoken length{" "}
-        {Math.round(cue.duration)} ms.
-      </p>
+    <section aria-labelledby={`${textId}-heading`} className="gn-insp">
+      <div className="gn-insp-head">
+        <h2 id={`${textId}-heading`} className="gn-st-h2">
+          Cue inspector
+          {number !== undefined ? <span className="gn-mono gn-st-muted"> #{number}</span> : null}
+        </h2>
+        <StatusChip status={cue.status} />
+      </div>
       {instructionFlagged && (
-        <p>
+        <p className="gn-insp-flag" role="note">
           Flagged for review: the text contains a listed instruction phrase. The text is shown as
           written, and the status did not change.
         </p>
       )}
       {editing ? (
         <form className="gn-stack" onSubmit={onEdit} noValidate>
-          <label className="gn-label" htmlFor={textId}>
-            Description text
-          </label>
+          <div className="gn-insp-labelrow">
+            <label className="gn-label" htmlFor={textId}>
+              Description text
+            </label>
+            <span className="gn-mono gn-st-muted">{wordCount(text)} words</span>
+          </div>
           <textarea
             id={textId}
             className="gn-textarea"
-            rows={3}
+            rows={4}
             maxLength={500}
             value={text}
             aria-describedby={error ? errorId : undefined}
@@ -158,39 +173,78 @@ export function ReviewPanel({
           </div>
         </form>
       ) : (
-        <p>{cue.text}</p>
+        <div className="gn-stack" style={{ gap: "var(--gn-space-1)" }}>
+          <div className="gn-insp-labelrow">
+            <span className="gn-st-eyebrow">Cue text</span>
+            <span className="gn-mono gn-st-muted">{wordCount(cue.text)} words</span>
+          </div>
+          <p className="gn-insp-text">{cue.text}</p>
+        </div>
       )}
+      <dl className="gn-insp-facts gn-mono">
+        <div>
+          <dt>Status</dt>
+          <dd>{CUE_STATUS_TEXT[cue.status]}</dd>
+        </div>
+        <div>
+          <dt>Spoken length</dt>
+          <dd>{Math.round(cue.duration)} ms</dd>
+        </div>
+        {windowText !== undefined && (
+          <div>
+            <dt>Window</dt>
+            <dd>{windowText}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Shot</dt>
+          <dd>{cue.shotId}</dd>
+        </div>
+      </dl>
       {error && (
-        <p id={errorId} role="alert">
+        <p id={errorId} role="alert" className="gn-st-error">
           {error}
         </p>
       )}
       {actions.length === 0 && <p className="gn-hint">No action is open for this cue.</p>}
-      <div className="gn-row">
-        {actions.map((action) => (
+      <div className="gn-insp-actions">
+        {primary.map((action) => (
           <Button
             key={action}
             disabled={busy}
-            variant={
-              action === "approve" ? "primary" : action === "reject" ? "danger" : "secondary"
-            }
-            onClick={() => {
-              if (action === "edit") {
-                setText(cue.text);
-                setEditing(true);
-                return;
-              }
-              void send(
-                action,
-                action === "reject" && note.trim() !== "" ? { note: note.trim() } : {},
-              );
-            }}
+            variant="primary"
+            className="gn-insp-wide"
+            onClick={() => void send(action)}
           >
             {ACTION_LABEL[action]}
           </Button>
         ))}
+        {secondary.length > 0 && (
+          <div className="gn-insp-split">
+            {secondary.map((action) => (
+              <Button
+                key={action}
+                disabled={busy}
+                variant={action === "reject" ? "danger" : "secondary"}
+                onClick={() => {
+                  if (action === "edit") {
+                    setText(cue.text);
+                    setEditing(true);
+                    return;
+                  }
+                  void send(
+                    action,
+                    action === "reject" && note.trim() !== "" ? { note: note.trim() } : {},
+                  );
+                }}
+              >
+                {ACTION_LABEL[action]}
+              </Button>
+            ))}
+          </div>
+        )}
         {unplaced && cue.status === "approved" && (
-          <Button disabled={busy} onClick={() => void askShorter()}>
+          <Button disabled={busy} className="gn-insp-wide" onClick={() => void askShorter()}>
             Ask for a shorter version
           </Button>
         )}
@@ -209,6 +263,14 @@ export function ReviewPanel({
           />
         </div>
       )}
+      <p className="gn-insp-foot gn-mono">
+        Model id and prompt version are recorded with each draft.
+      </p>
     </section>
   );
+}
+
+function wordCount(text: string): number {
+  const t = text.trim();
+  return t === "" ? 0 : t.split(/\s+/).length;
 }

@@ -3,11 +3,18 @@ import type { TimelineBlock } from "./model";
 
 /**
  * The text equivalent of the timeline (REQ-A11Y-005). It holds the same blocks in the same order,
- * and is visually hidden so screen readers and keyboard users get one list without a second view.
+ * It is visually hidden unless `visible` is set ("Show as list" in S05), and is always in the
+ * accessibility tree.
  */
-export function TimelineList({ blocks }: { blocks: readonly TimelineBlock[] }) {
+export function TimelineList({
+  blocks,
+  visible = false,
+}: {
+  blocks: readonly TimelineBlock[];
+  visible?: boolean;
+}) {
   return (
-    <ol className="gn-visually-hidden" aria-label="Timeline as text">
+    <ol className={visible ? "gn-tl-list" : "gn-visually-hidden"} aria-label="Timeline as text">
       {blocks.map((block) => (
         <li key={block.id}>
           {LANE_LABELS[block.lane]}: {block.label}, from {formatMs(block.start)} to{" "}

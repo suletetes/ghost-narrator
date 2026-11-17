@@ -8,6 +8,7 @@ import { filterRoutes, isPaletteShortcut } from "../../src/palette";
 import { ROUTES } from "../../src/routes";
 import { DEFAULT_SETTINGS } from "../../lib/settings";
 import { Dialog } from "../../components/ui/Dialog";
+import { AccessControl } from "../../components/session/AccessControl";
 
 export function applyDocumentSettings(theme: string, reducedMotion: boolean) {
   const root = document.documentElement;
@@ -192,6 +193,7 @@ export function SiteHeader() {
           </nav>
         </div>
         <div className="gn-header-right">
+          <AccessControl compact />
           <button
             type="button"
             className="gn-button gn-button--ghost gn-button--sm"

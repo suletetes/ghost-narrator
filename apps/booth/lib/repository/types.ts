@@ -19,6 +19,8 @@ export interface RunRecord {
   cancelRequested: boolean;
   startedAt: string;
   updatedAt: string;
+  /** The id the Booth sent the Worker for this run. The Worker ends only the run with its id. */
+  attempt?: string;
 }
 
 /** A cue with the version the review gate checks. Every write increments `version` (REQ-STU-027). */
@@ -72,6 +74,11 @@ export const EMPTY_TIMELINE: Timeline = {
 /** One server-side session. `idHash` is the SHA-256 of the session cookie token (never the raw token). */
 export interface SessionRecord {
   idHash: string;
+  /**
+   * The stable session id, when it differs from `idHash`. A token rotation on promotion stores the
+   * same session under a new token hash and keeps this id, so owned projects stay with it.
+   */
+  sessionId?: string;
   class: SessionClass;
   createdAt: string;
   expiresAt: string;
@@ -105,6 +112,13 @@ export interface BoothRepository {
    * is thrown (REQ-STU-027). Cues are the only mutable project records besides the project.
    */
   writeCues(projectId: string, writes: CueWrite[]): Promise<void>;
+  /**
+   * Writes one review step as a unit: the cues (each only at its expected version), the decisions,
+   * any flags and the idempotency record. Either all are stored or none is (REQ-AUD-001), so a status
+   * change never exists without its decision. A stale cue throws VersionConflictError. A decision id
+   * that is already stored throws DuplicateDecisionError.
+   */
+  commitTransition(projectId: string, commit: TransitionCommit): Promise<void>;
   listCues(projectId: string): Promise<StoredCue[]>;
 
   /** Append one decision. A decision id that is already stored is refused (DuplicateDecisionError). */
@@ -173,6 +187,14 @@ export class VersionConflictError extends Error {
     super("The record changed after it was read. Nothing was written.");
     this.name = "VersionConflictError";
   }
+}
+
+/** Everything one review step writes. See `BoothRepository.commitTransition`. */
+export interface TransitionCommit {
+  cues: CueWrite[];
+  decisions: Decision[];
+  flags: FlagRecord[];
+  idempotency: { scope: string; record: IdempotencyRecord };
 }
 
 /** One cue write. It applies only when the stored cue still has `expectedVersion`. */

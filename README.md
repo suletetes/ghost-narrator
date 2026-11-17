@@ -159,7 +159,7 @@ The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
 
 ## Security and accessibility
 
-**Security.** Model output is parsed against a strict schema, and free text is rejected rather than repaired. Video text, OCR output and filenames are treated as data. The worker's IAM role has five grants and nothing else. The Booth role may invoke the worker function and nothing more. Deployment uses GitHub OIDC with no access keys. Presigned links expire after 300 seconds. The trust boundaries and the threats they address are described in [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md).
+**Security.** Model output is parsed against a strict schema, and free text is rejected rather than repaired. Video text, OCR output and filenames are treated as data. The worker's IAM role has six grants and nothing else. The Booth reaches AWS through a Vercel OIDC role limited to the table, its bucket prefixes and the worker function. Deployment uses GitHub OIDC. No access key exists. Model rules go in the system field of each call, and a cue that holds instruction-like text is flagged for the reviewer. Presigned links expire after 300 seconds. The trust boundaries and the threats they address are described in [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md).
 
 **Accessibility.** The studio is checked against WCAG 2.2 AA with axe, with keyboard passes and a 320 px reflow check. Those checks are automated and partial. A screen reader pass and a human review are still Planned, and the project does not claim conformance. See [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md).
 

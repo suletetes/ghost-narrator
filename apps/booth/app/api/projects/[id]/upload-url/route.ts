@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../lib/route";
 import { PROJECT_ID_PATTERN, requestUpload } from "../../../../../lib/projects";
 import { UPLOAD_URL_MAX_BYTES, uploadUrlSchema } from "../../../../../lib/project-schemas";
 import { errorResponse, failureResponse, parseBody } from "../../../../../lib/http";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
  * A presigned PUT for the source video. The link expires after 300 seconds and is signed for one
  * key, one content type (video/mp4 or video/webm) and one size (REQ-SEC-006, REQ-ING-003).
  */
-export async function POST(
+async function handlePOST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
@@ -30,3 +31,5 @@ export async function POST(
   if (!signed.ok) return finish(failureResponse(signed, correlationId));
   return finish(Response.json(signed.value, { headers: { "Cache-Control": "no-store" } }));
 }
+
+export const POST = withRoute(handlePOST);

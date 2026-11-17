@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../../../lib/route";
 import { cueAudioUrl } from "../../../../../../../lib/export";
 import { openRoute } from "../../../../../../../lib/api";
 import { errorResponse, failureResponse, requireEmptyBody } from "../../../../../../../lib/http";
@@ -7,7 +8,7 @@ import { PROJECT_ID_PATTERN } from "../../../../../../../lib/projects";
 export const dynamic = "force-dynamic";
 
 /** A link to the cue's audio for its current measurement. Never renders, never makes a paid call. */
-export async function GET(
+async function handleGET(
   request: Request,
   { params }: { params: Promise<{ id: string; cueId: string }> },
 ): Promise<Response> {
@@ -24,3 +25,5 @@ export async function GET(
   if (!result.ok) return finish(failureResponse(result, correlationId));
   return finish(Response.json(result.value, { headers: { "Cache-Control": "no-store" } }));
 }
+
+export const GET = withRoute(handleGET);

@@ -1,3 +1,4 @@
+import { awsClientConfig } from "./aws";
 import { randomUUID } from "node:crypto";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
 import type { Session } from "@ghost-narrator/core";
@@ -41,6 +42,8 @@ export interface RunLauncher {
     attempt: string;
     retry?: RetryRequest | undefined;
   }): Promise<Result<null>>;
+  /** False when no worker is configured, so a run is refused before any slot is spent. */
+  configured?: boolean;
 }
 
 export interface AnalysisDeps {
@@ -49,6 +52,8 @@ export interface AnalysisDeps {
   now: Date;
   /** Daily generation cap (A-15). Read from DAILY_GENERATION_CAP by the route. */
   cap: number;
+  /** Whether the source video is stored. When absent the check is skipped (tests without storage). */
+  sourceExists?: (key: string) => Promise<boolean>;
 }
 
 export function runView(run: RunRecord | null): RunView {
@@ -111,9 +116,60 @@ function validIds(ids: readonly string[] | undefined): boolean {
   );
 }
 
+/** A stage state that ends a run: nothing after it runs in the same invocation. */
+function endsRun(stage: StageRecord): boolean {
+  return (
+    stage.state === "failed" ||
+    stage.state === "cancelled" ||
+    (stage.stage === "schedule" && stage.state === "done")
+  );
+}
+
+export type SettledRun =
+  | { run: RunRecord | null; change: null }
+  | {
+      run: RunRecord;
+      change: { reason: "finished" | "stale"; timedOut: StageRecord[] };
+    };
+
 /**
- * A run with no write for 900 seconds is over (N-11). Its running stage is marked failed with
- * E_RUN_TIMEOUT and its saved shots stay. Returns the run as it is after this check.
+ * How the run stands now, without writing (so a GET never writes). A run is over when the Worker
+ * wrote a stage that ends it after the run started (the Worker also ends the run itself, see
+ * worker/src/lambda.ts), or when nothing was written for RUN_LIVENESS_MS (N-11). A stale run's
+ * running stages are reported as failed with E_RUN_TIMEOUT.
+ */
+export function settledRun(run: RunRecord | null, stages: StageRecord[], now: Date): SettledRun {
+  if (!run || !run.active) return { run, change: null };
+  const nowIso = now.toISOString();
+  const running = stages.filter((s) => s.state === "running");
+  const finished =
+    running.length === 0 && stages.some((s) => s.updatedAt >= run.startedAt && endsRun(s));
+  if (finished) {
+    return {
+      run: { ...run, active: false, cancelRequested: false, updatedAt: nowIso },
+      change: { reason: "finished", timedOut: [] },
+    };
+  }
+  const newest = [run.updatedAt, ...stages.map((s) => s.updatedAt)].reduce((a, b) =>
+    a > b ? a : b,
+  );
+  if (now.getTime() - Date.parse(newest) <= RUN_LIVENESS_MS) return { run, change: null };
+  const timedOut = running.map((stage) => ({
+    ...stage,
+    state: "failed" as const,
+    errorCode: "E_RUN_TIMEOUT" as const,
+    endedAt: nowIso,
+    updatedAt: nowIso,
+  }));
+  return {
+    run: { ...run, active: false, updatedAt: nowIso },
+    change: { reason: "stale", timedOut },
+  };
+}
+
+/**
+ * Applies `settledRun` and stores the result. Write paths call this; the GET route only reads.
+ * Returns the run as it is after this check.
  */
 export async function settleStaleRun(
   deps: Pick<AnalysisDeps, "repo" | "now">,
@@ -122,30 +178,20 @@ export async function settleStaleRun(
   const run = await deps.repo.getRun(projectId);
   if (!run || !run.active) return run;
   const stages = await deps.repo.getStages(projectId);
-  const newest = [run.updatedAt, ...stages.map((s) => s.updatedAt)].reduce((a, b) =>
-    a > b ? a : b,
-  );
-  const nowIso = deps.now.toISOString();
-  if (deps.now.getTime() - Date.parse(newest) <= RUN_LIVENESS_MS) return run;
-  for (const stage of stages.filter((s) => s.state === "running")) {
-    await deps.repo.putStage({
-      ...stage,
-      state: "failed",
-      errorCode: "E_RUN_TIMEOUT",
-      endedAt: nowIso,
-      updatedAt: nowIso,
-    });
-  }
-  const ended: RunRecord = { ...run, active: false, updatedAt: nowIso };
-  await deps.repo.putRun(projectId, ended);
-  return ended;
+  const settled = settledRun(run, stages, deps.now);
+  if (settled.change === null) return settled.run;
+  for (const stage of settled.change.timedOut) await deps.repo.putStage(stage);
+  await deps.repo.putRun(projectId, settled.run);
+  return settled.run;
 }
 
 /**
  * `POST analyze`. Refused for a visitor, for a second project owner, and while a run is active
- * (`E_STATE_ILLEGAL_TRANSITION`, nothing starts). A full run is refused when every stage is done
- * (N-06). A retry resumes from the first stage that is failed or cancelled. The daily cap is
- * checked before the Worker is started (REQ-SEC-007). A new run clears a cancel request (N-06).
+ * (`E_STATE_ILLEGAL_TRANSITION`, nothing starts). A run, full or resumed, is refused when every
+ * stage is done (N-06), when the worker is not configured, and when no source video is stored, so
+ * no daily slot is spent on a run that cannot work. A retry resumes from the first stage that is
+ * failed or cancelled. The daily cap is checked before the Worker is started (REQ-SEC-007). A new
+ * run clears a cancel request (N-06).
  */
 export async function startRun(
   deps: AnalysisDeps,
@@ -168,19 +214,27 @@ export async function startRun(
     return err("E_STATE_ILLEGAL_TRANSITION", "An analysis run is already active.");
   }
   const stages = await deps.repo.getStages(projectId);
-  if (retry.value === undefined && allStagesDone(stages)) {
+  if (allStagesDone(stages) && (retry.value === undefined || retry.value.resume === true)) {
     return err(
       "E_STATE_ILLEGAL_TRANSITION",
-      "Every stage is already done. Retry to redo failed work.",
+      "Every stage is already done. Retry chosen shots or cards to redo them.",
     );
+  }
+  if (deps.launcher.configured === false) {
+    return err("E_VISION_UNAVAILABLE", "The analysis worker is not configured on this server.");
+  }
+  if (deps.sourceExists && !(await deps.sourceExists(auth.value.videoKey))) {
+    return err("E_VALIDATION", "Upload the video before you start the analysis.");
   }
 
   const nowIso = deps.now.toISOString();
+  const attempt = randomUUID();
   const run: RunRecord = {
     active: true,
     cancelRequested: false,
     startedAt: nowIso,
     updatedAt: nowIso,
+    attempt,
   };
   // The claim is atomic, so two starts that both read "no run" cannot both launch (REQ-STU-023).
   if (!(await deps.repo.claimRun(projectId, run))) {
@@ -193,7 +247,7 @@ export async function startRun(
   }
   const launched = await deps.launcher.start({
     projectId,
-    attempt: randomUUID(),
+    attempt,
     ...(retry.value !== undefined ? { retry: retry.value } : {}),
   });
   if (!launched.ok) {
@@ -219,23 +273,34 @@ export async function cancelRun(
   return ok({ run: runView(next) });
 }
 
-/** `GET analysis`. One record for each stage, in pipeline order (N-05 `failedShots` included). */
+/**
+ * `GET analysis`. One record for each stage, in pipeline order (N-05 `failedShots` included), and
+ * the run, so the browser polls only while a run is active. It writes nothing: a finished or stale
+ * run is shown as ended and stored as ended by the next write.
+ */
 export async function readStages(
   deps: Pick<AnalysisDeps, "repo" | "now">,
   session: Session,
   projectId: string,
-): Promise<Result<{ stages: StageRecord[] }>> {
+): Promise<Result<{ stages: StageRecord[]; run: RunView }>> {
   const project = await deps.repo.getProject(projectId);
   const auth = authorizeProject(session, project, "read");
   if (!auth.ok) return auth;
-  await settleStaleRun(deps, projectId);
   const written = await deps.repo.getStages(projectId);
-  return ok({ stages: stageRecords(projectId, written, deps.now.toISOString()) });
+  const settled = settledRun(await deps.repo.getRun(projectId), written, deps.now);
+  const shown =
+    settled.change === null
+      ? written
+      : written.map((s) => settled.change.timedOut.find((t) => t.stage === s.stage) ?? s);
+  return ok({
+    stages: stageRecords(projectId, shown, deps.now.toISOString()),
+    run: runView(settled.run),
+  });
 }
-
 /** A launcher that reports the worker as not configured. It is used when WORKER_FUNCTION_NAME is unset. */
 export function unconfiguredLauncher(): RunLauncher {
   return {
+    configured: false,
     async start() {
       return err("E_VISION_UNAVAILABLE", "The analysis worker is not configured on this server.");
     },
@@ -266,5 +331,5 @@ export function lambdaLauncher(client: LambdaClient, functionName: string): RunL
 export function launcherFromEnv(env: NodeJS.ProcessEnv = process.env): RunLauncher {
   const name = env.WORKER_FUNCTION_NAME?.trim();
   if (!name) return unconfiguredLauncher();
-  return lambdaLauncher(new LambdaClient(env.AWS_REGION ? { region: env.AWS_REGION } : {}), name);
+  return lambdaLauncher(new LambdaClient(awsClientConfig(env)), name);
 }

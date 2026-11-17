@@ -151,7 +151,7 @@ describe("CueList placement (AC-STU-2)", () => {
         schedule={SCHEDULE}
       />,
     );
-    expect(screen.getByText("Window 1200 to 2400 ms.")).toBeTruthy();
+    expect(screen.getByText("Window 0:01.200 to 0:02.400.")).toBeTruthy();
   });
 
   it("AC-STU-2: shows the pause window for an extended cue", () => {
@@ -163,7 +163,7 @@ describe("CueList placement (AC-STU-2)", () => {
         schedule={SCHEDULE}
       />,
     );
-    expect(screen.getByText("Pause window 3000 to 3800 ms.")).toBeTruthy();
+    expect(screen.getByText("Pause window 0:03.000 to 0:03.800.")).toBeTruthy();
   });
 
   it("AC-STU-2: shows the reason for an approved cue the scheduler did not place", () => {
@@ -208,5 +208,41 @@ describe("ReviewPanel instruction flag (REQ-SEC-023)", () => {
   it("shows no flag text for a cue the server did not flag", () => {
     render(<ReviewPanel projectId="p1" cue={cue()} onChanged={() => {}} />);
     expect(screen.queryByText(/Flagged for review/)).toBeNull();
+  });
+});
+
+describe("stale data recovery (audit finding 17)", () => {
+  it("reloads once when the server reports a version conflict", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          { error: { code: "E_VERSION_CONFLICT", message: "Changed.", correlationId: "x" } },
+          { status: 409 },
+        ),
+      ),
+    );
+    const onChanged = vi.fn();
+    render(<ReviewPanel projectId="p1" cue={cue({ status: "draft" })} onChanged={onChanged} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await screen.findByRole("alert");
+    expect(onChanged).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reload for an error that is not about stale data", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          { error: { code: "E_RATE_LIMITED", message: "Wait.", correlationId: "x" } },
+          { status: 429 },
+        ),
+      ),
+    );
+    const onChanged = vi.fn();
+    render(<ReviewPanel projectId="p1" cue={cue({ status: "draft" })} onChanged={onChanged} />);
+    fireEvent.click(screen.getByRole("button", { name: "Approve" }));
+    await screen.findByRole("alert");
+    expect(onChanged).not.toHaveBeenCalled();
   });
 });

@@ -74,7 +74,7 @@ Shows cue text (editable), measured duration, placement window, confidence, sour
 |---|---|
 | Validation | Zod schemas with explicit bounds on every body (REQ-SEC-005, REQ-SEC-015) |
 | Errors | `{ error: { code, message, correlationId } }`. Code from the umbrella taxonomy |
-| Status mapping | `E_VALIDATION` 400, `E_AUTH_INVITE` 401, `E_SESSION_EXPIRED` 401, `E_NOT_FOUND` 404, `E_STATE_ILLEGAL_TRANSITION` 409, `E_EXPORT_BLOCKED` 409, `E_MEASURE_STALE` 409, `E_PAUSE_DOES_NOT_FIT` 409, `E_VERSION_CONFLICT` 409, `E_CAP_EXCEEDED` 429 (daily cap only), `E_RATE_LIMITED` 429, `E_AUDIO_UNAVAILABLE` 503, `E_FFMPEG`, `E_VISION_*`, `E_POLLY` and `E_RUN_TIMEOUT` 502, `E_INGEST_*` 422 |
+| Status mapping | `E_VALIDATION` 400, `E_AUTH_INVITE` 401, `E_SESSION_EXPIRED` 401, `E_NOT_FOUND` 404, `E_STATE_ILLEGAL_TRANSITION` 409, `E_EXPORT_BLOCKED` 409, `E_MEASURE_STALE` 409, `E_PAUSE_DOES_NOT_FIT` 409, `E_VERSION_CONFLICT` 409, `E_CAP_EXCEEDED` 429 (daily cap only), `E_RATE_LIMITED` 429, `E_AUDIO_UNAVAILABLE` 503, `E_FFMPEG`, `E_VISION_*`, `E_POLLY` and `E_RUN_TIMEOUT` 502, `E_INGEST_*` 422, `E_INTERNAL` 500 |
 | Generation gate | `lib/gate.ts` runs before any Bedrock, Polly or Lambda call (REQ-SEC-007). `DAILY_GENERATION_CAP` defaults to 20 per UTC day, and the count resets at 00:00 UTC (Assumption A-15). `INVITE_CODE` is compared in constant time (REQ-SEC-026) |
 | Upload | Presigned PUT, one key, content type and size limits, short expiry (REQ-SEC-006) |
 | Headers | CSP, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors` in `next.config` (REQ-SEC-008) |

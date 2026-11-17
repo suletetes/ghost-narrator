@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { POLL_INTERVAL_MS } from "../../lib/limits";
 import { announce, announceAlert } from "../../src/announce";
@@ -27,7 +27,14 @@ async function failureText(res: Response): Promise<string> {
  * Start, retry and cancel the analysis run, and show its stages. While a stage is running, the
  * stage list is read every 2 seconds (A-39).
  */
-export function AnalysisProgress({ projectId }: { projectId: string }) {
+export function AnalysisProgress({
+  projectId,
+  onFinished,
+}: {
+  projectId: string;
+  /** Called once when a run this view saw active has ended, so the studio can load the new cues. */
+  onFinished?: (() => void) | undefined;
+}) {
   const [stages, setStages] = useState<StageRecord[] | null>(null);
   const [run, setRun] = useState<RunView | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,8 +46,9 @@ export function AnalysisProgress({ projectId }: { projectId: string }) {
         setError(await failureText(res));
         return;
       }
-      const body = (await res.json()) as { stages: StageRecord[] };
+      const body = (await res.json()) as { stages: StageRecord[]; run?: RunView };
       setStages(body.stages);
+      if (body.run !== undefined) setRun(body.run);
       setError(null);
     } catch {
       setError("Analysis progress could not be read. Check the connection.");
@@ -54,6 +62,17 @@ export function AnalysisProgress({ projectId }: { projectId: string }) {
   const running = stages?.some((s) => s.state === "running") ?? false;
   const starting = run?.active === true && !running && stages?.every((s) => s.state !== "running");
   const polling = running || run?.active === true;
+
+  // A run seen active that is now over: tell the studio once, so new cues and the clip length show.
+  const wasActive = useRef(false);
+  useEffect(() => {
+    if (run?.active === true) {
+      wasActive.current = true;
+    } else if (run !== null && wasActive.current) {
+      wasActive.current = false;
+      onFinished?.();
+    }
+  }, [run, onFinished]);
 
   useEffect(() => {
     if (!polling) return;
@@ -93,11 +112,15 @@ export function AnalysisProgress({ projectId }: { projectId: string }) {
   const allDone = stages !== null && stages.every((s) => s.state === "done");
 
   return (
-    <section aria-labelledby={`analysis-${projectId}`} className="gn-stack">
-      <h2 id={`analysis-${projectId}`} className="gn-headline" style={{ margin: 0 }}>
+    <section aria-labelledby={`analysis-${projectId}`} className="gn-analysis">
+      <h2 id={`analysis-${projectId}`} className="gn-st-h2">
         Analysis
       </h2>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert" className="gn-st-error">
+          {error}
+        </p>
+      )}
       {stages === null && !error && <p>Loading analysis progress.</p>}
       {stages !== null && <StageList stages={stages} />}
       {starting && <p>Waiting for the worker to report progress.</p>}

@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../../../../lib/route";
 import { applyTransition } from "../../../../../../../lib/transition";
 import { openRoute, requireDescriber } from "../../../../../../../lib/api";
 import { errorResponse, failureResponse, parseBody } from "../../../../../../../lib/http";
@@ -8,10 +9,13 @@ import { CUE_ID_PATTERN } from "../../../../../../../lib/cue-ids";
 import { transitionSchema } from "../../../../../../../lib/project-schemas";
 
 export const dynamic = "force-dynamic";
+// This route may wait on a synchronous worker call. 300 s is the Vercel Hobby maximum; the call
+// itself stops at WORKER_CALL_TIMEOUT_MS (lib/worker.ts), so a coded error comes back first.
+export const maxDuration = 300;
 
 type Params = { params: Promise<{ id: string; cueId: string }> };
 
-export async function POST(request: Request, { params }: Params): Promise<Response> {
+async function handlePOST(request: Request, { params }: Params): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id, cueId } = await params;
@@ -46,3 +50,5 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
     Response.json({ ...result.value, schedule }, { headers: { "Cache-Control": "no-store" } }),
   );
 }
+
+export const POST = withRoute(handlePOST);

@@ -23,6 +23,7 @@ export const STATUS_BY_CODE: Record<ErrorCode, number> = {
   E_AUDIO_UNAVAILABLE: 503,
   E_RATE_LIMITED: 429,
   E_RUN_TIMEOUT: 502,
+  E_INTERNAL: 500,
 };
 
 export interface ApiErrorBody {
@@ -44,10 +45,19 @@ export function errorResponse(
   correlationId: string = newCorrelationId(),
 ): Response {
   const body: ApiErrorBody = { error: { code, message, correlationId } };
-  return Response.json(body, {
+  const response = Response.json(body, {
     status: STATUS_BY_CODE[code] ?? 500,
     headers: { "Cache-Control": "no-store" },
   });
+  // An expired session clears its cookie, so the next request starts a new visitor session instead
+  // of failing again with the same cookie (audit, session lockout).
+  if (code === "E_SESSION_EXPIRED") {
+    response.headers.append(
+      "Set-Cookie",
+      "__Host-gn_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
+    );
+  }
+  return response;
 }
 
 /** Map a failed core result to its HTTP response. */
@@ -68,7 +78,7 @@ export function failureResponse(
  * of the body is not read, so a request without a length header cannot make the server buffer more
  * than the bound (REQ-SEC-005).
  */
-async function readBounded(request: Request, maxBytes: number): Promise<Result<string>> {
+export async function readBounded(request: Request, maxBytes: number): Promise<Result<string>> {
   const tooLarge = err<string>("E_VALIDATION", `Request body is larger than ${maxBytes} bytes.`);
   const declared = request.headers.get("content-length");
   if (declared !== null && Number(declared) > maxBytes) return tooLarge;

@@ -149,10 +149,9 @@ describe("critic over the Bedrock adapter (REQ-CRT-004, REQ-SEC-014)", () => {
     return { converse: async () => text };
   }
 
-  it("returns the validated critic output and drops unknown keys", async () => {
+  it("returns the validated critic output", async () => {
     const reply = JSON.stringify({
-      findings: [{ check: "continuity", result: "ok", note: "Fits.", extra: 1 }],
-      status: "approved",
+      findings: [{ check: "continuity", result: "ok", note: "Fits." }],
     });
     const drafter = new BedrockDrafter({
       modelId: "m",
@@ -161,6 +160,20 @@ describe("critic over the Bedrock adapter (REQ-CRT-004, REQ-SEC-014)", () => {
     });
     const r = await drafter.critique({ text: "A door.", neighbors: [] });
     expect(r).toEqual(ok({ findings: [{ check: "continuity", result: "ok", note: "Fits." }] }));
+  });
+
+  it("rejects critic output with an unknown key, such as a status (audit finding 10)", async () => {
+    const reply = JSON.stringify({
+      findings: [{ check: "continuity", result: "ok", note: "Fits." }],
+      status: "approved",
+    });
+    const drafter = new BedrockDrafter({
+      modelId: "m",
+      client: clientReplying(reply),
+      loadImage: async () => new Uint8Array(),
+    });
+    const r = await drafter.critique({ text: "A door.", neighbors: [] });
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VISION_INVALID" } });
   });
 
   it("returns E_VISION_INVALID for output that is not the critic schema", async () => {

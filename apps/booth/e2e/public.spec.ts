@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { axeViolations } from "./axe";
 
 /** Routes that render without a project id or a server call. */
@@ -21,6 +21,26 @@ test.describe("axe, WCAG 2.2 AA tags, no serious or critical violation", () => {
       expect(await axeViolations(page, testInfo, path)).toEqual([]);
     });
   }
+});
+
+// Every test here and in journeys.spec.ts fails on any CSP violation (e2e/fixtures.ts). This test
+// makes one on purpose and checks that the fixture records it, so that check can fail.
+test.describe("CSP fixture", () => {
+  test.use({ cspViolationsAllowed: true });
+
+  test("records a style element without the nonce as a style-src-elem violation", async ({
+    page,
+    cspViolations,
+  }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+      const style = document.createElement("style");
+      style.textContent = "body { outline: 1px solid red; }";
+      document.head.append(style);
+    });
+    await expect.poll(() => cspViolations.length).toBeGreaterThan(0);
+    expect(cspViolations[0]).toMatch(/^style-src-elem inline on \/$/);
+  });
 });
 
 test("reflow: the about page has no horizontal scroll at 320 CSS pixels", async ({ page }) => {

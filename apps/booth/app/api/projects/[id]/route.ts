@@ -1,3 +1,4 @@
+import { withRoute } from "../../../../lib/route";
 import {
   PROJECT_ID_PATTERN,
   deleteProject,
@@ -13,6 +14,9 @@ import { parseBody } from "../../../../lib/http";
 import { errorResponse, failureResponse, requireEmptyBody } from "../../../../lib/http";
 
 export const dynamic = "force-dynamic";
+// This route may wait on a synchronous worker call. 300 s is the Vercel Hobby maximum; the call
+// itself stops at WORKER_CALL_TIMEOUT_MS (lib/worker.ts), so a coded error comes back first.
+export const maxDuration = 300;
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -22,7 +26,7 @@ function notFound(correlationId: string): Response {
 }
 
 /** One project and its cues, for the owner or for a published or demo project. */
-export async function GET(request: Request, { params }: Params): Promise<Response> {
+async function handleGET(request: Request, { params }: Params): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
@@ -41,7 +45,7 @@ export async function GET(request: Request, { params }: Params): Promise<Respons
 }
 
 /** Delete an owned project and its media, cues and decisions. No body. */
-export async function DELETE(request: Request, { params }: Params): Promise<Response> {
+async function handleDELETE(request: Request, { params }: Params): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
@@ -59,7 +63,7 @@ export async function DELETE(request: Request, { params }: Params): Promise<Resp
 }
 
 /** Voice, speaking rate and cast. A voice or rate change re-measures every cue first (REQ-STU-012). */
-export async function PATCH(request: Request, { params }: Params): Promise<Response> {
+async function handlePATCH(request: Request, { params }: Params): Promise<Response> {
   const ctx = await openRoute(request);
   if (!ctx.ok) return failureResponse(ctx);
   const { id } = await params;
@@ -93,3 +97,7 @@ export async function PATCH(request: Request, { params }: Params): Promise<Respo
     Response.json({ ...updated.value, schedule }, { headers: { "Cache-Control": "no-store" } }),
   );
 }
+
+export const GET = withRoute(handleGET);
+export const DELETE = withRoute(handleDELETE);
+export const PATCH = withRoute(handlePATCH);

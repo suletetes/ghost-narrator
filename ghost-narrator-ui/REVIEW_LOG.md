@@ -1,7 +1,7 @@
 # Ghost Narrator: UI review log (template)
 
 **Status:** Template. No review has happened as of 2026-11-12. No Stitch screen exports exist and no route has been inspected with a browser or screen reader. Every row is blank on purpose and means "not reviewed", not "passed". Rows are filled only from real inspection of generated Stitch screens or built routes. The summary counts at the end are blank because nothing was counted.
-**Method:** [`UI_AUDIT_PROMPT.md`](UI_AUDIT_PROMPT.md). Task packet: [`T-GATE-11`](../docs/kiro-prompts/T-GATE-11.md). WCAG items are a diagnostic checklist and never a conformance claim.
+**Method:** [`UI_AUDIT_PROMPT.md`](UI_AUDIT_PROMPT.md). WCAG items are a diagnostic checklist and never a conformance claim.
 **Owner:** suletetes
 
 ## How to fill this in

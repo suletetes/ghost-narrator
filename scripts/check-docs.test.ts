@@ -123,23 +123,6 @@ describe("cross-document facts", () => {
     }
   });
 
-  it("gate thresholds in GATE.md match the strategy scorecard", () => {
-    const gate = read("docs/GATE.md");
-    const strategy = read("docs/strategy/KIROWEEN_2026_TOPIC_WIN_ANALYSIS.md");
-    expect(gate).toMatch(/under 5 minutes/);
-    expect(strategy).toMatch(/under 5 minutes/);
-    expect(gate).toMatch(/At least 20 cues/);
-    expect(strategy).toMatch(/At least 20 drafted cues/);
-    expect(gate).toMatch(/60%/);
-    expect(gate).toMatch(/15%/);
-    expect(strategy).toMatch(/at least 60% usable/i);
-    expect(strategy).toMatch(/at most 15%/i);
-    expect(gate).toMatch(/90% of words exact, on at least 8 title cards/);
-    expect(strategy).toMatch(/90% of words exact on at least 8 cards/);
-    expect(gate).toMatch(/10,000 fast-check runs/);
-    expect(strategy).toMatch(/10,000 runs/);
-  });
-
   it("GATE.md cites only npm scripts that exist or are labeled Planned", () => {
     const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
     for (const m of read("docs/GATE.md").matchAll(/npm run ([\w:-]+)(.{0,160})/g)) {

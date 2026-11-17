@@ -122,7 +122,7 @@ describe("typecheck coverage", () => {
 
 describe("CI parity", () => {
   it("runs every gate that the contributor docs list", () => {
-    for (const rel of ["CONTRIBUTING.md", "IMPLEMENT.md", "README.md"]) {
+    for (const rel of ["CONTRIBUTING.md", "README.md"]) {
       for (const cmd of fencedNpmCommands(read(rel)).filter(isGate)) {
         expect(ciCommands, `${rel} lists "${cmd}", which ci.yml does not run`).toContain(cmd);
       }

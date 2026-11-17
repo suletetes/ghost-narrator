@@ -175,7 +175,6 @@ The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
 | [`docs/COST.md`](docs/COST.md) | Cost plan, labeled Verified or Assumption |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Local analysis, deploy plan, rollback and teardown |
 | [`docs/GATE.md`](docs/GATE.md) | Build-or-fall-back scorecard |
-| [`docs/GATE-TASKS.md`](docs/GATE-TASKS.md) | Gate task packets for the build-or-fall-back gates |
 | [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md) | What is not built, not verified or pending |
 | [`docs/adr/`](docs/adr/README.md) | Architecture decision records |
 | [`.kiro/specs/ghost-narrator/requirements.md`](.kiro/specs/ghost-narrator/requirements.md) | The requirements, the single source of requirement ids |

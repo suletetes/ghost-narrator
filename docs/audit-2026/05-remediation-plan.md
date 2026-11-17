@@ -1,6 +1,6 @@
 # Audit 2026, part 05: remediation plan
 
-Status: plan written on 2026-11-12. A partial fix pass has since been carried out on this branch; section 2a records the status of each item. The plan text in sections 1 to 9 is unchanged. Every item is advice for the maintainer (owner role: suletetes). Finding ids come from [`02-findings.md`](02-findings.md). Dates come from [`docs/GATE.md`](../GATE.md), [`docs/SUBMISSION-CHECKLIST.md`](../SUBMISSION-CHECKLIST.md) and [`docs/GATE-TASKS.md`](../GATE-TASKS.md). The plan is dated 2026-11-12.
+Status: plan written on 2026-11-12. A partial fix pass has since been carried out on this branch; section 2a records the status of each item. The plan text in sections 1 to 9 is unchanged. Every item is advice for the maintainer (owner role: suletetes). Finding ids come from [`02-findings.md`](02-findings.md). Dates come from [`docs/GATE.md`](../GATE.md) and [`docs/SUBMISSION-CHECKLIST.md`](../SUBMISSION-CHECKLIST.md). The plan is dated 2026-11-12.
 
 ## 1. Time frame and how the hours were set
 

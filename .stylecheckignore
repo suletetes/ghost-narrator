@@ -4,6 +4,9 @@
 # Official hackathon text, kept verbatim.
 kiroween.md
 
+# Devpost form copy, pasted verbatim from the Devpost submission form UI. Contains em dashes from the third-party source.
+all.txt
+
 # These files must contain the forbidden characters and phrases to test and define the rules.
 scripts/check-style.mjs
 scripts/check-style.test.ts

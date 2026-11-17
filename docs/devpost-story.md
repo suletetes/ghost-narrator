@@ -1,5 +1,12 @@
 # Ghost Narrator: Project Story
 
+**Tags:** TypeScript, Next.js, AWS CDK, Amazon Bedrock, Amazon Polly, AWS Lambda,
+Amazon DynamoDB, Amazon S3, Vercel, ffmpeg, WebVTT, fast-check, Vitest, Playwright,
+Kiro, MCP, accessibility, audio-description, WCAG, human-in-the-loop, scheduler,
+property-based-testing
+
+---
+
 ## Inspiration
 
 There are at least 2.2 billion people in the world with a vision impairment
@@ -30,7 +37,7 @@ That is what this project is built to test.
 
 ---
 
-## What we built
+## What I built
 
 Ghost Narrator is a studio where an AI model drafts one audio description
 per shot of a video, a human describer approves or edits every line, and a
@@ -131,7 +138,7 @@ worker runs. The server starts over stdio and is configured in
 
 ---
 
-## How we used Kiro
+## How I used Kiro
 
 Kiro shaped every layer of this build. Here is what that looked like in
 practice, with the artifact path for each item.
@@ -294,10 +301,10 @@ to that rule.
 
 ## What is not done
 
-This project is pre-alpha. No real clip has run through the live
-pipeline. The worker, Polly, S3 and Lambda have not been called live.
-Nothing is deployed. The cost model is built from verified per-token
-prices and modeled workload sizes, not from a measured run.
+This project is pre-alpha. No real clip has run through the full live
+pipeline with a production video. The cost model is built from verified
+per-token prices and modeled workload sizes, not from a measured run.
+The Booth studio is deployed and accessible at the demo URL.
 
 Items that are not done are labeled Planned or Not done in every
 file they appear in, with an owner task id. Nothing is hidden.
@@ -313,7 +320,7 @@ need a human with a screen reader, and that is stated plainly in
 
 ---
 
-## What we learned
+## What I learned
 
 **Specs before code is not a process preference. It is a forcing function.**
 Writing 233 requirements before building anything forced every product
@@ -353,7 +360,7 @@ to work around. It is the product.
 
 - **TypeScript** throughout: `core/`, `apps/booth/`, `worker/`, `mcp/projectionist/`, `infra/`
 - **Next.js 16** (App Router) for the Booth studio
-- **AWS CDK** for infrastructure as code (synthesizes; not deployed)
+- **AWS CDK** for infrastructure as code
 - **Amazon Bedrock** (Nova 2 Lite / Claude Haiku 4.5) for vision drafts, critic and OCR
 - **Amazon Polly** (Neural) for cue audio measurement and optional audio mix
 - **Amazon Lambda** (container image) for the worker

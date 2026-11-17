@@ -1,0 +1,39 @@
+kiro-cli --resume-id sess_bd55ecb3-3f37-4a55-aaee-7ca8543f71f2
+
+---
+
+1. update these buttons "Open the demo
+How it works" make them better for UIUX
+
+2. create a favicon
+
+3. make the lanindg page very good, make it interactive, animation and add some Contents
+
+3.1 and /about too
+
+4. for demo is it ok everything good togo
+
+5. sharpen  the system components make them interactive, very good best for uxui 
+
+-----
+
+read "C:\Users\Suleiman Abdulkadir\IdeaProjects\ghost-narrator\stitch_ghostnarrator" still the design in some areas didnt match the UI at all why why. very poor UI didnt follow my design UI "C:\Users\Suleiman Abdulkadir\Downloads\Studio-Ghost-Narrator-11-16-2026_02_26_PM (2).png"
+"C:\Users\Suleiman Abdulkadir\Downloads\Studio-Ghost-Narrator-11-16-2026_02_26_PM (1).png"
+"C:\Users\Suleiman Abdulkadir\Downloads\Studio-Ghost-Narrator-11-16-2026_02_26_PM.png"
+"C:\Users\Suleiman Abdulkadir\Downloads\Studio-Ghost-Narrator-11-16-2026_02_26_PM (4).png"
+"C:\Users\Suleiman Abdulkadir\Downloads\Studio-Ghost-Narrator-11-16-2026_02_26_PM (3).png"
+
+
+
+-----
+
+
+
+work the the system correctness plus the api integration
+
+--
+Still not proven: - The new CSP violation check only visits the public pages. The studio pages pass their browser tests, but nothing counts refused styles there. - Browsers that don't support style-src-attr (Safari before 15.4, Firefox before 105) would block style attributes.  What only you can do: - Deploy, including the Vercel OIDC setup, the environment values, Bedrock model access and pushing the worker image. - Run the live checks, plus a full Docker image build with your pinned ffmpeg. - Run gates G1 to G3 and G7, record the demo bundle, and do a screen reader pass. - Decide D-010: how long to keep the source videos and exports.
+
+
+
+--

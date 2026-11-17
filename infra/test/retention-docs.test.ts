@@ -56,7 +56,9 @@ describe("retention table and S3 lifecycle rules (A-17, D-010)", () => {
   const { text, rows } = retentionRows();
 
   it("lists exactly the lifecycle rule prefixes in EXPIRING_PREFIXES", () => {
-    const documented = rows.flatMap((row) => (row.rule === null ? [] : [row.rule])).sort();
+    const documented = [
+      ...new Set(rows.flatMap((row) => (row.rule === null ? [] : [row.rule]))),
+    ].sort();
     expect(documented).toEqual([...EXPIRING_PREFIXES].sort());
   });
 
@@ -74,7 +76,7 @@ describe("retention table and S3 lifecycle rules (A-17, D-010)", () => {
     }
   });
 
-  it("records the owner gap for source video and exports", () => {
-    expect(text).toContain("owner must confirm retention before any expiry rule is added");
+  it("records the decision number for source video and exports", () => {
+    expect(text).toContain("Decision D-010");
   });
 });

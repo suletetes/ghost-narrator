@@ -38,7 +38,7 @@ The hackathon build has no user accounts. A session cookie (`__Host-gn_session`,
 
 ## Decisions pending
 
-- **Category.** Resurrection or a Skeleton Crew variant (needs a teammate) is undecided, due 2026-11-20 (ADR 0011, owner confirmation needed). The fallback is The Ferryman.
+- **Video retention.** Uploaded source videos and exports are kept for 30 days (decision D-010, the same period as frames, keyframes and audio). The 30-day clock starts at upload time. After it passes, the studio page shows no video preview, and the Listen mode skips cues with no audio. Cues, the schedule and the full audit log stay in the database until you delete the project. A new upload restarts the clock.
 - **Bedrock model id.** Not chosen. It comes from `BEDROCK_MODEL_ID` at deploy time.
 - **Open design decisions** D-004 to D-007 in `.kiro/specs/ghost-narrator/design.md` section 13 have no ADR yet.
 

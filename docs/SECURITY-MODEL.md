@@ -49,12 +49,12 @@ Video content, file names, container metadata, OCR text, subtitles and model out
 
 A project owner can delete a project, its video, frames, cues and audit records (REQ-SEC-010). Retention periods are in the table below (Assumption A-17, decision D-010, owner task T-031).
 
-The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`. Each rule expires objects 30 days after they are written. The rules cover `frames/`, `keyframes/`, `cache/`, `audio/` and `artifacts/`, which an analysis, a draft or a measurement can make again. The source video and the exports under `projects/` are not expired by any lifecycle rule, because retention for them is decision D-010. The app writes no object under `uploads/`. `infra/test/retention-docs.test.ts` fails when this table and the rules disagree.
+The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`. Each rule expires objects 30 days after they are written. The rules cover `frames/`, `keyframes/`, `cache/`, `audio/`, `artifacts/` and `projects/` (source videos and exports). The `infra/test/retention-docs.test.ts` test fails when this table and the rules disagree.
 
 | Object | Written under | Lifecycle rule | Period | Status |
 |---|---|---|---|---|
-| Source video | `projects/<id>/source` | none | Not expired; owner must confirm retention before any expiry rule is added. | Decision pending (D-010, A-17) |
-| Exports | `projects/<id>/exports/` | none | Not expired; owner must confirm retention before any expiry rule is added. | Decision pending (D-010, A-17) |
+| Source video | `projects/<id>/source` | `projects/` | 30 days after the upload, by S3 lifecycle rule. After that, the project can still be reviewed and exported, but analysis needs a new upload. Project delete removes it at once (REQ-SEC-010). | Decision D-010 |
+| Exports | `projects/<id>/exports/` | `projects/` | 30 days after the last export, by S3 lifecycle rule. A new export regenerates the files. Project delete removes them at once. | Decision D-010 |
 | Title-card frames | `frames/<id>/` | `frames/` | 30 days after the write, by S3 lifecycle rule | Assumption (A-17) |
 | Keyframes | `keyframes/<id>/` | `keyframes/` | 30 days after the write, by S3 lifecycle rule. A new analysis writes them again | Assumption (A-17) |
 | Rendered cue audio | `audio/<id>/` | `audio/` | 30 days after the write, by S3 lifecycle rule. Listen mode skips a cue whose audio is gone and says so, and the mix export returns `E_AUDIO_UNAVAILABLE`. Measuring the cue again writes it | Assumption (A-17) |

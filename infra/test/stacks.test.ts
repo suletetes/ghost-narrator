@@ -312,7 +312,7 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
-  it("expires frames, keyframes, cache and audio after 30 days and nothing else (A-17)", () => {
+  it("expires regenerable objects after 30 days, including source videos and exports (A-17, D-010)", () => {
     const rules = stacks.GhostNarratorStorage!.findResources("AWS::S3::Bucket");
     const [bucket] = Object.values(rules);
     const lifecycle = (
@@ -325,6 +325,8 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
       expect(rule.ExpirationInDays).toBe(MEDIA_RETENTION_DAYS);
       expect(rule.Status).toBe("Enabled");
     }
+    const prefixes = lifecycle.map((r) => r.Prefix);
+    expect(prefixes).toContain("projects/");
   });
 
   it("uses an on-demand DynamoDB table with string keys pk and sk", () => {

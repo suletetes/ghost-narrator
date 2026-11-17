@@ -240,7 +240,8 @@ export function ProjectLibrary() {
               Video file
             </label>
             <p id={limitsId} className="gn-hint">
-              MP4 or WebM, {MAX_UPLOAD_MB} MB at most.
+              MP4 or WebM, {MAX_UPLOAD_MB} MB at most. The video and any exports are kept for 30
+              days. Cues and the audit log stay until you delete the project.
             </p>
             <input
               id={fileId}

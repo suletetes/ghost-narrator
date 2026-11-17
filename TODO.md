@@ -22,7 +22,7 @@ Current state: no gate waiver is recorded in `docs/GATE.md`. The owner has not r
 
 ## Audit of 2026-11-15
 
-Findings, fixes and open items are in `docs/AUDIT-2026-11-15.md`, including a follow-up table for O-01 to O-10. Still open for the owner: set `BOOTH_ORIGINS` to the production origin (O-02), decide retention for the source video and exports (O-01, D-010), fix or remove the 51 requirement rows whose planned path changed and update the per-task notes in the five `tasks.md` files (O-05), wait for a CDK release that bundles a patched minimatch (O-04), record the demo bundle and run the live gates with AWS access (O-09, O-10).
+Findings, fixes and open items are in `docs/AUDIT-2026-11-15.md`, including a follow-up table for O-01 to O-10. Still open for the owner: set `BOOTH_ORIGINS` to the production origin (O-02), fix or remove the 51 requirement rows whose planned path changed and update the per-task notes in the five `tasks.md` files (O-05), wait for a CDK release that bundles a patched minimatch (O-04), record the demo bundle and run the live gates with AWS access (O-09, O-10). D-010 is closed: source videos and exports expire after 30 days.
 
 ## System correctness pass (2026-11-16)
 

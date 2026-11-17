@@ -24,9 +24,37 @@
 | Unit | Vitest | core functions, codec, lifecycle | Built: `core/test/*.test.ts` |
 | Property | fast-check | ten properties P1 to P10 | Built in `core/test/properties.test.ts`. P4 is an expected failure |
 | Interface | Vitest with fakes | `VisionDrafter`, `CueMeasurer`, `ProjectRepository` | Built: `worker/test/` and `apps/booth/test/` |
+| AWS emulator | Vitest with Moto | Booth storage and repository, worker S3 and DynamoDB adapters | Built: the three `emulator-*.test.ts` suites. Skipped when `AWS_ENDPOINT_URL` is unset |
 | Worker | Vitest with ffmpeg on tiny generated clips | shots, speech map, title cards | Built: `worker/test/ffmpeg.binary.test.ts`. Skipped with a stated reason when ffmpeg or ffprobe is not on PATH |
 | Component | Testing Library, axe | studio | Built: `apps/booth/test/*.test.tsx`. Axe checks run in `apps/booth/e2e` |
 | End to end | Playwright | keyboard flow, demo mode | Built: 20 tests in `apps/booth/e2e` against a mocked API (`evidence/a11y/README.md`) |
+
+## Local AWS emulator
+
+The Booth and Worker have integration suites that run against [Moto](https://github.com/getmoto/moto), not LocalStack. They skip when `AWS_ENDPOINT_URL` is unset, so `npm test` needs no server.
+
+Start the server with dummy credentials:
+
+```bash
+python -m pip install "moto[server]"
+python -m moto.server -H 127.0.0.1 -p 5000
+```
+
+Set `AWS_ENDPOINT_URL=http://127.0.0.1:5000`, `AWS_ACCESS_KEY_ID=test` and `AWS_SECRET_ACCESS_KEY=test`, then run `npm test`. The support helpers refuse any host other than 127.0.0.1 and any key other than `test`, so a run cannot reach real AWS.
+
+| Suite | Covers |
+|---|---|
+| `apps/booth/test/emulator-dynamo.test.ts` | Booth repository: versioned writes, decisions, counters, delete path, production factory |
+| `apps/booth/test/emulator-s3.test.ts` | Booth storage: presigned links, prefix delete across pages, production factory |
+| `worker/test/emulator-adapters.test.ts` | Worker S3 store, DynamoDB adapters, shared keys with the Booth, Polly and Bedrock InvokeModel over HTTP/1.1 |
+
+Moto 5.2.5 limits found on 2026-11-17:
+
+- Presigned URLs are not expired by Moto. A test that waits for expiry sees a 200 where real S3 returns 403. The Booth uses a 300 second expiry, so its tests are not affected.
+- Polly and Bedrock Runtime advertise HTTP/2 in the AWS SDK endpoint rules. Moto serves HTTP/1.1 only, so those clients fail with `ERR_HTTP2_ERROR` unless they pass `NodeHttpHandler`. The emulator tests do this; production clients keep the SDK default.
+- Moto implements Bedrock Runtime `invoke_model` but not `converse`; the Converse test is skipped with that reason. The Bedrock control plane action `list_foundation_models` is also not implemented.
+- Moto Lambda runs code through Docker. An `Invoke` call reaches the API, but execution needs a Docker daemon and a bootstrap IAM role, so no emulator suite invokes worker code.
+- DynamoDB enforces the real 400 KB item limit, so large artifacts stay in S3 as designed.
 
 ## The ten properties
 

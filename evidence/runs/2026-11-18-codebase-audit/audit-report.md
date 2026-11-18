@@ -81,3 +81,13 @@ in `docs/RUNBOOK.md` is the current path to a real production verdict.
   and ui:contrast all passed. Full test run with emulators off: 121 files passed, 5 skipped, 1461
   tests passed, 1 expected fail, 60 skipped. With both Moto emulators on: 125 files passed, 1506
   tests passed, 1 expected fail, 15 skipped.
+
+## Follow up
+
+The Required finding is addressed on this branch. `worker/src/drafter/eval.ts` adds the golden set
+runner, deterministic rule metrics, an LLM-as-judge adapter over the existing `ConverseClient`, and a
+per metric error budget. `npm run eval:prompts` reports offline scores with no AWS call. The live mode
+takes a judge model id and refuses one equal to `BEDROCK_MODEL_ID`. The labels remain curated, so the
+remaining human step is recorded in `docs/KNOWN-LIMITATIONS.md`. The Optional findings were left in
+place: no few-shot examples were added before quality was measurable, and the demo component was not
+split because that refactor risks the demo without changing the measured quality.

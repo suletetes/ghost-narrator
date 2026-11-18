@@ -16,6 +16,7 @@
 | `npm run lint` | ESLint |
 | `npm run format:check` | Prettier check |
 | `npm run test:props` | Runs P1, P2 and P7 at 10,000 runs each with seed 20261113 (`FC_NUM_RUNS` and `FC_SEED` are set in `scripts/run-props.mjs`). Gate G4 uses it |
+| `npm run eval:prompts` | Scores the recorded answers in the golden set with deterministic rules. No AWS call. `--live --judge-model <id>` uses a different Bedrock model as judge |
 
 ## Layers
 
@@ -67,6 +68,36 @@ python scripts/moto-test-server.py --host 127.0.0.1 --port 5001
 Set `AWS_EXTENDED_ENDPOINT_URL=http://127.0.0.1:5001` together with the dummy credentials, then run `npm test`. The extended suite uses the real worker `converseClientFrom`, the Booth `lambdaCaller` and the Booth `s3Storage`, so the SDK serialization and the adapter parsing are exercised, not just replaced.
 
 This is still not a live AWS run. The Lambda stub does not execute function code, the Converse stub does not call a model, and the expiry check is added by the launcher. A real account is the only way to verify IAM, throttling, model behavior and cost. The smoke checklist in `docs/RUNBOOK.md` lists what to check there.
+
+## Prompt evaluation
+
+The strict Zod schemas prove that a model answer parses. They do not prove that a description is
+objective, within the 20 word cue limit, distinct from its neighbors, or that OCR read the card
+exactly. `worker/src/drafter/eval.ts` adds that measurement:
+
+- `GoldenCase` records one answer from the model under test with reference labels and a note. Nine
+  cases cover draft, critic and OCR in `worker/src/drafter/eval-golden.ts`.
+- `ruleScores` computes length, speculation, duplication and OCR exactness without an AWS call. It is
+  a heuristic for wiring checks and for the offline report, not a quality verdict.
+- `judgeWithClient` uses the same `ConverseClient` as the drafter, with rules in `system` and escaped
+  data in the user message. It parses strict JSON and rejects extra keys.
+- `evaluate` compares judge scores with the reference labels. A per metric mean absolute error above
+  2, or any single case more than 2 away, fails the run and names the case and metric.
+
+Run the offline report with `npm run eval:prompts`. For a real verdict use a judge model that differs
+from the one under test:
+
+```bash
+node scripts/run-eval.mjs --live --judge-model <judge-model-id>
+```
+
+The script refuses a judge model equal to `BEDROCK_MODEL_ID`, so a model does not grade its own
+output. It needs AWS credentials and incurs a model call.
+
+The labels in the golden set were curated from the documented rules during the 2026-11-18 audit.
+They are **not** human labels yet. Replace `expected` with scores from a describer before treating a
+passing run as a quality gate. Randomize the case order and calibrate the judge against those human
+labels, following the LLM-as-judge guidance in the `@senior-prompt-engineer` skill.
 
 ## The ten properties
 

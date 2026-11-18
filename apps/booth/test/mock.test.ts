@@ -61,4 +61,17 @@ describe("mock gate (audit finding 11)", () => {
     expect(isLocalRequest(new Request("http://192.168.1.20:3000/app"))).toBe(false);
     expect(isLocalRequest(new Request("https://example.app.github.dev/app"))).toBe(false);
   });
+
+  it("is forced on by BOOTH_E2E even in a production build with real-config signals", () => {
+    expect(
+      mockEnabled({
+        BOOTH_E2E: "1",
+        BOOTH_MOCK: "0",
+        NODE_ENV: "production",
+        S3_BUCKET: "b",
+        AWS_REGION: "us-east-1",
+      }),
+    ).toBe(true);
+    expect(mockEnabled({ BOOTH_E2E: "0", NODE_ENV: "development" })).toBe(true);
+  });
 });

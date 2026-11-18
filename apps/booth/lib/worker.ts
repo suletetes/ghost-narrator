@@ -1,7 +1,9 @@
 import { awsClientConfig } from "./aws";
+import { e2eEnabled } from "./e2e";
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { err, ok } from "@ghost-narrator/core";
 import type { ErrorCode, Result } from "@ghost-narrator/core";
+import { hashMeasurement } from "@ghost-narrator/worker/src/measure/hash";
 import { STATUS_BY_CODE } from "./http";
 
 /**
@@ -102,10 +104,53 @@ export function lambdaCaller(
   };
 }
 
+/**
+ * Local worker for Playwright. It answers the three synchronous events the Booth sends, with values
+ * computed the same way the real worker computes them, so the caller's validation accepts them. No
+ * Lambda is invoked and no audio is rendered.
+ */
+export function e2eWorker(): WorkerCaller {
+  return {
+    async call(payload) {
+      const projectId = typeof payload.projectId === "string" ? payload.projectId : "";
+      const kind = payload.kind;
+      if (kind === "measure") {
+        const text = typeof payload.text === "string" ? payload.text : "";
+        const voiceId = typeof payload.voiceId === "string" ? payload.voiceId : "";
+        const rate = typeof payload.rate === "number" ? payload.rate : 1;
+        const measuredHash = hashMeasurement(text, voiceId, rate);
+        return ok({
+          durationMs: 900,
+          key: `audio/${projectId}/${String(payload.cueId ?? "")}/${measuredHash}.mp3`,
+          measuredHash,
+        });
+      }
+      if (kind === "mix") {
+        return ok({ key: `projects/${projectId}/exports/export.mix.m4a` });
+      }
+      if (kind === "shorten") {
+        return ok({
+          id: `short-${String(payload.cueId ?? "")}`,
+          shotId: "shot-1",
+          text: "A shorter description.",
+          status: "draft",
+          anchor: 1000,
+          duration: 600,
+          source: "shot",
+          version: 1,
+          replacesCueId: payload.cueId,
+        });
+      }
+      return ok({});
+    },
+  };
+}
+
 /** The Worker caller for this server, or null when WORKER_FUNCTION_NAME is unset. */
 export function workerFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): WorkerCaller | null {
+  if (e2eEnabled(env)) return e2eWorker();
   const name = env.WORKER_FUNCTION_NAME?.trim();
   if (!name) return null;
   return lambdaCaller(new LambdaClient(awsClientConfig(env)), name);

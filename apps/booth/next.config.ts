@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 import { FLAT_ROUTE_REDIRECTS } from "./src/flat-routes";
 import { staticSecurityHeaders } from "./src/security-headers";
+import { assertE2eStartupAllowed } from "./lib/e2e";
+
+// A deployed build must never carry the Playwright switch. This throws at build and start time
+// when BOOTH_E2E is set together with a production-only signal.
+assertE2eStartupAllowed();
 
 const nextConfig: NextConfig = {
   // core ships TypeScript source (main is src/index.ts), so Next compiles it.

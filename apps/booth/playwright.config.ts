@@ -29,8 +29,15 @@ export default defineConfig({
     url: "http://localhost:3100/",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    // The CSP allows only the media bucket host (src/security-headers.ts bucketOrigin). These test
-    // values make it the host of the mocked upload link in e2e/journeys.spec.ts. No AWS call is made.
-    env: { S3_BUCKET: "upload-bucket", AWS_REGION: "us-east-1" },
+    // BOOTH_E2E turns on the in-memory store and the fake worker behind the real route code. The
+    // next.config.ts startup guard allows it because none of the production signals are set here.
+    // S3_BUCKET and AWS_REGION give the CSP its one media host, which is the host of the local
+    // upload links. POLLY_VOICE_IDS lets the settings form offer a voice the seeded projects use.
+    env: {
+      BOOTH_E2E: "1",
+      S3_BUCKET: "upload-bucket",
+      AWS_REGION: "us-east-1",
+      POLLY_VOICE_IDS: "Joanna,Matthew",
+    },
   },
 });

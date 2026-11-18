@@ -25,7 +25,7 @@ Consequences for the build:
 
 ## Spec amendment (owner only)
 
-The agent does not edit `.kiro/specs/`. Open owner item, separate from the algorithm choice above: the owner either amends REQ-SCH-011 in writing (for example, to the count property), or the scheduler is changed so that P4 holds for every seed. The owner has not made this call. Until one of these happens, REQ-SCH-011 is not met as written.
+The agent does not edit `.kiro/specs/`. On 2026-11-18 the owner confirmed that option 1 stands and no spec amendment is needed. REQ-SCH-011 stays as written and is recorded as an accepted unmet requirement. The count property remains a diagnostic test, not the requirement. This closes the separate owner item that `TODO.md` listed.
 
 ## Consequences
 

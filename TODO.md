@@ -2,14 +2,14 @@
 
 This file lists what is still open for Ghost Narrator, and who needs to act on each item. Update it when an item closes.
 
-Current state: no gate waiver is recorded in `docs/GATE.md`. The owner has not recorded a build decision. The gate's final decision is due on 2026-11-13.
+Current state: the owner approved a live AWS run to fill the gates, chose the Resurrection category, and confirmed that ADR 0014 option 1 stands. The build decision is still blank in `docs/GATE.md` and will be written after the live run. The gate date of 2026-11-13 has passed.
 
 ## Owner
 
-- **Spec drift (review the audit change).** `npm run spec:check` failed on `main` because `design.md` section 3 lacked `CueProvenance`, the `"flag"` action and `Decision.idempotencyKey`. Branch `audit/full-system-audit` amends section 3 to match `core/src/index.ts`, and `spec:check` passes there. Confirm the amendment, or decide to change the code instead. The earlier list of four types (ReadAloud, UnplacedReason, DecisionAction, Decision) is out of date: the checker no longer reports ReadAloud or UnplacedReason.
-- **Spec amendment for option A (ADR 0014).** Add the new REQ id for the count property and restate REQ-SCH-011. Update P4 in both design files to match. Until then, REQ-SCH-011 is not met as written, and P4 is an expected failure in `core/test/properties.test.ts`.
+- **Spec drift (closed 2026-11-18).** The amendment adding `CueProvenance`, the `"flag"` action and `Decision.idempotencyKey` to `design.md` section 3 is on this branch as commit `729763e`, and `npm run spec:check` passes. The owner confirmed the amendment. No code change was needed.
+- **Spec amendment for option A (closed 2026-11-18).** The owner confirmed option 1 from ADR 0014, so no spec amendment is made. REQ-SCH-011 stays as written and is an accepted unmet requirement. P4 remains an expected failure in `core/test/properties.test.ts`, with the count property kept as a diagnostic.
 - **Wording in the P10 row.** The two design files differ by "projectionist-core design section 6" against "section 6". The N-18 test normalizes that phrase. The owner may align the wording.
-- **Format check on raw evidence.** Done in code: `evidence/gate/` is excluded in `.prettierignore`. The workflow applied this, and the owner has not confirmed it. `npm run format:check` exits 0.
+- **Format check on raw evidence (closed).** `evidence/gate/` is excluded in `.prettierignore`, and `npm run format:check` exits 0.
 - **Gate results in `docs/GATE.md`.** Still open:
   - G1: a 60 to 90 second clip goes from video file to WebVTT in under 5 minutes.
   - G2: at least 20 cues rated by a person. At least 60% usable as written, at most 15% wrong or misleading.
@@ -19,6 +19,16 @@ Current state: no gate waiver is recorded in `docs/GATE.md`. The owner has not r
   - G4 has a Result and no Pass value. The run was not seeded in the gate log, and the 2026-11-13 `test:props` log has seed 20261113.
 - **Final build decision on 2026-11-13.** Record it in the Decision row of `docs/GATE.md`, with date and evidence.
 - **Gate decision for manual items T-013 to T-016 and T-018.** Record it in `docs/GATE.md`, or give a written waiver. Evidence paths are listed in the FEAT-001 findings.
+
+## Owner decisions on 2026-11-18
+
+- **Live AWS run approved.** Closed the gates with real evidence: $25 and $50 budgets first, then the five stacks, the worker image from a pinned ffmpeg digest, and one 60 to 90 second clip. G1, G3 and G6 get evidence from that run. The owner rates at least 20 cues for G2 and sends three messages for G7. Teardown after 2027-01-29.
+- **Category: Resurrection.** Recorded in ADR 0011 and decision D-013.
+- **ADRs 0010 to 0013 accepted.** 0010 records the gate rule, with the final decision in a later ADR. D-004, D-005 and D-009 now point at ADRs 0014 and 0015. D-006 and D-007 stay open.
+- **Test-only e2e switches approved in principle.** The implementation must use a new variable, refuse to start in production when it is set, and add a test for that refusal. The existing `BOOTH_MOCK` cannot be reused because it is `NODE_ENV` gated and disabled by `S3_BUCKET`.
+- **Export page player approved.** Reuse the studio `ListenMode` and `Player` so REQ-EXP-007 is met. The export page keeps its H96 explanation.
+- **Deferred deliberately.** No few-shot examples or role preamble until the golden labels are reviewed by a person. No split of `PrototypeStudio.tsx`. The CDK minimatch advisory stays an accepted exception.
+- **Sourced facts re-fetched on 2026-11-18.** All five still read the same, and the Retrieved dates in `requirements.md` section 0.2 were updated.
 
 ## Audit of 2026-11-15
 
@@ -56,17 +66,17 @@ Remaining work is owner-side:
 
 Other open items:
 
-- `ghost-narrator-ui/STITCH_PROMPT.md` still mentions the command palette or the Shift+A dialog outside the keyboard table, at lines 302, 337, 355 and 461. Align them with `ghost-narrator-ui/ui.md` section 16.
+- The stale `ghost-narrator-ui/STITCH_PROMPT.md` item was closed on 2026-11-18. Commit `55d110a` removed that folder, so there is no file to align.
 - The exact dynamic program (algorithm 2) is slower than the greedy scheduler was. P1, P2 and P7 at 10000 runs take about 2.5 s each, under the 5 s default timeout. Re-check on the gate machine (`evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`).
 - `exportApprovedVtt` (`apps/booth/src/review.ts:119`) writes approved cues without pauses. No UI or route calls it. Its only caller is its test (`apps/booth/src/review.test.ts`). The demo prototype studio (`apps/booth/components/demo/PrototypeStudio.tsx`) imports other functions from that file, not `exportApprovedVtt`, and has no export control. It only shows a "Ready to export" status. The studio export route uses core's `buildExport` through `exportProject` (`apps/booth/lib/export.ts`). Adding a demo export control that includes pauses is Booth work (BS-T tasks).
-- FEAT-002 to FEAT-005 are pending. They depend on FEAT-001 being completed.
+- FEAT-002 to FEAT-005 are built on disk. The remaining work is live verification and the gate decision, not new code. The old "pending" status was stale on 2026-11-18.
 
 ## Booth browser journeys and open Booth work (FEAT-003)
 
-- **Approve test-only switches for end-to-end journeys (owner decision).** The four browser journeys (create, review, schedule, export) run now with the `/api` calls and the upload answered by the test (`apps/booth/e2e/journeys.spec.ts`). They do not run the real server. To run them through the server, the Booth needs an in-memory upload store and a fake drafter, enabled only by an environment variable that the test run sets. The production build must refuse to start with that variable set. Approve or decline. Until then, the browser gate for the server path stays open.
+- **Test-only switches for end-to-end journeys (approved 2026-11-18, not yet implemented).** The four browser journeys still answer `/api` in the test. The Booth needs an in-memory upload store and a fake drafter behind a new variable, with a hard refusal to start in production when it is set. A test must cover that refusal. The existing `BOOTH_MOCK` cannot be reused for this.
 - **Real keyboard pass and screen reader pass** for the create, review, schedule and export journeys. Owner items (T-032). The browser run used focus and Enter, not a full Tab order.
 - **Worker output to the timeline** (T-025): after each analysis run, the Lambda entry point (`worker/src/lambda.ts`) publishes the cues and the timeline to the Booth table through `publishArtifacts` (`worker/src/publish.ts`). No live run is recorded, so the studio timeline after a real analysis is not verified.
 - **Shortening action route** (REQ-CRT-003): `apps/booth/app/api/projects/[id]/cues/[cueId]/shorten/route.ts` exists and sends a `shorten` event to the worker (`apps/booth/lib/shorten.ts`). Its test is `apps/booth/test/shorten-route.test.ts`. No live model call is recorded.
-- **Export page player:** the export page does not mount the player. Listen mode in the studio does. Decide whether the export page needs it.
+- **Export page player (approved 2026-11-18, not yet implemented):** mount the studio `ListenMode` and `Player` on the export page so REQ-EXP-007 is met. Keep the H96 explanation on the page.
 - **Audio mix:** the worker handles `mix` events (`worker/src/lambda.ts`, runner in `worker/src/mix.ts`) and builds the ffmpeg arguments in `worker/src/ffmpeg/mix.ts`. No real mix has run, and ffmpeg is not installed in this sandbox.
 - **Demo bundle (T-026, owner):** AC-DEMO-2 and AC-DEMO-3 wait for the recorded bundle.

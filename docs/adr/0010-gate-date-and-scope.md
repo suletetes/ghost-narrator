@@ -1,6 +1,6 @@
 # ADR 0010: Gate date and scope
 
-- **Status:** Proposed. Owner confirmation needed.
+- **Status:** Accepted on 2026-11-18. The final gate decision after the live run goes in a later ADR.
 - **Date:** 2026-11-12
 - **Owner:** suletetes
 - **Related:** GAP-001, R01 in `docs/audit-2026/05-remediation-plan.md`, `docs/GATE.md`, `docs/GATE-TASKS.md`, PC-T14

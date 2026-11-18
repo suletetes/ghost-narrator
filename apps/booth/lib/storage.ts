@@ -1,5 +1,7 @@
 import { awsClientConfig } from "./aws";
 import { mockEnabled, mockStorage } from "./mock";
+import { e2eEnabled } from "./e2e";
+import { bucketOrigin } from "../src/security-headers";
 import {
   DeleteObjectsCommand,
   GetObjectCommand,
@@ -95,11 +97,49 @@ export function s3Storage(client: S3Client, bucket: string): ObjectStorage {
   };
 }
 
+/** Used when the bucket origin cannot be read from the test environment. */
+const E2E_BUCKET_FALLBACK = "https://upload-bucket.s3.us-east-1.amazonaws.com";
+
+/**
+ * In-memory object storage for Playwright. Links keep the media bucket host so the Content-
+ * Security-Policy still allows the browser PUT. Issuing an upload link marks the key as present,
+ * which is how a local analyze call finds the source without an S3 round trip. The browser PUT is
+ * answered by the test at that same URL.
+ */
+export function e2eStorage(env: NodeJS.ProcessEnv = process.env): ObjectStorage {
+  const origin = bucketOrigin(env) ?? E2E_BUCKET_FALLBACK;
+  const objects = new Map<string, string>();
+  return {
+    async presignUpload({ key }) {
+      objects.set(key, "uploaded");
+      return `${origin}/${key}`;
+    },
+    async presignDownload(key) {
+      return `${origin}/${key}`;
+    },
+    async exists(key) {
+      return objects.has(key);
+    },
+    async putText(key, body) {
+      objects.set(key, body);
+    },
+    async deletePrefix(prefix) {
+      for (const key of objects.keys()) {
+        if (key.startsWith(prefix)) objects.delete(key);
+      }
+    },
+  };
+}
+
 let shared: ObjectStorage | null = null;
 
-/** The storage for this server process. `S3_BUCKET` must be set. */
+/** The storage for this server process. `S3_BUCKET` must be set outside the local e2e switch. */
 export function getStorage(env: NodeJS.ProcessEnv = process.env): ObjectStorage {
   if (shared) return shared;
+  if (e2eEnabled(env)) {
+    shared = e2eStorage(env);
+    return shared;
+  }
   if (mockEnabled(env)) {
     shared = mockStorage();
     return shared;

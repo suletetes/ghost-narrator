@@ -246,6 +246,68 @@ describe("DynamoAnalysisRepository", () => {
     });
   });
 
+  it("retries a project patch through repeated Booth edits and keeps every edit", async () => {
+    const { fake } = dynamoFake();
+    const store = memoryStore();
+    const key = `PROJECTS|${PROJECT_ID}`;
+    fake.items.set(key, projectItem(PROJECT));
+    let conflicts = 11;
+    // The Booth changes the body just before each of the worker's first eleven writes.
+    const racing = {
+      async send(command: unknown) {
+        if (command instanceof PutItemCommand && conflicts > 0) {
+          conflicts -= 1;
+          const stored = JSON.parse(fake.items.get(key)?.body?.S ?? "{}") as Record<
+            string,
+            unknown
+          >;
+          fake.items.set(key, {
+            pk: { S: "PROJECTS" },
+            sk: { S: PROJECT_ID },
+            body: { S: JSON.stringify({ ...stored, [`edited${conflicts}`]: true }) },
+          });
+        }
+        return fake.send(command);
+      },
+    } as unknown as DynamoDBClient;
+    const repo = new DynamoAnalysisRepository(racing, "table", store.store);
+    const merged = await repo.patchProject(PROJECT_ID, { durationMs: 6000 });
+    expect(conflicts).toBe(0);
+    expect(merged).toMatchObject({ durationMs: 6000, edited0: true, edited10: true });
+    expect(JSON.parse(fake.items.get(key)?.body?.S ?? "{}")).toMatchObject({
+      durationMs: 6000,
+      edited0: true,
+      edited10: true,
+    });
+  });
+
+  it("stops with a clear error after the retry budget when every write conflicts", async () => {
+    const { fake } = dynamoFake();
+    const store = memoryStore();
+    const key = `PROJECTS|${PROJECT_ID}`;
+    fake.items.set(key, projectItem(PROJECT));
+    let writes = 0;
+    const racing = {
+      async send(command: unknown) {
+        if (command instanceof PutItemCommand) {
+          writes += 1;
+          fake.items.set(key, {
+            pk: { S: "PROJECTS" },
+            sk: { S: PROJECT_ID },
+            body: { S: JSON.stringify({ ...PROJECT, tick: writes }) },
+          });
+        }
+        return fake.send(command);
+      },
+    } as unknown as DynamoDBClient;
+    const repo = new DynamoAnalysisRepository(racing, "table", store.store);
+    await expect(repo.patchProject(PROJECT_ID, { durationMs: 6000 })).rejects.toThrow(
+      "The project changed too often to update.",
+    );
+    expect(writes).toBeGreaterThan(3);
+    expect(writes).toBeLessThanOrEqual(12);
+  });
+
   it("clears a cancel request and keeps the Booth run fields", async () => {
     const { client, fake } = dynamoFake();
     const store = memoryStore();

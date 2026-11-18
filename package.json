@@ -20,6 +20,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts/tsconfig.json",
     "test": "vitest --run",
     "test:props": "node scripts/run-props.mjs",
+    "eval:prompts": "node scripts/require-node-22.mjs && node scripts/run-eval.mjs",
     "test:watch": "vitest",
     "style:check": "node scripts/check-style.mjs",
     "kiro:check": "node scripts/check-kiro-not-ignored.mjs",

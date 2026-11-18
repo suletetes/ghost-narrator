@@ -35,8 +35,22 @@ type Item = Record<string, AttributeValue>;
 
 const PROJECTS = "PROJECTS";
 
-/** Attempts at a project write when the Booth writes the same item in between. */
-const PATCH_ATTEMPTS = 3;
+/** Attempts at a conditional write when another writer changes the item in between. */
+const WRITE_ATTEMPTS = 12;
+
+/** Smallest and largest wait after a conditional write conflict, in milliseconds. */
+const RETRY_BASE_MS = 2;
+const RETRY_CAP_MS = 20;
+
+/**
+ * A bounded, jittered wait that spreads competing writers out after a conflict. The jitter keeps two
+ * writers that lost the same race from colliding again on the next attempt.
+ */
+function retryDelay(attempt: number, random: () => number = Math.random): Promise<void> {
+  const ceiling = Math.min(RETRY_BASE_MS * 2 ** (attempt - 1), RETRY_CAP_MS);
+  const ms = Math.round(ceiling * (0.5 + random() / 2));
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function partition(projectId: string): string {
   return `PROJECT#${projectId}`;
@@ -125,7 +139,7 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
    * conditional on the body it read. On a conflict the item is read again and merged.
    */
   async patchProject(projectId: string, patch: ProjectPatch): Promise<Project> {
-    for (let attempt = 1; attempt <= PATCH_ATTEMPTS; attempt++) {
+    for (let attempt = 1; attempt <= WRITE_ATTEMPTS; attempt++) {
       const out = await this.client.send(
         new GetItemCommand({ TableName: this.table, Key: keyOf(PROJECTS, projectId) }),
       );
@@ -145,6 +159,7 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
         return merged;
       } catch (error) {
         if (!isConditionFailed(error)) throw error;
+        if (attempt < WRITE_ATTEMPTS) await retryDelay(attempt);
       }
     }
     throw new Error("The project changed too often to update.");
@@ -215,7 +230,7 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
    * another `attempt` (a newer run the Booth started). A run with no `attempt` is ended too.
    */
   async endRun(projectId: string, attempt: string | undefined, nowIso: string): Promise<void> {
-    for (let i = 0; i < PATCH_ATTEMPTS; i++) {
+    for (let i = 1; i <= WRITE_ATTEMPTS; i++) {
       const seen = await this.readRun(projectId);
       if (seen === null || seen.body.active !== true) return;
       const storedAttempt = seen.body.attempt;
@@ -240,6 +255,7 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
         return;
       } catch (error) {
         if (!isConditionFailed(error)) throw error;
+        if (i < WRITE_ATTEMPTS) await retryDelay(i);
       }
     }
   }

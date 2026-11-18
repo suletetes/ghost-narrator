@@ -52,15 +52,15 @@ EARS patterns used:
 
 ### 0.2 Sourced facts used in product copy
 
-Only the facts in this table may appear as statistics or dates in product copy. Anything else needs a row here first. The README "Sourced context" table repeats these rows word for word. A row is Verified when its Retrieved column holds the date on which its source was fetched and read (REQ-PRD-005). All five rows were fetched and read on 2026-11-15. Fetch them again before the submission, because pages change.
+Only the facts in this table may appear as statistics or dates in product copy. Anything else needs a row here first. The README "Sourced context" table repeats these rows word for word. A row is Verified when its Retrieved column holds the date on which its source was fetched and read (REQ-PRD-005). All five rows were fetched and read again on 2026-11-18, with no change to the wording. The first fetch was on 2026-11-15.
 
 | Fact | Source | Retrieved | Label |
 |---|---|---|---|
-| At least 2.2 billion people have a vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment) | 2026-11-15 | Verified |
-| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html), [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) and the levels in the [WCAG 2.2 quick reference](https://www.w3.org/WAI/WCAG22/quickref/) | 2026-11-15 | Verified |
-| There is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist | [W3C technique H96](https://www.w3.org/WAI/WCAG22/Techniques/html/H96), an advisory technique last reviewed September 2023 | 2026-11-15 | Verified |
-| The ADA Title II web rule compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an interim final rule published in April 2026. The date for smaller entities is 2028-04-26 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) | 2026-11-15 | Verified |
-| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 31](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) | 2026-11-15 | Verified |
+| At least 2.2 billion people have a vision impairment | [World Health Organization fact sheet](https://www.who.int/news-room/fact-sheets/detail/blindness-and-visual-impairment) | 2026-11-18 | Verified |
+| WCAG 1.2.5 audio description (prerecorded) is level AA. WCAG 1.2.7 extended audio description (prerecorded) is level AAA | [SC 1.2.5](https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html), [SC 1.2.7](https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html) and the levels in the [WCAG 2.2 quick reference](https://www.w3.org/WAI/WCAG22/quickref/) | 2026-11-18 | Verified |
+| There is no native browser support for `<track kind="descriptions">`. JavaScript polyfills exist | [W3C technique H96](https://www.w3.org/WAI/WCAG22/Techniques/html/H96), an advisory technique last reviewed September 2023 | 2026-11-18 | Verified |
+| The ADA Title II web rule compliance date for state and local government entities with a total population of 50,000 or more is 2027-04-26, after an interim final rule published in April 2026. The date for smaller entities is 2028-04-26 | [ADA.gov web rule first steps](https://www.ada.gov/resources/web-rule-first-steps/) | 2026-11-18 | Verified |
+| The European Accessibility Act has applied since 2025-06-28 | [Directive (EU) 2019/882, Article 31](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32019L0882) | 2026-11-18 | Verified |
 
 ### 0.3 Terms
 

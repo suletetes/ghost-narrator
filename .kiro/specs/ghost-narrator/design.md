@@ -591,16 +591,16 @@ Decision ids `D-NNN` are defined only in this table. Other documents cite them a
 | D-001 | Keep the name "Ghost Narrator". A 2026 entry named "Ghost Captions" sits in the same theme. Rename stays possible. | Decided. ADR in `docs/adr/`, done in T-011. |
 | D-002 | DynamoDB on-demand behind a repository interface. Supabase was the alternative. | Decided. ADR in `docs/adr/`, done in T-011. |
 | D-003 | Vercel for the web app, AWS for backend. | Decided. |
-| D-004 | Whether a standalone playback snippet ships in addition to the Booth player for `extended` cues. REQ-STU-014 (the video pauses) applies to the Booth player either way. | Decision pending, task BS-T10. |
-| D-005 | Scheduler algorithm: greedy earliest-fit or dynamic program. | Decision pending, task PC-T05, settled by P4 and P8 results. |
+| D-004 | Whether a standalone playback snippet ships in addition to the Booth player for `extended` cues. REQ-STU-014 (the video pauses) applies to the Booth player either way. | Decided. ADR 0015: only the Booth player ships. No standalone snippet. |
+| D-005 | Scheduler algorithm: greedy earliest-fit or dynamic program. | Decided. ADR 0014 option 1: the exact dynamic program ships in PC-T05. |
 | D-006 | Speech map beyond `silencedetect` (for example a model-based voice activity detector). | Decision pending, task PC-T12. |
 | D-007 | Which Bedrock vision model to use. | Decision pending, task T-013. |
 | D-008 | Whether the scheduler margin applies between two placed cues as well as at gap edges. Decided: yes (REQ-SCH-019). | Decided. Implemented in PC-T05. |
-| D-009 | If the dynamic program (algorithm 2) ships, whether P4 and REQ-SCH-011 are restated as a count property or kept with an added rule. REQ-SCH-011 and P4 stay as written until the owner decides (Assumption A-01). Owner decision needed. | Open assumption (A-01). Owner decision needed before PC-T05 ships algorithm 2. |
+| D-009 | If the dynamic program (algorithm 2) ships, whether P4 and REQ-SCH-011 are restated as a count property or kept with an added rule. | Decided on 2026-11-18: option 1 stands. REQ-SCH-011 and P4 stay as written, and the P4 failure is an accepted deviation in ADR 0014. |
 | D-010 | Retention period for each object type (table in `docs/SECURITY-MODEL.md`, Assumption A-17). | Decision pending, owner task T-031. |
 | D-011 | Print of the public-domain film used for the demo. No rights record exists, so REQ-DEM-001 is Planned. | Decision pending, task T-026. |
 | D-012 | Hosting plan that keeps the app online until 2027-01-29 after the AWS Free plan window (`docs/COST.md`, hosting window). | Decision pending, owner task T-030. |
-| D-013 | Kiroween category for the submission (ADR 0011). | Decision pending, owner task T-036, due 2026-11-20. |
+| D-013 | Kiroween category for the submission (ADR 0011). | Decided on 2026-11-18: Resurrection. |
 | D-014 | The pure authorization checks (session class, owner match, constant-time invite comparison) live in `core/src/authz.ts`. Cookie and storage code lives in Booth. | Decided. Implemented in PC-T15. |
 | D-015 | Transitions run in Booth through `core.transition`. The Worker is system-only, and `worker/src/transition.ts` moves to Booth. | Decided. Move in BS-T08. |
 | D-016 | Route contract: `/app` and `/app/[projectId]`, as in booth-studio requirements section 3. The flat `/projects`, `/studio` and `/settings` routes are a prototype until BS-T16. | Decided. Migration in BS-T16. |

@@ -1,4 +1,6 @@
 import { awsClientConfig } from "./aws";
+import { e2eEnabled } from "./e2e";
+import { getRepository } from "./repository";
 import { randomUUID } from "node:crypto";
 import { LambdaClient, InvokeCommand } from "@aws-sdk/client-lambda";
 import type { Session } from "@ghost-narrator/core";
@@ -327,8 +329,33 @@ export function lambdaLauncher(client: LambdaClient, functionName: string): RunL
   };
 }
 
+/**
+ * Local launcher for Playwright. It reports a configured worker, stores a complete set of done
+ * stages so the studio leaves the analysing state, and never invokes a Lambda.
+ */
+export function e2eLauncher(): RunLauncher {
+  return {
+    configured: true,
+    async start(input) {
+      const repo = getRepository();
+      const at = new Date().toISOString();
+      for (const name of STAGE_NAMES) {
+        await repo.putStage({
+          projectId: input.projectId,
+          stage: name,
+          state: "done",
+          failedShots: [],
+          updatedAt: at,
+        });
+      }
+      return ok(null);
+    },
+  };
+}
+
 /** The launcher for this server: Lambda when `WORKER_FUNCTION_NAME` is set, otherwise unconfigured. */
 export function launcherFromEnv(env: NodeJS.ProcessEnv = process.env): RunLauncher {
+  if (e2eEnabled(env)) return e2eLauncher();
   const name = env.WORKER_FUNCTION_NAME?.trim();
   if (!name) return unconfiguredLauncher();
   return lambdaLauncher(new LambdaClient(awsClientConfig(env)), name);

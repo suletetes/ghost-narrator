@@ -852,7 +852,9 @@ describe("stage time limits, cancel and failures (N-07, REQ-STU-025)", () => {
         },
       },
     });
-    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, stageTimeoutMs: 50 });
+    // The frame at 3500 ms never resolves, so the stage always times out. The budget leaves room
+    // for the three checkpoint writes to finish on a loaded machine before that happens.
+    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, stageTimeoutMs: 500 });
     expect(stage(r.stages, "shots")).toMatchObject({ state: "failed", errorCode: "E_RUN_TIMEOUT" });
     expect(r.outcome).toBe("failed");
     expect(r.artifacts.shots).toHaveLength(3);

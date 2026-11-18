@@ -39,9 +39,7 @@ describe("steering files", () => {
   it.each(steeringFiles)("%s links only to files that exist", (file) => {
     const text = read(`.kiro/steering/${file}`);
     const refs = [
-      ...text.matchAll(
-        /`((?:docs|\.kiro|scripts|evidence)\/[\w./-]+\.(?:md|css|mjs|json))`/g,
-      ),
+      ...text.matchAll(/`((?:docs|\.kiro|scripts|evidence)\/[\w./-]+\.(?:md|css|mjs|json))`/g),
     ];
     for (const m of refs) {
       expect(existsSync(path.join(root, m[1] as string)), `${m[1]} does not exist`).toBe(true);

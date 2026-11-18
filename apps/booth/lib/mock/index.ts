@@ -3,6 +3,7 @@ import { DEFAULT_SCHEDULER_CONFIG } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { STAGE_NAMES } from "@ghost-narrator/worker/src/stages";
 import { measureHash } from "../../src/measure-hash";
+import { E2E_BROWSERS, E2E_PROJECT_IDS, e2eEnabled } from "../e2e";
 import type { BoothRepository, StoredCue, Timeline } from "../repository/types";
 import type { ObjectStorage } from "../storage";
 
@@ -26,6 +27,10 @@ export const REAL_CONFIG_SIGNALS = [
 ] as const;
 
 export function mockEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  // Playwright forces the mock session behaviour even though NODE_ENV is production and S3_BUCKET is
+  // set. This is the only e2e concession in this module. It gives local requests a describer session
+  // so the four journeys can write through the real routes.
+  if (e2eEnabled(env)) return true;
   if (env.BOOTH_MOCK === "0") return false;
   if (REAL_CONFIG_SIGNALS.some((name) => (env[name] ?? "").trim() !== "")) return false;
   if (env.NODE_ENV === "development") return true;
@@ -345,6 +350,70 @@ export async function seedMock(repo: BoothRepository, now: Date = new Date()): P
   });
   await repo.putStage(stage(failed.id, "probe", "done", now));
   await repo.putStage(stage(failed.id, "shots", "failed", now, "E_FFMPEG"));
+}
+
+/**
+ * Projects seeded for the Playwright journeys. Each mutating journey owns its own project, so tests
+ * that run in parallel against the one local server do not approve the same cue at the same time.
+ */
+/** Starts e2e seeding and remembers the promise, so mockReady() waits for it. */
+export function startSeedE2E(repo: BoothRepository): void {
+  seeding = seedE2E(repo);
+}
+
+function e2eCue(id: string, status: StoredCue["status"], anchor: number): StoredCue {
+  const text = status === "approved" ? "A door opens onto a quiet hall." : "A door opens.";
+  return {
+    id,
+    shotId: "shot-1",
+    text,
+    anchor,
+    duration: 900,
+    status,
+    confidence: 0.9,
+    source: "shot",
+    measuredHash: measureHash(text, "Joanna", 1),
+    version: 1,
+  };
+}
+
+async function e2eProject(
+  repo: BoothRepository,
+  id: string,
+  title: string,
+  status: StoredCue["status"],
+  cueId: string,
+  now: Date,
+): Promise<void> {
+  const made = project(id, title, "in-review", 60_000, 5, now);
+  await repo.putProject({ ...made, voiceId: "Joanna", speakingRate: 1, cast: [] });
+  await repo.putTimeline(id, timeline(60_000, [], false));
+  await repo.putCue(id, e2eCue(cueId, status, 1000));
+  for (const name of STAGE_NAMES) await repo.putStage(stage(id, name, "done", now));
+}
+
+/** One draft or approved cue per project, all stages done. No AWS call and no pipeline run. */
+export async function seedE2E(repo: BoothRepository, now: Date = new Date()): Promise<void> {
+  for (const browser of E2E_BROWSERS) {
+    await e2eProject(
+      repo,
+      E2E_PROJECT_IDS.review[browser],
+      `E2E review ${browser}`,
+      "draft",
+      "c1",
+      now,
+    );
+    await e2eProject(
+      repo,
+      E2E_PROJECT_IDS.keyboard[browser],
+      `E2E keyboard ${browser}`,
+      "draft",
+      "c1",
+      now,
+    );
+  }
+  await e2eProject(repo, E2E_PROJECT_IDS.schedule, "E2E schedule", "draft", "c1", now);
+  await e2eProject(repo, E2E_PROJECT_IDS.export, "E2E export", "approved", "c1", now);
 }
 
 /** Storage that holds nothing and signs nothing real. Links point at a local placeholder path. */

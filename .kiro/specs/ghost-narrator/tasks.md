@@ -256,7 +256,7 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 - **Depends on:** T-033
 - **REQ:** REQ-DEM-006, REQ-PRD-002, REQ-PRD-004, REQ-PRD-005, REQ-PRD-006, REQ-PRD-008, REQ-PRD-009
 - **Files:** `README.md`, `docs/devpost.md` (file does not exist yet)
-- **Acceptance:** The category is the one chosen under ADR 0011 (due 2026-11-20). README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
+- **Acceptance:** The category is Resurrection, chosen by the owner on 2026-11-18 under ADR 0011. README shows status honestly. The honest claim appears verbatim. Only sourced facts appear. Repo is public with license and `/.kiro` at root.
 - **Verify:** `npm run style:check`, `npm run kiro:check`, `git check-ignore -v .kiro` prints nothing
 - **Target:** Dec 2
 

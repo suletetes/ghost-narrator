@@ -83,6 +83,56 @@ jobs:
           -c BEDROCK_MODEL_ID=ci-model -c POLLY_VOICE_IDS=Joanna
           -c VERCEL_TEAM_SLUG=ci-team -c VERCEL_PROJECT_NAME=ci-booth
 
+  aws-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Moto
+        run: python3 -m pip install "moto[server]==5.2.5"
+
+      # The plain server covers S3 and DynamoDB. The extended server adds Converse, presign expiry
+      # and a no-Docker Lambda reply, as documented in docs/TESTING.md.
+      - name: Start both Moto servers
+        run: |
+          python3 -m moto.server -H 127.0.0.1 -p 5000 > "$RUNNER_TEMP/moto.log" 2>&1 &
+          python3 scripts/moto-test-server.py --host 127.0.0.1 --port 5001 > "$RUNNER_TEMP/moto-extended.log" 2>&1 &
+          for port in 5000 5001; do
+            for attempt in $(seq 1 30); do
+              if curl -fsS "http://127.0.0.1:$port/moto-api/" > /dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/moto-api/" > /dev/null
+          done
+
+      - name: Test against emulators
+        env:
+          AWS_ENDPOINT_URL: http://127.0.0.1:5000
+          AWS_EXTENDED_ENDPOINT_URL: http://127.0.0.1:5001
+          AWS_ACCESS_KEY_ID: test
+          AWS_SECRET_ACCESS_KEY: test
+          AWS_REGION: us-east-1
+          AWS_DEFAULT_REGION: us-east-1
+        run: >-
+          npx vitest run
+          apps/booth/test/emulator-dynamo.test.ts
+          apps/booth/test/emulator-s3.test.ts
+          worker/test/emulator-adapters.test.ts
+          worker/test/emulator-extensions.test.ts
+
   worker-bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 15

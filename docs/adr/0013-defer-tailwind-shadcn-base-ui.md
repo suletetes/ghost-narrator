@@ -1,6 +1,6 @@
 # ADR 0013: Defer Tailwind, shadcn and base-ui; style with the token variables
 
-- **Status:** Proposed
+- **Status:** Accepted on 2026-11-18
 - **Date:** 2026-11-12
 - **Owner:** suletetes
 - **Related:** GAP-035, deferred D2, `.kiro/steering/frontend.md`, ADR 0009

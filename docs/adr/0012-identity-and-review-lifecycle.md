@@ -1,6 +1,6 @@
 # ADR 0012: Identity, ownership and review lifecycle
 
-- **Status:** Proposed
+- **Status:** Accepted on 2026-11-18
 - **Date:** 2026-11-12
 - **Owner:** suletetes
 - **Related:** GAP-005, GAP-006, GAP-009, GAP-011, GAP-016, REQ-SEC-017 to REQ-SEC-021, REQ-REV-014 to REQ-REV-016, ADR 0007

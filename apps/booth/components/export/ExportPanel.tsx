@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { announce, announceAlert } from "../../src/announce";
+import { ListenMode } from "../listen/ListenMode";
+import type { PlayableCue } from "../player/player-logic";
+import { requestCueFlag } from "../studio/flag-request";
 import { Button } from "../ui/Button";
-import { blockedCues } from "./export-logic";
+import { blockedCues, canListen, playableCuesForExport } from "./export-logic";
 import type { ExportView } from "./export-logic";
 
 interface Links {
@@ -11,6 +14,12 @@ interface Links {
   sidecar: string;
   mix: string | null;
 }
+
+type ListenState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "error"; message: string }
+  | { status: "ready"; cues: PlayableCue[]; missing: string[] };
 
 async function failureText(res: Response): Promise<string> {
   try {
@@ -34,9 +43,11 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   const [links, setLinks] = useState<Links | null>(null);
   const [view, setView] = useState<ExportView | null>(null);
   const [viewFailed, setViewFailed] = useState(false);
+  const [listen, setListen] = useState<ListenState>({ status: "idle" });
 
   useEffect(() => {
     let current = true;
+    setListen({ status: "idle" });
     fetch(`/api/projects/${projectId}`, { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) throw new Error(`Request failed with status ${res.status}.`);
@@ -54,6 +65,42 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   }, [projectId]);
 
   const blocked = view ? blockedCues(view) : [];
+
+  /** Ask for the short-lived audio links only when the listener starts, as the studio does. */
+  async function startListening() {
+    if (!view) return;
+    setListen({ status: "loading" });
+    const urls: Record<string, string> = {};
+    try {
+      const wanted = view.cues.filter((c) => c.status === "approved" || c.status === "extended");
+      // The links are asked for together. A cue whose audio is missing is listed as missing.
+      await Promise.all(
+        wanted.map(async (cue) => {
+          const res = await fetch(`/api/projects/${projectId}/cues/${cue.id}/audio`, {
+            cache: "no-store",
+          });
+          if (res.ok) {
+            const body = (await res.json()) as { url: string };
+            urls[cue.id] = body.url;
+          }
+        }),
+      );
+      const result = playableCuesForExport(view, urls);
+      setListen({ status: "ready", cues: result.cues, missing: result.missing });
+    } catch {
+      setListen({
+        status: "error",
+        message: "The audio links could not be loaded. Check the connection.",
+      });
+    }
+  }
+
+  /** The flag route enforces who may flag. Its message is announced whether it succeeds or fails. */
+  async function flagCue(cueId: string) {
+    const result = await requestCueFlag(projectId, cueId);
+    if (result.ok) announce(result.message);
+    else announceAlert(result.message);
+  }
 
   async function exportNow() {
     setBusy(true);
@@ -124,6 +171,41 @@ export function ExportPanel({ projectId }: { projectId: string }) {
         <p className="gn-hint">
           The placement of the cues could not be read. The server checks it when you export.
         </p>
+      )}
+
+      {view !== null && canListen(view) && (
+        <section aria-labelledby="xp-listen-heading" className="gn-panel gn-stack">
+          <h2 id="xp-listen-heading" className="gn-st-h2">
+            Listen
+          </h2>
+          {listen.status === "idle" && (
+            <div className="gn-stack">
+              <p className="gn-st-muted">
+                Plays the video with each approved cue&apos;s rendered speech, captions and a
+                transcript.
+              </p>
+              <div>
+                <Button variant="primary" onClick={() => void startListening()}>
+                  Listen to the described track
+                </Button>
+              </div>
+            </div>
+          )}
+          {listen.status === "loading" && <p>Loading audio links.</p>}
+          {listen.status === "error" && (
+            <p role="alert" className="gn-st-error">
+              {listen.message}
+            </p>
+          )}
+          {listen.status === "ready" && (
+            <ListenMode
+              videoUrl={view.videoUrl ?? null}
+              cues={listen.cues}
+              missing={listen.missing.length}
+              onFlag={(cueId) => void flagCue(cueId)}
+            />
+          )}
+        </section>
       )}
 
       <div className="gn-xp-grid">

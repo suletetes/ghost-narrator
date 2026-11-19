@@ -26,8 +26,9 @@ export interface TransitionOptions {
   otherActiveInShot?: boolean;
   /**
    * Whether the pause for an extend fits the max and budget. The caller computes it with a schedule
-   * dry run (AC-LIFE-6) and passes `false` when it does not fit. When it is omitted, this function
-   * makes no fit check, and the scheduler still labels a pause that does not fit.
+   * dry run (AC-LIFE-6) and passes `false` when it does not fit. The dry run also requires the whole
+   * `[at, at+duration)` window to be clear of speech and read-aloud blocks. When it is omitted, this
+   * function makes no fit check, and the scheduler still labels a pause that does not fit.
    */
   extendFits?: boolean;
 }

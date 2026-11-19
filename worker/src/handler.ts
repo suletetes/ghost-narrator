@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { DEFAULT_SCHEDULER_CONFIG } from "../../core/src/config";
@@ -20,7 +21,8 @@ import {
   shortenedDraft,
   type CriticModel,
 } from "./drafter/critic";
-import type { VisionDrafter } from "./drafter/port";
+import type { DraftInput, VisionDrafter } from "./drafter/port";
+import { buildDraftPrompt } from "./drafter/prompt";
 import { RATE_DEFAULT, type CueMeasurer } from "./measure/types";
 import type { ObjectStore } from "./store";
 import { STAGE_NAMES, type StageName, type StageRecord } from "./stages";
@@ -160,9 +162,39 @@ function unwrap<T>(result: Result<T>): T {
   return result.value;
 }
 
-/** Cache scope of shot drafts. The prompt version and the model id are part of it (REQ-DRF-004). */
-export function draftCacheScope(modelId: string): string {
-  return `draft|${PROMPT_VERSION}|${modelId}`;
+/**
+ * A stage that had targets but no success did no work, so it must not let the run advance the
+ * project state (F19). The stage is failed with the most common recorded failure code; ties keep
+ * the first code seen, which keeps the choice deterministic. Partial artifacts and every per-shot
+ * failure stay on the record for the studio to show.
+ */
+function throwIfAllFailed(
+  targetCount: number,
+  successCount: number,
+  failures: readonly { errorCode: ErrorCode }[],
+): void {
+  if (targetCount === 0 || successCount > 0 || failures.length === 0) return;
+  const counts = new Map<ErrorCode, number>();
+  let dominant: ErrorCode | undefined;
+  for (const { errorCode } of failures) {
+    const count = (counts.get(errorCode) ?? 0) + 1;
+    counts.set(errorCode, count);
+    if (dominant === undefined || count > (counts.get(dominant) ?? 0)) dominant = errorCode;
+  }
+  if (dominant !== undefined) {
+    throw new StageError(dominant, "Every item in this stage failed.");
+  }
+}
+
+/**
+ * Cache scope of shot drafts. The prompt version and the model id are part of it (REQ-DRF-004), and
+ * so is a hash of the exact user prompt. The prompt carries the cast, the previous cues and the
+ * read-aloud blocks, so editing any of them gives a new scope and a stale description is never
+ * reused (F18). A cache miss stays an ordinary miss; the caller drafts again.
+ */
+export function draftCacheScope(modelId: string, input: DraftInput): string {
+  const promptHash = createHash("sha256").update(buildDraftPrompt(input)).digest("hex");
+  return `draft|${PROMPT_VERSION}|${modelId}|${promptHash}`;
 }
 
 function keyframeKey(projectId: string, shotId: string): string {
@@ -444,6 +476,8 @@ export async function runAnalysis(
   }
 
   async function extractKeyframes(ctx: StageContext, shots: Shot[]): Promise<void> {
+    const failuresBefore = ctx.record.failedShots.length;
+    let succeeded = 0;
     for (const shot of shots) {
       await ctx.checkpoint();
       const outPath = join(deps.workDir, `${shot.id}.jpg`);
@@ -455,7 +489,9 @@ export async function runAnalysis(
       const key = keyframeKey(projectId, shot.id);
       await deps.store.upload(key, outPath, "image/jpeg");
       shot.keyframeKeys = [key];
+      succeeded += 1;
     }
+    throwIfAllFailed(shots.length, succeeded, ctx.record.failedShots.slice(failuresBefore));
   }
 
   async function shotsStage(ctx: StageContext): Promise<void> {
@@ -490,9 +526,11 @@ export async function runAnalysis(
     const luma = unwrap(await deps.media.lumaSamples(state.source));
     const candidates = titleCardCandidates(black, luma, config.blackMinMs);
     state.artifacts.cards = [];
-    for (const [index, span] of candidates.entries()) {
+    for (const span of candidates) {
       await ctx.checkpoint();
-      const id = `card-${index + 1}`;
+      // The id comes from the span, not the position, so inserting or removing an unrelated card
+      // cannot move an approval to a different time span (F20). syncCardCues matches by this id.
+      const id = `card-${span.start}-${span.end}`;
       const card: CardRecord = {
         readAloud: {
           id,
@@ -650,6 +688,8 @@ export async function runAnalysis(
           (c) => c.source === "title-card" || !only.has(c.shotId),
         );
       }
+      const failuresBefore = ctx.record.failedShots.length;
+      let succeeded = 0;
       let unavailableInRow = 0;
       for (const [index, shot] of targets.entries()) {
         await ctx.checkpoint();
@@ -661,14 +701,8 @@ export async function runAnalysis(
         // A keyframe with the same bytes and model reuses its earlier description (REQ-DRF-011).
         const bytes = await deps.store.getBytes(frame);
         const hash = bytes === null ? null : imageHash(bytes);
-        const scope = draftCacheScope(deps.modelId);
-        const cached = hash === null ? null : await deps.cache.get(projectId, hash, scope);
-        if (cached !== null && cached.confidence !== undefined) {
-          unavailableInRow = 0;
-          pushDraft(shot, cached.text, cached.confidence, hash);
-          continue;
-        }
-        const drafted = await deps.drafter.draft({
+        // One input feeds both the cache scope and the model call, so the two cannot disagree.
+        const input: DraftInput = {
           keyframes: [frame],
           // Card text reaches the drafter once, as a read-aloud block, not again as a previous cue.
           previousCues: state.artifacts.cues
@@ -677,9 +711,19 @@ export async function runAnalysis(
           cast: state.project.cast ?? [],
           readAloud: state.artifacts.cards.map((c) => c.readAloud),
           promptVersion: PROMPT_VERSION,
-        });
+        };
+        const scope = draftCacheScope(deps.modelId, input);
+        const cached = hash === null ? null : await deps.cache.get(projectId, hash, scope);
+        if (cached !== null && cached.confidence !== undefined) {
+          unavailableInRow = 0;
+          succeeded += 1;
+          pushDraft(shot, cached.text, cached.confidence, hash);
+          continue;
+        }
+        const drafted = await deps.drafter.draft(input);
         if (drafted.ok) {
           unavailableInRow = 0;
+          succeeded += 1;
           if (hash !== null) {
             await deps.cache.put(projectId, hash, scope, {
               text: drafted.value.text,
@@ -703,6 +747,7 @@ export async function runAnalysis(
           }
         }
       }
+      throwIfAllFailed(targets.length, succeeded, ctx.record.failedShots.slice(failuresBefore));
     };
   }
 
@@ -723,6 +768,8 @@ export async function runAnalysis(
           c.criticFindings === undefined &&
           (only === null || only.has(c.shotId)),
       );
+      const failuresBefore = ctx.record.failedShots.length;
+      let succeeded = 0;
       for (const cue of targets) {
         await ctx.checkpoint();
         const neighbors = state.artifacts.cues.filter((c) => c.id !== cue.id).map((c) => c.text);
@@ -731,6 +778,7 @@ export async function runAnalysis(
           ctx.failShot(cue.shotId, review.error.code);
           continue;
         }
+        succeeded += 1;
         cue.criticFindings = review.value.findings;
         if (lengthFinding(cue.text).result === "shorten" && review.value.shortened !== null) {
           const made = shortenedDraft(
@@ -750,6 +798,7 @@ export async function runAnalysis(
           }
         }
       }
+      throwIfAllFailed(targets.length, succeeded, ctx.record.failedShots.slice(failuresBefore));
     };
   }
 
@@ -764,6 +813,8 @@ export async function runAnalysis(
           c.measuredHash === undefined &&
           (only === null || only.has(c.shotId)),
       );
+      const failuresBefore = ctx.record.failedShots.length;
+      let succeeded = 0;
       for (const cue of targets) {
         await ctx.checkpoint();
         const measured = await deps.measurer.measureAndRender({
@@ -777,9 +828,11 @@ export async function runAnalysis(
           ctx.failShot(cue.shotId, measured.error.code);
           continue;
         }
+        succeeded += 1;
         cue.duration = measured.value.durationMs;
         cue.measuredHash = measured.value.measuredHash;
       }
+      throwIfAllFailed(targets.length, succeeded, ctx.record.failedShots.slice(failuresBefore));
     };
   }
 

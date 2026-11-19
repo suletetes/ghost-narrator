@@ -18,11 +18,11 @@ describe("TryScheduler on the landing page", () => {
     expect(screen.getByRole("status").textContent).toMatch(/Unplaced/);
   });
 
-  it("turns the same case into a labeled pause when an extended pause is allowed", () => {
+  it("keeps the cue unplaced when the pause window cannot fit inside tolerance", () => {
     render(<TryScheduler />);
     fireEvent.change(screen.getByLabelText(/Speech starts at/), { target: { value: "7500" } });
     fireEvent.change(screen.getByLabelText(/Speech length/), { target: { value: "6500" } });
     fireEvent.click(screen.getByLabelText(/Allow an extended pause/));
-    expect(screen.getByRole("status").textContent).toMatch(/video pauses/);
+    expect(screen.getByRole("status").textContent).toMatch(/Unplaced/);
   });
 });

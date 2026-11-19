@@ -196,3 +196,26 @@ consistency, not compliance (`scripts/check-specs.mjs:525-648`), and tests were 
 used as evidence. This report does not claim 100% correctness, completeness, or production
 readiness. The highest-impact next decisions are F01 (audio expiry), F02/F07 (visitor and session
 experience), F10/F11/F15/F16 (paid-call and write safety), and F17/F23/F27 (honest documentation).
+
+## Follow-up 2026-11-19
+
+The owner asked for all findings to be addressed. Four fix streams landed as commits `0e4024f`
+(Booth UI), `3abc696` (Booth API and lib), `c8f55dc` (core and worker) and `7ce9e7f` (infra, MCP,
+specs). Every gate passed after the fixes: typecheck, lint, format, style, links, spec, kiro and the
+full suite (141 files passed, 1556 tests passed, 1 expected fail, 60 skipped).
+
+| Finding | Status |
+|---|---|
+| F01 to F06, F08 to F15, F17 to F19, F21 to F22, F24 to F27 | Fixed in code or documentation. |
+| F07 | Fixed in `ProjectLibrary.tsx` after the UI stream reported it outside its ownership; the create button and delete button are now gated on session class. |
+| F16 | Partial. Project delete is conditional and the child query is paginated with re-query sweeps, but child deletes are individual `DeleteItemCommand`s rather than one transaction. The shared fake cannot express transactional deletes without changing existing tests. |
+| F09 | Partial. A Pixel 5 project and 320 px reflow assertions were added to `e2e/public.spec.ts`; a global mobile project would break the seeded journey ids keyed on `browserName`. |
+| F20 | Fixed by span-derived card ids; tests that used `card-1` were updated. |
+| F23 | The two normative requirement rows were repointed and a note was added at the top of `SPEC_AUDIT.md`. Historical citations elsewhere remain by design. |
+| F17 (P4 / REQ-SCH-011) | Deliberately not changed. The owner accepted this deviation in ADR 0014, so the report keeps it as an accepted unmet requirement rather than silently altering the scheduler. |
+| O1 atomic idempotency, F06 link expiry timer | Deferred. Both need wider write-semantics changes; the report records them as Optional, not Required. |
+
+Tests that encoded the pre-fix behaviour were updated to the corrected behaviour: pauses, try
+scheduler, infra retention, worker handler and the three ProjectLibrary suites. No test was skipped
+to hide a failure. This follow-up does not claim 100% correctness; it records what changed and what
+remains partial.

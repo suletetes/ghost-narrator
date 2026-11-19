@@ -1,5 +1,6 @@
 import { expect, test } from "./fixtures";
 import { axeViolations } from "./axe";
+import { E2E_PROJECT_IDS } from "../lib/e2e";
 
 /** Routes that render without a project id or a server call. */
 const PUBLIC_ROUTES = ["/", "/about", "/demo", "/states", "/usher"];
@@ -50,6 +51,32 @@ test("reflow: the about page has no horizontal scroll at 320 CSS pixels", async 
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+/** F09: the same 320 px reflow check on the landing, project list and seeded studio routes. */
+test.describe("reflow: no horizontal scroll at 320 CSS pixels", () => {
+  for (const path of ["/", "/app"]) {
+    test(path, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto(path);
+      if (path === "/app") await expect(page.getByLabel("Title")).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("/app/[id]", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(`/app/${E2E_PROJECT_IDS.schedule}`);
+    // The tabs render only once the studio data has loaded, so this waits for the real page.
+    await expect(page.getByRole("tab", { name: "Cues" })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
 });
 
 test("keyboard check: the demo reset takes focus and runs with Enter", async ({ page }) => {

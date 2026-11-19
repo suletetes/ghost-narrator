@@ -44,6 +44,8 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   const [view, setView] = useState<ExportView | null>(null);
   const [viewFailed, setViewFailed] = useState(false);
   const [listen, setListen] = useState<ListenState>({ status: "idle" });
+  // F07: only a known visitor is gated. An unreadable session stays ungated for the server to judge.
+  const [isVisitor, setIsVisitor] = useState(false);
 
   useEffect(() => {
     let current = true;
@@ -63,6 +65,24 @@ export function ExportPanel({ projectId }: { projectId: string }) {
       current = false;
     };
   }, [projectId]);
+
+  useEffect(() => {
+    let current = true;
+    fetch("/api/session", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return undefined;
+        return ((await res.json()) as { session?: { class?: string } }).session?.class;
+      })
+      .then((value) => {
+        if (current) setIsVisitor(value === "visitor");
+      })
+      .catch(() => {
+        if (current) setIsVisitor(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, []);
 
   const blocked = view ? blockedCues(view) : [];
 
@@ -121,7 +141,9 @@ export function ExportPanel({ projectId }: { projectId: string }) {
       setLinks((await res.json()) as Links);
       announce("Export ready. Download links last 5 minutes.");
     } catch {
-      setError("The export could not be made. Check the connection and try again.");
+      const message = "The export could not be made. Check the connection and try again.";
+      setError(message);
+      announceAlert(message);
     } finally {
       setBusy(false);
     }
@@ -240,15 +262,24 @@ export function ExportPanel({ projectId }: { projectId: string }) {
             <input
               type="checkbox"
               checked={includeMix}
+              disabled={isVisitor}
               onChange={(e) => setIncludeMix(e.target.checked)}
             />
             Include the audio mix (describers only, uses one generation from the daily cap)
           </label>
+          {isVisitor && (
+            <p className="gn-hint" role="note">
+              Invite required to export.{" "}
+              <a href="/app" className="gn-link">
+                Get an invite code
+              </a>
+            </p>
+          )}
           <div>
             <Button
               variant="primary"
               size="lg"
-              disabled={busy || blocked.length > 0}
+              disabled={busy || blocked.length > 0 || isVisitor}
               loading={busy}
               onClick={() => void exportNow()}
             >

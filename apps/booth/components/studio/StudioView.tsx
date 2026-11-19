@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { AnalysisProgress } from "../progress/AnalysisProgress";
 import { CueList, placementOf, placementText } from "../cues/CueList";
 import { ReviewPanel } from "../cues/ReviewPanel";
@@ -32,6 +33,7 @@ type ListenState =
 
 type Pane = "cues" | "player" | "inspect";
 const PANE_LABEL: Record<Pane, string> = { cues: "Cues", player: "Player", inspect: "Inspector" };
+const PANE_ORDER: Pane[] = ["cues", "player", "inspect"];
 
 async function failureText(res: Response): Promise<string> {
   try {
@@ -57,6 +59,83 @@ export function StudioView({ projectId }: { projectId: string }) {
   const [pane, setPane] = useState<Pane>("cues");
   // A reload that fails keeps the last good view and shows this message above it.
   const [reloadError, setReloadError] = useState<string | null>(null);
+  // F07: gate privileged controls in the UI when the session is a visitor. Unknown stays ungated.
+  const [isVisitor, setIsVisitor] = useState(false);
+
+  const tabsBase = useId();
+  const tabRefs = useRef<Record<Pane, HTMLButtonElement | null>>({
+    cues: null,
+    player: null,
+    inspect: null,
+  });
+  const panelRefs = useRef<Record<Pane, HTMLElement | null>>({
+    cues: null,
+    player: null,
+    inspect: null,
+  });
+  // Set when the focused node lives in a pane that is about to hide. The pane effect then moves
+  // focus into the newly shown pane, so keyboard focus is never stranded on a display:none node.
+  const pendingFocus = useRef<Pane | null>(null);
+  // F06: audio links are short lived, so forget them when the cues or their version change.
+  const cueSignature = useRef<string | null>(null);
+
+  useEffect(() => {
+    let current = true;
+    fetch("/api/session", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return undefined;
+        return ((await res.json()) as { session?: { class?: string } }).session?.class;
+      })
+      .then((value) => {
+        if (current) setIsVisitor(value === "visitor");
+      })
+      .catch(() => {
+        if (current) setIsVisitor(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  function paneFromNode(node: Element | null): Pane | null {
+    let current = node;
+    while (current) {
+      const value = current.getAttribute("data-pane");
+      if (value === "cues" || value === "player" || value === "inspect") return value;
+      current = current.parentElement;
+    }
+    return null;
+  }
+
+  function switchPane(next: Pane) {
+    if (next === pane) return;
+    const active = document.activeElement;
+    const from = paneFromNode(active instanceof Element ? active : null);
+    if (from !== null && from !== next) pendingFocus.current = next;
+    setPane(next);
+  }
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = PANE_ORDER.length - 1;
+    let next = -1;
+    if (event.key === "ArrowRight") next = index === last ? 0 : index + 1;
+    else if (event.key === "ArrowLeft") next = index === 0 ? last : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = last;
+    if (next < 0) return;
+    event.preventDefault();
+    const target = PANE_ORDER[next];
+    if (target === undefined) return;
+    switchPane(target);
+    tabRefs.current[target]?.focus();
+  }
+
+  useEffect(() => {
+    if (pendingFocus.current === pane) {
+      pendingFocus.current = null;
+      panelRefs.current[pane]?.focus();
+    }
+  }, [pane]);
 
   const reload = useCallback(async () => {
     try {
@@ -68,6 +147,14 @@ export function StudioView({ projectId }: { projectId: string }) {
         return;
       }
       const body = (await res.json()) as StudioData & { voices: string[] };
+      // A transition changes the cue set or a version, and previously fetched audio links expire.
+      // Drop listen state so the player never shows cues or links from the old set.
+      const signature = `${body.timeline.version}|${body.cues.map((c) => `${c.id}:${c.version}`).join(",")}`;
+      if (cueSignature.current !== null && cueSignature.current !== signature) {
+        setListen({ status: "idle" });
+        setListening(false);
+      }
+      cueSignature.current = signature;
       setReloadError(null);
       setLoad({ status: "ready", ...body });
       setSelectedId((current) =>
@@ -126,7 +213,7 @@ export function StudioView({ projectId }: { projectId: string }) {
   function selectCue(id: string) {
     setSelectedId(id);
     if (typeof window.matchMedia === "function" && window.matchMedia("(max-width: 1024px)").matches)
-      setPane("inspect");
+      switchPane("inspect");
   }
 
   if (load.status !== "ready") {
@@ -184,9 +271,9 @@ export function StudioView({ projectId }: { projectId: string }) {
         listening={listening}
         onListen={() => {
           setListening((v) => !v);
-          setPane("player");
+          switchPane("player");
         }}
-        onSettings={() => setSettingsOpen(true)}
+        onSettings={isVisitor ? undefined : () => setSettingsOpen(true)}
       />
 
       {reloadError && (
@@ -195,6 +282,14 @@ export function StudioView({ projectId }: { projectId: string }) {
           <Button size="sm" onClick={() => void reload()}>
             Try again
           </Button>
+        </div>
+      )}
+      {isVisitor && (
+        <div className="gn-st-reload" role="note">
+          <span>Invite required to change cues or settings. You can still read and listen.</span>{" "}
+          <a href="/app" className="gn-link">
+            Get an invite code
+          </a>
         </div>
       )}
       {load.scheduleError && (
@@ -253,13 +348,20 @@ export function StudioView({ projectId }: { projectId: string }) {
       </div>
 
       <div className="gn-studio-tabs" role="tablist" aria-label="Studio panes">
-        {(Object.keys(PANE_LABEL) as Pane[]).map((p) => (
+        {PANE_ORDER.map((p, index) => (
           <button
             key={p}
+            ref={(el) => {
+              tabRefs.current[p] = el;
+            }}
             type="button"
             role="tab"
+            id={`${tabsBase}-tab-${p}`}
             aria-selected={pane === p}
-            onClick={() => setPane(p)}
+            aria-controls={`${tabsBase}-panel-${p}`}
+            tabIndex={pane === p ? 0 : -1}
+            onClick={() => switchPane(p)}
+            onKeyDown={(event) => onTabKeyDown(event, index)}
           >
             {PANE_LABEL[p]}
           </button>
@@ -268,8 +370,15 @@ export function StudioView({ projectId }: { projectId: string }) {
 
       <div className="gn-st-layout">
         <aside
+          ref={(el) => {
+            panelRefs.current.cues = el;
+          }}
           className="gn-studio-pane gn-st-pane gn-st-pane--left"
-          aria-label="Cue list"
+          role="tabpanel"
+          id={`${tabsBase}-panel-cues`}
+          aria-labelledby={`${tabsBase}-tab-cues`}
+          tabIndex={0}
+          data-pane="cues"
           data-active={pane === "cues"}
         >
           <CueList
@@ -284,8 +393,15 @@ export function StudioView({ projectId }: { projectId: string }) {
         </aside>
 
         <section
+          ref={(el) => {
+            panelRefs.current.player = el;
+          }}
           className="gn-studio-pane gn-st-pane gn-st-pane--center"
-          aria-label="Player and timeline"
+          role="tabpanel"
+          id={`${tabsBase}-panel-player`}
+          aria-labelledby={`${tabsBase}-tab-player`}
+          tabIndex={0}
+          data-pane="player"
           data-active={pane === "player"}
         >
           {listening ? (
@@ -391,6 +507,7 @@ export function StudioView({ projectId }: { projectId: string }) {
             <details className="gn-st-details">
               <summary>Speech map</summary>
               <SpeechMap
+                key={load.timeline.version}
                 projectId={projectId}
                 data={load}
                 onSaved={() => void reload()}
@@ -401,11 +518,27 @@ export function StudioView({ projectId }: { projectId: string }) {
         </section>
 
         <aside
+          ref={(el) => {
+            panelRefs.current.inspect = el;
+          }}
           className="gn-studio-pane gn-st-pane gn-st-pane--right"
-          aria-label="Cue inspector"
+          role="tabpanel"
+          id={`${tabsBase}-panel-inspect`}
+          aria-labelledby={`${tabsBase}-tab-inspect`}
+          tabIndex={0}
+          data-pane="inspect"
           data-active={pane === "inspect"}
         >
-          {selected ? (
+          {isVisitor ? (
+            <div className="gn-panel gn-stack" role="note">
+              <p style={{ margin: 0 }}>
+                Invite required to review or change cues. You can still read and listen.
+              </p>
+              <a href="/app" className="gn-link">
+                Get an invite code
+              </a>
+            </div>
+          ) : selected ? (
             <ReviewPanel
               key={selected.id}
               projectId={projectId}

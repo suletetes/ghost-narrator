@@ -9,6 +9,18 @@ import { ProjectLibrary } from "../components/projects/ProjectLibrary";
 // AC-LIST-2 (REQ-ING-004, REQ-ING-008): a rejected file shows the error code and a plain message.
 // The page never shows a raw response body or a stack trace.
 
+/** The library gates its form on the session class. These tests exercise a describer session. */
+function asDescriber(
+  fetchMock: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
+) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input) === "/api/session") {
+      return Response.json({ session: { class: "describer" } });
+    }
+    return fetchMock(input, init);
+  });
+}
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -36,7 +48,7 @@ describe("rejected upload (AC-LIST-2)", () => {
       if (String(input) === "/api/projects") return Response.json({ projects: [] });
       throw new Error(`unexpected request ${String(input)}`);
     });
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", asDescriber(fetchMock));
     await submitClip(new File(["x"], "notes.pdf", { type: "application/pdf" }));
     expect((await screen.findByRole("alert")).textContent).toBe(
       "The file must be an MP4 or WebM video.",
@@ -58,7 +70,7 @@ describe("rejected upload (AC-LIST-2)", () => {
       }
       return Response.json({ projects: [] });
     });
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", asDescriber(fetchMock));
     await submitClip(new File(["x"], "clip.mp4", { type: "video/mp4" }));
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain(`${code}: ${message}`);
@@ -73,7 +85,7 @@ describe("rejected upload (AC-LIST-2)", () => {
       }
       return Response.json({ projects: [] });
     });
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", asDescriber(fetchMock));
     await submitClip(new File(["x"], "clip.mp4", { type: "video/mp4" }));
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("Request failed with status 500.");
@@ -87,7 +99,7 @@ describe("rejected upload (AC-LIST-2)", () => {
       }
       return Response.json({ projects: [] });
     });
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", asDescriber(fetchMock));
     await submitClip(new File(["x"], "clip.mp4", { type: "video/mp4" }));
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe(

@@ -92,7 +92,9 @@ export function ReviewPanel({
       announce(`${ACTION_LABEL[action] ?? action} saved. The cue list is refreshing.`);
       onChanged();
     } catch {
-      setError("The change could not be sent. Check the connection and try again.");
+      const message = "The change could not be sent. Check the connection and try again.";
+      setError(message);
+      announceAlert(message);
     } finally {
       setBusy(false);
     }
@@ -115,7 +117,9 @@ export function ReviewPanel({
       announce("A shorter version was added as a new draft. Review it in the cue list.");
       onChanged();
     } catch {
-      setError("The request could not be sent. Check the connection and try again.");
+      const message = "The request could not be sent. Check the connection and try again.";
+      setError(message);
+      announceAlert(message);
     } finally {
       setBusy(false);
     }

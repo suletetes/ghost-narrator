@@ -103,7 +103,9 @@ export function AnalysisProgress({
       announce(path === "analyze/cancel" ? "Cancel requested." : "Analysis started.");
       await readStages();
     } catch {
-      setError("The request could not be sent. Check the connection and try again.");
+      const message = "The request could not be sent. Check the connection and try again.";
+      setError(message);
+      announceAlert(message);
     }
   }
 

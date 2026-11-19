@@ -23,6 +23,9 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    // A touch device for the public-route and reflow checks. It is limited to the public spec so it
+    // stays fast and does not change the seeded project ids the data journeys depend on.
+    { name: "mobile", use: { ...devices["Pixel 5"] }, testMatch: /public\.spec\.ts/ },
   ],
   webServer: {
     command: "npx next start -p 3100",

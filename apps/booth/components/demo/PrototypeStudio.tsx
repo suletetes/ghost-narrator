@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { formatTimestamp } from "@ghost-narrator/core";
 import type { CueStatus, DecisionAction } from "@ghost-narrator/core";
@@ -22,6 +22,7 @@ import type { Placement, ReviewState } from "../../src/review";
 
 type Pane = "cues" | "player" | "inspect";
 const PANE_LABEL: Record<Pane, string> = { cues: "Cues", player: "Player", inspect: "Inspector" };
+const PANE_ORDER: Pane[] = ["cues", "player", "inspect"];
 
 const STATUS_LABEL: Record<CueStatus, string> = {
   draft: "Draft",
@@ -73,6 +74,58 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
   const [editedText, setEditedText] = useState("");
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const lastDecisionTime = useRef<number>(0);
+  const tabsBase = useId();
+  const tabRefs = useRef<Record<Pane, HTMLButtonElement | null>>({
+    cues: null,
+    player: null,
+    inspect: null,
+  });
+  const panelRefs = useRef<Record<Pane, HTMLElement | null>>({
+    cues: null,
+    player: null,
+    inspect: null,
+  });
+  const pendingFocus = useRef<Pane | null>(null);
+
+  function paneFromNode(node: Element | null): Pane | null {
+    let current = node;
+    while (current) {
+      const value = current.getAttribute("data-pane");
+      if (value === "cues" || value === "player" || value === "inspect") return value;
+      current = current.parentElement;
+    }
+    return null;
+  }
+
+  function switchPane(next: Pane) {
+    if (next === pane) return;
+    const active = document.activeElement;
+    const from = paneFromNode(active instanceof Element ? active : null);
+    if (from !== null && from !== next) pendingFocus.current = next;
+    setPane(next);
+  }
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = PANE_ORDER.length - 1;
+    let next = -1;
+    if (event.key === "ArrowRight") next = index === last ? 0 : index + 1;
+    else if (event.key === "ArrowLeft") next = index === 0 ? last : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = last;
+    if (next < 0) return;
+    event.preventDefault();
+    const target = PANE_ORDER[next];
+    if (target === undefined) return;
+    switchPane(target);
+    tabRefs.current[target]?.focus();
+  }
+
+  useEffect(() => {
+    if (pendingFocus.current === pane) {
+      pendingFocus.current = null;
+      panelRefs.current[pane]?.focus();
+    }
+  }, [pane]);
 
   // The prototype keeps nothing in the browser. Edits live in memory for this page only (A-18).
   useEffect(() => {
@@ -125,7 +178,7 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
     if (!selected) return;
     setEditedText(selected.text);
     setIsEditingText(true);
-    setPane("inspect");
+    switchPane("inspect");
   }
 
   function openReject() {
@@ -299,13 +352,20 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
 
       {/* Pane tabs, shown below 1024 px (S15) */}
       <div className="gn-studio-tabs" role="tablist" aria-label="Studio panes">
-        {(Object.keys(PANE_LABEL) as Pane[]).map((p) => (
+        {PANE_ORDER.map((p, index) => (
           <button
             key={p}
+            ref={(el) => {
+              tabRefs.current[p] = el;
+            }}
             type="button"
             role="tab"
+            id={`${tabsBase}-tab-${p}`}
             aria-selected={pane === p}
-            onClick={() => setPane(p)}
+            aria-controls={`${tabsBase}-panel-${p}`}
+            tabIndex={pane === p ? 0 : -1}
+            onClick={() => switchPane(p)}
+            onKeyDown={(event) => onTabKeyDown(event, index)}
           >
             {PANE_LABEL[p]}
           </button>
@@ -316,8 +376,15 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
       <div className="gn-studio-layout">
         {/* LEFT PANE: Cue List */}
         <aside
+          ref={(el) => {
+            panelRefs.current.cues = el;
+          }}
           className="gn-studio-pane gn-studio-pane--left"
-          aria-label="Cue list"
+          role="tabpanel"
+          id={`${tabsBase}-panel-cues`}
+          aria-labelledby={`${tabsBase}-tab-cues`}
+          tabIndex={0}
+          data-pane="cues"
           data-active={pane === "cues"}
         >
           {/* Filter Toolbar */}
@@ -386,7 +453,7 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
                   onClick={() => {
                     setSelectedId(cue.id);
                     setIsEditingText(false);
-                    if (window.matchMedia("(max-width: 1024px)").matches) setPane("inspect");
+                    if (window.matchMedia("(max-width: 1024px)").matches) switchPane("inspect");
                   }}
                 >
                   <span className="gn-cue-row-index">{idx + 1}</span>
@@ -449,8 +516,15 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
 
         {/* CENTER PANE: Player & Read-only Timeline */}
         <section
+          ref={(el) => {
+            panelRefs.current.player = el;
+          }}
           className="gn-studio-pane gn-studio-pane--center"
-          aria-label="Player and timeline"
+          role="tabpanel"
+          id={`${tabsBase}-panel-player`}
+          aria-labelledby={`${tabsBase}-tab-player`}
+          tabIndex={0}
+          data-pane="player"
           data-active={pane === "player"}
         >
           {/* Video Mockup Frame */}
@@ -739,8 +813,15 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
 
         {/* RIGHT PANE: Cue Inspector */}
         <aside
+          ref={(el) => {
+            panelRefs.current.inspect = el;
+          }}
           className="gn-studio-pane gn-studio-pane--right"
-          aria-label="Cue inspector"
+          role="tabpanel"
+          id={`${tabsBase}-panel-inspect`}
+          aria-labelledby={`${tabsBase}-tab-inspect`}
+          tabIndex={0}
+          data-pane="inspect"
           data-active={pane === "inspect"}
         >
           {selected ? (

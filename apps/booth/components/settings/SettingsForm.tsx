@@ -67,7 +67,9 @@ export function SettingsForm({
       announce("Settings saved. Cues were measured again.");
       onSaved();
     } catch {
-      setError("The settings could not be saved. Check the connection.");
+      const message = "The settings could not be saved. Check the connection.";
+      setError(message);
+      announceAlert(message);
     } finally {
       setBusy(false);
     }

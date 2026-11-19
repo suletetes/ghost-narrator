@@ -147,7 +147,9 @@ export function SpeechMap({
       );
       onSaved();
     } catch {
-      setError("The speech map could not be saved. Check the connection and try again.");
+      const message = "The speech map could not be saved. Check the connection and try again.";
+      setError(message);
+      announceAlert(message);
     } finally {
       setBusy(false);
     }

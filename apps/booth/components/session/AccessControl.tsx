@@ -28,6 +28,8 @@ async function failureText(res: Response): Promise<string> {
  */
 export function AccessControl({ compact = false }: { compact?: boolean }) {
   const [access, setAccess] = useState<Access>("loading");
+  // A failed session read keeps the invite entry point visible instead of hiding the whole control.
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -39,12 +41,15 @@ export function AccessControl({ compact = false }: { compact?: boolean }) {
     try {
       const res = await fetch("/api/session", { cache: "no-store" });
       if (!res.ok) {
+        setLoadError(await failureText(res));
         setAccess("unknown");
         return;
       }
       const body = (await res.json()) as { session?: { class?: string } };
+      setLoadError(null);
       setAccess(body.session?.class === "describer" ? "describer" : "visitor");
     } catch {
+      setLoadError("The session could not be read. Check the connection.");
       setAccess("unknown");
     }
   }, []);
@@ -83,7 +88,7 @@ export function AccessControl({ compact = false }: { compact?: boolean }) {
     }
   }
 
-  if (access === "loading" || access === "unknown") return null;
+  if (access === "loading") return null;
   if (access === "describer") {
     return (
       <span className="gn-tag gn-access" data-access="describer">
@@ -91,7 +96,8 @@ export function AccessControl({ compact = false }: { compact?: boolean }) {
       </span>
     );
   }
-  return (
+
+  const inviteControl = (
     <>
       <Button
         size="sm"
@@ -143,4 +149,25 @@ export function AccessControl({ compact = false }: { compact?: boolean }) {
       )}
     </>
   );
+
+  // A failed session read must not hide the invite entry point. Show the error, keep the button,
+  // and offer a Retry that re-reads the session.
+  if (access === "unknown") {
+    return (
+      <>
+        <div role="alert" className="gn-st-error" style={{ marginBottom: "var(--gn-space-1)" }}>
+          <span>
+            {loadError ?? "The session could not be read."} Access is unavailable. You can still
+            enter an invite code.
+          </span>{" "}
+          <Button size="sm" onClick={() => void load()}>
+            Retry
+          </Button>
+        </div>
+        {inviteControl}
+      </>
+    );
+  }
+
+  return inviteControl;
 }

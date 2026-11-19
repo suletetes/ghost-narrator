@@ -10,11 +10,11 @@ import {
   type CallToolResult,
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
-import { runProcess, type CardReader, type ProcessRunner } from "@ghost-narrator/worker";
+import { runProcess, type ProcessRunner } from "@ghost-narrator/worker";
 import type { ToolContext } from "./context";
 import { TOOL_TIMEOUT_MS } from "./context";
 import { failure, guardCall } from "./errors";
-import { cardReaderFromEnv } from "./ocr";
+import { cardReaderFromEnv, type SignalAwareCardReader } from "./ocr";
 import { TOOL_DESCRIPTIONS, TOOL_INPUT_SCHEMAS } from "./schemas";
 import { TOOLS, type ToolSpec } from "./tools";
 
@@ -34,7 +34,7 @@ export interface ServerOptions {
   runner?: ProcessRunner;
   toolTimeoutMs?: number;
   /** Title-card reader. Defaults to the one the environment configures, if any. */
-  cardReader?: CardReader | undefined;
+  cardReader?: SignalAwareCardReader | undefined;
   env?: NodeJS.ProcessEnv;
 }
 

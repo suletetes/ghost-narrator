@@ -60,7 +60,7 @@ flowchart LR
 - Web: Next.js 16 App Router, React 19, plain CSS that reads the `--gn-*` token variables. Tailwind, shadcn/ui and `@base-ui/react` are not used in this build (ADR 0013, Assumption A-25). Hosted on Vercel.
 - AWS: Bedrock (vision, model id from `BEDROCK_MODEL_ID`), Polly Neural, S3, Lambda container image, DynamoDB on-demand, CDK.
 - Tests: Vitest, fast-check, Testing Library, axe, Playwright (Planned, owner BS-T14).
-- Decision records live in `docs/adr/` (Done, T-011, records 0001 to 0013; 0013 is Proposed): DynamoDB over Supabase, name retention, Vercel plus AWS split, visual identity, and the Tailwind deferral.
+- Decision records live in `docs/adr/` (Done, T-011, records 0001 to 0013; 0013 is Accepted): DynamoDB over Supabase, name retention, Vercel plus AWS split, visual identity, and the Tailwind deferral.
 
 ### 2.3 Pipeline stages
 
@@ -604,7 +604,7 @@ Decision ids `D-NNN` are defined only in this table. Other documents cite them a
 | D-014 | The pure authorization checks (session class, owner match, constant-time invite comparison) live in `core/src/authz.ts`. Cookie and storage code lives in Booth. | Decided. Implemented in PC-T15. |
 | D-015 | Transitions run in Booth through `core.transition`. The Worker is system-only, and `worker/src/transition.ts` moves to Booth. | Decided. Move in BS-T08. |
 | D-016 | Route contract: `/app` and `/app/[projectId]`, as in booth-studio requirements section 3. The flat `/projects`, `/studio` and `/settings` routes are a prototype until BS-T16. | Decided. Migration in BS-T16. |
-| D-017 | Styling stack: plain CSS with `--gn-*` tokens, not Tailwind, shadcn/ui or `@base-ui/react` (ADR 0013, Proposed, Assumption A-25). | Open assumption (A-25). Owner confirms ADR 0013. |
+| D-017 | Styling stack: plain CSS with `--gn-*` tokens, not Tailwind, shadcn/ui or `@base-ui/react` (ADR 0013, Accepted, Assumption A-25). | Accepted (ADR 0013). |
 
 ## 14. Testing strategy
 

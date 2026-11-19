@@ -38,7 +38,7 @@ The hackathon build has no user accounts. A session cookie (`__Host-gn_session`,
 
 ## Decisions pending
 
-- **Video retention.** Uploaded source videos and exports are kept for 30 days (decision D-010, the same period as frames, keyframes and audio). The 30-day clock starts at upload time. After it passes, the studio page shows no video preview, and the Listen mode skips cues with no audio. Cues, the schedule and the full audit log stay in the database until you delete the project. A new upload restarts the clock.
+- **Video retention.** Uploaded source videos, exports and rendered cue audio are kept for the life of the project and are removed only when you delete the project (REQ-SEC-010, decision D-010, Assumption A-17). Frames, keyframes, the description cache and worker run artifacts are still regenerated on a 30-day S3 lifecycle rule. Cues, the schedule and the full audit log also stay until you delete the project. A new upload replaces the source video.
 - **Bedrock model id.** Not chosen. It comes from `BEDROCK_MODEL_ID` at deploy time.
 - **Open design decisions** D-004 to D-007 in `.kiro/specs/ghost-narrator/design.md` section 13 have no ADR yet.
 

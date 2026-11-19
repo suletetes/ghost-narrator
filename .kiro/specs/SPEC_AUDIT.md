@@ -4,6 +4,8 @@
 **Status of every finding:** Resolved in the spec text, or Open assumption with its A-NN (section 5). No row is Open.
 **Severity scale:** blocker means implementation cannot start, or two specs define the same behavior differently. High means a realistic case has no defined behavior. Medium means an implementer would have to guess a rule, term or acceptance criterion. Low means wording, duplication, stale status or a broken cross-reference.
 
+**Historic reference note:** this audit was written against `ghost-narrator-ui/ui.md` (version 0.2), a file in a folder that has since been removed from the repository. The many citations of `ghost-narrator-ui/` below are historical and point to that removed folder, not to a readable source. The replacement source for the visual identity is `docs/adr/0009-visual-identity.md` together with the `--gn-*` tokens in `tokens.css` at the repository root. The normative requirement rows (REQ-STU-008 and REQ-STU-026) were repointed to those files; the audit rows below are left as written so the history stays readable.
+
 ## 1. Scope: files read in full
 
 Every file below was read in full, in chunks where the read tool limited output.

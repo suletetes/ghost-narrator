@@ -21,10 +21,10 @@ export function success(value: Record<string, unknown>): CallToolResult {
 /**
  * Runs one tool call under a deadline (AC-MCP-12). A call that runs past the deadline returns
  * `E_FFMPEG`, and the signal it passes to the work is aborted. The work checks that signal before
- * each ffmpeg run or OCR call, so nothing new starts after the deadline. A process already running
- * is not killed here. It is bounded by its own per-process timeout. A thrown error returns
- * `E_FFMPEG` with a fixed message, so no stack trace, error text or path reaches the client
- * (AC-MCP-11).
+ * each ffmpeg run or OCR call, so nothing new starts after the deadline, and the title-card reader
+ * forwards it to the Bedrock Converse request so a paid call already running is aborted (F25). Other
+ * running processes are bounded by their own per-process timeout. A thrown error returns `E_FFMPEG`
+ * with a fixed message, so no stack trace, error text or path reaches the client (AC-MCP-11).
  */
 export async function guardCall(
   work: (signal: AbortSignal) => Promise<CallToolResult>,

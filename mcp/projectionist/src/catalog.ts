@@ -2,7 +2,7 @@ import { readFile, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { err, type Result } from "@ghost-narrator/core";
-import { resolveInside } from "./sandbox";
+import { isInside, resolveInside } from "./sandbox";
 import { CATALOG_ID_PATTERN } from "./schemas";
 
 /** Directory of published clips, relative to the working directory (REQ-MCP-007). */
@@ -45,10 +45,19 @@ export async function resolveCatalogId(
   if (relative === undefined) return notFound;
 
   let publishedRoot: string;
+  let workdirRoot: string;
   try {
-    publishedRoot = await realpath(join(workdir, PUBLISHED_DIR));
+    // Follow both symlinks: a `published/` link that points outside the working directory must not
+    // become a wider sandbox root for a catalogId call (F22).
+    [publishedRoot, workdirRoot] = await Promise.all([
+      realpath(join(workdir, PUBLISHED_DIR)),
+      realpath(workdir),
+    ]);
   } catch {
     return notFound;
+  }
+  if (!isInside(workdirRoot, publishedRoot)) {
+    return err("E_VALIDATION", "The catalog is outside the working directory.");
   }
   return resolveInside(publishedRoot, relative);
 }

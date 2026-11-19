@@ -136,7 +136,18 @@ async function readCandidate(
       errorCode: "E_FFMPEG",
     };
   }
-  const answer = await reader.readCard(ref);
+  const answer = await reader.readCard(ref, context.signal);
+  // The deadline can pass while the paid Bedrock request is in flight. The reader aborts that
+  // request; report the deadline code here and keep this card's status. No path is echoed.
+  if (context.signal?.aborted) {
+    return {
+      ...base,
+      text: "",
+      provider: OCR_PROVIDER,
+      status: CARD_STATUS.ocrFailed,
+      errorCode: "E_FFMPEG",
+    };
+  }
   if (!answer.ok) {
     return {
       ...base,

@@ -483,7 +483,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-STU-007** The studio SHALL work without JavaScript only for static pages (landing, about, docs). The review workflow MAY require JavaScript.
 
-**REQ-STU-008** The studio SHALL follow the design system in `ghost-narrator-ui/ui.md` (version 0.2 exists).
+**REQ-STU-008** The studio SHALL follow the design system recorded in `docs/adr/0009-visual-identity.md` and the `--gn-*` tokens in `tokens.css` at the repository root.
 
 **REQ-STU-009** The studio SHALL provide a Listen mode, selected with the `mode=listen` query parameter on the project page and on `/demo`, that plays the video with the scheduled descriptions and needs no pointer or sight to operate.
 
@@ -519,7 +519,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-STU-025** WHEN a run is cancelled, the system SHALL keep the output of stages already done and mark the running stage `cancelled`.
 
-**REQ-STU-026** The studio SHALL show a loading, empty, error and partial state for every data view, following `ghost-narrator-ui/ui.md` section 5.
+**REQ-STU-026** The studio SHALL show a loading, empty, error and partial state for every data view, following the visual identity in `docs/adr/0009-visual-identity.md` and the state tokens in `tokens.css` at the repository root.
 
 **REQ-STU-027** IF a cue write carries a version that is not the current version, THEN the system SHALL refuse it with `E_VERSION_CONFLICT` and change nothing.
 
@@ -624,7 +624,7 @@ Assumption A-15: the daily generation cap defaults to 20 generations per UTC day
 
 Assumption A-16: presigned upload and audio URLs expire after 300 seconds (REQ-SEC-006). Owner decision needed: confirm 300 seconds.
 
-Assumption A-17: video, frames and exports are kept 30 days (S3 lifecycle rule). Rendered cue audio is kept for the life of its project, because the audio route never renders and a deleted object cannot be served (booth-studio design section 6.1). Cues and audit records last until the owner deletes the project. Published and demo projects are kept. Owner decision needed: confirm these periods, and decide D-010.
+Assumption A-17: frames, keyframes, the description cache and worker run artifacts are kept 30 days by the S3 lifecycle rules (`EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`). The source video, exports and rendered cue audio last for the life of the project and are removed only by project delete (REQ-SEC-010): the audio route never renders and cannot serve a deleted object (booth-studio design section 6.1), and a reviewed project must stay listenable and exportable. Cues and audit records last until the owner deletes the project. Published and demo projects are kept. Owner decision needed: confirm these periods, and decide D-010.
 
 Assumption A-18: in demo mode the judge removes or resizes one speech span with the speech editor (REQ-SPC-005). The scheduler re-runs in the browser and nothing is saved (REQ-DEM-003). Owner decision needed: confirm this control, or name another one.
 
@@ -640,7 +640,7 @@ Assumption A-23 (resolved 2026-11-15): each fact in section 0.2 needed its sourc
 
 Assumption A-24: the judging end time of 1:00 PM PT in `docs/RUNBOOK.md` is not sourced. Owner decision needed: confirm the time and its source, or keep only the date in REQ-CST-006.
 
-Assumption A-25: ADR 0013 (Proposed) is accepted, so the web app uses plain CSS with `--gn-*` tokens and no Tailwind, shadcn/ui or `@base-ui/react`. Owner decision needed: confirm ADR 0013, or choose to install the stack in a later change with a new ADR.
+Assumption A-25: ADR 0013 is Accepted (see `docs/adr/0013-defer-tailwind-shadcn-base-ui.md`), so the web app uses plain CSS with `--gn-*` tokens and no Tailwind, shadcn/ui or `@base-ui/react`. No further owner decision is needed unless a later ADR reverses it.
 
 Assumption A-26: the CI files `ci.yml` and `dependabot.yml` may stay tracked on `main` (GAP-036). Owner decision needed: confirm that rule, then align `IMPLEMENTATION_PROMPT.md`, `CONTRIBUTING.md` and `IMPLEMENT.md` with it.
 

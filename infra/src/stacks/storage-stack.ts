@@ -6,20 +6,18 @@ import type { Construct } from "constructs";
 export const MEDIA_RETENTION_DAYS = 30;
 
 /**
- * Prefixes that expire. Everything under them can be made again: frames and keyframes by a new analysis,
- * the description cache by a new draft, rendered cue audio by measuring the cue again, and the run
- * artifacts by a new analysis (a resume with no artifacts starts from the first stage,
- * worker/src/handler.ts). The source video and exports under `projects/` are also regenerable:
- * a new upload replaces the source, and exports are made fresh each time (D-010).
+ * Prefixes that expire. Everything under them can be made again: frames and keyframes by a new
+ * analysis, the description cache by a new draft, and the run artifacts by a new analysis (a resume
+ * with no artifacts starts from the first stage, worker/src/handler.ts).
+ *
+ * Source video and exports under `projects/` and rendered cue audio under `audio/` are deliberately
+ * absent. They last for the life of the project (A-17): the audio route never renders and cannot
+ * serve a deleted object, and a reviewed project must stay listenable and exportable. Project delete
+ * removes them (REQ-SEC-010). Scratch sub-prefixes, if one is added later, get their own rule; S3
+ * lifecycle prefix filters are literal, so a wildcard form such as `projects/<id>/scratch/` is not a
+ * single rule.
  */
-export const EXPIRING_PREFIXES = [
-  "frames/",
-  "keyframes/",
-  "cache/",
-  "audio/",
-  "artifacts/",
-  "projects/",
-] as const;
+export const EXPIRING_PREFIXES = ["frames/", "keyframes/", "cache/", "artifacts/"] as const;
 
 export type StorageStackProps = cdk.StackProps & {
   /**

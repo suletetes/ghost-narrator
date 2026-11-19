@@ -235,4 +235,15 @@ export class MemoryRepository implements BoothRepository {
   async putIdempotency(scope: string, record: IdempotencyRecord): Promise<void> {
     this.idempotency.set(scope, structuredClone(record));
   }
+
+  async claimIdempotency(
+    scope: string,
+    record: IdempotencyRecord,
+  ): Promise<IdempotencyRecord | null> {
+    // No await between the read and the write, so two concurrent callers cannot both claim the scope.
+    const stored = this.idempotency.get(scope);
+    if (stored !== undefined) return structuredClone(stored);
+    this.idempotency.set(scope, structuredClone(record));
+    return null;
+  }
 }

@@ -16,8 +16,9 @@ type Item = Record<string, AttributeValue>;
  * An in-memory stand-in for the DynamoDB client, for tests only. It understands the commands the
  * repository sends: put (with the attribute_not_exists condition), get, delete, paged query with
  * an equality or begins_with key condition, the counter update used by the generation cap, and
- * the transaction of conditional cue puts (`attribute_exists(sk) AND #v = :expected`). It never
- * contacts AWS. A run against a real table is not part of the test suite.
+ * the transactions of conditional puts and deletes (a put with `attribute_exists(sk) AND #v =
+ * :expected` or `attribute_not_exists(sk)`, and a delete with `#body = :seen`). It never contacts AWS.
+ * A run against a real table is not part of the test suite.
  */
 export class FakeDynamo {
   readonly items = new Map<string, Item>();
@@ -100,23 +101,32 @@ export class FakeDynamo {
   }
 
   /**
-   * Handles a transaction of puts. A versioned put needs its stored item to exist with the
-   * `version` the condition names. An `attribute_not_exists(sk)` put needs no stored item. A put
-   * with no condition always passes. If any put fails, nothing is written and the transaction is
-   * cancelled with ConditionalCheckFailed, as DynamoDB does.
+   * Handles a transaction of puts and deletes. A versioned put needs its stored item to exist with
+   * the `version` the condition names. An `attribute_not_exists(sk)` put needs no stored item. A
+   * conditional delete with `#body = :seen` needs a stored item whose body equals the expected value.
+   * An action with no condition always passes; an unconditional delete of a missing item also passes.
+   * All conditions are checked before any action is applied, so one failure cancels the whole
+   * transaction with ConditionalCheckFailed, as DynamoDB does.
    */
   private transactWrite(command: TransactWriteItemsCommand): unknown {
-    const puts = (command.input.TransactItems ?? []).map((t) => {
-      if (!t.Put) throw new Error("FakeDynamo: only Put is supported in a transaction");
-      return t.Put;
+    const actions = (command.input.TransactItems ?? []).map((t) => {
+      if (t.Put) return { kind: "put" as const, action: t.Put };
+      if (t.Delete) return { kind: "delete" as const, action: t.Delete };
+      throw new Error("FakeDynamo: only Put and Delete are supported in a transaction");
     });
-    const cancelled = puts.map((put) => {
-      const stored = this.items.get(FakeDynamo.keyOf(put.Item as Item));
+    const cancelled = actions.map(({ kind, action }) => {
+      const id = FakeDynamo.keyOf((kind === "put" ? action.Item : action.Key) as Item);
+      const stored = this.items.get(id);
       let ok = true;
-      if (put.ConditionExpression === "attribute_not_exists(sk)") {
+      if (kind === "delete") {
+        if (action.ConditionExpression !== undefined) {
+          const expected = action.ExpressionAttributeValues?.[":seen"]?.S;
+          ok = stored !== undefined && expected !== undefined && stored.body?.S === expected;
+        }
+      } else if (action.ConditionExpression === "attribute_not_exists(sk)") {
         ok = stored === undefined;
-      } else if (put.ConditionExpression?.includes(":expected")) {
-        const expected = put.ExpressionAttributeValues?.[":expected"]?.N;
+      } else if (action.ConditionExpression?.includes(":expected")) {
+        const expected = action.ExpressionAttributeValues?.[":expected"]?.N;
         ok = stored !== undefined && stored.version?.N === expected;
       }
       return ok ? { Code: "None" } : { Code: "ConditionalCheckFailed" };
@@ -128,7 +138,11 @@ export class FakeDynamo {
         CancellationReasons: cancelled,
       });
     }
-    for (const put of puts) this.items.set(FakeDynamo.keyOf(put.Item as Item), put.Item as Item);
+    for (const { kind, action } of actions) {
+      const id = FakeDynamo.keyOf((kind === "put" ? action.Item : action.Key) as Item);
+      if (kind === "put") this.items.set(id, action.Item as Item);
+      else this.items.delete(id);
+    }
     return {};
   }
 

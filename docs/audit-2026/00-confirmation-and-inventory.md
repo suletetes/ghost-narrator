@@ -4,6 +4,8 @@ Status: written on branch `audit/aggressive-audit-and-ui-spec`. Docs only. No co
 
 Status note: the tables in this part describe the repository as it was on 2026-11-12. The repository has changed since then. `apps/booth/app` now has nine `page.tsx` files, `stitch_ghostnarrator/` holds 15 exported screen folders with `code.html` files, and `worker/`, `infra/`, `apps/usher/` and `mcp/projectionist/` hold source modules where section 4 lists placeholders. The Stitch row in section 3 and the placeholder rows in section 4 are not current.
 
+**Citation note on removed files:** Paths under `ghost-narrator-ui/` in this part describe that 2026-11-12 state. The folder was later removed, so those paths are historical and not readable sources. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. The current UI design spec is `docs/audit-2026/04-ui-design-spec.md` and parts `04a` to `04d`. `ghost-narrator-ui/STITCH_PROMPT.md` was a Stitch screen prompt pack and has no replacement in the repository; it was removed with the `stitch_ghostnarrator/` export folder.
+
 This file proves what was cloned, what was read, what exists, and what the audit brief assumes that does not exist. Later parts rely on it.
 
 ## 1. Confirmation of clones and skills

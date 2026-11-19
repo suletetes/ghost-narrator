@@ -4,6 +4,8 @@ Status: describes the repository on 2026-11-12. The surface rows in section 1 (l
 
 Part 3 of the 2026 audit. It compares the surfaces of Ghost Narrator against one another and against the written specs. Gap ids (GAP-nnn) refer to [`02-findings.md`](02-findings.md). Everything here is a reading of files in the repository. Nothing was run in a browser, on a device or against AWS, because none of those exist yet.
 
+**Citation note on removed files:** Paths under `ghost-narrator-ui/` below point at the 2026-11-12 repository. That folder was later removed, so those paths are historical and not readable sources. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. The current UI design spec is `docs/audit-2026/04-ui-design-spec.md` and parts `04a` to `04d`. `ghost-narrator-ui/STITCH_PROMPT.md` was a Stitch screen prompt pack and has no replacement in the repository; it was removed with the `stitch_ghostnarrator/` export folder.
+
 ## 1. How to read this report
 
 Surfaces compared:

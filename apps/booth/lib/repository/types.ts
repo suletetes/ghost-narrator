@@ -168,6 +168,13 @@ export interface BoothRepository {
 
   getIdempotency(scope: string): Promise<IdempotencyRecord | null>;
   putIdempotency(scope: string, record: IdempotencyRecord): Promise<void>;
+  /**
+   * Atomically claim an idempotency scope: store `record` only when the scope is still free. Returns
+   * null when this call claimed it, or the already stored record when another call got there first.
+   * The caller decides whether a stored record is still live by checking its `expiresAt`; an expired
+   * record is not a claim and may be replaced by the following write. (O1)
+   */
+  claimIdempotency(scope: string, record: IdempotencyRecord): Promise<IdempotencyRecord | null>;
 
   /** The current analysis run, or null when none was ever started. */
   getRun(projectId: string): Promise<RunRecord | null>;

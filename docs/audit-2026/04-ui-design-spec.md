@@ -2,6 +2,8 @@
 
 Part 4 of the 2026 audit. It is an imperative handoff for a design and implementation agent. It tells you what to build and with which values. It contains no implementation code. Gap ids (GAP-nnn) refer to [`02-findings.md`](02-findings.md). The surface comparison it relies on is [`03-cross-platform-consistency.md`](03-cross-platform-consistency.md).
 
+**Citation note on removed files:** Paths under `ghost-narrator-ui/` in the source table and the fidelity note below describe the 2026-11-12 repository. That folder was later removed, so those paths are historical and not readable sources. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. This document and parts `04a` to `04d` are the current UI design spec. `ghost-narrator-ui/STITCH_PROMPT.md` was a Stitch screen prompt pack and has no replacement in the repository; it was removed with the `stitch_ghostnarrator/` export folder.
+
 The specification is split into four parts so that each can be reviewed alone.
 
 | Part | File | Contents |

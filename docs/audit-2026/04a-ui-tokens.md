@@ -2,6 +2,8 @@
 
 Part of the UI design specification. Index: `04-ui-design-spec.md`. Components: `04b-ui-components.md`. Screens: `04c-ui-screens.md`. Journeys, copy and acceptance: `04d-ui-journeys-and-acceptance.md`. The index is the last file added, so these names are not links in this part.
 
+**Citation note on removed files:** Paths under `ghost-narrator-ui/` below describe the 2026-11-12 repository. That folder was later removed, so those paths are historical and not readable sources. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. The UI design spec index is `docs/audit-2026/04-ui-design-spec.md`. `ghost-narrator-ui/STITCH_PROMPT.md` was a Stitch screen prompt pack and has no replacement in the repository; it was removed with the `stitch_ghostnarrator/` export folder.
+
 This part is written as instructions to a design and implementation agent. It builds on ADR 0009 and `ghost-narrator-ui/DESIGN.md`. It keeps their palette and rules and says so wherever it adds a token or changes a value. Nothing here edits `ghost-narrator-ui/tokens.css` or `apps/booth/app/tokens.css`. Section 16 lists exactly what a token commit must change, so that `npm run tokens:check` and `npm run ui:contrast` stay green when someone does it.
 
 Contrast ratios in this part are computed from the hex values in `ghost-narrator-ui/tokens.css` with the WCAG 2 relative luminance formula, by a helper outside the repository. They are truncated to two decimals and never rounded up. They are design-time numbers for tokens, not measurements of a running page, and they are not a conformance claim.

@@ -586,7 +586,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 - Editing the original video.
 - Captions of the video's own dialogue. The pipeline does not produce them (`published/README.md`, GAP-023).
 - Accounts, logout and password reset. The build has no user accounts (umbrella design section 9.1).
-- A theme switch control. The studio follows the system theme preference (`prefers-color-scheme`). The theme switch in `ghost-narrator-ui/ui.md` (A33) is Not planned.
+- A theme switch control. The studio follows the system theme preference (`prefers-color-scheme`). The theme switch recorded in the removed `ghost-narrator-ui/ui.md` (A33) is Not planned; the current theme rules are in `docs/adr/0009-visual-identity.md`.
 
 ## 20. Assumptions register
 

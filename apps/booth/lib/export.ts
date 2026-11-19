@@ -3,15 +3,13 @@ import type { Result, Schedule, Session } from "@ghost-narrator/core";
 import { authorizeProject, buildExport, err, ok, schedule } from "@ghost-narrator/core";
 import { claimGeneration } from "./gate";
 import { clientAddress } from "./invite";
+import { DOWNLOAD_SECONDS } from "./limits";
 import { scheduleInput } from "./schedule";
 import type { BoothRepository, StoredCue } from "./repository/types";
 import { EMPTY_TIMELINE } from "./repository/types";
 import type { ObjectStorage } from "./storage";
 import { workerFromEnv } from "./worker";
 import type { WorkerCaller } from "./worker";
-
-/** Download links expire after 300 seconds (REQ-SEC-006, A-16). */
-export const DOWNLOAD_SECONDS = 300;
 
 /** Export requests per client address per minute, and from all clients per minute (F14). */
 export const EXPORT_REQUESTS_PER_ADDRESS_MINUTE = 30;

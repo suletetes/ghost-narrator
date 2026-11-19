@@ -121,11 +121,11 @@ If the gate fails, the fallback decision rule in `docs/GATE.md` applies and this
 
 ### T-019 UI specification and audit prompt
 
-- **Done note:** Output exists: `ghost-narrator-ui/ui.md` (version 0.2) and `UI_AUDIT_PROMPT.md`, added in a56bba0. This is a file existence note, not a review result.
+- **Done note:** Output existed: `ghost-narrator-ui/ui.md` (version 0.2) and `UI_AUDIT_PROMPT.md`, added in a56bba0. That folder was later removed; the visual identity is now in `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. This is a file existence note, not a review result.
 
 - **Depends on:** T-010
 - **REQ:** REQ-STU-008, REQ-A11Y-001, REQ-A11Y-002, REQ-STU-013
-- **Files:** `ghost-narrator-ui/ui.md`, `ghost-narrator-ui/UI_AUDIT_PROMPT.md`
+- **Files:** `docs/adr/0009-visual-identity.md`, `tokens.css` at the repository root
 - **Acceptance:** Design system, information architecture, components, flows and an audit prompt exist. The audit prompt treats WCAG as a checklist for review and never as a conformance claim.
 - **Verify:** `npm run style:check`
 - **Target:** Nov 12 to Nov 14

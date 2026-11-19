@@ -208,12 +208,13 @@ full suite (141 files passed, 1556 tests passed, 1 expected fail, 60 skipped).
 |---|---|
 | F01 to F06, F08 to F15, F17 to F19, F21 to F22, F24 to F27 | Fixed in code or documentation. |
 | F07 | Fixed in `ProjectLibrary.tsx` after the UI stream reported it outside its ownership; the create button and delete button are now gated on session class. |
-| F16 | Partial. Project delete is conditional and the child query is paginated with re-query sweeps, but child deletes are individual `DeleteItemCommand`s rather than one transaction. The shared fake cannot express transactional deletes without changing existing tests. |
-| F09 | Partial. A Pixel 5 project and 320 px reflow assertions were added to `e2e/public.spec.ts`; a global mobile project would break the seeded journey ids keyed on `browserName`. |
+| F16 | Fixed. Child deletes and the conditional project delete now go in `TransactWriteItems` batches of at most 25, with paginated re-query sweeps for late worker writes. The shared fake supports Delete inside a transaction. |
+| F09 | Fixed. A global Pixel 5 project runs the whole suite; a typed `seedBrowser` fixture resolves ids by project name so mobile no longer collides with desktop Chromium. A unit test covers the seed ids; browser execution is still unverified without a built server. |
 | F20 | Fixed by span-derived card ids; tests that used `card-1` were updated. |
-| F23 | The two normative requirement rows were repointed and a note was added at the top of `SPEC_AUDIT.md`. Historical citations elsewhere remain by design. |
+| F23 | Fixed. All normative and narrative citations were repointed to ADR 0009 plus root `tokens.css`; historical audit records keep their citations with a clear replacement pointer. `ghost-narrator-ui/STITCH_PROMPT.md` has no replacement; the current UI sources are the `docs/audit-2026/04*` family plus ADR 0009 and `tokens.css`. |
 | F17 (P4 / REQ-SCH-011) | Deliberately not changed. The owner accepted this deviation in ADR 0014, so the report keeps it as an accepted unmet requirement rather than silently altering the scheduler. |
-| O1 atomic idempotency, F06 link expiry timer | Deferred. Both need wider write-semantics changes; the report records them as Optional, not Required. |
+| O1 atomic idempotency | Fixed. `claimIdempotency` uses a conditional `attribute_not_exists(sk)` put inside the write path, so two concurrent identical transitions or flags leave one decision and both callers get the stored response. The claim is a separate conditional put immediately before the transition commit, not inside its transaction; a non-version failure after the claim can still leave a stored claim. |
+| F06 link expiry timer | Fixed. Studio and export arm a timer for `DOWNLOAD_SECONDS`, reset listen state on expiry and announce that links must be reloaded. `DOWNLOAD_SECONDS` moved to `lib/limits.ts` so client components do not import server-only modules from `lib/export.ts`. |
 
 Tests that encoded the pre-fix behaviour were updated to the corrected behaviour: pauses, try
 scheduler, infra retention, worker handler and the three ProjectLibrary suites. No test was skipped

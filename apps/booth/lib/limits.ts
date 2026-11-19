@@ -3,6 +3,10 @@
  * (A-39, planner decision for N-11). They are named here so the server and the browser share them.
  */
 
+/** Download links expire after 300 seconds (REQ-SEC-006, A-16). Kept here so browser components can
+ * import it without pulling server-only modules from lib/export.ts into the client bundle. */
+export const DOWNLOAD_SECONDS = 300;
+
 /** Browser polling interval for analysis progress (N-11, A-39). */
 export const POLL_INTERVAL_MS = 2_000;
 

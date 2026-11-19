@@ -1,6 +1,5 @@
 import {
   ConditionalCheckFailedException,
-  DeleteItemCommand,
   DynamoDBClient,
   GetItemCommand,
   PutItemCommand,
@@ -9,7 +8,7 @@ import {
   TransactionCanceledException,
   UpdateItemCommand,
 } from "@aws-sdk/client-dynamodb";
-import type { AttributeValue } from "@aws-sdk/client-dynamodb";
+import type { AttributeValue, TransactWriteItem } from "@aws-sdk/client-dynamodb";
 import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { DuplicateDecisionError, VersionConflictError, compareDecisions } from "./types";
@@ -80,6 +79,9 @@ const EXPIRY_GRACE_SECONDS = 60 * 60;
  * it the project is gone and the stale child is harmless, and TTL or a later cleanup removes it.
  */
 const DELETE_SWEEPS = 3;
+
+/** DynamoDB allows at most 25 actions in one TransactWriteItems call. */
+const DELETE_TRANSACTION_LIMIT = 25;
 
 function ttlAt(expiresAtIso: string): Item {
   const at = Date.parse(expiresAtIso);
@@ -162,10 +164,13 @@ export class DynamoRepository implements BoothRepository {
   }
 
   /**
-   * Delete the project and every child found in its partition (F16). The project is deleted only while
-   * it still equals the copy just read, so a field a Worker saved mid-delete is not silently dropped.
-   * The child query is paginated by queryAll, and the partition is re-queried after each sweep so a
-   * stage written late is still removed. A missing project is not an error.
+   * Delete the project and every child found in its partition (F16). Child deletes and the conditional
+   * delete of the PROJECTS item are grouped into TransactWriteItems batches of at most 25 actions, so
+   * each batch is atomic: a stale project delete cancels the whole final batch and none of its child
+   * deletes are applied. The project is deleted only while it still equals the copy just read, so a
+   * field a Worker saved mid-delete is not silently dropped. The child query is paginated by queryAll,
+   * and the partition is re-queried after each sweep so a stage written late is still removed. A missing
+   * project is not an error.
    */
   async deleteProject(id: string): Promise<void> {
     const partition = projectPartition(id);
@@ -176,29 +181,41 @@ export class DynamoRepository implements BoothRepository {
       );
       const body = (project.Item as Item | undefined)?.body?.S;
       const children = await queryAll(this.client, this.table, partition);
-      for (const child of children) {
-        await this.client.send(
-          new DeleteItemCommand({
-            TableName: this.table,
-            Key: { pk: child.pk ?? { S: partition }, sk: child.sk ?? { S: "" } },
-          }),
-        );
-      }
+
+      const deletes: TransactWriteItem[] = children.map((child) => ({
+        Delete: {
+          TableName: this.table,
+          Key: { pk: child.pk ?? { S: partition }, sk: child.sk ?? { S: "" } },
+        },
+      }));
+      // The project delete is last, so it always lands in the final batch.
       if (body !== undefined) {
-        try {
+        deletes.push({
+          Delete: {
+            TableName: this.table,
+            Key: projectKey,
+            ConditionExpression: "#body = :seen",
+            ExpressionAttributeNames: { "#body": "body" },
+            ExpressionAttributeValues: { ":seen": { S: body } },
+          },
+        });
+      }
+
+      try {
+        for (let offset = 0; offset < deletes.length; offset += DELETE_TRANSACTION_LIMIT) {
           await this.client.send(
-            new DeleteItemCommand({
-              TableName: this.table,
-              Key: projectKey,
-              ConditionExpression: "#body = :seen",
-              ExpressionAttributeNames: { "#body": "body" },
-              ExpressionAttributeValues: { ":seen": { S: body } },
+            new TransactWriteItemsCommand({
+              TransactItems: deletes.slice(offset, offset + DELETE_TRANSACTION_LIMIT),
             }),
           );
-        } catch (error) {
-          if (!(error instanceof ConditionalCheckFailedException)) throw error;
-          // The project changed during this sweep. The next one reads the new copy and deletes it.
         }
+      } catch (error) {
+        const projectChanged =
+          error instanceof TransactionCanceledException &&
+          error.CancellationReasons?.some((r) => r.Code === "ConditionalCheckFailed");
+        if (!projectChanged) throw error;
+        // The project changed during this sweep. The transaction was cancelled, so no child in the
+        // final batch was deleted either. The next sweep reads the new copy and deletes everything.
       }
       if ((await queryAll(this.client, this.table, partition)).length === 0) return;
     }
@@ -605,5 +622,30 @@ export class DynamoRepository implements BoothRepository {
     await this.client.send(
       new PutItemCommand({ TableName: this.table, Item: this.idempotencyItem(scope, record) }),
     );
+  }
+
+  /**
+   * O1: atomic idempotency claim, kept separate from the rest of the repository. A single conditional
+   * PutItem with attribute_not_exists(sk) makes two concurrent callers race for one scope: exactly one
+   * stores the record and gets null back, every other caller gets the stored record so it can replay
+   * that response. The caller checks expiresAt before treating a stored record as a live claim.
+   */
+  async claimIdempotency(
+    scope: string,
+    record: IdempotencyRecord,
+  ): Promise<IdempotencyRecord | null> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: this.idempotencyItem(scope, record),
+          ConditionExpression: "attribute_not_exists(sk)",
+        }),
+      );
+      return null;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return this.getIdempotency(scope);
+      throw error;
+    }
   }
 }

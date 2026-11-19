@@ -2,6 +2,8 @@
 
 Status: plan written on 2026-11-12. A partial fix pass has since been carried out on this branch; section 2a records the status of each item. The plan text in sections 1 to 9 is unchanged. Every item is advice for the maintainer (owner role: suletetes). Finding ids come from [`02-findings.md`](02-findings.md). Dates come from [`docs/GATE.md`](../GATE.md) and [`docs/SUBMISSION-CHECKLIST.md`](../SUBMISSION-CHECKLIST.md). The plan is dated 2026-11-12.
 
+**Citation note on removed files:** Paths under `ghost-narrator-ui/` below point at the 2026-11-12 repository. That folder was later removed, so those paths are historical and not readable sources. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. The current UI design spec is `docs/audit-2026/04-ui-design-spec.md` and parts `04a` to `04d`. `ghost-narrator-ui/STITCH_PROMPT.md` was a Stitch screen prompt pack and has no replacement in the repository; it was removed with the `stitch_ghostnarrator/` export folder.
+
 ## 1. Time frame and how the hours were set
 
 | Fact | Value | Source |

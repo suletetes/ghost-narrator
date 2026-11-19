@@ -7,7 +7,7 @@
 
 ## Context
 
-`.kiro/steering/frontend.md` requires Tailwind CSS v4, shadcn/ui and `@base-ui/react`. None of them is installed in `apps/booth`. The app depends on next, react, react-dom and three Fontsource packages, and it reads the `--gn-*` variables from a synced copy of the token file (`apps/booth/app/tokens.css`). The Vercel build root is the app folder, so the relative import of `ghost-narrator-ui/tokens.css` that `DESIGN.md` section 11 and the end of `tokens.css` described cannot work. The Booth shell and the Studio review already ship with plain CSS that uses the variables.
+`.kiro/steering/frontend.md` requires Tailwind CSS v4, shadcn/ui and `@base-ui/react`. None of them is installed in `apps/booth`. The app depends on next, react, react-dom and three Fontsource packages, and it reads the `--gn-*` variables from a synced copy of the token file (`apps/booth/app/tokens.css`). The Vercel build root is the app folder, so the relative import of the removed `ghost-narrator-ui/tokens.css` that `DESIGN.md` section 11 and the end of `tokens.css` described cannot work; the token source is now `tokens.css` at the repository root. The Booth shell and the Studio review already ship with plain CSS that uses the variables.
 
 ## Decision
 

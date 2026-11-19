@@ -1,5 +1,9 @@
 // @vitest-environment node
-import { DeleteItemCommand, PutItemCommand, type DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import {
+  PutItemCommand,
+  TransactWriteItemsCommand,
+  type DynamoDBClient,
+} from "@aws-sdk/client-dynamodb";
 import type { Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { describe, expect, it } from "vitest";
@@ -65,12 +69,13 @@ describe("F16: deleteProject is paginated-safe and conditionally removes the pro
     expect(await repo.getProject(PROJECT)).toBeNull();
     expect(await repo.listCues(PROJECT)).toEqual([]);
     expect(await repo.getStages(PROJECT)).toEqual([]);
-    const projectDelete = sent.find(
-      (c) =>
-        c instanceof DeleteItemCommand &&
-        (c.input.Key as { sk?: { S?: string } })?.sk?.S === PROJECT,
-    ) as DeleteItemCommand | undefined;
-    expect(projectDelete?.input.ConditionExpression).toBe("#body = :seen");
+    const projectDelete = sent
+      .filter((c): c is TransactWriteItemsCommand => c instanceof TransactWriteItemsCommand)
+      .flatMap((c) => c.input.TransactItems ?? [])
+      .find(
+        (item) => item.Delete && (item.Delete.Key as { sk?: { S?: string } })?.sk?.S === PROJECT,
+      )?.Delete;
+    expect(projectDelete?.ConditionExpression).toBe("#body = :seen");
   });
 
   it("re-queries and removes a child written after the first sweep", async () => {
@@ -78,7 +83,7 @@ describe("F16: deleteProject is paginated-safe and conditionally removes the pro
     let late = false;
     const client = {
       async send(command: unknown) {
-        if (command instanceof DeleteItemCommand && !late) {
+        if (command instanceof TransactWriteItemsCommand && !late) {
           late = true;
           await fake.send(
             new PutItemCommand({

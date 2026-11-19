@@ -106,7 +106,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-STU-026 | BS-T06, BS-T08 | `apps/booth/components/progress/StageList.tsx`, `apps/booth/components/cues/*` | `apps/booth/test/states.test.tsx` | Path check needed |
 | REQ-STU-027 | BS-T08 | `apps/booth/app/api/projects/[id]/cues/[cueId]/transition/route.ts` | `apps/booth/test/transition.test.ts` | Built |
 | REQ-STU-007 | BS-T15 | `apps/booth/app/page.tsx` | `apps/booth/e2e/static.spec.ts` | Path check needed |
-| REQ-STU-008, REQ-STU-013 | T-019, BS-T01 | `ghost-narrator-ui/ui.md`, `apps/booth/app/globals.css` | `scripts/check-style.test.ts` | Path check needed |
+| REQ-STU-008, REQ-STU-013 | T-019, BS-T01 | `docs/adr/0009-visual-identity.md`, `tokens.css`, `apps/booth/app/globals.css` | `scripts/check-style.test.ts` | Path check needed |
 | REQ-STU-009, REQ-STU-014, REQ-STU-015, REQ-STU-016 | BS-T09, BS-T11 | `apps/booth/components/listen/*`, `apps/booth/app/api/projects/[id]/cues/[cueId]/audio/route.ts` | `apps/booth/test/listen.test.tsx` | Built |
 | REQ-STU-010 | BS-T09, BS-T11, T-021 | `apps/booth/components/listen/*`, `worker/src/handler.ts` (audio render, stage 7) | `apps/booth/test/listen.test.tsx`, `worker/test/measure.test.ts` | Built |
 | REQ-STU-011, REQ-STU-017 | BS-T11 | `apps/booth/app/api/projects/[id]/cues/[cueId]/flag/route.ts` | `apps/booth/test/flag.test.ts` | Path check needed |

@@ -15,6 +15,7 @@ import { Skeleton } from "../ui/Skeleton";
 import { ListenMode } from "../listen/ListenMode";
 import type { PlayableCue } from "../player/player-logic";
 import { announce, announceAlert } from "../../src/announce";
+import { DOWNLOAD_SECONDS } from "../../lib/limits";
 import { requestCueFlag } from "./flag-request";
 import { ProjectBar } from "./ProjectBar";
 import { frameRateOf, isUnplaced, playableCues, timelineBlocks } from "./studio-model";
@@ -78,6 +79,33 @@ export function StudioView({ projectId }: { projectId: string }) {
   const pendingFocus = useRef<Pane | null>(null);
   // F06: audio links are short lived, so forget them when the cues or their version change.
   const cueSignature = useRef<string | null>(null);
+  // F06: a listen link lives DOWNLOAD_SECONDS; when that passes the stored url is dead. The timer
+  // drops the player back to idle so a stale link is never used. It is cleared on every reset.
+  const listenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = useRef(true);
+
+  function clearListenTimer(): void {
+    if (listenTimer.current !== null) {
+      clearTimeout(listenTimer.current);
+      listenTimer.current = null;
+    }
+  }
+
+  function expireListenLinks(): void {
+    listenTimer.current = null;
+    if (!mounted.current) return;
+    setListen({ status: "idle" });
+    setListening(false);
+    announce("The audio links expired. Reload to listen again.");
+  }
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (listenTimer.current !== null) clearTimeout(listenTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     let current = true;
@@ -151,6 +179,7 @@ export function StudioView({ projectId }: { projectId: string }) {
       // Drop listen state so the player never shows cues or links from the old set.
       const signature = `${body.timeline.version}|${body.cues.map((c) => `${c.id}:${c.version}`).join(",")}`;
       if (cueSignature.current !== null && cueSignature.current !== signature) {
+        clearListenTimer();
         setListen({ status: "idle" });
         setListening(false);
       }
@@ -178,6 +207,7 @@ export function StudioView({ projectId }: { projectId: string }) {
 
   async function startListening() {
     if (load.status !== "ready") return;
+    clearListenTimer();
     setListen({ status: "loading" });
     const urls: Record<string, string> = {};
     try {
@@ -194,8 +224,11 @@ export function StudioView({ projectId }: { projectId: string }) {
           }
         }),
       );
+      if (!mounted.current) return;
       const result = playableCues(load, urls);
       setListen({ status: "ready", cues: result.cues, missing: result.missing });
+      clearListenTimer();
+      listenTimer.current = setTimeout(expireListenLinks, DOWNLOAD_SECONDS * 1000);
     } catch {
       setListen({
         status: "error",
@@ -270,6 +303,7 @@ export function StudioView({ projectId }: { projectId: string }) {
         active="studio"
         listening={listening}
         onListen={() => {
+          clearListenTimer();
           setListening((v) => !v);
           switchPane("player");
         }}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { announce, announceAlert } from "../../src/announce";
+import { DOWNLOAD_SECONDS } from "../../lib/limits";
 import { ListenMode } from "../listen/ListenMode";
 import type { PlayableCue } from "../player/player-logic";
 import { requestCueFlag } from "../studio/flag-request";
@@ -46,9 +47,36 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   const [listen, setListen] = useState<ListenState>({ status: "idle" });
   // F07: only a known visitor is gated. An unreadable session stays ungated for the server to judge.
   const [isVisitor, setIsVisitor] = useState(false);
+  // F06: a listen link lives DOWNLOAD_SECONDS; when that passes the stored url is dead. The timer
+  // drops the player back to idle so a stale link is never used. It is cleared on every reset.
+  const listenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = useRef(true);
+
+  function clearListenTimer(): void {
+    if (listenTimer.current !== null) {
+      clearTimeout(listenTimer.current);
+      listenTimer.current = null;
+    }
+  }
+
+  function expireListenLinks(): void {
+    listenTimer.current = null;
+    if (!mounted.current) return;
+    setListen({ status: "idle" });
+    announce("The audio links expired. Reload to listen again.");
+  }
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (listenTimer.current !== null) clearTimeout(listenTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     let current = true;
+    clearListenTimer();
     setListen({ status: "idle" });
     fetch(`/api/projects/${projectId}`, { cache: "no-store" })
       .then(async (res) => {
@@ -89,6 +117,7 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   /** Ask for the short-lived audio links only when the listener starts, as the studio does. */
   async function startListening() {
     if (!view) return;
+    clearListenTimer();
     setListen({ status: "loading" });
     const urls: Record<string, string> = {};
     try {
@@ -105,8 +134,11 @@ export function ExportPanel({ projectId }: { projectId: string }) {
           }
         }),
       );
+      if (!mounted.current) return;
       const result = playableCuesForExport(view, urls);
       setListen({ status: "ready", cues: result.cues, missing: result.missing });
+      clearListenTimer();
+      listenTimer.current = setTimeout(expireListenLinks, DOWNLOAD_SECONDS * 1000);
     } catch {
       setListen({
         status: "error",

@@ -2,6 +2,8 @@
 
 Status: audit result, with a status line per finding added after the fix pass. This file is the register as written on 2026-11-12; the Status lines record what changed afterwards. Part 00 is [`00-confirmation-and-inventory.md`](00-confirmation-and-inventory.md). Findings use the id prefix GAP so they do not collide with the AUD ids in `docs/AUDIT.md`.
 
+**Citation note on removed files:** Paths under `ghost-narrator-ui/` in the location fields below point at the 2026-11-12 repository. That folder was later removed, so those paths and their line numbers are historical and not readable sources. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. The current UI design spec is `docs/audit-2026/04-ui-design-spec.md` and parts `04a` to `04d`. `ghost-narrator-ui/STITCH_PROMPT.md` was a Stitch screen prompt pack and has no replacement in the repository; it was removed with the `stitch_ghostnarrator/` export folder.
+
 ## 1. How to read this register
 
 Every finding has the same six fields: exact location (file and line range), requirement or good practice, what exists or is missing, severity, concrete demo impact and a recommended fix written in prose. Findings are ordered Critical, High, Medium, Low, and within a level in the order I judged them to matter for the hackathon.

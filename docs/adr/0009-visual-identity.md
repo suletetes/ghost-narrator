@@ -19,11 +19,11 @@ Adopt an editing-suite identity, in the spirit of video and audio tools and code
 - Type: IBM Plex Sans for the interface, IBM Plex Mono with tabular numerals for timecodes, Newsreader for display headings only.
 - Hairlines and stepped surfaces instead of shadows. Radius of 6px at most. A 4px spacing grid. No gradients, glow, blur, emoji or decorative icons.
 - Sentence case. Uppercase micro-labels only for lane names, audit table headers and the keyboard hint strip.
-- Tokens live in `ghost-narrator-ui/tokens.css`. Every declared text, boundary, focus and graphic pair is checked in both themes by `npm run ui:contrast` (text 4.5:1, boundaries, focus and graphics 3:1). The computed table is recorded in `ghost-narrator-ui/DESIGN.md`.
+- Tokens live in `tokens.css` at the repository root. Every declared text, boundary, focus and graphic pair is checked in both themes by `npm run ui:contrast` (text 4.5:1, boundaries, focus and graphics 3:1). The computed table is recorded in `docs/audit-2026/04a-ui-tokens.md`, which replaced the removed `ghost-narrator-ui/DESIGN.md`.
 
 ## Consequences
 
-- `tokens.css`, `DESIGN.md`, `ui.md`, `UI_AUDIT_PROMPT.md` and the steering files change together. The old lime accent and the Inter and JetBrains Mono pairing are retired.
+- `tokens.css`, the UI design spec parts in `docs/audit-2026/` and the steering files change together. The removed `DESIGN.md`, `ui.md` and `UI_AUDIT_PROMPT.md` are no longer readable sources. The old lime accent and the Inter and JetBrains Mono pairing are retired.
 - Adding or changing a color token without a contrast pair fails `npm test`.
 - Two themes double the visual states to review. The audit prompt covers both.
 - Amber means "act here" and also colors the Extended state. Extended always carries its words and icon and is never a button fill (UD-021).

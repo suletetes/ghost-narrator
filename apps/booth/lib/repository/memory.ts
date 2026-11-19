@@ -126,6 +126,21 @@ export class MemoryRepository implements BoothRepository {
     this.sessions.set(record.idHash, { ...record });
   }
 
+  async rotateSessionToken(
+    oldKey: string,
+    oldRecord: SessionRecord,
+    newRecord: SessionRecord,
+    expiredRecord: SessionRecord,
+  ): Promise<boolean> {
+    const stored = this.sessions.get(oldKey);
+    if (!stored || JSON.stringify(stored) !== JSON.stringify(oldRecord)) return false;
+    if (this.sessions.has(newRecord.idHash)) return false;
+    // Checks first, then the two writes: nothing between them can fail, so the swap is atomic here.
+    this.sessions.set(newRecord.idHash, { ...newRecord });
+    this.sessions.set(oldKey, { ...expiredRecord });
+    return true;
+  }
+
   async getRun(projectId: string): Promise<RunRecord | null> {
     const found = this.runs.get(projectId);
     return found ? { ...found } : null;
@@ -133,6 +148,17 @@ export class MemoryRepository implements BoothRepository {
 
   async putRun(projectId: string, run: RunRecord): Promise<void> {
     this.runs.set(projectId, { ...run });
+  }
+
+  async putRunIfUnchanged(
+    projectId: string,
+    run: RunRecord,
+    expected: RunRecord,
+  ): Promise<boolean> {
+    const stored = this.runs.get(projectId);
+    if (!stored || JSON.stringify(stored) !== JSON.stringify(expected)) return false;
+    this.runs.set(projectId, { ...run });
+    return true;
   }
 
   async claimRun(projectId: string, run: RunRecord): Promise<boolean> {
@@ -152,6 +178,14 @@ export class MemoryRepository implements BoothRepository {
       this.stages.set(record.projectId, byName);
     }
     byName.set(record.stage, structuredClone(record));
+  }
+
+  async putStageIfUnchanged(record: StageRecord, expected: StageRecord): Promise<boolean> {
+    const byName = this.stages.get(record.projectId);
+    const stored = byName?.get(record.stage);
+    if (!stored || JSON.stringify(stored) !== JSON.stringify(expected)) return false;
+    byName?.set(record.stage, structuredClone(record));
+    return true;
   }
 
   async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {

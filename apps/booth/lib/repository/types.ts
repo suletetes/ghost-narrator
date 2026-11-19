@@ -128,6 +128,18 @@ export interface BoothRepository {
 
   getSession(idHash: string): Promise<SessionRecord | null>;
   putSession(record: SessionRecord): Promise<void>;
+  /**
+   * Promote a session to a new token atomically (F11). The new record is created only when its key is
+   * free and the stored body at `oldKey` still equals `oldRecord`. On success the old key holds
+   * `expiredRecord` (an expired visitor), so an old cookie never carries describer rights. Returns
+   * false and changes nothing when either condition fails. The session id and owned projects stay.
+   */
+  rotateSessionToken(
+    oldKey: string,
+    oldRecord: SessionRecord,
+    newRecord: SessionRecord,
+    expiredRecord: SessionRecord,
+  ): Promise<boolean>;
 
   /**
    * Take one slot of the day's generation cap (REQ-CST-005). Returns false, and changes nothing,
@@ -161,6 +173,12 @@ export interface BoothRepository {
   getRun(projectId: string): Promise<RunRecord | null>;
   putRun(projectId: string, run: RunRecord): Promise<void>;
   /**
+   * Store `run` only when the stored body still equals `expected` (F15). Liveness settlement and cancel
+   * read a run, then write a new one; a concurrent Worker write must not be overwritten. Returns false
+   * and changes nothing on a mismatch, so the caller can re-read and retry. It is atomic.
+   */
+  putRunIfUnchanged(projectId: string, run: RunRecord, expected: RunRecord): Promise<boolean>;
+  /**
    * Store `run` only when no run is active for the project. Returns false and changes nothing when one
    * is. Two starts that read "no run" both call this, and only one returns true (REQ-STU-023). It is atomic.
    */
@@ -168,6 +186,12 @@ export interface BoothRepository {
   /** Stage records the Worker writes. One record per stage name; the newest write wins. */
   getStages(projectId: string): Promise<StageRecord[]>;
   putStage(record: StageRecord): Promise<void>;
+  /**
+   * Store `record` only when the stored stage body still equals `expected` (F15). A stale liveness
+   * settlement must not turn a stage the Worker just finished into a timeout. Returns false and changes
+   * nothing on a mismatch. It is atomic.
+   */
+  putStageIfUnchanged(record: StageRecord, expected: StageRecord): Promise<boolean>;
 }
 
 /** Raised when a decision id is appended a second time. */

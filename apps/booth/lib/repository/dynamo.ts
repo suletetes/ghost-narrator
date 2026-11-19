@@ -74,6 +74,13 @@ export const COUNTER_TTL_SECONDS = 2 * 24 * 60 * 60;
 /** Extra time a session or idempotency item stays after its own expiry, so a late read still sees it expired. */
 const EXPIRY_GRACE_SECONDS = 60 * 60;
 
+/**
+ * How many times deleteProject sweeps the child partition (F16). A Worker still finishing a cancelled
+ * run can write a stage after the first query. The last sweep is the fallback for a late write; after
+ * it the project is gone and the stale child is harmless, and TTL or a later cleanup removes it.
+ */
+const DELETE_SWEEPS = 3;
+
 function ttlAt(expiresAtIso: string): Item {
   const at = Date.parse(expiresAtIso);
   if (!Number.isFinite(at)) return {};
@@ -154,20 +161,47 @@ export class DynamoRepository implements BoothRepository {
     return items.map((i) => readBody<Project>(i)).filter((p): p is Project => p !== null);
   }
 
+  /**
+   * Delete the project and every child found in its partition (F16). The project is deleted only while
+   * it still equals the copy just read, so a field a Worker saved mid-delete is not silently dropped.
+   * The child query is paginated by queryAll, and the partition is re-queried after each sweep so a
+   * stage written late is still removed. A missing project is not an error.
+   */
   async deleteProject(id: string): Promise<void> {
     const partition = projectPartition(id);
-    const children = await queryAll(this.client, this.table, partition);
-    for (const child of children) {
-      await this.client.send(
-        new DeleteItemCommand({
-          TableName: this.table,
-          Key: { pk: child.pk ?? { S: partition }, sk: child.sk ?? { S: "" } },
-        }),
+    const projectKey = toKey({ pk: PROJECTS, sk: id });
+    for (let sweep = 0; sweep < DELETE_SWEEPS; sweep++) {
+      const project = await this.client.send(
+        new GetItemCommand({ TableName: this.table, Key: projectKey }),
       );
+      const body = (project.Item as Item | undefined)?.body?.S;
+      const children = await queryAll(this.client, this.table, partition);
+      for (const child of children) {
+        await this.client.send(
+          new DeleteItemCommand({
+            TableName: this.table,
+            Key: { pk: child.pk ?? { S: partition }, sk: child.sk ?? { S: "" } },
+          }),
+        );
+      }
+      if (body !== undefined) {
+        try {
+          await this.client.send(
+            new DeleteItemCommand({
+              TableName: this.table,
+              Key: projectKey,
+              ConditionExpression: "#body = :seen",
+              ExpressionAttributeNames: { "#body": "body" },
+              ExpressionAttributeValues: { ":seen": { S: body } },
+            }),
+          );
+        } catch (error) {
+          if (!(error instanceof ConditionalCheckFailedException)) throw error;
+          // The project changed during this sweep. The next one reads the new copy and deletes it.
+        }
+      }
+      if ((await queryAll(this.client, this.table, partition)).length === 0) return;
     }
-    await this.client.send(
-      new DeleteItemCommand({ TableName: this.table, Key: toKey({ pk: PROJECTS, sk: id }) }),
-    );
   }
 
   /** A cue item. `version` is also a top-level number, so a condition can compare it (REQ-STU-027). */
@@ -308,6 +342,54 @@ export class DynamoRepository implements BoothRepository {
     );
   }
 
+  /**
+   * One transaction creates the new token record and expires the old one (F11). The new key must be
+   * free and the old record must still be the copy the caller read; otherwise the transaction is
+   * cancelled and nothing changes. This closes the window where a crash between two PutItem calls
+   * leaves a describer token live while the new one is already in the wild.
+   */
+  async rotateSessionToken(
+    oldKey: string,
+    oldRecord: SessionRecord,
+    newRecord: SessionRecord,
+    expiredRecord: SessionRecord,
+  ): Promise<boolean> {
+    try {
+      await this.client.send(
+        new TransactWriteItemsCommand({
+          TransactItems: [
+            {
+              Put: {
+                TableName: this.table,
+                Item: {
+                  ...writeItem({ pk: `SESSION#${newRecord.idHash}`, sk: "META" }, newRecord),
+                  ...ttlAt(newRecord.expiresAt),
+                },
+                ConditionExpression: "attribute_not_exists(sk)",
+              },
+            },
+            {
+              Put: {
+                TableName: this.table,
+                Item: {
+                  ...writeItem({ pk: `SESSION#${oldKey}`, sk: "META" }, expiredRecord),
+                  ...ttlAt(expiredRecord.expiresAt),
+                },
+                ConditionExpression: "#body = :expected",
+                ExpressionAttributeNames: { "#body": "body" },
+                ExpressionAttributeValues: { ":expected": { S: JSON.stringify(oldRecord) } },
+              },
+            },
+          ],
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof TransactionCanceledException) return false;
+      throw error;
+    }
+  }
+
   async getRun(projectId: string): Promise<RunRecord | null> {
     const out = await this.client.send(
       new GetItemCommand({
@@ -330,6 +412,29 @@ export class DynamoRepository implements BoothRepository {
     await this.client.send(
       new PutItemCommand({ TableName: this.table, Item: this.runItem(projectId, run) }),
     );
+  }
+
+  /** Conditional run write for settlement and cancel (F15). A concurrent Worker write wins. */
+  async putRunIfUnchanged(
+    projectId: string,
+    run: RunRecord,
+    expected: RunRecord,
+  ): Promise<boolean> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: this.runItem(projectId, run),
+          ConditionExpression: "#body = :expected",
+          ExpressionAttributeNames: { "#body": "body" },
+          ExpressionAttributeValues: { ":expected": { S: JSON.stringify(expected) } },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
   }
 
   async claimRun(projectId: string, run: RunRecord): Promise<boolean> {
@@ -368,6 +473,28 @@ export class DynamoRepository implements BoothRepository {
         ),
       }),
     );
+  }
+
+  /** Conditional stage write for liveness settlement (F15). A stage the Worker just wrote wins. */
+  async putStageIfUnchanged(record: StageRecord, expected: StageRecord): Promise<boolean> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: writeItem(
+            { pk: projectPartition(record.projectId), sk: `STAGE#${record.stage}` },
+            record,
+          ),
+          ConditionExpression: "#body = :expected",
+          ExpressionAttributeNames: { "#body": "body" },
+          ExpressionAttributeValues: { ":expected": { S: JSON.stringify(expected) } },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
   }
 
   /** One counter item per UTC day. The condition stops the add once the cap is reached. */

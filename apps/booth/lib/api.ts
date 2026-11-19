@@ -1,7 +1,7 @@
 import type { Session } from "@ghost-narrator/core";
 import { err, ok } from "@ghost-narrator/core";
 import type { ErrorCode, Result } from "@ghost-narrator/core";
-import { errorResponse, newCorrelationId } from "./http";
+import { failureResponse, newCorrelationId } from "./http";
 import { RETRY_AFTER_SECONDS } from "./limits";
 import { getRepository } from "./repository";
 import type { BoothRepository } from "./repository/types";
@@ -65,7 +65,34 @@ export function fail(
   failure: { error: { code: ErrorCode; message: string } },
   correlationId: string,
 ): Response {
-  return errorResponse(failure.error.code, failure.error.message, correlationId);
+  return failureResponse(failure, correlationId);
+}
+
+/**
+ * Take a list of address or global counters in order, the pattern used by the invite and CSP report
+ * routes (F14). Counters are only useful against a caller that drops its cookie when the session
+ * limit is reached, so they are claimed before any paid or storage work. A refusal is a 429 with the
+ * shared Retry-After value.
+ */
+export async function refuseOverCounters(
+  repo: BoothRepository,
+  counters: readonly { key: string; limit: number }[],
+  correlationId: string,
+): Promise<Response | null> {
+  for (const counter of counters) {
+    if (!(await repo.claimCounter(counter.key, counter.limit))) {
+      return fail(
+        {
+          error: {
+            code: "E_RATE_LIMITED",
+            message: "Too many requests from this address. Try again shortly.",
+          },
+        },
+        correlationId,
+      );
+    }
+  }
+  return null;
 }
 
 /**

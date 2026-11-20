@@ -19,10 +19,14 @@ export default defineConfig({
   },
   // Three engines: WebKit is the engine closest to Safari. They catch engine differences in current
   // versions only. Old browsers are covered by the CSP reports (app/api/csp-report/route.ts).
+  // The fourth project is a Pixel 5 touch device so the whole suite also runs on mobile. Its name
+  // is "mobile"; the seed ids for it are keyed on that name in lib/e2e.ts. The browserName fixture
+  // stays "chromium" because Pixel 5 uses the Chromium engine.
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    { name: "mobile", use: { ...devices["Pixel 5"] } },
   ],
   webServer: {
     command: "npx next start -p 3100",

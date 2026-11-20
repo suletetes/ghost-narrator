@@ -19,6 +19,18 @@ function pending(): Promise<Response> {
   return new Promise<Response>(() => {});
 }
 
+/** The library gates its form on the session class. These tests exercise a describer session. */
+function asDescriber(
+  fetchMock: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
+) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input) === "/api/session") {
+      return Response.json({ session: { class: "describer" } });
+    }
+    return fetchMock(input, init);
+  });
+}
+
 describe("project library states (AC-STU-10)", () => {
   it("shows a loading message until the project list arrives", () => {
     vi.stubGlobal(
@@ -43,7 +55,7 @@ describe("project library states (AC-STU-10)", () => {
           projects: [{ id: "p1", title: "Harbour", state: "draft", clipLengthMs: 0, owned: true }],
         }),
       );
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", asDescriber(fetchMock));
     render(<ProjectLibrary />);
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("E_INTERNAL: The list is unavailable.");

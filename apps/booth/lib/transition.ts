@@ -15,7 +15,7 @@ import { MEASURER_NOT_CONFIGURED, rateOf } from "./cue-measure";
 import type { BoothCueMeasurer } from "./cue-measure";
 import { instructionPhrasesIn } from "./instruction-text";
 import { EMPTY_TIMELINE, VersionConflictError } from "./repository/types";
-import type { BoothRepository, FlagRecord, StoredCue } from "./repository/types";
+import type { BoothRepository, FlagRecord, StoredCue, TransitionCommit } from "./repository/types";
 import { auditActorLabel } from "./session";
 
 /** Write limit per session (REQ-SEC-024, Assumption A-20). */
@@ -214,51 +214,61 @@ export async function applyTransition(
       : [];
 
   let persisted: TransitionResult;
-  try {
-    if (
-      input.action === "approve" &&
-      current.status === "draft" &&
-      current.replacesCueId !== undefined
-    ) {
-      const replaced = cues.find((c) => c.id === current.replacesCueId);
-      if (!replaced) return err("E_NOT_FOUND", "The cue this draft replaces was not found.");
-      const r = supersede(current, replaced, "human", {
-        ...base,
-        supersededDecisionId: deps.newId(),
-      });
-      if (!r.ok) return r;
-      const nextReplaced: StoredCue = { ...r.value.replaced, version: replaced.version + 1 };
-      const nextCue: StoredCue = { ...r.value.cue, version: current.version + 1 };
-      // The rejection of the replaced cue is recorded first (REQ-REV-015): the approval is 1 ms later,
-      // so the order holds whatever the random ids are.
-      const [rejection, approval] = r.value.decisions;
-      const decisions = [rejection, { ...approval, at: laterBy(approval.at, 1) }];
-      persisted = { cue: nextCue, decisions };
-      await repo.commitTransition(projectId, {
-        cues: [
-          { cue: nextReplaced, expectedVersion: replaced.version },
-          { cue: nextCue, expectedVersion: current.version },
-        ],
-        decisions,
-        // A shortened draft can carry an instruction phrase too.
-        flags: flagsFor(nextCue, nextCue.text),
-        idempotency: idempotencyFor(persisted),
-      });
-    } else {
-      const r = transition(working, input.action, "human", base);
-      if (!r.ok) return r;
-      working = { ...r.value.cue, version: current.version + 1 };
-      if (measured !== null) {
-        working = { ...working, measuredHash: measured.measuredHash, duration: measured.duration };
-      }
-      persisted = { cue: working, decisions: [r.value.decision] };
-      await repo.commitTransition(projectId, {
-        cues: [{ cue: working, expectedVersion: current.version }],
-        decisions: [r.value.decision],
-        flags: flagsFor(working, newText),
-        idempotency: idempotencyFor(persisted),
-      });
+  let commit: TransitionCommit;
+  if (
+    input.action === "approve" &&
+    current.status === "draft" &&
+    current.replacesCueId !== undefined
+  ) {
+    const replaced = cues.find((c) => c.id === current.replacesCueId);
+    if (!replaced) return err("E_NOT_FOUND", "The cue this draft replaces was not found.");
+    const r = supersede(current, replaced, "human", {
+      ...base,
+      supersededDecisionId: deps.newId(),
+    });
+    if (!r.ok) return r;
+    const nextReplaced: StoredCue = { ...r.value.replaced, version: replaced.version + 1 };
+    const nextCue: StoredCue = { ...r.value.cue, version: current.version + 1 };
+    // The rejection of the replaced cue is recorded first (REQ-REV-015): the approval is 1 ms later,
+    // so the order holds whatever the random ids are.
+    const [rejection, approval] = r.value.decisions;
+    const decisions = [rejection, { ...approval, at: laterBy(approval.at, 1) }];
+    persisted = { cue: nextCue, decisions };
+    commit = {
+      cues: [
+        { cue: nextReplaced, expectedVersion: replaced.version },
+        { cue: nextCue, expectedVersion: current.version },
+      ],
+      decisions,
+      // A shortened draft can carry an instruction phrase too.
+      flags: flagsFor(nextCue, nextCue.text),
+      idempotency: idempotencyFor(persisted),
+    };
+  } else {
+    const r = transition(working, input.action, "human", base);
+    if (!r.ok) return r;
+    working = { ...r.value.cue, version: current.version + 1 };
+    if (measured !== null) {
+      working = { ...working, measuredHash: measured.measuredHash, duration: measured.duration };
     }
+    persisted = { cue: working, decisions: [r.value.decision] };
+    commit = {
+      cues: [{ cue: working, expectedVersion: current.version }],
+      decisions: [r.value.decision],
+      flags: flagsFor(working, newText),
+      idempotency: idempotencyFor(persisted),
+    };
+  }
+
+  // O1: claim the scope atomically before any write. Two concurrent callers with the same key race
+  // here and only one proceeds; the loser returns the winner's stored result instead of racing on
+  // the cue version. An expired record is not a claim, so the commit below replaces it.
+  const claim = await repo.claimIdempotency(commit.idempotency.scope, commit.idempotency.record);
+  if (claim !== null && Date.parse(claim.expiresAt) > deps.now.getTime()) {
+    return ok(claim.response as TransitionResult);
+  }
+  try {
+    await repo.commitTransition(projectId, commit);
   } catch (error) {
     if (error instanceof VersionConflictError) return versionConflict();
     throw error;

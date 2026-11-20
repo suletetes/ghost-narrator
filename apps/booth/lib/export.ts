@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
 import type { Result, Schedule, Session } from "@ghost-narrator/core";
 import { authorizeProject, buildExport, err, ok, schedule } from "@ghost-narrator/core";
 import { claimGeneration } from "./gate";
+import { clientAddress } from "./invite";
+import { DOWNLOAD_SECONDS } from "./limits";
 import { scheduleInput } from "./schedule";
 import type { BoothRepository, StoredCue } from "./repository/types";
 import { EMPTY_TIMELINE } from "./repository/types";
@@ -8,8 +11,28 @@ import type { ObjectStorage } from "./storage";
 import { workerFromEnv } from "./worker";
 import type { WorkerCaller } from "./worker";
 
-/** Download links expire after 300 seconds (REQ-SEC-006, A-16). */
-export const DOWNLOAD_SECONDS = 300;
+/** Export requests per client address per minute, and from all clients per minute (F14). */
+export const EXPORT_REQUESTS_PER_ADDRESS_MINUTE = 30;
+export const EXPORT_REQUESTS_PER_MINUTE = 300;
+
+/**
+ * The two counters one export takes (F14). A caller that drops its cookie gets a fresh session on
+ * every POST, so the session write limit alone cannot bound anonymous S3 writes. These use the same
+ * address and global pattern as the invite and CSP report routes.
+ */
+export function exportRequestKeys(
+  request: Request,
+  now: Date,
+): Array<{ key: string; limit: number }> {
+  const minute = now.toISOString().slice(0, 16);
+  return [
+    {
+      key: `EXPORT#addr#${clientAddress(request)}#${minute}`,
+      limit: EXPORT_REQUESTS_PER_ADDRESS_MINUTE,
+    },
+    { key: `EXPORT#all#${minute}`, limit: EXPORT_REQUESTS_PER_MINUTE },
+  ];
+}
 
 const MIXER_UNAVAILABLE = "The audio mix is not available on this server.";
 
@@ -102,13 +125,15 @@ export interface ExportLinks {
  * Builds the WebVTT and the extended sidecar from the server schedule (REQ-EXP-001, REQ-EXP-003).
  * Refused with E_EXPORT_BLOCKED when an approved cue is unplaced, and with E_VALIDATION when no
  * approved or extended cue exists (both from core). The mix needs a describer and passes the daily
- * cap first (REQ-SEC-007). Visitors may export without the mix (the route matrix).
+ * cap first (REQ-SEC-007). Visitors may export without the mix (the route matrix). The VTT and
+ * sidecar are written only after every check passes, so a refusal never leaves orphaned objects, and
+ * a request with an idempotency key returns its first result on a retry (F13).
  */
 export async function exportProject(
   deps: ExportDeps,
   session: Session,
   projectId: string,
-  input: { includeMix: boolean },
+  input: { includeMix: boolean; idempotencyKey?: string | undefined },
 ): Promise<Result<ExportLinks>> {
   const project = await deps.repo.getProject(projectId);
   const auth = authorizeProject(session, project, "read");
@@ -116,6 +141,17 @@ export async function exportProject(
   if (input.includeMix && session.class !== "describer") {
     return err("E_AUTH_INVITE", "Enter the invite code to make an audio mix.");
   }
+
+  // A keyed idempotency record returns the first result for a retry (F13). Without a key the route
+  // behaves exactly as before, so a caller that does not deduplicate keeps its existing behaviour.
+  const scope = exportScope(session, projectId, input);
+  if (scope !== null) {
+    const prior = await deps.repo.getIdempotency(scope);
+    if (prior && Date.parse(prior.expiresAt) > deps.now.getTime()) {
+      return ok(prior.response as ExportLinks);
+    }
+  }
+
   const cues: StoredCue[] = await deps.repo.listCues(projectId);
   const timeline = (await deps.repo.getTimeline(projectId)) ?? EMPTY_TIMELINE;
   const scheduleArgs = scheduleInput(auth.value.durationMs, timeline, cues);
@@ -124,17 +160,9 @@ export async function exportProject(
   const built = buildExport({ ...scheduleArgs, schedule: scheduled.value });
   if (!built.ok) return built;
 
-  const keys = exportKeys(projectId);
-  await deps.storage.putText(keys.vtt, built.value.vtt, "text/vtt; charset=utf-8");
-  await deps.storage.putText(
-    keys.sidecar,
-    JSON.stringify(built.value.sidecar, null, 2),
-    "application/json; charset=utf-8",
-  );
-
   let mix: string | null = null;
   if (input.includeMix) {
-    // Checked before the gate, so a mix that cannot run does not use the day's generation slots.
+    // All gating runs before any object is written (F13), so a refusal leaves no VTT or sidecar behind.
     if (!deps.mixer.configured) return err("E_FFMPEG", MIXER_UNAVAILABLE);
     const plan = mixCuesFor(projectId, cues, scheduled.value);
     if (!plan.ok) return plan;
@@ -145,11 +173,38 @@ export async function exportProject(
     mix = await deps.storage.presignDownload(mixed.value, DOWNLOAD_SECONDS);
   }
 
-  return ok({
+  const keys = exportKeys(projectId);
+  await deps.storage.putText(keys.vtt, built.value.vtt, "text/vtt; charset=utf-8");
+  await deps.storage.putText(
+    keys.sidecar,
+    JSON.stringify(built.value.sidecar, null, 2),
+    "application/json; charset=utf-8",
+  );
+
+  const links: ExportLinks = {
     vtt: await deps.storage.presignDownload(keys.vtt, DOWNLOAD_SECONDS),
     sidecar: await deps.storage.presignDownload(keys.sidecar, DOWNLOAD_SECONDS),
     mix,
-  });
+  };
+  if (scope !== null) {
+    await deps.repo.putIdempotency(scope, {
+      response: links,
+      // The record lives only as long as the links it holds; after that a replay would be a dead link.
+      expiresAt: new Date(deps.now.getTime() + DOWNLOAD_SECONDS * 1000).toISOString(),
+    });
+  }
+  return ok(links);
+}
+
+/** The idempotency scope for one export request, or null when the caller sent no key (F13). */
+function exportScope(
+  session: Session,
+  projectId: string,
+  input: { includeMix: boolean; idempotencyKey?: string | undefined },
+): string | null {
+  if (input.idempotencyKey === undefined) return null;
+  const hashed = createHash("sha256").update(input.idempotencyKey).digest("hex").slice(0, 32);
+  return `${session.id}|export|${projectId}|${input.includeMix ? "mix" : "vtt"}|${hashed}`;
 }
 
 /**

@@ -22,8 +22,8 @@ async function stubUploadPut(page: Page): Promise<void> {
   );
 }
 
-function browserProject(kind: "review" | "keyboard", browserName: string): string {
-  return E2E_PROJECT_IDS[kind][browserName as E2eBrowser];
+function browserProject(kind: "review" | "keyboard", browser: E2eBrowser): string {
+  return E2E_PROJECT_IDS[kind][browser];
 }
 
 test("create: a project is created, the clip uploads, and the list shows the project", async ({
@@ -49,9 +49,9 @@ test("create: a project is created, the clip uploads, and the list shows the pro
 
 test("review: the approve action takes focus and runs with Enter, and the cue shows Approved", async ({
   page,
-  browserName,
+  seedBrowser,
 }) => {
-  await page.goto(`/app/${browserProject("review", browserName)}`);
+  await page.goto(`/app/${browserProject("review", seedBrowser)}`);
   const approve = page.getByRole("button", { name: "Approve", exact: true });
   await expect(approve).toBeVisible();
   await approve.focus();
@@ -96,10 +96,10 @@ async function tabTo(page: Page, target: Locator, limit = 80) {
 
 test("keyboard only: the cue is approved and the voice and rate are saved with Tab and Enter", async ({
   page,
-  browserName,
+  seedBrowser,
 }) => {
   test.setTimeout(60_000);
-  await page.goto(`/app/${browserProject("keyboard", browserName)}`);
+  await page.goto(`/app/${browserProject("keyboard", seedBrowser)}`);
   await expect(page.getByRole("button", { name: "Approve", exact: true })).toBeVisible();
   await tabTo(page, page.getByRole("button", { name: "Approve", exact: true }));
   await page.keyboard.press("Enter");

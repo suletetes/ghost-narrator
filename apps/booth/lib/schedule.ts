@@ -73,6 +73,11 @@ export async function editSpeech(
   const project = await repo.getProject(projectId);
   const auth = authorizeProject(session, project, "mutate");
   if (!auth.ok) return auth;
+  // Validate the shape before claiming a write slot (O3): an oversized span list is malformed, not a
+  // write, so it must not spend the caller's quota.
+  if (edit.spans.length > SPEECH_MAX_SPANS) {
+    return err("E_VALIDATION", `At most ${SPEECH_MAX_SPANS} speech spans.`);
+  }
   if (
     !(await repo.claimCounter(
       `WRITE#${session.id}#${deps.now.toISOString().slice(0, 16)}`,
@@ -87,9 +92,6 @@ export async function editSpeech(
       "E_VERSION_CONFLICT",
       "The speech map changed since you read it. Reload and try again.",
     );
-  }
-  if (edit.spans.length > SPEECH_MAX_SPANS) {
-    return err("E_VALIDATION", `At most ${SPEECH_MAX_SPANS} speech spans.`);
   }
 
   const previous = new Map(timeline.speech.map((s) => [s.id, s] as const));

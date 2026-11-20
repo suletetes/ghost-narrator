@@ -4,7 +4,7 @@ You are implementing Ghost Narrator in this repository. Treat this prompt and th
 
 ## Before changing code
 
-1. Read, in order: `.kiro/steering/product.md`, `honesty.md`, `writing-style.md`, `accessibility.md`, `security.md`, `description-guidelines.md`, `timing.md`, `testing.md`, `git-workflow.md`, `aws.md` and `frontend.md`. Then read `.kiro/specs/ghost-narrator/requirements.md`, `design.md`, `tasks.md` and `traceability.md`. Then read the focused spec for the area you touch: `projectionist-core`, `booth-studio`, `usher-cli` or `projectionist-mcp`. For UI work read `ghost-narrator-ui/ui.md` when it exists.
+1. Read, in order: `.kiro/steering/product.md`, `honesty.md`, `writing-style.md`, `accessibility.md`, `security.md`, `description-guidelines.md`, `timing.md`, `testing.md`, `git-workflow.md`, `aws.md` and `frontend.md`. Then read `.kiro/specs/ghost-narrator/requirements.md`, `design.md`, `tasks.md` and `traceability.md`. Then read the focused spec for the area you touch: `projectionist-core`, `booth-studio`, `usher-cli` or `projectionist-mcp`. For UI work read `docs/adr/0009-visual-identity.md` and `tokens.css` at the repository root.
 2. Inspect existing code, package scripts, the lockfile, tests and `git status`. Preserve unrelated changes.
 3. Pick the next task whose dependencies are done. Do not start a task because its files look easy. Follow the schedule in `tasks.md` and the gate in `docs/GATE.md`.
 4. Write the test first when the task is in `core/`. Watch it fail for the right reason, then implement.

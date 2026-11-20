@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { err, ok } from "@ghost-narrator/core";
 import type { ErrorCode, Result } from "@ghost-narrator/core";
+import { RETRY_AFTER_SECONDS } from "./limits";
 
 /** HTTP status for each umbrella error code (booth design 6). */
 export const STATUS_BY_CODE: Record<ErrorCode, number> = {
@@ -45,10 +46,16 @@ export function errorResponse(
   correlationId: string = newCorrelationId(),
 ): Response {
   const body: ApiErrorBody = { error: { code, message, correlationId } };
+  const status = STATUS_BY_CODE[code] ?? 500;
   const response = Response.json(body, {
-    status: STATUS_BY_CODE[code] ?? 500,
+    status,
     headers: { "Cache-Control": "no-store" },
   });
+  // Every 429 carries Retry-After, whichever limit produced it (O4). A route may still override the
+  // value with a more accurate one; this is the default so no cap error omits the header.
+  if (status === 429 && !response.headers.has("Retry-After")) {
+    response.headers.set("Retry-After", String(RETRY_AFTER_SECONDS));
+  }
   // An expired session clears its cookie, so the next request starts a new visitor session instead
   // of failing again with the same cookie (audit, session lockout).
   if (code === "E_SESSION_EXPIRED") {
@@ -60,12 +67,18 @@ export function errorResponse(
   return response;
 }
 
-/** Map a failed core result to its HTTP response. */
+/**
+ * Map a failed core result to its HTTP response. The correlation id is logged with the error code, so a
+ * user who reports the id in the response body can be matched to the server log (O5). The message is
+ * deliberately not logged: it is written for the user and can name a field of their input.
+ */
 export function failureResponse(
   failure: { error: { code: ErrorCode; message: string } },
   correlationId?: string,
 ): Response {
-  return errorResponse(failure.error.code, failure.error.message, correlationId);
+  const id = correlationId ?? newCorrelationId();
+  console.warn(`result failure ${id}: ${failure.error.code}`);
+  return errorResponse(failure.error.code, failure.error.message, id);
 }
 
 /**

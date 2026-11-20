@@ -2,6 +2,8 @@
 
 Part of the UI design specification. Tokens: [`04a-ui-tokens.md`](04a-ui-tokens.md). Components: [`04b-ui-components.md`](04b-ui-components.md). Screens: [`04c-ui-screens.md`](04c-ui-screens.md). Gap ids refer to [`02-findings.md`](02-findings.md). Journey endpoints and codes come from `ghost-narrator-ui/ui.md` sections 6, 9 and 12.
 
+**Citation note on removed files:** The `ghost-narrator-ui/ui.md` named above was removed from the repository, so that path and its section numbers are historical and not a readable source. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. This document and parts `04a` to `04c` are the current UI design spec. There is no replacement for the Stitch prompt pack `ghost-narrator-ui/STITCH_PROMPT.md`; it was removed with the `stitch_ghostnarrator/` export folder.
+
 ## 1. How to read the journeys
 
 Each journey is a table. Columns: the step, what the person does, what the interface does, where focus goes, and what a screen reader hears. "Polite" and "Alert" are the two live regions in 04b section 27. Any step that says "none" for focus means focus stays where it was. Every journey ends at a stated screen and lists its recovery path, so none ends in a dead end.

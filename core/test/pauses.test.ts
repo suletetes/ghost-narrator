@@ -28,14 +28,15 @@ describe("placePauses (AC-SCH-5)", () => {
     expect(r.unplaced).toEqual([]);
   });
 
-  it("never puts the pause inside speech, and takes the earlier point on a tie", () => {
-    // Speech 4990 to 5010 covers the anchor. 4990 and 5010 are both 10 ms away, so the earlier wins.
+  it("never puts the pause window inside speech, and takes the earlier fit", () => {
+    // Speech 4990 to 5010 covers the anchor. 4990 would overlap the 1200 ms window, so 5010 is
+    // the earliest point where the whole pause fits.
     const r = placePauses(
       { ...base, speech: [{ start: 4990, end: 5010 }] },
       [],
       [extended("p1", 5000, 1200)],
     );
-    expect(r.pauses).toEqual([{ cueId: "p1", at: 4990, duration: 1200 }]);
+    expect(r.pauses).toEqual([{ cueId: "p1", at: 5010, duration: 1200 }]);
   });
 
   it("does not put the pause inside a read-aloud block", () => {

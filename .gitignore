@@ -26,6 +26,7 @@ npm-debug.log*
 # local media (never commit source video or frames)
 /tmp-media/
 *.mp4.partial
+.projectionist/
 
 # local agent task folders (never commit)
 .agents/

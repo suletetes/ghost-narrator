@@ -2,6 +2,8 @@
 
 Audit of the repository on `main` (the CI branch `chore/ci-workflow` named in the first version of this text was not found on 2026-11-12), covering specs, steering, hooks and agents, docs, tooling, hygiene, cross-document consistency, CI and the UI design system. This is a self-review using the repository's own tooling. It is not an external audit and makes no conformance claim.
 
+**Citation note on removed files:** Paths under `ghost-narrator-ui/` in this audit describe the repository as it was on 2026-11-12. That folder was later removed, so those paths are historical and not readable sources. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. The current UI design spec is `docs/audit-2026/04-ui-design-spec.md` and parts `04a` to `04d`. `ghost-narrator-ui/STITCH_PROMPT.md` was a Stitch screen prompt pack and has no replacement in the repository; it was removed with the `stitch_ghostnarrator/` export folder.
+
 ## Method
 
 1. Read every spec, steering file, hook, agent, doc and script against the rules in the task brief and against `kiroween.md`.

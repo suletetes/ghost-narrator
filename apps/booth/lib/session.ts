@@ -155,11 +155,19 @@ export async function rotateSessionToken(
     return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
   }
   const token = newSessionToken();
-  await repo.putSession({
+  const newRecord: SessionRecord = {
     ...record,
     idHash: hashSessionToken(token),
     sessionId: record.sessionId ?? record.idHash,
-  });
-  await repo.putSession({ ...record, class: "visitor", expiresAt: now.toISOString() });
+  };
+  const expiredRecord: SessionRecord = {
+    ...record,
+    class: "visitor",
+    expiresAt: now.toISOString(),
+  };
+  // One atomic swap: the old describer token dies at the same instant the new one is created (F11).
+  if (!(await repo.rotateSessionToken(recordKey, record, newRecord, expiredRecord))) {
+    return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
+  }
   return ok(token);
 }

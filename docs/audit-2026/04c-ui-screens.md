@@ -2,6 +2,8 @@
 
 Part of the UI design specification. Tokens: [`04a-ui-tokens.md`](04a-ui-tokens.md). Components: [`04b-ui-components.md`](04b-ui-components.md). Gap ids refer to [`02-findings.md`](02-findings.md). The older route and page lists are in `ghost-narrator-ui/ui.md` sections 4 and 14. This part keeps their routes and adds what they lack: a settings page, a launch screen, an access screen and complete states for every screen.
 
+**Citation note on removed files:** The `ghost-narrator-ui/ui.md` named above was removed from the repository, so that path and its section numbers are historical and not a readable source. The current source for visual identity is `docs/adr/0009-visual-identity.md` with the `--gn-*` tokens in `tokens.css` at the repository root. This document and parts `04a`, `04b` and `04d` are the current UI design spec. There is no replacement for the Stitch prompt pack `ghost-narrator-ui/STITCH_PROMPT.md`; it was removed with the `stitch_ghostnarrator/` export folder.
+
 ## 1. Information architecture
 
 ### 1.1 Principles

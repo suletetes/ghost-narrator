@@ -1,7 +1,7 @@
 # Traceability: Ghost Narrator
 
 **Version:** 0.2
-**Status:** Pre-alpha. The Status column is written by `node scripts/report-task-status.mjs --write` from the files on disk. Built means every planned code and test file exists and some file cites a requirement id of the row. Path check needed means something exists or is cited, but a planned file is missing, so the planned path changed or the file was not written. Not started means nothing was found. `scripts/check-gate-tasks.test.ts` fails when the column is out of date, so run `--write` after adding or moving a planned file. The script does not run tests. Whether the tests pass is the result of `npm test`. Counts on 2026-11-15: Path check needed 51, Built 61, Not started 2.
+**Status:** Pre-alpha. The Status column is written by `node scripts/report-task-status.mjs --write` from the files on disk. Built means every planned code and test file exists and some file cites a requirement id of the row. Path check needed means something exists or is cited, but a planned file is missing, so the planned path changed or the file was not written. Not started means nothing was found. `scripts/report-task-status.test.ts` covers the classifier, so run `node scripts/report-task-status.mjs --write` after adding or moving a planned file. The script does not run tests. Whether the tests pass is the result of `npm test`. Counts on 2026-11-19, from `node scripts/report-task-status.mjs`: Path check needed 50, Built 62, Not started 2.
 **Rule:** Every REQ id in `requirements.md` has at least one row here. A task named in a row lists that REQ id in its own REQ line (`npm run spec:check` enforces this).
 
 Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are tasks in `projectionist-core`, `booth-studio`, `usher-cli` and `projectionist-mcp`.
@@ -75,7 +75,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-A11Y-013 | BS-T01 | `apps/booth/app/globals.css` (`--gn-*` tokens) | `npm run ui:contrast` | Path check needed |
 | REQ-A11Y-014, REQ-A11Y-015, REQ-A11Y-016 | BS-T08 | `apps/booth/components/ui/Dialog.tsx`, `apps/booth/components/cues/*` | `apps/booth/test/dialog.test.tsx`, `apps/booth/test/cues.test.tsx` | Path check needed |
 | REQ-A11Y-017, REQ-A11Y-018 | BS-T14 | `apps/booth/components/settings/*` | `apps/booth/e2e/keyboard.spec.ts` | Path check needed |
-| REQ-SEC-001, REQ-SEC-011, REQ-SEC-002, REQ-SEC-012 | T-013, T-025 | `infra/lib/*.ts`, `.env.example` | secret scan in review (`evidence/security/`) | Path check needed |
+| REQ-SEC-001, REQ-SEC-011, REQ-SEC-002, REQ-SEC-012 | T-013, T-025 | `infra/src/stacks/*.ts`, `.env.example` | secret scan in review (`evidence/security/`) | Path check needed |
 | REQ-SEC-005, REQ-SEC-015 | BS-T02 | `apps/booth/lib/http.ts` | `apps/booth/test/http.test.ts` | Built |
 | REQ-SEC-006 | BS-T05, T-025 | `apps/booth/app/api/projects/[id]/upload-url/route.ts` | `apps/booth/test/projects.test.ts` | Built |
 | REQ-SEC-007, REQ-CST-005 | BS-T04 | `apps/booth/lib/gate.ts` | `apps/booth/test/gate.test.ts` | Built |
@@ -88,7 +88,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-SEC-025 | BS-T03 | `apps/booth/lib/session.ts` | `apps/booth/test/session.test.ts` | Built |
 | REQ-SEC-023, REQ-SEC-024 | BS-T02 | `apps/booth/lib/instructions.ts`, `apps/booth/lib/ratelimit.ts` | `apps/booth/test/instructions.test.ts`, `apps/booth/test/ratelimit.test.ts` | Path check needed |
 | REQ-SEC-010, REQ-SEC-016 | BS-T03 | `apps/booth/lib/repository/*.ts` | `apps/booth/test/repository.test.ts` | Built |
-| REQ-CST-001, REQ-CST-003, REQ-CST-007 | T-013, T-030 | `docs/COST.md`, `infra/lib/budgets.ts` | `cdk synth` output review | Path check needed |
+| REQ-CST-001, REQ-CST-003, REQ-CST-007 | T-013, T-030 | `docs/COST.md`, `infra/src/stacks/budget-stack.ts` | `cdk synth` output review | Path check needed |
 | REQ-CST-002 | T-017, T-030 | `docs/COST.md` | recomputation from saved usage | Path check needed |
 | REQ-CST-004 | T-026, BS-T13 | `apps/booth/demo-data/*` | `apps/booth/test/demo.test.tsx` | Path check needed |
 | REQ-CST-006 | T-030, T-033 | `docs/deploy.md` | manual check after deploy | Path check needed |
@@ -106,7 +106,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-STU-026 | BS-T06, BS-T08 | `apps/booth/components/progress/StageList.tsx`, `apps/booth/components/cues/*` | `apps/booth/test/states.test.tsx` | Path check needed |
 | REQ-STU-027 | BS-T08 | `apps/booth/app/api/projects/[id]/cues/[cueId]/transition/route.ts` | `apps/booth/test/transition.test.ts` | Built |
 | REQ-STU-007 | BS-T15 | `apps/booth/app/page.tsx` | `apps/booth/e2e/static.spec.ts` | Path check needed |
-| REQ-STU-008, REQ-STU-013 | T-019, BS-T01 | `ghost-narrator-ui/ui.md`, `apps/booth/app/globals.css` | `scripts/check-style.test.ts` | Path check needed |
+| REQ-STU-008, REQ-STU-013 | T-019, BS-T01 | `docs/adr/0009-visual-identity.md`, `tokens.css`, `apps/booth/app/globals.css` | `scripts/check-style.test.ts` | Path check needed |
 | REQ-STU-009, REQ-STU-014, REQ-STU-015, REQ-STU-016 | BS-T09, BS-T11 | `apps/booth/components/listen/*`, `apps/booth/app/api/projects/[id]/cues/[cueId]/audio/route.ts` | `apps/booth/test/listen.test.tsx` | Built |
 | REQ-STU-010 | BS-T09, BS-T11, T-021 | `apps/booth/components/listen/*`, `worker/src/handler.ts` (audio render, stage 7) | `apps/booth/test/listen.test.tsx`, `worker/test/measure.test.ts` | Built |
 | REQ-STU-011, REQ-STU-017 | BS-T11 | `apps/booth/app/api/projects/[id]/cues/[cueId]/flag/route.ts` | `apps/booth/test/flag.test.ts` | Path check needed |
@@ -118,7 +118,7 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 | REQ-USH-004, REQ-USH-009 | UC-T01, UC-T05 | `apps/usher/src/cli.ts` | `apps/usher/test/e2e.test.ts` | Built |
 | REQ-USH-005, REQ-USH-010 | UC-T06 | `.kiro/hooks/video-without-descriptions-lint.kiro.hook` | JSON parse plus `npm run kiro:check` | Built |
 | REQ-USH-006, REQ-USH-011 | UC-T07 | `apps/usher/power/POWER.md` | `npm run style:check` | Path check needed |
-| REQ-MCP-001 | PM-T01, PM-T08 | `mcp/projectionist/src/index.ts` | `mcp/projectionist/test/tools.test.ts` | Path check needed |
+| REQ-MCP-001 | PM-T01, PM-T08 | `mcp/projectionist/src/index.ts` | `mcp/projectionist/test/server.test.ts` | Built |
 | REQ-MCP-002, REQ-MCP-007 | PM-T02 | `mcp/projectionist/src/sandbox.ts` | `mcp/projectionist/test/sandbox.test.ts` | Built |
 | REQ-MCP-003, REQ-MCP-008, REQ-MCP-004, REQ-MCP-009 | PM-T07 | `mcp/projectionist/src/errors.ts` | `mcp/projectionist/test/errors.test.ts` | Built |
 | REQ-MCP-005, REQ-MCP-010, REQ-MCP-006, REQ-MCP-011 | PM-T06 | `mcp/projectionist/src/tools/readTitleCards.ts` | `mcp/projectionist/test/readTitleCards.test.ts` | Built |
@@ -140,4 +140,4 @@ Task ids: `T-` are umbrella tasks in `tasks.md`. `PC-`, `BS-`, `UC-`, `PM-` are 
 
 ## Verification evidence
 
-None yet. This section is filled in as tasks finish, with the command, date and commit hash for each run.
+None recorded here. Statuses in this file are computed from files and citations by `node scripts/report-task-status.mjs`; that script does not run tests, so a Built row is not evidence that a test run passed. Command output, dates and commit hashes belong in the task or gate record, not in the Status column.

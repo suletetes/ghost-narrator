@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { announce, announceAlert } from "../../src/announce";
+import { DOWNLOAD_SECONDS } from "../../lib/limits";
 import { ListenMode } from "../listen/ListenMode";
 import type { PlayableCue } from "../player/player-logic";
 import { requestCueFlag } from "../studio/flag-request";
@@ -44,9 +45,38 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   const [view, setView] = useState<ExportView | null>(null);
   const [viewFailed, setViewFailed] = useState(false);
   const [listen, setListen] = useState<ListenState>({ status: "idle" });
+  // F07: only a known visitor is gated. An unreadable session stays ungated for the server to judge.
+  const [isVisitor, setIsVisitor] = useState(false);
+  // F06: a listen link lives DOWNLOAD_SECONDS; when that passes the stored url is dead. The timer
+  // drops the player back to idle so a stale link is never used. It is cleared on every reset.
+  const listenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = useRef(true);
+
+  function clearListenTimer(): void {
+    if (listenTimer.current !== null) {
+      clearTimeout(listenTimer.current);
+      listenTimer.current = null;
+    }
+  }
+
+  function expireListenLinks(): void {
+    listenTimer.current = null;
+    if (!mounted.current) return;
+    setListen({ status: "idle" });
+    announce("The audio links expired. Reload to listen again.");
+  }
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (listenTimer.current !== null) clearTimeout(listenTimer.current);
+    };
+  }, []);
 
   useEffect(() => {
     let current = true;
+    clearListenTimer();
     setListen({ status: "idle" });
     fetch(`/api/projects/${projectId}`, { cache: "no-store" })
       .then(async (res) => {
@@ -64,11 +94,30 @@ export function ExportPanel({ projectId }: { projectId: string }) {
     };
   }, [projectId]);
 
+  useEffect(() => {
+    let current = true;
+    fetch("/api/session", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) return undefined;
+        return ((await res.json()) as { session?: { class?: string } }).session?.class;
+      })
+      .then((value) => {
+        if (current) setIsVisitor(value === "visitor");
+      })
+      .catch(() => {
+        if (current) setIsVisitor(false);
+      });
+    return () => {
+      current = false;
+    };
+  }, []);
+
   const blocked = view ? blockedCues(view) : [];
 
   /** Ask for the short-lived audio links only when the listener starts, as the studio does. */
   async function startListening() {
     if (!view) return;
+    clearListenTimer();
     setListen({ status: "loading" });
     const urls: Record<string, string> = {};
     try {
@@ -85,8 +134,11 @@ export function ExportPanel({ projectId }: { projectId: string }) {
           }
         }),
       );
+      if (!mounted.current) return;
       const result = playableCuesForExport(view, urls);
       setListen({ status: "ready", cues: result.cues, missing: result.missing });
+      clearListenTimer();
+      listenTimer.current = setTimeout(expireListenLinks, DOWNLOAD_SECONDS * 1000);
     } catch {
       setListen({
         status: "error",
@@ -121,7 +173,9 @@ export function ExportPanel({ projectId }: { projectId: string }) {
       setLinks((await res.json()) as Links);
       announce("Export ready. Download links last 5 minutes.");
     } catch {
-      setError("The export could not be made. Check the connection and try again.");
+      const message = "The export could not be made. Check the connection and try again.";
+      setError(message);
+      announceAlert(message);
     } finally {
       setBusy(false);
     }
@@ -240,15 +294,24 @@ export function ExportPanel({ projectId }: { projectId: string }) {
             <input
               type="checkbox"
               checked={includeMix}
+              disabled={isVisitor}
               onChange={(e) => setIncludeMix(e.target.checked)}
             />
             Include the audio mix (describers only, uses one generation from the daily cap)
           </label>
+          {isVisitor && (
+            <p className="gn-hint" role="note">
+              Invite required to export.{" "}
+              <a href="/app" className="gn-link">
+                Get an invite code
+              </a>
+            </p>
+          )}
           <div>
             <Button
               variant="primary"
               size="lg"
-              disabled={busy || blocked.length > 0}
+              disabled={busy || blocked.length > 0 || isVisitor}
               loading={busy}
               onClick={() => void exportNow()}
             >

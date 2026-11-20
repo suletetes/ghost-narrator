@@ -59,6 +59,26 @@ export function ProjectLibrary() {
   const castId = useId();
   const errorId = useId();
   const limitsId = useId();
+  const [access, setAccess] = useState<"loading" | "visitor" | "describer">("loading");
+
+  // Creating a project is a describer action. The server enforces it; the UI shows the gate before
+  // the user fills in a form that would be refused. A failed read is treated as a visitor, the safe
+  // side, so the form never offers an action the server would reject.
+  useEffect(() => {
+    let active = true;
+    fetch("/api/session", { cache: "no-store" })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`status ${res.status}`);
+        const body = (await res.json()) as { session?: { class?: string } };
+        if (active) setAccess(body.session?.class === "describer" ? "describer" : "visitor");
+      })
+      .catch(() => {
+        if (active) setAccess("visitor");
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const reload = useCallback(async () => {
     setLoad({ status: "loading" });
@@ -256,9 +276,21 @@ export function ProjectLibrary() {
               {formError}
             </p>
           )}
+          {access === "visitor" && (
+            <p className="gn-hint" role="status">
+              Creating a project needs a describer session. Use the invite code in the header to
+              unlock it.
+            </p>
+          )}
           <div>
-            <Button type="submit" variant="primary" disabled={busy}>
-              {busy ? "Uploading" : "Create project and upload"}
+            <Button type="submit" variant="primary" disabled={busy || access !== "describer"}>
+              {busy
+                ? "Uploading"
+                : access === "visitor"
+                  ? "Invite required"
+                  : access === "loading"
+                    ? "Checking access"
+                    : "Create project and upload"}
             </Button>
           </div>
         </form>
@@ -316,6 +348,7 @@ export function ProjectLibrary() {
                           <Button
                             variant="danger"
                             size="sm"
+                            disabled={access !== "describer"}
                             onClick={() => {
                               setDeleteError(null);
                               setToDelete(p);

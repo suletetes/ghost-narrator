@@ -62,4 +62,4 @@ The endpoints for project list, project delete, project settings, speech correct
 - Layouts reflow at 320 CSS pixels (REQ-A11Y-006, REQ-A11Y-010).
 - UI copy contains no em dashes (REQ-STU-008, REQ-STU-013 and the writing-style steering).
 - Security headers are set in `next.config` (REQ-SEC-008). Generation routes check the invite code or daily cap first (REQ-SEC-007).
-- Design tokens and component rules follow `ghost-narrator-ui/ui.md` (version 0.2 exists). Contrast, dialog focus, form errors and shortcut settings follow REQ-A11Y-013 to REQ-A11Y-018.
+- Design tokens and component rules follow `docs/adr/0009-visual-identity.md` and the `--gn-*` tokens in `tokens.css` at the repository root. Contrast, dialog focus, form errors and shortcut settings follow REQ-A11Y-013 to REQ-A11Y-018.

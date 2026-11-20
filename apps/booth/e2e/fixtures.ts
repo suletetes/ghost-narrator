@@ -1,4 +1,5 @@
 import { expect, test as base } from "@playwright/test";
+import { isE2eBrowser, type E2eBrowser } from "../lib/e2e";
 
 /**
  * Every browser test imports `test` from here. An automatic fixture records each Content Security
@@ -9,10 +10,19 @@ import { expect, test as base } from "@playwright/test";
  * A test that causes a violation on purpose sets `test.use({ cspViolationsAllowed: true })`.
  */
 type CspOptions = { cspViolationsAllowed: boolean };
-type CspFixtures = { cspViolations: string[] };
+type CspFixtures = { cspViolations: string[]; seedBrowser: E2eBrowser };
 
 export const test = base.extend<CspOptions & CspFixtures>({
   cspViolationsAllowed: [false, { option: true }],
+  // The seed ids are keyed on the Playwright project name so the touch project gets its own set.
+  // browserName is "chromium" for the Pixel 5 device, so it cannot identify that project on its own.
+  seedBrowser: [
+    async ({ browserName }, use, testInfo) => {
+      const name = testInfo.project.name;
+      await use(isE2eBrowser(name) ? name : browserName);
+    },
+    { option: false },
+  ],
   cspViolations: [
     async ({ page, cspViolationsAllowed }, use, testInfo) => {
       const seen: string[] = [];

@@ -1,4 +1,5 @@
-import type { CardReader, ProcessRunner } from "@ghost-narrator/worker";
+import type { ProcessRunner } from "@ghost-narrator/worker";
+import type { SignalAwareCardReader } from "./ocr";
 
 /** Timeout of one tool call (projectionist-mcp AC-MCP-12). */
 export const TOOL_TIMEOUT_MS = 60_000;
@@ -12,7 +13,7 @@ export interface ToolContext {
   /** Limit for one tool call, in milliseconds. */
   toolTimeoutMs: number;
   /** Reads title-card text. Undefined when OCR is not configured (AC-MCP-13). */
-  cardReader?: CardReader | undefined;
+  cardReader?: SignalAwareCardReader | undefined;
   /** Aborted when the tool call's time limit passes. No new ffmpeg run or OCR call starts after that. */
   signal?: AbortSignal | undefined;
 }

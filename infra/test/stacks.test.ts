@@ -326,7 +326,11 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
       expect(rule.Status).toBe("Enabled");
     }
     const prefixes = lifecycle.map((r) => r.Prefix);
-    expect(prefixes).toContain("projects/");
+    // Source video, exports and rendered cue audio live for the project (A-17). Only regenerable
+    // media expires.
+    expect(prefixes).not.toContain("projects/");
+    expect(prefixes).not.toContain("audio/");
+    expect(prefixes).toEqual(expect.arrayContaining(["frames/", "keyframes/", "cache/"]));
   });
 
   it("uses an on-demand DynamoDB table with string keys pk and sk", () => {

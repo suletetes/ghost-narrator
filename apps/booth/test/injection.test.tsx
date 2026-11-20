@@ -18,6 +18,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** The library gates its form on the session class. These tests exercise a describer session. */
+function asDescriber(
+  fetchMock: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>,
+) {
+  return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input) === "/api/session") {
+      return Response.json({ session: { class: "describer" } });
+    }
+    return fetchMock(input, init);
+  });
+}
+
 describe("a project title with instruction text (case 2)", () => {
   it("is shown as text and creates no element from the markup", async () => {
     vi.stubGlobal(
@@ -56,7 +68,7 @@ describe("an upload file name with instruction text (case 2, T-031)", () => {
         return new Response(null, { status: 200 });
       return Response.json({ projects: [] });
     });
-    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("fetch", asDescriber(fetchMock));
     const { container } = render(<ProjectLibrary />);
     await waitFor(() => expect(screen.getByText("No projects yet. Create one above to start.")));
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Harbour clip" } });

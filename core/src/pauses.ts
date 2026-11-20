@@ -16,36 +16,43 @@ export interface PauseResult {
 }
 
 /**
- * A pause point is free when it is inside no speech or read-aloud block, and it is outside every
- * placed cue together with that cue's margin on both sides (AC-SCH-6, REQ-SCH-020).
+ * A pause window starting at `t` is free when the whole `[t, t+duration)` lies in no speech or
+ * read-aloud block, and its start is outside every placed cue together with that cue's margin on
+ * both sides (AC-SCH-6, REQ-SCH-020, F21). Checking only the start instant would let an extended
+ * description cut into speech that begins just after the pause starts.
  */
 function isFree(
   t: Millis,
+  duration: Millis,
   blocks: readonly Interval[],
   placed: readonly PlacedCue[],
   margin: Millis,
 ): boolean {
+  const windowEnd = t + duration;
   return (
-    blocks.every((b) => !(b.start < t && t < b.end)) &&
+    blocks.every((b) => b.end <= t || windowEnd <= b.start) &&
     placed.every((p) => t < p.start - margin || t > p.end + margin)
   );
 }
 
 /**
- * The free point nearest the anchor within tolerance, or null. At equal distance the earlier point
- * wins (REQ-SCH-021). Points outside the clip are never used.
+ * The start of the free window nearest the anchor within tolerance, or null. At equal distance the
+ * earlier point wins (REQ-SCH-021). The whole window must fit inside the clip, so a start too near
+ * the end is never used.
  */
 function nearestFreePoint(
   anchor: Millis,
   tolerance: Millis,
   durationMs: Millis,
+  duration: Millis,
   free: (t: Millis) => boolean,
 ): Millis | null {
-  // Once anchor - d is below 0 and anchor + d is past the clip, no later d can give a point inside it.
-  for (let d = 0; d <= tolerance && (anchor - d >= 0 || anchor + d <= durationMs); d++) {
+  const lastStart = durationMs - duration;
+  // Once anchor - d is below 0 and anchor + d is past the last valid start, no later d can help.
+  for (let d = 0; d <= tolerance && (anchor - d >= 0 || anchor + d <= lastStart); d++) {
     const candidates = d === 0 ? [anchor] : [anchor - d, anchor + d];
     for (const t of candidates) {
-      if (t >= 0 && t <= durationMs && free(t)) return t;
+      if (t >= 0 && t <= lastStart && free(t)) return t;
     }
   }
   return null;
@@ -78,8 +85,8 @@ export function placePauses(
       unplaced.push({ cueId: cue.id, reason: "pause-budget" });
       continue;
     }
-    const at = nearestFreePoint(cue.anchor, config.toleranceMs, durationMs, (t) =>
-      isFree(t, blocks, placed, config.marginMs),
+    const at = nearestFreePoint(cue.anchor, config.toleranceMs, durationMs, duration, (t) =>
+      isFree(t, duration, blocks, placed, config.marginMs),
     );
     if (at === null) {
       unplaced.push({ cueId: cue.id, reason: "outside-tolerance" });

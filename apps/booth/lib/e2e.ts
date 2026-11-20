@@ -12,9 +12,19 @@
 
 export const E2E_ENV_FLAG = "BOOTH_E2E";
 
-/** Browser projects Playwright runs. The two approval journeys get one seeded project per engine. */
-export const E2E_BROWSERS = ["chromium", "firefox", "webkit"] as const;
+/**
+ * Projects Playwright runs. Three are desktop engines, and "mobile" is a Pixel 5 touch device.
+ * The two approval journeys get one seeded project per entry so parallel runs never share a mutable
+ * project. The Playwright browserName fixture is "chromium" for the touch device, so callers
+ * resolve the seed key from the project name, not from that fixture.
+ */
+export const E2E_BROWSERS = ["chromium", "firefox", "webkit", "mobile"] as const;
 export type E2eBrowser = (typeof E2E_BROWSERS)[number];
+
+/** Narrows a Playwright project name to a seed key. The touch project is named "mobile". */
+export function isE2eBrowser(value: string): value is E2eBrowser {
+  return (E2E_BROWSERS as readonly string[]).includes(value);
+}
 
 /** Project ids the journeys navigate to. Kept here so a test file can import them without loading server code. */
 export const E2E_PROJECT_IDS = {
@@ -22,11 +32,13 @@ export const E2E_PROJECT_IDS = {
     chromium: "b1000000000000000000000000000001",
     firefox: "b1000000000000000000000000000011",
     webkit: "b1000000000000000000000000000021",
+    mobile: "b1000000000000000000000000000031",
   },
   keyboard: {
     chromium: "b1000000000000000000000000000002",
     firefox: "b1000000000000000000000000000012",
     webkit: "b1000000000000000000000000000022",
+    mobile: "b1000000000000000000000000000032",
   },
   schedule: "b1000000000000000000000000000003",
   export: "b1000000000000000000000000000004",

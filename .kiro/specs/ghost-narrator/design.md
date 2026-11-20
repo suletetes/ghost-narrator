@@ -60,11 +60,11 @@ flowchart LR
 - Web: Next.js 16 App Router, React 19, plain CSS that reads the `--gn-*` token variables. Tailwind, shadcn/ui and `@base-ui/react` are not used in this build (ADR 0013, Assumption A-25). Hosted on Vercel.
 - AWS: Bedrock (vision, model id from `BEDROCK_MODEL_ID`), Polly Neural, S3, Lambda container image, DynamoDB on-demand, CDK.
 - Tests: Vitest, fast-check, Testing Library, axe, Playwright (Planned, owner BS-T14).
-- Decision records live in `docs/adr/` (Done, T-011, records 0001 to 0013; 0013 is Proposed): DynamoDB over Supabase, name retention, Vercel plus AWS split, visual identity, and the Tailwind deferral.
+- Decision records live in `docs/adr/` (Done, T-011, records 0001 to 0013; 0013 is Accepted): DynamoDB over Supabase, name retention, Vercel plus AWS split, visual identity, and the Tailwind deferral.
 
 ### 2.3 Pipeline stages
 
-This list is the single stage order. `docs/ARCHITECTURE.md`, REQ-STU-006 and `ghost-narrator-ui/ui.md` section 4 follow it. The studio shows stages 1 to 7 as Probe, Shots, Title cards, Speech map, Drafts, Critic and Measure, then Schedule (stage 9, first placement). Review (8) and Export (10) are separate screens.
+This list is the single stage order. `docs/ARCHITECTURE.md` and REQ-STU-006 follow it, as did section 4 of the removed `ghost-narrator-ui/ui.md`, whose replacement sources are `docs/adr/0009-visual-identity.md` and `tokens.css` at the repository root. The studio shows stages 1 to 7 as Probe, Shots, Title cards, Speech map, Drafts, Critic and Measure, then Schedule (stage 9, first placement). Review (8) and Export (10) are separate screens.
 
 1. Probe (ingest): upload, `ffprobe`, size and duration checks (REQ-ING-001 to REQ-ING-004). The studio shows this stage as Probe. Its `StageName` is `probe` (section 3.1).
 2. Shots: ffmpeg scene filter, merge close cuts, keyframes (REQ-SHT-001 to REQ-SHT-004).
@@ -409,7 +409,7 @@ Every error has a stable code, a safe user message and a correlation id (REQ-SEC
 | `E_RUN_TIMEOUT` | analysis | A Worker invocation reached its time limit, or an active run's `updatedAt` is 900 seconds old. The stage in progress is marked failed (section 10.1, active run) | yes, from the failed stage (section 10.1, retry) |
 | `E_INTERNAL` | any route | An unexpected server error. The response carries only the code, a generic message and the correlation id. The error name is logged with the same id | yes, retry the request |
 
-`unplaced` is a scheduling result, not an error. The user text for each code is in `ghost-narrator-ui/ui.md` section 9. The HTTP status of each code is in `booth-studio/design.md` section 6.
+`unplaced` is a scheduling result, not an error. The user text for each code was in section 9 of the removed `ghost-narrator-ui/ui.md`, whose replacement sources are `docs/adr/0009-visual-identity.md` and `tokens.css` at the repository root. The HTTP status of each code is in `booth-studio/design.md` section 6.
 
 ## 9. Trust boundaries
 
@@ -480,7 +480,7 @@ One executor owns the whole analysis run: the Worker. The Booth starts it once, 
 
 - **Audio render.** `CueMeasurer.measureAndRender` (section 3.2) renders the cue's audio with Polly and stores it at `audio/<projectId>/<cueId>/<measuredHash>.mp3`. It runs in stage 7 for every cue, on the transition edit path when cue text is saved, and on the PATCH settings path when voice or rate changes. `durationMs` and `measuredHash` are written only after the object is stored, so every stored hash has an object. A changed text, voice or rate changes the hash and therefore the key, and the old object is never served for the new hash. The audio route (booth-studio section 6.1) returns a URL only for the object whose key matches the cue's current `measuredHash`, and it never renders. Rendered audio lasts for the life of the project and is deleted with it (REQ-SEC-010, Assumption A-17). The cost of each render falls under REQ-SEC-007.
 - **Executor of each stage.** Stages 1 to 4 (ingest, shots, title cards, speech map) run ffmpeg in the Worker. Stage 5 (drafts) and the title card OCR call Bedrock from the Worker through `VisionDrafter`. Stage 6 (critic) and stage 7 (measure, Polly through `CueMeasurer`) also run in the Worker. The Booth never calls Bedrock in a loop.
-- **Where state lives.** The Worker writes one `StageRecord` per stage to the repository (section 3.1): state (waiting, running, done, failed), error code from section 8, start and end time, and the list of failed shot ids. The Booth route `GET /api/projects/[id]/analysis` returns these records. The Studio polls it every 2 seconds while a stage runs (`ghost-narrator-ui/ui.md` section 4).
+- **Where state lives.** The Worker writes one `StageRecord` per stage to the repository (section 3.1): state (waiting, running, done, failed), error code from section 8, start and end time, and the list of failed shot ids. The Booth route `GET /api/projects/[id]/analysis` returns these records. The Studio polls it every 2 seconds while a stage runs (section 4 of the removed `ghost-narrator-ui/ui.md`, replaced by `docs/adr/0009-visual-identity.md` and `tokens.css` at the repository root).
 - **A failed shot.** A vision or Polly failure on one shot is stored on that shot with its error code, the stage record lists the shot, and the run continues with the other shots (REQ-DRF-006, REQ-DRF-013). A failure of a whole stage (for example `E_FFMPEG`) marks that stage failed and stops the run.
 - **Active run.** A run is active when any `StageRecord` of the project is `waiting` or `running` and that record's `updatedAt` is less than 900 seconds old. The Worker updates `updatedAt` at each stage and at each shot. An analyze start, a project delete or a read that finds a run whose `updatedAt` is 900 seconds old or older marks its running stage `failed` with `E_RUN_TIMEOUT` and treats the run as ended. A second start while a run is active returns `E_STATE_ILLEGAL_TRANSITION` and starts nothing (REQ-STU-023). A delete while a run is active returns `E_STATE_ILLEGAL_TRANSITION` (REQ-STU-024).
 - **Retry.** `POST /api/projects/[id]/analyze` with `{ retry: true }` resumes from the first stage whose state is `failed` or `cancelled`. Stages that are `done` are skipped. With `{ retry: true, shotIds: [...] }` it redoes only the listed shots (REQ-DRF-013). Frame descriptions are cached by image hash and model id (REQ-DRF-004, REQ-DRF-011), so a retry does not pay twice for them. A retry while a run is active is refused with `E_STATE_ILLEGAL_TRANSITION`.
@@ -584,7 +584,7 @@ Controls: AWS Budgets alarms at $25 and $50, cache by image hash, cheap model in
 
 ## 13. Decisions
 
-Decision ids `D-NNN` are defined only in this table. Other documents cite them and never reuse the prefix. `ghost-narrator-ui/ui.md` keeps its own design decisions as `UD-NNN`.
+Decision ids `D-NNN` are defined only in this table. Other documents cite them and never reuse the prefix. The removed `ghost-narrator-ui/ui.md` kept its own design decisions as `UD-NNN`; its replacement sources are `docs/adr/0009-visual-identity.md` and `tokens.css` at the repository root.
 
 | Id | Decision | Status |
 |---|---|---|
@@ -604,7 +604,7 @@ Decision ids `D-NNN` are defined only in this table. Other documents cite them a
 | D-014 | The pure authorization checks (session class, owner match, constant-time invite comparison) live in `core/src/authz.ts`. Cookie and storage code lives in Booth. | Decided. Implemented in PC-T15. |
 | D-015 | Transitions run in Booth through `core.transition`. The Worker is system-only, and `worker/src/transition.ts` moves to Booth. | Decided. Move in BS-T08. |
 | D-016 | Route contract: `/app` and `/app/[projectId]`, as in booth-studio requirements section 3. The flat `/projects`, `/studio` and `/settings` routes are a prototype until BS-T16. | Decided. Migration in BS-T16. |
-| D-017 | Styling stack: plain CSS with `--gn-*` tokens, not Tailwind, shadcn/ui or `@base-ui/react` (ADR 0013, Proposed, Assumption A-25). | Open assumption (A-25). Owner confirms ADR 0013. |
+| D-017 | Styling stack: plain CSS with `--gn-*` tokens, not Tailwind, shadcn/ui or `@base-ui/react` (ADR 0013, Accepted, Assumption A-25). | Accepted (ADR 0013). |
 
 ## 14. Testing strategy
 

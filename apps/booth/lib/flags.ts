@@ -48,11 +48,19 @@ export async function flagCue(
     from: cue.status,
     to: cue.status,
   };
-  await repo.appendFlag(projectId, flag);
   const response = { decision: flag };
-  await repo.putIdempotency(scope, {
+  const record = {
     response,
     expiresAt: new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString(),
-  });
+  };
+  // O1: claim the scope atomically before appending the flag, so two concurrent identical requests
+  // cannot both leave a flag. The loser returns the winner's stored response, an expired claim does
+  // not block the append and is replaced by the write below.
+  const claim = await repo.claimIdempotency(scope, record);
+  if (claim !== null && Date.parse(claim.expiresAt) > deps.now.getTime()) {
+    return ok(claim.response as { decision: FlagRecord });
+  }
+  await repo.appendFlag(projectId, flag);
+  await repo.putIdempotency(scope, record);
   return ok(response);
 }

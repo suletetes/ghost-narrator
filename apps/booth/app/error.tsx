@@ -23,6 +23,9 @@ export default function ErrorPage({
         },
         () => announce("The correlation code could not be copied. Select it and copy it by hand."),
       );
+    } else {
+      // No clipboard API (for example an insecure context). Tell the reader to copy by hand.
+      announce("The correlation code could not be copied. Select it and copy it by hand.");
     }
   }
 
@@ -63,7 +66,10 @@ export default function ErrorPage({
           >
             Correlation id
           </span>
-          <span className="gn-mono" style={{ fontSize: "13px", color: "var(--gn-text-primary)" }}>
+          <span
+            className="gn-mono"
+            style={{ fontSize: "13px", color: "var(--gn-text-primary)", userSelect: "text" }}
+          >
             {correlationId}
           </span>
         </div>

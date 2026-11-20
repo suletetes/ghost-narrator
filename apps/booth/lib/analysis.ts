@@ -169,22 +169,53 @@ export function settledRun(run: RunRecord | null, stages: StageRecord[], now: Da
   };
 }
 
+/** How many times a conditional run or stage write is retried after a concurrent write (F15). */
+const CONDITIONAL_ATTEMPTS = 3;
+
 /**
- * Applies `settledRun` and stores the result. Write paths call this; the GET route only reads.
+ * Applies `settledRun` and stores the result with conditional writes. Write paths call this; the GET
+ * route only reads. A stage the Worker finished, or a run it updated, between the read and the write
+ * makes the condition fail, so the whole check is retried rather than overwriting newer state (F15).
  * Returns the run as it is after this check.
  */
 export async function settleStaleRun(
   deps: Pick<AnalysisDeps, "repo" | "now">,
   projectId: string,
 ): Promise<RunRecord | null> {
-  const run = await deps.repo.getRun(projectId);
-  if (!run || !run.active) return run;
-  const stages = await deps.repo.getStages(projectId);
-  const settled = settledRun(run, stages, deps.now);
-  if (settled.change === null) return settled.run;
-  for (const stage of settled.change.timedOut) await deps.repo.putStage(stage);
-  await deps.repo.putRun(projectId, settled.run);
-  return settled.run;
+  for (let attempt = 0; attempt < CONDITIONAL_ATTEMPTS; attempt++) {
+    const run = await deps.repo.getRun(projectId);
+    if (!run || !run.active) return run;
+    const stages = await deps.repo.getStages(projectId);
+    const settled = settledRun(run, stages, deps.now);
+    if (settled.change === null) return settled.run;
+    let applied = true;
+    for (const stage of settled.change.timedOut) {
+      const stored = stages.find((s) => s.stage === stage.stage);
+      if (!stored || !(await deps.repo.putStageIfUnchanged(stage, stored))) {
+        applied = false;
+        break;
+      }
+    }
+    if (!applied) continue;
+    if (!(await deps.repo.putRunIfUnchanged(projectId, settled.run, run))) continue;
+    return settled.run;
+  }
+  // Three concurrent changes are enough to stop settling for now. The next write will try again.
+  return deps.repo.getRun(projectId);
+}
+
+/** Clear `active` on a run we claimed but could not start, without overwriting a concurrent write. */
+async function deactivateClaimedRun(
+  repo: BoothRepository,
+  projectId: string,
+  updatedAt: string,
+): Promise<void> {
+  for (let attempt = 0; attempt < CONDITIONAL_ATTEMPTS; attempt++) {
+    const stored = await repo.getRun(projectId);
+    if (!stored || !stored.active) return;
+    const next: RunRecord = { ...stored, active: false, updatedAt };
+    if (await repo.putRunIfUnchanged(projectId, next, stored)) return;
+  }
 }
 
 /**
@@ -244,7 +275,7 @@ export async function startRun(
   }
   const gate = await claimGeneration({ repo: deps.repo, session, now: deps.now, cap: deps.cap });
   if (!gate.ok) {
-    await deps.repo.putRun(projectId, { ...run, active: false, updatedAt: nowIso });
+    await deactivateClaimedRun(deps.repo, projectId, nowIso);
     return gate;
   }
   const launched = await deps.launcher.start({
@@ -253,7 +284,7 @@ export async function startRun(
     ...(retry.value !== undefined ? { retry: retry.value } : {}),
   });
   if (!launched.ok) {
-    await deps.repo.putRun(projectId, { ...run, active: false, updatedAt: nowIso });
+    await deactivateClaimedRun(deps.repo, projectId, nowIso);
     return launched;
   }
   return ok({ run: runView(run) });
@@ -270,9 +301,21 @@ export async function cancelRun(
   if (!auth.ok) return auth;
   const current = await settleStaleRun(deps, projectId);
   if (!current?.active) return err("E_STATE_ILLEGAL_TRANSITION", "No analysis run is active.");
-  const next: RunRecord = { ...current, cancelRequested: true, updatedAt: deps.now.toISOString() };
-  await deps.repo.putRun(projectId, next);
-  return ok({ run: runView(next) });
+  // Re-read and write conditionally: the Worker updates `updatedAt` as it works, and a plain put here
+  // would erase that progress or revive a run it just ended (F15).
+  for (let attempt = 0; attempt < CONDITIONAL_ATTEMPTS; attempt++) {
+    const stored = await deps.repo.getRun(projectId);
+    if (!stored?.active) break;
+    const next: RunRecord = {
+      ...stored,
+      cancelRequested: true,
+      updatedAt: deps.now.toISOString(),
+    };
+    if (await deps.repo.putRunIfUnchanged(projectId, next, stored)) {
+      return ok({ run: runView(next) });
+    }
+  }
+  return err("E_STATE_ILLEGAL_TRANSITION", "The analysis run changed while cancelling. Try again.");
 }
 
 /**

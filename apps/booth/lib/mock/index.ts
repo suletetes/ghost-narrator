@@ -3,7 +3,7 @@ import { DEFAULT_SCHEDULER_CONFIG } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
 import { STAGE_NAMES } from "@ghost-narrator/worker/src/stages";
 import { measureHash } from "../../src/measure-hash";
-import { E2E_BROWSERS, E2E_PROJECT_IDS, e2eEnabled } from "../e2e";
+import { E2E_BROWSERS, E2E_PROJECT_IDS, e2eEnabled, productionSignal } from "../e2e";
 import type { BoothRepository, StoredCue, Timeline } from "../repository/types";
 import type { ObjectStorage } from "../storage";
 
@@ -27,6 +27,9 @@ export const REAL_CONFIG_SIGNALS = [
 ] as const;
 
 export function mockEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  // A production signal wins at call time too, so a runtime switch cannot turn on the mock session
+  // in a deployed build (BUG-009). Playwright's local production build has none of these signals.
+  if (productionSignal(env) !== null) return false;
   // Playwright forces the mock session behaviour even though NODE_ENV is production and S3_BUCKET is
   // set. This is the only e2e concession in this module. It gives local requests a describer session
   // so the four journeys can write through the real routes.

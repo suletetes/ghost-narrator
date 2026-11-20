@@ -95,6 +95,41 @@ describe("placePauses order of failures (N-14)", () => {
     expect(r.unplaced).toEqual([{ cueId: "p1", reason: "outside-tolerance" }]);
   });
 
+  it("keeps the whole pause window clear of a placed cue, not just its start (BUG-001)", () => {
+    const placed: PlacedCue[] = [{ cueId: "c1", start: 5000, end: 6000 }];
+    const r = placePauses(base, placed, [extended("p1", 2000, 3100)]);
+    const at = r.pauses[0]?.at ?? -1;
+    expect(r.unplaced).toEqual([]);
+    // The window must end by 4750 (cue start minus margin) rather than start at 2000 and cut in.
+    expect(at + 3100 <= 4750 || at >= 6250).toBe(true);
+  });
+
+  it("does not overlap two extended pauses (BUG-001)", () => {
+    const r = placePauses(base, [], [extended("p1", 5000, 1500), extended("p2", 5500, 1500)]);
+    expect(r.pauses).toHaveLength(2);
+    const [a, b] = r.pauses;
+    expect(
+      (a as { at: number; duration: number }).at + (a as { duration: number }).duration <=
+        (b as { at: number }).at ||
+        (b as { at: number; duration: number }).at + (b as { duration: number }).duration <=
+          (a as { at: number }).at,
+    ).toBe(true);
+  });
+
+  it("ignores an extended title-card cue, which is placed at its block (BUG-003)", () => {
+    const card: Cue = {
+      id: "t1",
+      shotId: "s0",
+      text: "Title",
+      anchor: 5000,
+      duration: 1500,
+      status: "extended",
+      confidence: 1,
+      source: "title-card",
+    };
+    expect(placePauses(base, [], [card])).toEqual({ pauses: [], unplaced: [] });
+  });
+
   it("keeps a pause clear of a placed cue's margin (AC-SCH-6)", () => {
     const placed: PlacedCue[] = [{ cueId: "c1", start: 4000, end: 6000 }];
     const r = placePauses(base, placed, [extended("p1", 5000, 1200)]);

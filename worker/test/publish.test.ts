@@ -356,6 +356,30 @@ describe("DynamoBoothPublisher", () => {
     expect(await publisher.listCueIds(PROJECT_ID)).toEqual(new Set());
     expect(await publisher.getTimeline(PROJECT_ID)).toBeNull();
   });
+
+  it("reserves distinct cap slots conditionally and releases them on failure (BUG-020)", async () => {
+    const { fake, client } = dynamoFake();
+    const publisher = new DynamoBoothPublisher(client, "table");
+    expect(await publisher.reserveShorten(PROJECT_ID, "c1", 2)).toBe(0);
+    expect(await publisher.reserveShorten(PROJECT_ID, "c1", 2)).toBe(1);
+    expect(await publisher.reserveShorten(PROJECT_ID, "c1", 2)).toBeNull();
+    expect(fake.items.has(`PROJECT#${PROJECT_ID}|SHORTEN#c1#0`)).toBe(true);
+    await publisher.releaseShorten(PROJECT_ID, "c1", 0);
+    expect(fake.items.has(`PROJECT#${PROJECT_ID}|SHORTEN#c1#0`)).toBe(false);
+    expect(await publisher.reserveShorten(PROJECT_ID, "c1", 2)).toBe(0);
+  });
+
+  it("skips a corrupt stored body instead of throwing out of the read path (BUG-022)", async () => {
+    const { fake, client } = dynamoFake();
+    const publisher = new DynamoBoothPublisher(client, "table");
+    fake.items.set(`PROJECT#${PROJECT_ID}|CUE#bad`, {
+      pk: { S: `PROJECT#${PROJECT_ID}` },
+      sk: { S: "CUE#bad" },
+      body: { S: "{not json" },
+    });
+    await expect(publisher.listCues(PROJECT_ID)).resolves.toEqual([]);
+    await expect(publisher.listCueIds(PROJECT_ID)).resolves.toEqual(new Set());
+  });
 });
 
 describe("runAnalysisEvent publishes the run", () => {

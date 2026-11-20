@@ -7,6 +7,12 @@ import { DOWNLOAD_SECONDS } from "./limits";
 import { scheduleInput } from "./schedule";
 import type { BoothRepository, StoredCue } from "./repository/types";
 import { EMPTY_TIMELINE } from "./repository/types";
+import {
+  acquireIdempotency,
+  completedIdempotency,
+  idempotencyScope,
+  isReplayable,
+} from "./idempotency";
 import type { ObjectStorage } from "./storage";
 import { workerFromEnv } from "./worker";
 import type { WorkerCaller } from "./worker";
@@ -147,9 +153,7 @@ export async function exportProject(
   const scope = exportScope(session, projectId, input);
   if (scope !== null) {
     const prior = await deps.repo.getIdempotency(scope);
-    if (prior && Date.parse(prior.expiresAt) > deps.now.getTime()) {
-      return ok(prior.response as ExportLinks);
-    }
+    if (isReplayable(prior, deps.now.getTime())) return ok(prior.response as ExportLinks);
   }
 
   const cues: StoredCue[] = await deps.repo.listCues(projectId);
@@ -159,41 +163,68 @@ export async function exportProject(
   if (!scheduled.ok) return scheduled;
   const built = buildExport({ ...scheduleArgs, schedule: scheduled.value });
   if (!built.ok) return built;
+  if (input.includeMix && !deps.mixer.configured) return err("E_FFMPEG", MIXER_UNAVAILABLE);
+  const plan = input.includeMix ? mixCuesFor(projectId, cues, scheduled.value) : null;
+  if (plan && !plan.ok) return plan;
+
+  // Claim before the paid generation and the mix call, so concurrent identical exports do not both
+  // spend a slot or write objects (BUG-006). The claim holds no replayable response (BUG-005).
+  // The record lives only as long as the links it holds; after that a replay would be a dead link.
+  const expiresAt = new Date(deps.now.getTime() + DOWNLOAD_SECONDS * 1000).toISOString();
+  if (scope !== null) {
+    const acquired = await acquireIdempotency(deps.repo, scope, expiresAt, deps.now.getTime());
+    if (acquired.kind === "replay") return ok(acquired.response as ExportLinks);
+    if (acquired.kind === "busy") {
+      return err("E_RATE_LIMITED", "A matching request is in progress. Try again shortly.");
+    }
+  }
 
   let mix: string | null = null;
-  if (input.includeMix) {
-    // All gating runs before any object is written (F13), so a refusal leaves no VTT or sidecar behind.
-    if (!deps.mixer.configured) return err("E_FFMPEG", MIXER_UNAVAILABLE);
-    const plan = mixCuesFor(projectId, cues, scheduled.value);
-    if (!plan.ok) return plan;
-    const gate = await claimGeneration({ repo: deps.repo, session, now: deps.now, cap: deps.cap });
-    if (!gate.ok) return gate;
-    const mixed = await deps.mixer.mix({ projectId, cues: plan.value });
-    if (!mixed.ok) return mixed;
-    mix = await deps.storage.presignDownload(mixed.value, DOWNLOAD_SECONDS);
-  }
+  try {
+    if (input.includeMix && plan?.ok) {
+      const gate = await claimGeneration({
+        repo: deps.repo,
+        session,
+        now: deps.now,
+        cap: deps.cap,
+      });
+      if (!gate.ok) {
+        if (scope !== null) await deps.repo.releaseIdempotency(scope);
+        return gate;
+      }
+      const mixed = await deps.mixer.mix({ projectId, cues: plan.value });
+      if (!mixed.ok) {
+        if (scope !== null) await deps.repo.releaseIdempotency(scope);
+        return mixed;
+      }
+      mix = await deps.storage.presignDownload(mixed.value, DOWNLOAD_SECONDS);
+    }
 
-  const keys = exportKeys(projectId);
-  await deps.storage.putText(keys.vtt, built.value.vtt, "text/vtt; charset=utf-8");
-  await deps.storage.putText(
-    keys.sidecar,
-    JSON.stringify(built.value.sidecar, null, 2),
-    "application/json; charset=utf-8",
-  );
+    const keys = exportKeys(projectId);
+    await deps.storage.putText(keys.vtt, built.value.vtt, "text/vtt; charset=utf-8");
+    await deps.storage.putText(
+      keys.sidecar,
+      JSON.stringify(built.value.sidecar, null, 2),
+      "application/json; charset=utf-8",
+    );
 
-  const links: ExportLinks = {
-    vtt: await deps.storage.presignDownload(keys.vtt, DOWNLOAD_SECONDS),
-    sidecar: await deps.storage.presignDownload(keys.sidecar, DOWNLOAD_SECONDS),
-    mix,
-  };
-  if (scope !== null) {
-    await deps.repo.putIdempotency(scope, {
-      response: links,
-      // The record lives only as long as the links it holds; after that a replay would be a dead link.
-      expiresAt: new Date(deps.now.getTime() + DOWNLOAD_SECONDS * 1000).toISOString(),
-    });
+    const links: ExportLinks = {
+      vtt: await deps.storage.presignDownload(keys.vtt, DOWNLOAD_SECONDS),
+      sidecar: await deps.storage.presignDownload(keys.sidecar, DOWNLOAD_SECONDS),
+      mix,
+    };
+    if (scope !== null) {
+      if (!(await deps.repo.finalizeIdempotency(scope, completedIdempotency(links, expiresAt)))) {
+        const done = await deps.repo.getIdempotency(scope);
+        if (isReplayable(done, deps.now.getTime())) return ok(done.response as ExportLinks);
+        return err("E_INTERNAL", "The export claim was completed elsewhere.");
+      }
+    }
+    return ok(links);
+  } catch (error) {
+    if (scope !== null) await deps.repo.releaseIdempotency(scope);
+    throw error;
   }
-  return ok(links);
 }
 
 /** The idempotency scope for one export request, or null when the caller sent no key (F13). */
@@ -204,7 +235,13 @@ function exportScope(
 ): string | null {
   if (input.idempotencyKey === undefined) return null;
   const hashed = createHash("sha256").update(input.idempotencyKey).digest("hex").slice(0, 32);
-  return `${session.id}|export|${projectId}|${input.includeMix ? "mix" : "vtt"}|${hashed}`;
+  return idempotencyScope(
+    projectId,
+    session.id,
+    "export",
+    input.includeMix ? "mix" : "vtt",
+    hashed,
+  );
 }
 
 /**

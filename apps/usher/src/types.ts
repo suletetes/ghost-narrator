@@ -38,7 +38,19 @@ export interface VideoFacts {
   /** True when a spread prop on the video may set `data-usher-alt`. */
   spread: boolean;
   tracks: TrackFacts[];
+  /**
+   * True when a child (a fragment, conditional, component or spread child) might render a track
+   * the parser cannot see. The rule reports `info` rather than a false `error` in that case
+   * (BUG-042). Optional so callers that build VideoFacts directly stay compatible.
+   */
+  opaqueChildren?: boolean;
 }
 
 export type ParseResult =
-  { ok: true; videos: VideoFacts[] } | { ok: false; line: number; column: number; message: string };
+  | {
+      ok: true;
+      videos: VideoFacts[];
+      /** 1-based lines of real suppression comments, taken from the parser rather than raw text. */
+      suppressionLines?: readonly number[];
+    }
+  | { ok: false; line: number; column: number; message: string };

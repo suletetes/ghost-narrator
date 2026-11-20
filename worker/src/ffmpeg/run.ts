@@ -16,20 +16,29 @@ export interface ProcessOutput {
   stderr: string;
 }
 
-/** Runs one program with an argument array. Rejects on a non-zero exit or on timeout. */
+/**
+ * Runs one program with an argument array. Rejects on a non-zero exit or on timeout. The optional
+ * signal is forwarded to `execFile` so an aborted call kills the child instead of leaving it
+ * running after the caller has given up (BUG-036). It is optional so existing three-argument
+ * runners stay assignable.
+ */
 export type ProcessRunner = (
   file: string,
   args: readonly string[],
   timeoutMs: number,
+  signal?: AbortSignal,
 ) => Promise<ProcessOutput>;
 
-/** The real runner. `execFile` never starts a shell, so arguments are never interpreted (REQ-SEC-009). */
-export const runProcess: ProcessRunner = (file, args, timeoutMs) =>
+/**
+ * The real runner. `execFile` never starts a shell, so arguments are never interpreted (REQ-SEC-009).
+ * Passing the call's abort signal to `execFile` also kills an in-flight child on timeout/cancel.
+ */
+export const runProcess: ProcessRunner = (file, args, timeoutMs, signal) =>
   new Promise((resolve, reject) => {
     execFile(
       file,
       [...args],
-      { timeout: timeoutMs, maxBuffer: MAX_OUTPUT_BYTES, windowsHide: true },
+      { timeout: timeoutMs, maxBuffer: MAX_OUTPUT_BYTES, windowsHide: true, signal },
       (error, stdout, stderr) => {
         if (error) reject(error);
         else resolve({ stdout, stderr });
@@ -47,18 +56,37 @@ export interface FfmpegCall {
 }
 
 /**
+ * A programmer error is never a transient process failure. `TypeError` (for example from a
+ * malformed argument array), `ReferenceError`, `SyntaxError` and `RangeError` are rethrown so the
+ * real bug is not retried and hidden behind a generic `E_FFMPEG` (BUG-026). Ordinary errors from
+ * the child process and abort errors still take the retry path below.
+ */
+function isProgrammerError(error: unknown): boolean {
+  return (
+    error instanceof TypeError ||
+    error instanceof ReferenceError ||
+    error instanceof SyntaxError ||
+    error instanceof RangeError
+  );
+}
+
+/**
  * Runs one ffmpeg or ffprobe call. A failure or timeout is retried once, then returns `E_FFMPEG`
- * with the stage name. The message carries no stderr, arguments or paths.
+ * with the stage name. The message carries no stderr, arguments or paths. An optional abort signal
+ * is passed to each attempt so the child is killed on cancel, and once aborted no retry starts.
  */
 export async function runFfmpeg(
   call: FfmpegCall,
   runner: ProcessRunner = runProcess,
   timeoutMs: number = FFMPEG_TIMEOUT_MS,
+  signal?: AbortSignal,
 ): Promise<Result<ProcessOutput>> {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     try {
-      return ok(await runner(call.binary, call.args, timeoutMs));
-    } catch {
+      return ok(await runner(call.binary, call.args, timeoutMs, signal));
+    } catch (error) {
+      if (isProgrammerError(error)) throw error;
+      if (signal?.aborted) break;
       // Fall through to the next attempt. The last failure is reported below.
     }
   }

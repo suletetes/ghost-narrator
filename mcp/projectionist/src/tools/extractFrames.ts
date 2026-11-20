@@ -70,13 +70,19 @@ export async function runExtractFrames(
   input: ExtractFramesInput,
   context: ToolContext,
 ): Promise<CallToolResult> {
-  const file = await resolveTarget(context.workdir, input);
+  const file = await resolveTarget(context.workdir, input, context.scratchDir);
   if (!file.ok) return failure(file.error.code, file.error.message);
 
   const plan = await resolveFrameTimes(context, file.value, input);
   if (!plan.ok) return failure(plan.error.code, plan.error.message);
 
-  const timesMs = [...new Set(plan.value.map((entry) => entry.timeMs))];
+  // Shot-id plans can contain the same keyframe more than once. Dedup before the write loop so
+  // a time is not rendered twice with `-y` and reported twice in `frames` (BUG-045). The first
+  // entry wins, so a time requested via shot id keeps that shot's id.
+  const unique = [
+    ...new Map(plan.value.map((entry): [Millis, FrameTime] => [entry.timeMs, entry])).values(),
+  ];
+  const timesMs = unique.map((entry) => entry.timeMs);
   const hash = frameHash(file.value, timesMs);
   const outDir = join(context.workdir, FRAME_ROOT, hash);
   try {
@@ -86,7 +92,7 @@ export async function runExtractFrames(
   }
 
   const frames: FrameRecord[] = [];
-  for (const entry of plan.value) {
+  for (const entry of unique) {
     const name = `${entry.timeMs}.jpg`;
     const outPath = join(outDir, name);
     const written = await runStage(

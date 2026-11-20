@@ -196,7 +196,7 @@ describe("list projects", () => {
     expect(list.value.projects.find((p) => p.title === "Published")?.owned).toBe(false);
   });
 
-  it("pages with a cursor and reports the next cursor", async () => {
+  it("pages with a stable keyset cursor and reports the next cursor", async () => {
     const repo = new MemoryRepository();
     const storage = new FakeStorage();
     const owner = await sessionFor(repo, true);
@@ -206,18 +206,27 @@ describe("list projects", () => {
     const first = await listProjects({ repo }, owner, { limit: 2 });
     if (!first.ok) throw new Error("list failed");
     expect(first.value.projects).toHaveLength(2);
-    expect(first.value.nextCursor).toBe("2");
-    const second = await listProjects({ repo }, owner, { limit: 2, cursor: "2" });
+    expect(first.value.nextCursor).not.toBeNull();
+    expect(first.value.nextCursor).not.toBe("2");
+    const second = await listProjects({ repo }, owner, {
+      limit: 2,
+      cursor: first.value.nextCursor ?? undefined,
+    });
     if (!second.ok) throw new Error("list failed");
     expect(second.value.projects).toHaveLength(1);
     expect(second.value.nextCursor).toBeNull();
+    // The second page never repeats a row from the first, even with equal creation times.
+    const ids = new Set(first.value.projects.map((p) => p.id));
+    expect(second.value.projects.some((p) => ids.has(p.id))).toBe(false);
   });
 
-  it("refuses a cursor that is not a whole number", async () => {
+  it("refuses a cursor that is not an encoded keyset", async () => {
     const repo = new MemoryRepository();
     const owner = await sessionFor(repo, true);
-    const r = await listProjects({ repo }, owner, { cursor: "-1" });
-    expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    for (const cursor of ["-1", "2", "not-a-cursor"]) {
+      const r = await listProjects({ repo }, owner, { cursor });
+      expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    }
   });
 });
 

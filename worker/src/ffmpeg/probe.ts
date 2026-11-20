@@ -137,5 +137,7 @@ export function parseMediaDurationMs(json: string): Result<Millis> {
   if (!Number.isFinite(seconds) || seconds <= 0) {
     return err("E_INGEST_UNSUPPORTED", "The media duration could not be read.");
   }
-  return ok(Math.round(seconds * 1000));
+  // A real but sub-millisecond render rounds to 0 ms; clamp to 1 ms so a very short cue measures
+  // successfully instead of failing the run with E_POLLY (BUG-027).
+  return ok(Math.max(1, Math.round(seconds * 1000)));
 }

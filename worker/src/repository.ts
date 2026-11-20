@@ -1,4 +1,5 @@
 import {
+  DeleteItemCommand,
   GetItemCommand,
   PutItemCommand,
   QueryCommand,
@@ -64,9 +65,19 @@ function isConditionFailed(error: unknown): boolean {
   return error instanceof Error && error.name === "ConditionalCheckFailedException";
 }
 
-function readBody<T>(item: Item | undefined): T | null {
+/**
+ * Parses a stored item body. A corrupt body is skipped with a named log instead of throwing out of
+ * the read path and aborting the run with an opaque Lambda failure (BUG-022).
+ */
+function readBody<T>(item: Item | undefined, key: string): T | null {
   const body = item?.body?.S;
-  return body === undefined ? null : (JSON.parse(body) as T);
+  if (body === undefined) return null;
+  try {
+    return JSON.parse(body) as T;
+  } catch {
+    console.warn(`Ignoring corrupt stored item ${key}: invalid JSON.`);
+    return null;
+  }
 }
 
 /** Reads every page of the items under one partition whose sort key starts with `prefix`. */
@@ -95,6 +106,11 @@ async function queryPrefix(
 
 function keyOf(pk: string, sk: string): Record<string, AttributeValue> {
   return { pk: { S: pk }, sk: { S: sk } };
+}
+
+/** Human-readable key for a read-path log when a stored body cannot be parsed (BUG-022). */
+function itemLabel(item: Item | undefined): string {
+  return `${item?.pk?.S ?? "?"}|${item?.sk?.S ?? "?"}`;
 }
 
 function itemOf(pk: string, sk: string, record: unknown): Item {
@@ -130,7 +146,7 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
     const out = await this.client.send(
       new GetItemCommand({ TableName: this.table, Key: keyOf(PROJECTS, projectId) }),
     );
-    return readBody<Project>(out.Item as Item | undefined);
+    return readBody<Project>(out.Item as Item | undefined, `PROJECTS|${projectId}`);
   }
 
   /**
@@ -145,7 +161,13 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
       );
       const raw = (out.Item as Item | undefined)?.body?.S;
       if (raw === undefined) throw new Error("The project is not stored.");
-      const merged: Project = { ...(JSON.parse(raw) as Project), ...patch };
+      let stored: Project;
+      try {
+        stored = JSON.parse(raw) as Project;
+      } catch {
+        throw new Error(`The stored project ${PROJECTS}|${projectId} has invalid JSON.`);
+      }
+      const merged: Project = { ...stored, ...patch };
       try {
         await this.client.send(
           new PutItemCommand({
@@ -168,7 +190,12 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
   async getArtifacts(projectId: string): Promise<Artifacts> {
     const bytes = await this.store.getBytes(artifactKey(projectId));
     if (bytes === null) return emptyArtifacts();
-    return JSON.parse(new TextDecoder().decode(bytes)) as Artifacts;
+    try {
+      return JSON.parse(new TextDecoder().decode(bytes)) as Artifacts;
+    } catch {
+      console.warn(`Ignoring corrupt stored item ${artifactKey(projectId)}: invalid JSON.`);
+      return emptyArtifacts();
+    }
   }
 
   async putArtifacts(projectId: string, artifacts: Artifacts): Promise<void> {
@@ -182,10 +209,16 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
   async getStages(projectId: string): Promise<StageRecord[]> {
     const items = await queryPrefix(this.client, this.table, partition(projectId), "STAGE#");
     return items
-      .map((item) => readBody<StageRecord>(item))
+      .map((item) => readBody<StageRecord>(item, itemLabel(item)))
       .filter((record): record is StageRecord => record !== null);
   }
 
+  /**
+   * Last-write-wins on the stage item. This is safe because the Booth allows one run per project at
+   * a time (single-run assumption): two writers to the same stage cannot both be active. Adding a
+   * version condition here would have to account for retries resetting a done stage to waiting, so
+   * the invariant is documented rather than enforced (BUG-033).
+   */
   async putStage(record: StageRecord): Promise<void> {
     await this.client.send(
       new PutItemCommand({
@@ -269,7 +302,12 @@ export class DynamoAnalysisRepository implements AnalysisRepository {
     );
     const raw = (out.Item as Item | undefined)?.body?.S;
     if (raw === undefined) return null;
-    return { raw, body: JSON.parse(raw) as Record<string, unknown> };
+    try {
+      return { raw, body: JSON.parse(raw) as Record<string, unknown> };
+    } catch {
+      console.warn(`Ignoring corrupt stored item ${partition(projectId)}|RUN: invalid JSON.`);
+      return null;
+    }
   }
 }
 
@@ -283,7 +321,7 @@ export class DynamoBoothPublisher implements BoothPublisher {
   async listCueIds(projectId: string): Promise<Set<string>> {
     const items = await queryPrefix(this.client, this.table, partition(projectId), "CUE#");
     const ids = items
-      .map((item) => readBody<{ id?: unknown }>(item)?.id)
+      .map((item) => readBody<{ id?: unknown }>(item, itemLabel(item))?.id)
       .filter((id): id is string => typeof id === "string");
     return new Set(ids);
   }
@@ -300,7 +338,7 @@ export class DynamoBoothPublisher implements BoothPublisher {
   async listCues(projectId: string): Promise<BoothCue[]> {
     const items = await queryPrefix(this.client, this.table, partition(projectId), "CUE#");
     return items
-      .map((item) => readBody<BoothCue>(item))
+      .map((item) => readBody<BoothCue>(item, itemLabel(item)))
       .filter((cue): cue is BoothCue => cue !== null);
   }
 
@@ -309,6 +347,43 @@ export class DynamoBoothPublisher implements BoothPublisher {
       new PutItemCommand({
         TableName: this.table,
         Item: versionedItemOf(partition(projectId), `CUE#${cue.id}`, cue),
+      }),
+    );
+  }
+
+  /**
+   * Atomically claims the next shortened-draft slot for a cue with a conditional write. Two
+   * concurrent requests race for the same slot item; only one wins, so the per-cue cap cannot be
+   * exceeded (BUG-020). Returns the claimed slot, or null when all `max` slots are taken.
+   */
+  async reserveShorten(projectId: string, cueId: string, max: number): Promise<number | null> {
+    // Start above the drafts already stored, so the cap covers drafts made by the analysis pipeline
+    // as well as by this endpoint, not just the slots claimed through this method.
+    const cues = await this.listCues(projectId);
+    const existing = cues.filter((cue) => cue.replacesCueId === cueId).length;
+    for (let slot = existing; slot < max; slot++) {
+      try {
+        await this.client.send(
+          new PutItemCommand({
+            TableName: this.table,
+            Item: keyOf(partition(projectId), `SHORTEN#${cueId}#${slot}`),
+            ConditionExpression: "attribute_not_exists(sk)",
+          }),
+        );
+        return slot;
+      } catch (error) {
+        if (!isConditionFailed(error)) throw error;
+      }
+    }
+    return null;
+  }
+
+  /** Returns a slot claimed by `reserveShorten` when the draft could not be made (BUG-020). */
+  async releaseShorten(projectId: string, cueId: string, slot: number): Promise<void> {
+    await this.client.send(
+      new DeleteItemCommand({
+        TableName: this.table,
+        Key: keyOf(partition(projectId), `SHORTEN#${cueId}#${slot}`),
       }),
     );
   }
@@ -348,7 +423,10 @@ export class DynamoBoothPublisher implements BoothPublisher {
     const out = await this.client.send(
       new GetItemCommand({ TableName: this.table, Key: keyOf(partition(projectId), "TIMELINE") }),
     );
-    return readBody<BoothTimeline>(out.Item as Item | undefined);
+    return readBody<BoothTimeline>(
+      out.Item as Item | undefined,
+      `${partition(projectId)}|TIMELINE`,
+    );
   }
 
   async putTimeline(

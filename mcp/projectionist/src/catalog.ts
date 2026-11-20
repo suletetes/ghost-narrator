@@ -17,6 +17,9 @@ export const CATALOG_FILE = "CATALOG.json";
  */
 const catalogSchema = z.record(z.string().regex(new RegExp(CATALOG_ID_PATTERN)), z.string().min(1));
 
+/** The same absolute-end check used for catalog keys, applied to the requested id (BUG-046). */
+const catalogIdPattern = new RegExp(CATALOG_ID_PATTERN);
+
 /**
  * Maps a catalog id to a real file under `published/` (AC-MCP-14). When the catalog file is
  * missing, unreadable or does not contain the id, the result is `E_NOT_FOUND` and nothing is read
@@ -25,8 +28,12 @@ const catalogSchema = z.record(z.string().regex(new RegExp(CATALOG_ID_PATTERN)),
 export async function resolveCatalogId(
   workdir: string,
   catalogId: string,
+  scratchDir?: string | undefined,
 ): Promise<Result<string>> {
   const notFound = err("E_NOT_FOUND", "The catalog id was not found.");
+  // Reject a trailing newline (or any other character) explicitly: the schema check below uses
+  // the same absolute-end pattern for catalog keys (BUG-046).
+  if (!catalogIdPattern.test(catalogId)) return notFound;
   let raw: string;
   try {
     raw = await readFile(join(workdir, PUBLISHED_DIR, CATALOG_FILE), "utf8");
@@ -59,5 +66,23 @@ export async function resolveCatalogId(
   if (!isInside(workdirRoot, publishedRoot)) {
     return err("E_VALIDATION", "The catalog is outside the working directory.");
   }
-  return resolveInside(publishedRoot, relative);
+
+  // Re-check the roots immediately before resolving the entry. This narrows the window in which
+  // `published/` could be swapped for an out-of-sandbox symlink (BUG-038). As in sandbox.ts a
+  // handle-based API would be needed to eliminate the race entirely; the residual window is
+  // documented there.
+  let currentPublished: string;
+  let currentWorkdir: string;
+  try {
+    [currentPublished, currentWorkdir] = await Promise.all([
+      realpath(join(workdir, PUBLISHED_DIR)),
+      realpath(workdir),
+    ]);
+  } catch {
+    return notFound;
+  }
+  if (!isInside(currentWorkdir, currentPublished)) {
+    return err("E_VALIDATION", "The catalog is outside the working directory.");
+  }
+  return resolveInside(currentPublished, relative, scratchDir);
 }

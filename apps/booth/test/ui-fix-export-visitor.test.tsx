@@ -8,8 +8,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("F07: the export page gates privileged controls for a visitor", () => {
-  it("disables Export and the mix checkbox and links to /app", async () => {
+describe("F07/BUG-011: a visitor can export VTT + sidecar but not the audio mix", () => {
+  it("enables Export, disables the mix checkbox and links to /app", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
@@ -22,7 +22,7 @@ describe("F07: the export page gates privileged controls for a visitor", () => {
     render(<ExportPanel projectId="p1" />);
 
     const button = await screen.findByRole("button", { name: "Export WebVTT and sidecar" });
-    expect((button as HTMLButtonElement).disabled).toBe(true);
+    expect((button as HTMLButtonElement).disabled).toBe(false);
     const mix = screen.getByRole("checkbox", { name: /Include the audio mix/ });
     expect((mix as HTMLInputElement).disabled).toBe(true);
     const link = screen.getByRole("link", { name: "Get an invite code" });

@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { describe, expect, it, vi } from "vitest";
-import { acceptInvite, claimGeneration, dailyCapFrom, runGatedPaidCall, utcDay } from "../lib/gate";
+import {
+  acceptInvite,
+  claimGeneration,
+  dailyCapFrom,
+  optionalCapFrom,
+  runGatedPaidCall,
+  utcDay,
+} from "../lib/gate";
 import { DynamoRepository } from "../lib/repository/dynamo";
 import { MemoryRepository } from "../lib/repository/memory";
 import type { BoothRepository } from "../lib/repository/types";
@@ -42,6 +49,14 @@ describe("daily cap setting", () => {
     expect(dailyCapFrom("twenty")).toBe(0);
     expect(dailyCapFrom("-3")).toBe(0);
     expect(dailyCapFrom("1.5")).toBe(0);
+  });
+
+  it("leaves secondary caps unset when absent, and fails closed on a malformed value (BUG-012)", () => {
+    expect(optionalCapFrom(undefined)).toBeUndefined();
+    expect(optionalCapFrom("")).toBeUndefined();
+    expect(optionalCapFrom("5")).toBe(5);
+    expect(optionalCapFrom("0")).toBe(0);
+    expect(optionalCapFrom("five")).toBe(0);
   });
 });
 
@@ -90,6 +105,53 @@ describe.each(backends)("generation gate: %s", (_name, make) => {
     if (!r.ok) expect(r.error.code).toBe("E_CAP_EXCEEDED");
   });
 
+  it("enforces a per-session ceiling without limiting another session (BUG-012)", async () => {
+    const repo = make();
+    const a = await describerSession(repo);
+    const b = await describerSession(repo);
+    expect(
+      (await claimGeneration({ repo, session: a, now: NOON, cap: 10, sessionCap: 1 })).ok,
+    ).toBe(true);
+    expect(
+      (await claimGeneration({ repo, session: a, now: NOON, cap: 10, sessionCap: 1 })).ok,
+    ).toBe(false);
+    expect(
+      (await claimGeneration({ repo, session: b, now: NOON, cap: 10, sessionCap: 1 })).ok,
+    ).toBe(true);
+  });
+
+  it("enforces a per-address ceiling across different sessions (BUG-012)", async () => {
+    const repo = make();
+    const a = { ...(await describerSession(repo)), address: "1.2.3.4" };
+    const b = { ...(await describerSession(repo)), address: "1.2.3.4" };
+    const c = { ...(await describerSession(repo)), address: "5.6.7.8" };
+    expect(
+      (await claimGeneration({ repo, session: a, now: NOON, cap: 10, addressCap: 1 })).ok,
+    ).toBe(true);
+    expect(
+      (await claimGeneration({ repo, session: b, now: NOON, cap: 10, addressCap: 1 })).ok,
+    ).toBe(false);
+    expect(
+      (await claimGeneration({ repo, session: c, now: NOON, cap: 10, addressCap: 1 })).ok,
+    ).toBe(true);
+  });
+
+  it("does not consume a global slot when a secondary cap refuses (BUG-012)", async () => {
+    const repo = make();
+    const a = await describerSession(repo);
+    const b = await describerSession(repo);
+    expect((await claimGeneration({ repo, session: a, now: NOON, cap: 3, sessionCap: 1 })).ok).toBe(
+      true,
+    );
+    expect((await claimGeneration({ repo, session: a, now: NOON, cap: 3, sessionCap: 1 })).ok).toBe(
+      false,
+    );
+    // The global counter has only the one successful claim, so another session gets both remaining slots.
+    expect((await claimGeneration({ repo, session: b, now: NOON, cap: 3 })).ok).toBe(true);
+    expect((await claimGeneration({ repo, session: b, now: NOON, cap: 3 })).ok).toBe(true);
+    expect((await claimGeneration({ repo, session: b, now: NOON, cap: 3 })).ok).toBe(false);
+  });
+
   it("makes no paid call on refusal, checked with a spy", async () => {
     const repo = make();
     const visitor = await resolveSession(new Request("http://localhost/"), repo, NOON);
@@ -127,7 +189,10 @@ describe("invite acceptance", () => {
     const visitor = await resolveSession(new Request("http://localhost/"), repo, NOON);
     if (!visitor.ok) throw new Error("setup failed");
     const r = await acceptInvite(repo, visitor.value.session, INVITE, INVITE);
-    expect(r).toEqual({ ok: true, value: { id: visitor.value.session.id, class: "describer" } });
+    expect(r).toMatchObject({
+      ok: true,
+      value: { id: visitor.value.session.id, class: "describer" },
+    });
   });
 
   it("leaves the session a visitor when the code is wrong or missing", async () => {

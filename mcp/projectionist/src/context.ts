@@ -16,4 +16,9 @@ export interface ToolContext {
   cardReader?: SignalAwareCardReader | undefined;
   /** Aborted when the tool call's time limit passes. No new ffmpeg run or OCR call starts after that. */
   signal?: AbortSignal | undefined;
+  /**
+   * Private directory for inode-pinned copies of validated input files (BUG-038). Created and
+   * removed per call by `guardCall`. When absent, tools use the validated path directly.
+   */
+  scratchDir?: string | undefined;
 }

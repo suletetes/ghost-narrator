@@ -4,6 +4,14 @@ import { MAX_SHORTENED_DRAFTS } from "@ghost-narrator/worker/src/drafter/critic"
 import { claimGeneration } from "./gate";
 import { runSchedule } from "./schedule";
 import type { BoothRepository, StoredCue } from "./repository/types";
+import {
+  acquireIdempotency,
+  completedIdempotency,
+  idempotencyScope,
+  isReplayable,
+  releaseOnFailure,
+} from "./idempotency";
+import { IDEMPOTENCY_WINDOW_MS } from "./transition";
 import type { WorkerCaller } from "./worker";
 
 export interface ShortenDeps {
@@ -26,6 +34,8 @@ export async function shortenCue(
   session: Session,
   projectId: string,
   cueId: string,
+  /** Optional caller key. Without one, the scope is derived from the cue's current draft count. */
+  idempotencyKey?: string | undefined,
 ): Promise<Result<StoredCue>> {
   const project = await deps.repo.getProject(projectId);
   const auth = authorizeProject(session, project, "mutate");
@@ -54,16 +64,36 @@ export async function shortenCue(
       `A cue can have at most ${MAX_SHORTENED_DRAFTS} shortened drafts.`,
     );
   }
+  // Claim before the critic/Polly call so concurrent identical requests share one paid call
+  // (BUG-006). Without a caller key, the current draft count identifies the cue state: two
+  // requests that both observed `used` drafts cannot each create a third (A-08).
+  const scope = idempotencyScope(
+    projectId,
+    session.id,
+    "shorten",
+    cueId,
+    idempotencyKey ?? `drafts-${used}`,
+  );
+  const expiresAt = new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString();
+  const prior = await deps.repo.getIdempotency(scope);
+  if (isReplayable(prior, deps.now.getTime())) return ok(prior.response as StoredCue);
+  const acquired = await acquireIdempotency(deps.repo, scope, expiresAt, deps.now.getTime());
+  if (acquired.kind === "replay") return ok(acquired.response as StoredCue);
+  if (acquired.kind === "busy") {
+    return err("E_RATE_LIMITED", "A matching request is in progress. Try again shortly.");
+  }
+  const abort = <T>(result: T): Promise<T> => releaseOnFailure(deps.repo, scope, result);
+
   const gate = await claimGeneration({
     repo: deps.repo,
     session,
     now: deps.now,
     cap: deps.cap,
   });
-  if (!gate.ok) return gate;
+  if (!gate.ok) return abort(gate);
 
   const reply = await deps.worker.call({ kind: "shorten", projectId, cueId });
-  if (!reply.ok) return reply;
+  if (!reply.ok) return abort(reply);
   const draft = reply.value as Partial<StoredCue> | null;
   if (
     typeof draft !== "object" ||
@@ -72,7 +102,12 @@ export async function shortenCue(
     draft.replacesCueId !== cueId ||
     draft.status !== "draft"
   ) {
-    return err("E_VISION_UNAVAILABLE", "The worker did not return the shorter draft.");
+    return abort(err("E_VISION_UNAVAILABLE", "The worker did not return the shorter draft."));
+  }
+  if (!(await deps.repo.finalizeIdempotency(scope, completedIdempotency(draft, expiresAt)))) {
+    const done = await deps.repo.getIdempotency(scope);
+    if (isReplayable(done, deps.now.getTime())) return ok(done.response as StoredCue);
+    return abort(err("E_INTERNAL", "The shorten claim was completed elsewhere."));
   }
   return ok(draft as StoredCue);
 }

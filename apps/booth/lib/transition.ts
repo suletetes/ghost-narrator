@@ -14,8 +14,15 @@ import { claimGeneration } from "./gate";
 import { MEASURER_NOT_CONFIGURED, rateOf } from "./cue-measure";
 import type { BoothCueMeasurer } from "./cue-measure";
 import { instructionPhrasesIn } from "./instruction-text";
-import { EMPTY_TIMELINE, VersionConflictError } from "./repository/types";
+import { EMPTY_TIMELINE, IdempotencyConflictError, VersionConflictError } from "./repository/types";
 import type { BoothRepository, FlagRecord, StoredCue, TransitionCommit } from "./repository/types";
+import {
+  acquireIdempotency,
+  completedIdempotency,
+  idempotencyScope,
+  isReplayable,
+  releaseOnFailure,
+} from "./idempotency";
 import { auditActorLabel } from "./session";
 
 /** Write limit per session (REQ-SEC-024, Assumption A-20). */
@@ -123,9 +130,15 @@ export async function applyTransition(
     return err("E_RATE_LIMITED", "Too many requests. Wait a minute.");
   }
 
-  const scope = `${session.id}|${input.cueId}|${input.action}|${input.idempotencyKey}`;
+  const scope = idempotencyScope(
+    projectId,
+    session.id,
+    input.cueId,
+    input.action,
+    input.idempotencyKey,
+  );
   const stored = await repo.getIdempotency(scope);
-  if (stored && Date.parse(stored.expiresAt) > deps.now.getTime()) {
+  if (isReplayable(stored, deps.now.getTime())) {
     return ok(stored.response as TransitionResult);
   }
 
@@ -147,15 +160,29 @@ export async function applyTransition(
     );
   }
 
-  let working: StoredCue = current;
-  let measured: { measuredHash: string; duration: number } | null = null;
   let newText: string | undefined;
   if (input.action === "edit") {
     newText = normalizeCueText(input.text ?? "");
     if (newText === "") return err("E_VALIDATION", "Edited text must not be empty.");
     if (!deps.measurer.configured) return err("E_POLLY", MEASURER_NOT_CONFIGURED);
+  }
+
+  // Claim the scope before the paid generation and the Polly call, so two concurrent identical
+  // requests cannot both spend a slot (BUG-006). The claim holds no replayable response yet.
+  const expiresAt = new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString();
+  const acquired = await acquireIdempotency(repo, scope, expiresAt, deps.now.getTime());
+  if (acquired.kind === "replay") return ok(acquired.response as TransitionResult);
+  if (acquired.kind === "busy") {
+    return err("E_RATE_LIMITED", "A matching request is in progress. Try again shortly.");
+  }
+  // Any failure after the claim releases it, so a retry with the same key does the work again.
+  const abort = <T>(result: T): Promise<T> => releaseOnFailure(repo, scope, result);
+
+  let working: StoredCue = current;
+  let measured: { measuredHash: string; duration: number } | null = null;
+  if (input.action === "edit" && newText !== undefined) {
     const gate = await claimGeneration({ repo, session, now: deps.now, cap: deps.cap });
-    if (!gate.ok) return gate;
+    if (!gate.ok) return abort(gate);
     const rendered = await deps.measurer.measureAndRender({
       projectId,
       cueId: current.id,
@@ -163,7 +190,7 @@ export async function applyTransition(
       voiceId,
       rate,
     });
-    if (!rendered.ok) return rendered;
+    if (!rendered.ok) return abort(rendered);
     measured = { measuredHash: rendered.value.measuredHash, duration: rendered.value.durationMs };
   }
 
@@ -175,7 +202,7 @@ export async function applyTransition(
       (c.status === "approved" || c.status === "extended"),
   );
   const actor = auditActorLabel(session);
-  if (!actor.ok) return actor;
+  if (!actor.ok) return abort(actor);
   const base = {
     decisionId: deps.newId(),
     at: deps.now.toISOString(),
@@ -191,10 +218,7 @@ export async function applyTransition(
 
   const idempotencyFor = (response: TransitionResult) => ({
     scope,
-    record: {
-      response,
-      expiresAt: new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString(),
-    },
+    record: completedIdempotency(response, expiresAt),
   });
   const flagsFor = (cue: StoredCue, text: string | undefined): FlagRecord[] =>
     text !== undefined && instructionPhrasesIn(text).length > 0
@@ -221,12 +245,12 @@ export async function applyTransition(
     current.replacesCueId !== undefined
   ) {
     const replaced = cues.find((c) => c.id === current.replacesCueId);
-    if (!replaced) return err("E_NOT_FOUND", "The cue this draft replaces was not found.");
+    if (!replaced) return abort(err("E_NOT_FOUND", "The cue this draft replaces was not found."));
     const r = supersede(current, replaced, "human", {
       ...base,
       supersededDecisionId: deps.newId(),
     });
-    if (!r.ok) return r;
+    if (!r.ok) return abort(r);
     const nextReplaced: StoredCue = { ...r.value.replaced, version: replaced.version + 1 };
     const nextCue: StoredCue = { ...r.value.cue, version: current.version + 1 };
     // The rejection of the replaced cue is recorded first (REQ-REV-015): the approval is 1 ms later,
@@ -246,7 +270,7 @@ export async function applyTransition(
     };
   } else {
     const r = transition(working, input.action, "human", base);
-    if (!r.ok) return r;
+    if (!r.ok) return abort(r);
     working = { ...r.value.cue, version: current.version + 1 };
     if (measured !== null) {
       working = { ...working, measuredHash: measured.measuredHash, duration: measured.duration };
@@ -260,17 +284,18 @@ export async function applyTransition(
     };
   }
 
-  // O1: claim the scope atomically before any write. Two concurrent callers with the same key race
-  // here and only one proceeds; the loser returns the winner's stored result instead of racing on
-  // the cue version. An expired record is not a claim, so the commit below replaces it.
-  const claim = await repo.claimIdempotency(commit.idempotency.scope, commit.idempotency.record);
-  if (claim !== null && Date.parse(claim.expiresAt) > deps.now.getTime()) {
-    return ok(claim.response as TransitionResult);
-  }
+  // The final response is written in the same transaction as the cues and decisions, conditionally
+  // on the pending claim still being ours. A failed commit leaves no replayable success (BUG-005).
   try {
     await repo.commitTransition(projectId, commit);
   } catch (error) {
-    if (error instanceof VersionConflictError) return versionConflict();
+    if (error instanceof IdempotencyConflictError) {
+      const done = await repo.getIdempotency(scope);
+      if (isReplayable(done, deps.now.getTime())) return ok(done.response as TransitionResult);
+      return abort(err("E_VERSION_CONFLICT", "The request was completed by another call."));
+    }
+    if (error instanceof VersionConflictError) return abort(versionConflict());
+    await repo.releaseIdempotency(scope);
     throw error;
   }
   return ok(persisted);

@@ -168,6 +168,49 @@ describe("schedule", () => {
     });
   });
 
+  it("rejects a cue anchored outside the clip (BUG-002)", () => {
+    expect(schedule(input({ cues: [cue("a", "s0", 20001, 100)] }))).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+
+  it("BUG-003: an extended title-card cue sits at its block, not as a pause", () => {
+    const block: ReadAloud = {
+      id: "t1",
+      text: "Title",
+      start: 5000,
+      end: 9000,
+      flagged: false,
+      textNotRead: false,
+    };
+    const titleCue: Cue = {
+      id: "t1",
+      shotId: "s0",
+      text: "Title",
+      anchor: 0,
+      duration: 4000,
+      status: "extended",
+      confidence: 1,
+      source: "title-card",
+    };
+    const s = run(input({ readAloud: [block], cues: [titleCue] }));
+    expect(s.placed).toEqual([{ cueId: "t1", start: 5000, end: 9000 }]);
+    expect(s.pauses).toEqual([]);
+    expect(s.unplaced).toEqual([]);
+  });
+
+  it("rejects overlapping read-aloud blocks (BUG-023)", () => {
+    const readAloud: ReadAloud[] = [
+      { id: "t1", text: "a", start: 1000, end: 5000, flagged: false, textNotRead: false },
+      { id: "t2", text: "b", start: 4000, end: 8000, flagged: false, textNotRead: false },
+    ];
+    expect(schedule(input({ readAloud }))).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+
   it("AC-SCH-3: draft and rejected cues appear nowhere", () => {
     const s = run(
       input({ cues: [cue("d", "s0", 0, 500, "draft"), cue("r", "s1", 10000, 500, "rejected")] }),

@@ -54,9 +54,20 @@ export const PRODUCTION_SIGNALS = [
   "INVITE_CODE",
 ] as const;
 
-/** True only when the exact local switch is set. */
-export function e2eEnabled(env: Record<string, string | undefined> = process.env): boolean {
+/** True only when the exact local switch is set, independent of any other signal. */
+function e2eFlagSet(env: Record<string, string | undefined>): boolean {
   return (env[E2E_ENV_FLAG] ?? "").trim() === "1";
+}
+
+/**
+ * True when the local switch is set AND no production signal is present at call time.
+ *
+ * The startup assertion only runs when Next evaluates the config. Re-checking here means a flag
+ * introduced later as a runtime function variable cannot silently switch a deployed build to the
+ * in-memory repository, storage and worker (BUG-009).
+ */
+export function e2eEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return e2eFlagSet(env) && productionSignal(env) === null;
 }
 
 /** The first production signal present, or null for a local test shell. */
@@ -75,7 +86,9 @@ export function productionSignal(env: Record<string, string | undefined>): strin
 export function assertE2eStartupAllowed(
   env: Record<string, string | undefined> = process.env,
 ): void {
-  if (!e2eEnabled(env)) return;
+  // Uses the raw flag so a deployed build that carries the switch still fails loudly here;
+  // e2eEnabled() itself now ignores the flag when a production signal is present.
+  if (!e2eFlagSet(env)) return;
   const signal = productionSignal(env);
   if (signal !== null) {
     throw new Error(

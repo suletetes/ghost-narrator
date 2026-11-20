@@ -377,7 +377,7 @@ describe("sessions", () => {
     const first = await resolveSession(new Request("http://localhost/"), repo, now);
     if (!first.ok) throw new Error("setup failed");
     const upgraded = await markDescriber(repo, first.value.session);
-    expect(upgraded).toEqual({
+    expect(upgraded).toMatchObject({
       ok: true,
       value: { id: first.value.session.id, class: "describer" },
     });
@@ -388,7 +388,7 @@ describe("sessions", () => {
       repo,
       now,
     );
-    expect(again.ok && again.value.session).toEqual({
+    expect(again.ok && again.value.session).toMatchObject({
       id: first.value.session.id,
       class: "describer",
     });
@@ -615,5 +615,17 @@ describe("DynamoRepository expiry attribute (audit finding 9)", () => {
     await repo.putCue("p1", cue("c1"));
     await repo.appendDecision("p1", decision("d1", "2026-11-16T12:00:00.000Z"));
     for (const stored of fake.items.values()) expect(stored.ttl).toBeUndefined();
+  });
+});
+
+describe("MemoryRepository idempotency cleanup (BUG-014)", () => {
+  it("purges only the deleted project's scopes", async () => {
+    const repo = new MemoryRepository();
+    const record = { response: { ok: true }, expiresAt: "2026-11-14T00:00:00.000Z" };
+    await repo.putIdempotency("s|p:deleted|c1|approve|k", record);
+    await repo.putIdempotency("s|p:kept|c1|approve|k", record);
+    await repo.deleteProject("deleted");
+    expect(await repo.getIdempotency("s|p:deleted|c1|approve|k")).toBeNull();
+    expect(await repo.getIdempotency("s|p:kept|c1|approve|k")).toEqual(record);
   });
 });

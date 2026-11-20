@@ -40,6 +40,47 @@ describe("audio mix arguments (REQ-EXP-006, A-11)", () => {
     expect(r.value.at(-1)).toBe("/work/mix.m4a");
   });
 
+  it("sorts windows by start so the mix does not depend on input order", () => {
+    const r = buildMixArgs({
+      sourcePath: "/work/source.mp4",
+      cues: [
+        { path: "/work/c2.mp3", startMs: 5000, endMs: 6500 },
+        { path: "/work/c1.mp3", startMs: 2000, endMs: 2900 },
+      ],
+      outPath: "/work/mix.m4a",
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const filter = r.value[r.value.indexOf("-filter_complex") + 1] ?? "";
+    expect(filter.indexOf("between(t,2.000")).toBeLessThan(filter.indexOf("between(t,5.000"));
+    // The cue inputs follow the sorted order too, so their adelay indices stay aligned.
+    expect(r.value.indexOf("/work/c1.mp3")).toBeLessThan(r.value.indexOf("/work/c2.mp3"));
+  });
+
+  it("refuses overlapping cue windows (BUG-018)", () => {
+    expect(
+      buildMixArgs({
+        sourcePath: "s",
+        cues: [
+          { path: "a", startMs: 2000, endMs: 5000 },
+          { path: "b", startMs: 4000, endMs: 6000 },
+        ],
+        outPath: "o",
+      }),
+    ).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    // Touching windows are disjoint and stay valid.
+    expect(
+      buildMixArgs({
+        sourcePath: "s",
+        cues: [
+          { path: "a", startMs: 2000, endMs: 5000 },
+          { path: "b", startMs: 5000, endMs: 6000 },
+        ],
+        outPath: "o",
+      }).ok,
+    ).toBe(true);
+  });
+
   it("refuses an empty cue list and a window whose end is not after its start", () => {
     expect(buildMixArgs({ sourcePath: "s", cues: [], outPath: "o" })).toMatchObject({
       ok: false,

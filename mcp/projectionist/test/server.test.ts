@@ -98,6 +98,7 @@ describe("tool input schemas (projectionist-mcp design 4)", () => {
     expect(detectShotsInput.safeParse({ path: "a.mp4", threshold: 0.01 }).success).toBe(false);
     expect(detectShotsInput.safeParse({ path: "a.mp4", mergeWindowMs: 10001 }).success).toBe(false);
     expect(detectShotsInput.safeParse({ catalogId: "Bad_ID" }).success).toBe(false);
+    expect(detectShotsInput.safeParse({ catalogId: "clip\n" }).success).toBe(false);
   });
 
   it("detect_speech defaults to -30 dB and 500 ms", () => {

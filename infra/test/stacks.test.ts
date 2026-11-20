@@ -374,21 +374,26 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     }
   });
 
-  it("emails each budget alert to BUDGET_ALERT_EMAIL when actual spend reaches 100 percent", () => {
+  it("emails each budget alert early at 50/80 percent, at 100 percent actual and at 100 percent forecast", () => {
     for (const limit of [25, 50]) {
+      const subscribers = [{ SubscriptionType: "EMAIL", Address: config.budgetAlertEmail }];
+      const notification = (notificationType: string, threshold: number) => ({
+        Notification: {
+          NotificationType: notificationType,
+          ComparisonOperator: "GREATER_THAN",
+          Threshold: threshold,
+          ThresholdType: "PERCENTAGE",
+        },
+        Subscribers: subscribers,
+      });
       stacks.GhostNarratorBudgets!.hasResourceProperties("AWS::Budgets::Budget", {
         Budget: Match.objectLike({ BudgetLimit: { Amount: limit, Unit: "USD" } }),
-        NotificationsWithSubscribers: [
-          {
-            Notification: {
-              NotificationType: "ACTUAL",
-              ComparisonOperator: "GREATER_THAN",
-              Threshold: 100,
-              ThresholdType: "PERCENTAGE",
-            },
-            Subscribers: [{ SubscriptionType: "EMAIL", Address: config.budgetAlertEmail }],
-          },
-        ],
+        NotificationsWithSubscribers: Match.arrayWith([
+          notification("ACTUAL", 50),
+          notification("ACTUAL", 80),
+          notification("ACTUAL", 100),
+          notification("FORECASTED", 100),
+        ]),
       });
     }
   });

@@ -47,12 +47,18 @@ function validate(input: SchedulerInput): string | null {
   for (const c of cues) {
     if (cueIds.has(c.id)) return `Cue id ${c.id} is repeated.`;
     cueIds.add(c.id);
-    if (!isMillis(c.anchor)) return `Cue ${c.id} anchor must be a non-negative integer.`;
+    // An anchor outside the clip makes the pause search scan up to the anchor's magnitude (BUG-002).
+    if (!isMillis(c.anchor) || c.anchor > durationMs)
+      return `Cue ${c.id} anchor must be a non-negative integer inside the clip.`;
     if (c.status === "approved" || c.status === "extended") {
       if (!isMillis(c.duration) || c.duration === 0)
         return `Cue ${c.id} duration must be a positive integer.`;
     }
-    if (c.status === "approved" && c.source === "title-card" && !blockIds.has(c.id)) {
+    if (
+      (c.status === "approved" || c.status === "extended") &&
+      c.source === "title-card" &&
+      !blockIds.has(c.id)
+    ) {
       return `Title-card cue ${c.id} has no read-aloud block with the same id.`;
     }
     if (!shotIds.has(c.shotId)) return `Cue ${c.id} names an unknown shot.`;
@@ -255,14 +261,15 @@ export function schedule(input: SchedulerInput): Result<Schedule> {
   const position = new Map(active.map((c, i) => [c.id, i]));
   const standard: Cue[] = [];
   for (const cue of active) {
-    // Extended cues are placed as pauses in pauses.ts, after the standard cues.
-    if (cue.status === "extended") continue;
+    // N-09: a title-card cue sits at its read-aloud block, whatever its active status. An extended
+    // title-card cue must not fall through to the generic pause path (BUG-003).
     if (cue.source === "title-card") {
-      // N-09: the cue sits at its read-aloud block, is never searched for a gap, and is one block.
       const block = readAloud.find((r) => r.id === cue.id) as ReadAloud;
       placed.push({ cueId: cue.id, start: block.start, end: block.end });
       continue;
     }
+    // Extended cues are placed as pauses in pauses.ts, after the standard cues.
+    if (cue.status === "extended") continue;
     standard.push(cue);
   }
 
@@ -293,7 +300,10 @@ export function schedule(input: SchedulerInput): Result<Schedule> {
     }
   });
 
-  const paused = placePauses({ durationMs, speech, readAloud, config }, placed, active);
+  // Active title-card cues were already placed at their block above (BUG-003); passing them to
+  // placePauses would schedule the same cue twice, once as a timed block and once as a pause.
+  const pauseCues = active.filter((cue) => cue.source !== "title-card");
+  const paused = placePauses({ durationMs, speech, readAloud, config }, placed, pauseCues);
   pauses.push(...paused.pauses);
   for (const entry of paused.unplaced) {
     unplaced.push(entry.cueId);

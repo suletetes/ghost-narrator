@@ -26,10 +26,20 @@ export interface RunRecord {
 /** A cue with the version the review gate checks. Every write increments `version` (REQ-STU-027). */
 export type StoredCue = Cue & { version: number };
 
-/** A stored response for one idempotency key, kept for 24 hours (Assumption A-22). */
+/**
+ * A stored response for one idempotency key, kept for 24 hours (Assumption A-22).
+ *
+ * A claim is first stored as `pending` and holds no response. The response is written together with
+ * the business write (or immediately after it for work that happens outside this repository). A
+ * pending record is never replayed as a success: if the business write fails, the claim is released
+ * and a retry does the work again (BUG-005).
+ */
 export interface IdempotencyRecord {
-  response: unknown;
+  /** Absent while the claim is pending; present once the operation committed. */
+  response?: unknown;
   expiresAt: string;
+  /** True while the claim is held and its response has not been committed. Not replayable. */
+  pending?: boolean;
 }
 
 /**
@@ -91,6 +101,18 @@ export interface SessionRecord {
  * There is no method that updates or deletes a decision. Decisions leave the store only when their
  * project is deleted (REQ-AUD-002, BS-T03 acceptance).
  */
+/**
+ * Optional secondary generation caps (BUG-012). The global day cap is always enforced. A scope is
+ * only claimed when both its id and its limit are present, so leaving a limit unset preserves the
+ * documented global-only contract.
+ */
+export interface GenerationScopes {
+  sessionId?: string | undefined;
+  sessionCap?: number | undefined;
+  address?: string | undefined;
+  addressCap?: number | undefined;
+}
+
 export interface BoothRepository {
   putProject(project: Project): Promise<void>;
   /**
@@ -114,9 +136,11 @@ export interface BoothRepository {
   writeCues(projectId: string, writes: CueWrite[]): Promise<void>;
   /**
    * Writes one review step as a unit: the cues (each only at its expected version), the decisions,
-   * any flags and the idempotency record. Either all are stored or none is (REQ-AUD-001), so a status
-   * change never exists without its decision. A stale cue throws VersionConflictError. A decision id
-   * that is already stored throws DuplicateDecisionError.
+   * any flags and the final idempotency response. Either all are stored or none is (REQ-AUD-001), so
+   * a status change never exists without its decision. A stale cue throws VersionConflictError. A
+   * decision id that is already stored throws DuplicateDecisionError. The idempotency put is
+   * conditional on the scope still being pending, so a failed write cannot leave a replayable
+   * success behind (BUG-005).
    */
   commitTransition(projectId: string, commit: TransitionCommit): Promise<void>;
   listCues(projectId: string): Promise<StoredCue[]>;
@@ -143,9 +167,10 @@ export interface BoothRepository {
 
   /**
    * Take one slot of the day's generation cap (REQ-CST-005). Returns false, and changes nothing,
-   * when the day already has `cap` slots taken or `cap` is 0 or less. It is atomic.
+   * when any active counter is at its limit or a limit is 0 or less. All counters are claimed in one
+   * atomic operation, so a failure on a secondary cap never leaks a slot from the global one (BUG-012).
    */
-  claimGenerationSlot(utcDay: string, cap: number): Promise<boolean>;
+  claimGenerationSlot(utcDay: string, cap: number, scopes?: GenerationScopes): Promise<boolean>;
 
   /**
    * Add one to a named counter if it is below `limit`. Returns false, and changes nothing, when it is
@@ -173,8 +198,19 @@ export interface BoothRepository {
    * null when this call claimed it, or the already stored record when another call got there first.
    * The caller decides whether a stored record is still live by checking its `expiresAt`; an expired
    * record is not a claim and may be replaced by the following write. (O1)
+   *
+   * Callers pass a `pending` record with no response. The final response is written by
+   * `commitTransition`/`finalizeIdempotency` only after the business write succeeds (BUG-005).
    */
   claimIdempotency(scope: string, record: IdempotencyRecord): Promise<IdempotencyRecord | null>;
+  /**
+   * Replace a pending claim with its committed response, but only while the scope is still pending
+   * (or was never claimed). A completed record is never overwritten, so a stale writer cannot turn
+   * a successful response into a different one. Returns false when the scope is already completed.
+   */
+  finalizeIdempotency(scope: string, record: IdempotencyRecord): Promise<boolean>;
+  /** Delete a pending claim after a failed operation so the same key can be retried. */
+  releaseIdempotency(scope: string): Promise<void>;
 
   /** The current analysis run, or null when none was ever started. */
   getRun(projectId: string): Promise<RunRecord | null>;
@@ -217,6 +253,14 @@ export class VersionConflictError extends Error {
   constructor() {
     super("The record changed after it was read. Nothing was written.");
     this.name = "VersionConflictError";
+  }
+}
+
+/** Raised when a commit finds its idempotency scope already completed by another writer. */
+export class IdempotencyConflictError extends Error {
+  constructor(readonly scope: string) {
+    super("The idempotency scope was already completed. Nothing was written.");
+    this.name = "IdempotencyConflictError";
   }
 }
 

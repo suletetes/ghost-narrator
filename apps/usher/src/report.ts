@@ -16,17 +16,36 @@ export const EXIT_FINDINGS = 1;
 export const EXIT_USAGE = 2;
 
 /**
- * Shows a file name or a value as text that cannot change the terminal. Control characters become
- * `\xNN` escapes: C0 (U+0000 to U+001F), DEL (U+007F) and C1 (U+0080 to U+009F, which includes the
- * single-character CSI at U+009B). File names are untrusted (REQ-SEC-003), so a newline or an escape
- * sequence in one must not forge or hide a line of output.
+ * Shows a file name or a value as text that cannot change the terminal. C0 (U+0000 to U+001F),
+ * DEL (U+007F) and C1 (U+0080 to U+009F, which includes the single-character CSI at U+009B)
+ * become `\xNN` escapes. Bidi controls, zero-width/format characters and line/paragraph
+ * separators become `\uNNNN` escapes so they cannot reorder or forge a line of output (BUG-044).
+ * File names and rule values are untrusted (REQ-SEC-003).
  */
+function isFormatCharacter(code: number): boolean {
+  return (
+    code === 0x00ad || // soft hyphen
+    code === 0x061c || // Arabic letter mark
+    code === 0x180e || // Mongolian vowel separator
+    (code >= 0x200b && code <= 0x200f) || // zero-width space/joiners and LRM/RLM
+    (code >= 0x2028 && code <= 0x202e) || // line/paragraph separators and bidi embedding/override
+    (code >= 0x2060 && code <= 0x206f) || // word joiner, invisible operators, bidi isolates
+    code === 0xfeff || // BOM / zero-width no-break space
+    (code >= 0xfff9 && code <= 0xfffb) // interlinear annotation controls
+  );
+}
+
 export function printable(text: string): string {
   let out = "";
   for (const ch of text) {
     const code = ch.codePointAt(0) ?? 0;
-    const control = code < 0x20 || (code >= 0x7f && code <= 0x9f);
-    out += control ? `\\x${code.toString(16).padStart(2, "0")}` : ch;
+    if (code < 0x20 || (code >= 0x7f && code <= 0x9f)) {
+      out += `\\x${code.toString(16).padStart(2, "0")}`;
+    } else if (isFormatCharacter(code)) {
+      out += `\\u${code.toString(16).padStart(4, "0")}`;
+    } else {
+      out += ch;
+    }
   }
   return out;
 }

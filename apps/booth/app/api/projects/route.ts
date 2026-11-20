@@ -35,10 +35,11 @@ async function handlePOST(request: Request): Promise<Response> {
   const { correlationId, session, repo, storage, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
-  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
-  if (limited) return finish(limited);
+  // Validate before claiming a slot so a malformed body does not burn the caller's quota (BUG-010).
   const body = await parseBody(createProjectSchema, request, CREATE_PROJECT_MAX_BYTES);
   if (!body.ok) return finish(failureResponse(body, correlationId));
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   const created = await createProject(
     { repo, storage, now, newId: newProjectId },
     session,

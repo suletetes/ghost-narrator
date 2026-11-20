@@ -22,7 +22,7 @@ import {
 } from "./handler";
 import { mixApprovedCues, type MixPlan, type MixPlanCue } from "./mix";
 import { PollyMeasurer, synthesizeClientFrom } from "./measure/polly";
-import type { MeasureInput } from "./measure/types";
+import { RATE_MAX, RATE_MIN, type MeasureInput } from "./measure/types";
 import { publishArtifacts, type BoothPublisher } from "./publish";
 import { DynamoAnalysisRepository, DynamoBoothPublisher } from "./repository";
 import { shortenCue, type ShortenEvent } from "./shorten";
@@ -95,6 +95,15 @@ export const MIX_MAX_CUES = 500;
 
 const CUE_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
 
+/**
+ * Escapes a validated id before it is interpolated into a `RegExp`. BUG-032: the construction below
+ * is only safe because projectId and cueId are restricted to alphanumeric/hyphen ids; escaping makes
+ * that invariant explicit and keeps it safe if either pattern is ever widened.
+ */
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /** Most characters one cue text can have. It matches the drafter schema and the Booth edit schema. */
 export const MEASURE_TEXT_MAX = 500;
 
@@ -107,8 +116,8 @@ export type ServiceEvent =
  * Checks the synchronous events the Booth sends: `mix` (the audio mix, REQ-EXP-006), `shorten`
  * (a shorter draft for an unplaced cue, REQ-CRT-003) and `measure` (one cue rendered and measured,
  * REQ-SCH-001). Every field is checked here, at the boundary, before any AWS call. A cue audio key
- * must have the exact form the measurer writes. The voice list and the rate range are checked by the
- * measurer before it calls Polly.
+ * must have the exact form the measurer writes. The rate range is checked here too (BUG-029); the
+ * voice list and the range are checked again by the measurer before it calls Polly.
  */
 export function parseServiceEvent(event: unknown): Result<ServiceEvent> {
   if (typeof event !== "object" || event === null) {
@@ -152,7 +161,9 @@ export function parseServiceEvent(event: unknown): Result<ServiceEvent> {
           "A cue window needs whole millisecond start and end, with end after start.",
         );
       }
-      const audioKeyPattern = new RegExp(`^audio/${projectId}/${cue.cueId}/[0-9a-f]{64}\\.mp3$`);
+      const audioKeyPattern = new RegExp(
+        `^audio/${escapeRegExp(projectId)}/${escapeRegExp(cue.cueId)}/[0-9a-f]{64}\\.mp3$`,
+      );
       if (typeof cue.audioKey !== "string" || !audioKeyPattern.test(cue.audioKey)) {
         return err("E_VALIDATION", "A cue audio key in the mix is not valid.");
       }
@@ -162,6 +173,16 @@ export function parseServiceEvent(event: unknown): Result<ServiceEvent> {
         endMs: endMs as number,
         audioKey: cue.audioKey,
       });
+    }
+    // Reject overlapping windows at the boundary too, before any AWS call. The mix would otherwise
+    // duck the original twice and speak two descriptions at once (BUG-018).
+    const ordered = [...cues].sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
+    for (let i = 1; i < ordered.length; i++) {
+      const previous = ordered[i - 1] as MixPlanCue;
+      const current = ordered[i] as MixPlanCue;
+      if (current.startMs < previous.endMs) {
+        return err("E_VALIDATION", "Cue windows must not overlap.");
+      }
     }
     return ok({ kind: "mix", plan: { projectId, cues } });
   }
@@ -180,8 +201,18 @@ export function parseServiceEvent(event: unknown): Result<ServiceEvent> {
     if (typeof body.voiceId !== "string" || body.voiceId.trim() === "") {
       return err("E_VALIDATION", "The voice id is not valid.");
     }
-    if (typeof body.rate !== "number" || !Number.isFinite(body.rate)) {
-      return err("E_VALIDATION", "The speaking rate is not a number.");
+    if (
+      typeof body.rate !== "number" ||
+      !Number.isFinite(body.rate) ||
+      body.rate < RATE_MIN ||
+      body.rate > RATE_MAX
+    ) {
+      // Match the measurer's range at the boundary, so a rejected rate never reaches Polly even if
+      // the measurer is swapped for one that does not validate (BUG-029).
+      return err(
+        "E_VALIDATION",
+        `The speaking rate must be a number from ${RATE_MIN} to ${RATE_MAX}.`,
+      );
     }
     return ok({
       kind: "measure",
@@ -365,6 +396,8 @@ async function runServiceEvent(
       getProject: (id) => repo.getProject(id),
       listCues: (id) => cues.listCues(id),
       putCue: (id, cue) => cues.putCue(id, cue),
+      reserveShorten: (id, cueId, max) => cues.reserveShorten(id, cueId, max),
+      releaseShorten: (id, cueId, slot) => cues.releaseShorten(id, cueId, slot),
       putFlag: (id, flag) => cues.putFlag(id, flag),
       drafter: drafterFrom(settings, clients, store),
       measurer: measurerFrom(settings, clients, store, workDir),

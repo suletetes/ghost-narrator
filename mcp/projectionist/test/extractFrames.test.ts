@@ -80,6 +80,18 @@ describe("extract_frames", () => {
     }
   });
 
+  it("writes one frame and one record when the same time is requested twice (BUG-045)", async () => {
+    const { runner, calls } = fakeRunner();
+    const body = bodyOf(
+      await runExtractFrames(
+        { path: "media/clip.mp4", times: [1000, 1000], maxWidth: 640 },
+        contextWith(workdir, runner),
+      ),
+    );
+    expect((body.frames as { timeMs: number }[]).map((f) => f.timeMs)).toEqual([1000]);
+    expect(calls.filter((c) => c.args.includes("-frames:v"))).toHaveLength(1);
+  });
+
   it("names the output folder with the SHA-256 of the input path and the sorted times (N-20)", () => {
     const expected = createHash("sha256").update("/clip.mp4\n1000,4000").digest("hex");
     expect(frameHash("/clip.mp4", [4000, 1000])).toBe(expected);

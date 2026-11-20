@@ -52,7 +52,7 @@ export async function runReadTitleCards(
   input: ReadTitleCardsInput,
   context: ToolContext,
 ): Promise<CallToolResult> {
-  const file = await resolveTarget(context.workdir, input);
+  const file = await resolveTarget(context.workdir, input, context.scratchDir);
   if (!file.ok) return failure(file.error.code, file.error.message);
 
   const probe = await probeClip(context, file.value);

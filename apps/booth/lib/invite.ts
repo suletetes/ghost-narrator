@@ -6,13 +6,19 @@ export const INVITE_ATTEMPTS_PER_ADDRESS_MINUTE = 10;
 export const INVITE_ATTEMPTS_PER_HOUR = 300;
 
 /**
- * The client address as the host reports it. Vercel sets x-forwarded-for, with the client first. The
- * value is only used as a counter key, never stored on its own or logged.
+ * The client address used only as a counter key (never stored on its own or logged).
+ *
+ * Trust boundary (BUG-008): only a value the edge platform itself overwrites is trusted.
+ * `x-vercel-forwarded-for` is set by Vercel; the platform-populated `request.ip` is accepted where a
+ * host provides it. `x-forwarded-for` and `x-real-ip` are deliberately ignored: on a bare host they
+ * are ordinary client headers and can be rotated to reset a per-address bucket. Where no trusted
+ * value exists the caller falls back to a single shared "unknown" bucket, so the global counters
+ * still bound the total.
  */
 export function clientAddress(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const real = request.headers.get("x-real-ip")?.trim();
-  const address = forwarded || real || "unknown";
+  const platform = (request as Request & { ip?: string | undefined }).ip?.trim();
+  const forwarded = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  const address = forwarded || platform || "unknown";
   return address.slice(0, 64).replace(/[^0-9A-Za-z.:-]/g, "_");
 }
 

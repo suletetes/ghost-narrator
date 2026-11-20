@@ -1,4 +1,5 @@
 import { parse, type DefaultTreeAdapterMap } from "parse5";
+import { isSuppressionComment } from "../rules/videoDescriptionTrack.ts";
 import type { AttrValue, ParseResult, TrackFacts, VideoFacts } from "../types.ts";
 
 type Node = DefaultTreeAdapterMap["node"];
@@ -9,22 +10,46 @@ type Element = DefaultTreeAdapterMap["element"];
  * does not run any script in the file. parse5 recovers from markup errors, so every HTML file yields
  * a result.
  */
+/** True when `[start, end)` is the only non-whitespace content on its line. */
+function aloneOnLine(source: string, start: number, end: number): boolean {
+  const lineStart = source.lastIndexOf("\n", start - 1) + 1;
+  const lineEnd = source.indexOf("\n", end);
+  const stop = lineEnd === -1 ? source.length : lineEnd;
+  return source.slice(lineStart, start).trim() === "" && source.slice(end, stop).trim() === "";
+}
+
 export function parseHtml(source: string): ParseResult {
   const document = parse(source, { sourceCodeLocationInfo: true });
   const videos: VideoFacts[] = [];
-  visit(document, videos);
-  return { ok: true, videos };
+  const suppressionLines: number[] = [];
+  visit(document, videos, suppressionLines, source);
+  return { ok: true, videos, suppressionLines };
 }
 
-function visit(node: Node, out: VideoFacts[]): void {
+function visit(node: Node, out: VideoFacts[], suppressions: number[], source: string): void {
   if ("tagName" in node) {
     if (node.tagName === "video") out.push(videoFacts(node));
     if (node.tagName === "template" && "content" in node) {
-      for (const child of node.content.childNodes) visit(child, out);
+      for (const child of node.content.childNodes) visit(child, out, suppressions, source);
+    }
+  }
+  // Parse5 emits real comment nodes only. A comment-like string inside a `<script>` or an
+  // attribute stays text and cannot become a suppression (BUG-041).
+  if ("data" in node && node.nodeName === "#comment") {
+    const location = node.sourceCodeLocation;
+    if (
+      location !== undefined &&
+      location !== null &&
+      aloneOnLine(source, location.startOffset, location.endOffset)
+    ) {
+      const text = `<!-- ${node.data.trim()} -->`;
+      // parse5's startLine is already 1-based, and lint.ts compares against `video.line - 1`.
+      // A comment on line N suppresses the video on line N+1, so store N (not N+1).
+      if (isSuppressionComment(text, "html")) suppressions.push(location.startLine);
     }
   }
   if ("childNodes" in node) {
-    for (const child of node.childNodes) visit(child, out);
+    for (const child of node.childNodes) visit(child, out, suppressions, source);
   }
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync, realpathSync, type Stats } from "node:fs";
 import { basename, extname, matchesGlob, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { lintSource } from "./lint.ts";
@@ -171,8 +171,17 @@ export function collectFiles(
   try {
     for (const p of paths) {
       const abs = resolve(cwd, p);
-      if (!existsSync(abs)) return { ok: false, message: `cannot read "${p}": no such path` };
-      const stat = statSync(abs);
+      // lstat (not stat) so an explicit symlink is rejected like one found by a walk. Following it
+      // would let an explicit path read outside the paths being scanned (BUG-043).
+      let stat: Stats;
+      try {
+        stat = lstatSync(abs);
+      } catch {
+        return { ok: false, message: `cannot read "${p}": no such path` };
+      }
+      if (stat.isSymbolicLink()) {
+        return { ok: false, message: `cannot read "${p}": symbolic links are not followed` };
+      }
       if (stat.isDirectory()) {
         walk(abs);
       } else if (stat.isFile()) {

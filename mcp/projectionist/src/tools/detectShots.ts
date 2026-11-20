@@ -46,7 +46,7 @@ export async function runDetectShots(
   input: DetectShotsInput,
   context: ToolContext,
 ): Promise<CallToolResult> {
-  const file = await resolveTarget(context.workdir, input);
+  const file = await resolveTarget(context.workdir, input, context.scratchDir);
   if (!file.ok) return failure(file.error.code, file.error.message);
   const plan = await planShots(context, file.value, input.threshold, input.mergeWindowMs);
   if (!plan.ok) return failure(plan.error.code, plan.error.message);

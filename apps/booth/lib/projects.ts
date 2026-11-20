@@ -140,9 +140,40 @@ export interface ProjectListItem {
   owned: boolean;
 }
 
+/** A keyset cursor names the last row of the previous page, so inserts cannot shift a page. */
+interface ProjectCursor {
+  createdAt: string;
+  id: string;
+}
+
+/** Newest first, with the id as a stable tie-break for equal creation times. */
+function compareProjects(a: ProjectCursor, b: ProjectCursor): number {
+  if (a.createdAt < b.createdAt) return 1;
+  if (a.createdAt > b.createdAt) return -1;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+function encodeProjectCursor(cursor: ProjectCursor): string {
+  return Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
+}
+
+function decodeProjectCursor(value: string): ProjectCursor | null {
+  try {
+    const parsed: unknown = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const { createdAt, id } = parsed as Record<string, unknown>;
+    if (typeof createdAt !== "string" || typeof id !== "string") return null;
+    if (!PROJECT_ID_PATTERN.test(id) || Number.isNaN(Date.parse(createdAt))) return null;
+    return { createdAt, id };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Projects this session may read: its own, and published or demo projects (which have no owner).
- * Newest first. The cursor is the offset of the next page.
+ * Newest first. The cursor is an opaque keyset (`createdAt,id`) so a concurrent create/delete or a
+ * `createdAt` tie cannot duplicate or skip a row across pages (BUG-015).
  */
 export async function listProjects(
   deps: Pick<ProjectDeps, "repo">,
@@ -150,17 +181,20 @@ export async function listProjects(
   page: { cursor?: string | undefined; limit?: number | undefined },
 ): Promise<Result<{ projects: ProjectListItem[]; nextCursor: string | null }>> {
   const limit = page.limit ?? PROJECT_PAGE_DEFAULT;
-  const offset = page.cursor === undefined ? 0 : Number(page.cursor);
-  if (!Number.isInteger(offset) || offset < 0) {
+  const cursor = page.cursor === undefined ? null : decodeProjectCursor(page.cursor);
+  if (page.cursor !== undefined && cursor === null) {
     return err("E_VALIDATION", "The cursor is not valid.");
   }
   const visible = (await deps.repo.listProjects())
     .filter((p) => p.ownerSessionId === undefined || p.ownerSessionId === session.id)
-    .sort((a, b) =>
-      a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : a.id.localeCompare(b.id),
-    );
-  const slice = visible.slice(offset, offset + limit);
-  const nextCursor = offset + limit < visible.length ? String(offset + limit) : null;
+    .sort(compareProjects);
+  const after = cursor === null ? visible : visible.filter((p) => compareProjects(p, cursor) > 0);
+  const slice = after.slice(0, limit);
+  const last = slice[slice.length - 1];
+  const nextCursor =
+    last !== undefined && after.length > slice.length
+      ? encodeProjectCursor({ createdAt: last.createdAt, id: last.id })
+      : null;
   return ok({
     projects: slice.map((p) => ({
       id: p.id,

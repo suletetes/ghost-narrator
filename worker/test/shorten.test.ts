@@ -47,6 +47,7 @@ function setup(options: { cues?: BoothCue[]; drafter?: FakeDrafter; measurer?: C
   const cues = options.cues ?? [cue("c1")];
   const written: Array<{ projectId: string; cue: BoothCue }> = [];
   const flags: BoothFlag[] = [];
+  const takenSlots = new Set<string>();
   let counter = 0;
   const drafter =
     options.drafter ??
@@ -57,6 +58,20 @@ function setup(options: { cues?: BoothCue[]; drafter?: FakeDrafter; measurer?: C
     putCue: async (projectId, c) => {
       written.push({ projectId, cue: c });
       cues.push(c);
+    },
+    // Mirrors the DDB conditional write: each slot is claimed by exactly one caller (BUG-020).
+    reserveShorten: async (_projectId, cueId, max) => {
+      for (let slot = 0; slot < max; slot++) {
+        const key = `${cueId}#${slot}`;
+        if (!takenSlots.has(key)) {
+          takenSlots.add(key);
+          return slot;
+        }
+      }
+      return null;
+    },
+    releaseShorten: async (_projectId, cueId, slot) => {
+      takenSlots.delete(`${cueId}#${slot}`);
     },
     putFlag: async (_projectId, flag) => {
       flags.push(flag);
@@ -167,6 +182,36 @@ describe("shortenCue (REQ-CRT-003, REQ-CRT-006)", () => {
     const r = await shortenCue(deps, EVENT);
     expect(r).toMatchObject({ ok: false, error: { code: "E_POLLY" } });
     expect(written).toHaveLength(0);
+  });
+
+  it("cannot exceed the cap when requests run concurrently (BUG-020)", async () => {
+    const { deps, written } = setup({});
+    const results = await Promise.all([
+      shortenCue(deps, EVENT),
+      shortenCue(deps, EVENT),
+      shortenCue(deps, EVENT),
+    ]);
+    expect(results.filter((r) => r.ok)).toHaveLength(MAX_SHORTENED_DRAFTS);
+    expect(results.filter((r) => !r.ok)).toHaveLength(1);
+    expect(written).toHaveLength(MAX_SHORTENED_DRAFTS);
+  });
+
+  it("releases claimed slots when drafts cannot be stored", async () => {
+    let fail = true;
+    const recording: CueMeasurer = {
+      async measureAndRender() {
+        if (fail) return err("E_POLLY", "Amazon Polly did not return audio.");
+        return ok({ durationMs: 1500, key: "k", measuredHash: "c".repeat(64) });
+      },
+    };
+    const { deps, written } = setup({ measurer: recording });
+    expect((await shortenCue(deps, EVENT)).ok).toBe(false);
+    expect((await shortenCue(deps, EVENT)).ok).toBe(false);
+    // Both slots were released, so a later attempt can still make a draft. Without releasing, the
+    // cap would look full and this would be refused.
+    fail = false;
+    expect((await shortenCue(deps, EVENT)).ok).toBe(true);
+    expect(written).toHaveLength(1);
   });
 
   it("passes the first configured voice and the default rate when the project has none", async () => {

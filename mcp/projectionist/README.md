@@ -47,5 +47,5 @@ The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG 
 
 [SVG](../../docs/diagrams/svg/11-projectionist-mcp.svg)
 
-The server exposes four tools over stdio: detect_shots, detect_speech, extract_frames and read_title_cards. Every input path passes the sandbox first: the path must resolve inside WORKDIR, and symbolic links are resolved before the check. ffmpeg runs only with fixed argument arrays, a 120 second timeout and one retry. Card text read by OCR is untrusted data, and the OCR path runs only when BEDROCK_MODEL_ID and credentials are set.
+The server exposes four tools over stdio: detect_shots, detect_speech, extract_frames and read_title_cards. Every input path passes the sandbox first: the path must resolve inside WORKDIR, and symbolic links are resolved before the check. ffmpeg runs only with fixed argument arrays and one retry; each tool call is limited to 60 seconds (an individual ffmpeg subprocess also has its own 120 second timeout). Card text read by OCR is untrusted data, and the OCR path runs only when BEDROCK_MODEL_ID and credentials are set.
 

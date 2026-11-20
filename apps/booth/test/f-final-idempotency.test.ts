@@ -2,13 +2,13 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import type { Session } from "@ghost-narrator/core";
 import { hashMeasurement } from "@ghost-narrator/worker";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { unconfiguredMeasurer } from "../lib/cue-measure";
 import { acceptInvite } from "../lib/gate";
 import { flagCue } from "../lib/flags";
 import { DynamoRepository } from "../lib/repository/dynamo";
 import { MemoryRepository } from "../lib/repository/memory";
-import { EMPTY_TIMELINE } from "../lib/repository/types";
+import { EMPTY_TIMELINE, VersionConflictError } from "../lib/repository/types";
 import type { IdempotencyRecord, StoredCue } from "../lib/repository/types";
 import { resolveSession } from "../lib/session";
 import { applyTransition } from "../lib/transition";
@@ -160,5 +160,22 @@ describe("O1: concurrent identical transitions", () => {
     );
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.code).toBe("E_VERSION_CONFLICT");
+  });
+
+  it("does not replay a success when the business write fails (BUG-005)", async () => {
+    const { repo, owner } = await world();
+    const input = transitionInput({ cueId: "c1", action: "approve", idempotencyKey: "flaky" });
+    const commit = vi
+      .spyOn(repo, "commitTransition")
+      .mockRejectedValueOnce(new VersionConflictError());
+    const failed = await applyTransition(deps(repo), owner, PROJECT, input);
+    expect(failed.ok).toBe(false);
+    expect(await repo.listDecisions(PROJECT)).toHaveLength(0);
+    commit.mockRestore();
+
+    const retry = await applyTransition(deps(repo), owner, PROJECT, input);
+    expect(retry.ok).toBe(true);
+    expect(await repo.listDecisions(PROJECT)).toHaveLength(1);
+    expect((await repo.listCues(PROJECT))[0]?.version).toBe(2);
   });
 });

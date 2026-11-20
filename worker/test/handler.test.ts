@@ -665,6 +665,25 @@ describe("critic (REQ-CRT-001 to REQ-CRT-007, A-07, A-08)", () => {
       failedShots: [{ shotId: "shot-1", errorCode: "E_VISION_UNAVAILABLE" }],
     });
   });
+
+  it("keeps the first-seen code when every failure ties on count (BUG-025)", async () => {
+    const plan: ErrorCode[] = [
+      "E_VISION_INVALID",
+      "E_VISION_UNAVAILABLE",
+      "E_VISION_UNAVAILABLE",
+      "E_VISION_INVALID",
+    ];
+    const s = setup({
+      media: { cuts: ok([1000, 2000, 3000]) },
+      drafter: { draft: (_input, call) => err(plan[call - 1] ?? "E_VISION_INVALID", "x") },
+    });
+    const r = await run(s);
+    // Both codes occur twice. The first one seen wins, not the first to reach the max count.
+    expect(stage(r.stages, "drafts")).toMatchObject({
+      state: "failed",
+      errorCode: "E_VISION_INVALID",
+    });
+  });
 });
 
 describe("measure and schedule (REQ-SCH-001, N-04, REQ-SCH-015)", () => {
@@ -739,6 +758,21 @@ describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
       readAloud: { text: "THE END", textNotRead: false },
     });
     expect(second.artifacts.cards[0]?.errorCode).toBeUndefined();
+  });
+
+  it("drops an approved, measured card cue when its text becomes unreadable (BUG-021)", async () => {
+    const s = setup({ drafter: { readCard: () => ok({ text: "THE END" }) } });
+    await run(s);
+    const cardCue = s.repo.state.artifacts.cues.find((c) => c.source === "title-card");
+    if (!cardCue) throw new Error("no card cue to set up");
+    cardCue.status = "approved";
+    // The retry now reads no text from the card. The approved cue must not survive and be scheduled
+    // against the old text, even though it has a measurement. Use an empty cache so the retry really
+    // reads the new (empty) text instead of the first run's cached answer.
+    s.deps.drafter = new FakeDrafter({ readCard: () => ok({ text: "" }) });
+    s.deps.cache = objectDescriptionCache(memoryStore().store);
+    const second = await run(s, { cardIds: ["card-5000-6000"] });
+    expect(second.artifacts.cues.some((c) => c.source === "title-card")).toBe(false);
   });
 
   it("returns E_NOT_FOUND for a card id that is not in the project", async () => {
@@ -858,8 +892,9 @@ describe("stage time limits, cancel and failures (N-07, REQ-STU-025)", () => {
       },
     });
     // The frame at 3500 ms never resolves, so the stage always times out. The budget leaves room
-    // for the three checkpoint writes to finish on a loaded machine before that happens.
-    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, stageTimeoutMs: 500 });
+    // for the earlier keyframe write and its checkpoint to finish even under parallel test load;
+    // the hung frame keeps the stage from completing, so the timeout still fires reliably.
+    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, stageTimeoutMs: 2000 });
     expect(stage(r.stages, "shots")).toMatchObject({ state: "failed", errorCode: "E_RUN_TIMEOUT" });
     expect(r.outcome).toBe("failed");
     expect(r.artifacts.shots).toHaveLength(3);

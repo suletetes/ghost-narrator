@@ -4,7 +4,7 @@ import type { ReadAloud } from "../../core/src/index";
 import { objectDescriptionCache } from "../src/cache";
 import type { DraftInput } from "../src/drafter/port";
 import { buildDraftPrompt } from "../src/drafter/prompt";
-import { draftCacheScope, PROMPT_VERSION } from "../src/handler";
+import { CACHE_CUE_ID, draftCacheScope, PROMPT_VERSION } from "../src/handler";
 import { memoryStore } from "./support/memory";
 
 // F18: the description cache scope must include the prompt inputs. Editing the cast, the previous
@@ -35,10 +35,20 @@ describe("F18 draft cache scope", () => {
     expect(draftCacheScope("model-a", input())).toBe(draftCacheScope("model-a", input()));
   });
 
-  it("is exactly the hash of the prompt the model is given", () => {
+  it("is the hash of the prompt with random previous-cue ids replaced by a fixed label", () => {
     const value = input();
-    const promptHash = createHash("sha256").update(buildDraftPrompt(value)).digest("hex");
+    const canonical = {
+      ...value,
+      previousCues: value.previousCues.map((cue) => ({ id: CACHE_CUE_ID, text: cue.text })),
+    };
+    const promptHash = createHash("sha256").update(buildDraftPrompt(canonical)).digest("hex");
     expect(draftCacheScope("model-a", value)).toBe(`draft|${PROMPT_VERSION}|model-a|${promptHash}`);
+  });
+
+  it("does not change when only the random previous-cue ids change (BUG-019)", () => {
+    const a = input({ previousCues: [{ id: "id-run-1", text: "Earlier cue." }] });
+    const b = input({ previousCues: [{ id: "id-run-2", text: "Earlier cue." }] });
+    expect(draftCacheScope("model-a", a)).toBe(draftCacheScope("model-a", b));
   });
 
   it("changes when the cast changes", () => {

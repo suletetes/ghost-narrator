@@ -91,6 +91,21 @@ describe("PATCH project settings (REQ-STU-012, A-12)", () => {
     expect((await repo.getProject(PROJECT))?.voiceId).toBe("Matthew");
   });
 
+  it("BUG-006: concurrent identical settings PATCHes share one paid re-measure", async () => {
+    const { repo, owner } = await world([cue("c1"), cue("c2")]);
+    const measurer = new SpyMeasurer();
+    const d = deps(repo, measurer);
+    const [a, b] = await Promise.all([
+      patchProject(d, owner, PROJECT, { voiceId: "Matthew" }),
+      patchProject(d, owner, PROJECT, { voiceId: "Matthew" }),
+    ]);
+    expect(a.ok).toBe(true);
+    expect(b.ok).toBe(true);
+    // One call per cue, not one per request: the loser replays the winner's result.
+    expect(measurer.calls.map((c) => c.cueId)).toEqual(["c1", "c2"]);
+    expect(b).toEqual(a);
+  });
+
   it("AC-STU-9: re-measures for a new rate and leaves the cast alone when only the cast changes", async () => {
     const { repo, owner } = await world([cue("c1")]);
     const measurer = new SpyMeasurer();

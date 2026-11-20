@@ -17,9 +17,15 @@ export interface CardReader {
   readCard(frame: ImageRef): Promise<Result<{ text: string }>>;
 }
 
-/** Cache scope of title-card reads. It differs from the shot draft scope, so the two never share an entry. */
+/** Version of the OCR prompt, recorded in the cache scope (BUG-035). */
+export const OCR_PROMPT_VERSION = "ocr-v1";
+
+/**
+ * Cache scope of title-card reads. It differs from the shot draft scope, so the two never share an
+ * entry, and carries the prompt version so an OCR prompt change cannot reuse stale text.
+ */
 export function ocrCacheScope(modelId: string): string {
-  return `ocr|${modelId}`;
+  return `ocr|${OCR_PROMPT_VERSION}|${modelId}`;
 }
 
 export interface TitleOcrDeps {

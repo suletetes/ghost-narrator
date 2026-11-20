@@ -3,7 +3,14 @@ import { err, ok } from "../../core/src/result";
 import { objectDescriptionCache } from "../src/cache";
 import { FakeDrafter } from "../src/drafter/fake";
 import type { CardRecord } from "../src/artifacts";
-import { readAllCards, readCardText, validateRetryIds, type TitleOcrDeps } from "../src/titles";
+import {
+  OCR_PROMPT_VERSION,
+  ocrCacheScope,
+  readAllCards,
+  readCardText,
+  validateRetryIds,
+  type TitleOcrDeps,
+} from "../src/titles";
 import { memoryStore } from "./support/memory";
 
 // REQ-TIT-002, REQ-TIT-008, REQ-TIT-009, REQ-TIT-012, REQ-DRF-004, REQ-DRF-011, N-08, A-33.
@@ -37,6 +44,14 @@ function deps(
   };
   return { d, store, cache };
 }
+
+describe("ocrCacheScope (REQ-DRF-004, BUG-035)", () => {
+  it("includes the prompt version so a prompt change cannot reuse stale text", () => {
+    const scope = ocrCacheScope("model-a");
+    expect(scope).toContain(OCR_PROMPT_VERSION);
+    expect(scope).not.toBe(ocrCacheScope("model-b"));
+  });
+});
 
 describe("readCardText (REQ-TIT-002, REQ-TIT-008, REQ-TIT-009)", () => {
   it("sets the text and flags the block when its reading time exceeds the on-screen time", async () => {

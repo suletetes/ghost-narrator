@@ -1,9 +1,15 @@
 import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
-import { DuplicateDecisionError, VersionConflictError, compareDecisions } from "./types";
+import {
+  DuplicateDecisionError,
+  IdempotencyConflictError,
+  VersionConflictError,
+  compareDecisions,
+} from "./types";
 import type {
   BoothRepository,
   CueWrite,
+  GenerationScopes,
   IdempotencyRecord,
   RunRecord,
   SessionRecord,
@@ -60,6 +66,12 @@ export class MemoryRepository implements BoothRepository {
     this.stages.delete(id);
     this.timelines.delete(id);
     this.flags.delete(id);
+    // Scopes carry an explicit project marker so dev/test memory mode matches DynamoDB's
+    // eventual TTL cleanup instead of keeping replayable responses for a deleted project (BUG-014).
+    const marker = `|p:${id}|`;
+    for (const scope of [...this.idempotency.keys()]) {
+      if (scope.includes(marker)) this.idempotency.delete(scope);
+    }
   }
 
   async putCue(projectId: string, cue: StoredCue): Promise<void> {
@@ -91,12 +103,16 @@ export class MemoryRepository implements BoothRepository {
     for (const d of commit.decisions) {
       if (this.decisionIds.has(d.id)) throw new DuplicateDecisionError(d.id);
     }
+    const idempotency = this.idempotency.get(commit.idempotency.scope);
+    if (idempotency !== undefined && idempotency.pending !== true) {
+      throw new IdempotencyConflictError(commit.idempotency.scope);
+    }
     // Every check passed, so nothing below can fail part way.
     this.cues.set(projectId, byId);
     for (const w of commit.cues) byId.set(w.cue.id, structuredClone(w.cue));
     for (const d of commit.decisions) await this.appendDecision(projectId, d);
     for (const f of commit.flags) await this.appendFlag(projectId, f);
-    await this.putIdempotency(commit.idempotency.scope, commit.idempotency.record);
+    this.idempotency.set(commit.idempotency.scope, structuredClone(commit.idempotency.record));
   }
 
   async listCues(projectId: string): Promise<StoredCue[]> {
@@ -188,8 +204,29 @@ export class MemoryRepository implements BoothRepository {
     return true;
   }
 
-  async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {
-    return this.claimCounter(`CAP#${utcDay}`, cap);
+  async claimGenerationSlot(
+    utcDay: string,
+    cap: number,
+    scopes: GenerationScopes = {},
+  ): Promise<boolean> {
+    const counters: Array<{ key: string; limit: number }> = [{ key: `CAP#${utcDay}`, limit: cap }];
+    if (scopes.sessionId !== undefined && scopes.sessionCap !== undefined) {
+      counters.push({
+        key: `CAP#${utcDay}#session#${scopes.sessionId}`,
+        limit: scopes.sessionCap,
+      });
+    }
+    if (scopes.address !== undefined && scopes.addressCap !== undefined) {
+      counters.push({ key: `CAP#${utcDay}#addr#${scopes.address}`, limit: scopes.addressCap });
+    }
+    if (counters.length === 1) return this.claimCounter(`CAP#${utcDay}`, cap);
+    // No await between the checks and the writes, so a concurrent JS call cannot interleave (BUG-012).
+    for (const { key, limit } of counters) {
+      const taken = this.counters.get(key) ?? 0;
+      if (limit <= 0 || taken >= limit) return false;
+    }
+    for (const { key } of counters) this.counters.set(key, (this.counters.get(key) ?? 0) + 1);
+    return true;
   }
 
   async claimCounter(key: string, limit: number): Promise<boolean> {
@@ -245,5 +282,16 @@ export class MemoryRepository implements BoothRepository {
     if (stored !== undefined) return structuredClone(stored);
     this.idempotency.set(scope, structuredClone(record));
     return null;
+  }
+
+  async finalizeIdempotency(scope: string, record: IdempotencyRecord): Promise<boolean> {
+    const stored = this.idempotency.get(scope);
+    if (stored !== undefined && stored.pending !== true) return false;
+    this.idempotency.set(scope, structuredClone(record));
+    return true;
+  }
+
+  async releaseIdempotency(scope: string): Promise<void> {
+    if (this.idempotency.get(scope)?.pending === true) this.idempotency.delete(scope);
   }
 }

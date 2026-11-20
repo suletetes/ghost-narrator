@@ -2,6 +2,7 @@ import type { Session } from "@ghost-narrator/core";
 import { err, ok } from "@ghost-narrator/core";
 import type { ErrorCode, Result } from "@ghost-narrator/core";
 import { failureResponse, newCorrelationId } from "./http";
+import { clientAddress } from "./invite";
 import { RETRY_AFTER_SECONDS } from "./limits";
 import { getRepository } from "./repository";
 import type { BoothRepository } from "./repository/types";
@@ -27,6 +28,14 @@ export interface RouteDeps {
 }
 
 /**
+ * Outer bound on mutating requests before a new visitor session is stored (BUG-007). A caller that
+ * drops its cookie gets a fresh session id on every POST, so the per-session write limit alone
+ * cannot stop table growth. These use the same trusted-address/global pattern as invites and exports.
+ */
+export const SESSION_WRITES_PER_ADDRESS_MINUTE = 120;
+export const SESSION_WRITES_PER_MINUTE = 1_200;
+
+/**
  * Resolve the session and the stores for one request. Every route calls this first, so every
  * response carries a correlation id and the session cookie is set in one place.
  */
@@ -39,9 +48,24 @@ export async function openRoute(
   let storage = deps.storage;
   const now = deps.now ?? new Date();
   const correlationId = newCorrelationId();
-  const resolved = await resolveSession(request, repo, now, {
-    persist: request.method !== "GET" && request.method !== "HEAD",
-  });
+  const mutating = request.method !== "GET" && request.method !== "HEAD";
+  // Bound anonymous session creation before resolveSession writes a new record (BUG-007).
+  if (mutating) {
+    const minute = now.toISOString().slice(0, 16);
+    const over = await refuseOverCounters(
+      repo,
+      [
+        {
+          key: `SESSIONWRITE#addr#${clientAddress(request)}#${minute}`,
+          limit: SESSION_WRITES_PER_ADDRESS_MINUTE,
+        },
+        { key: `SESSIONWRITE#all#${minute}`, limit: SESSION_WRITES_PER_MINUTE },
+      ],
+      correlationId,
+    );
+    if (over) return err("E_RATE_LIMITED", "Too many requests. Wait a minute.");
+  }
+  const resolved = await resolveSession(request, repo, now, { persist: mutating });
   if (!resolved.ok) return err(resolved.error.code, resolved.error.message);
   const newToken = resolved.value.newToken;
   return ok({

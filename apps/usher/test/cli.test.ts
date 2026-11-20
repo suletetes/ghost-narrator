@@ -183,16 +183,16 @@ describe("collectFiles", () => {
     expect(result).toEqual({ ok: true, files: [join(root, "src", "page.html")] });
   });
 
-  // Pins current behavior, pending open owner item O-U7. Spec .kiro/specs/usher-cli/requirements.md
-  // line 41 says Usher scans without reading outside the given paths. Owner decides the rule.
+  // BUG-043: an explicit symlink must be rejected for the same reason a walk skips it, so a path
+  // argument cannot make Usher read outside the paths being scanned.
   it.skipIf(!CAN_SYMLINK)(
-    "reads a symbolic link given as an explicit path, while a walk skips it",
+    "rejects a symbolic link given as an explicit path, as a walk skips it",
     () => {
       const explicit = collectFiles(["src/link.html"], root, {
         extensions: all,
         ignore: undefined,
       });
-      expect(explicit).toEqual({ ok: true, files: [join(root, "src", "link.html")] });
+      expect(explicit.ok).toBe(false);
       const walked = collectFiles(["src"], root, { extensions: all, ignore: undefined });
       expect(walked.ok && walked.files).not.toContain(join(root, "src", "link.html"));
     },

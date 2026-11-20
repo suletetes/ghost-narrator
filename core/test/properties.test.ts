@@ -43,6 +43,8 @@ describe("scheduler properties", () => {
           ...p.speech.map((b) => ({ start: b.start, end: b.end })),
           ...p.readAloud.map((b) => ({ start: b.start, end: b.end })),
           ...s.placed.map((b) => ({ start: b.start, end: b.end })),
+          // BUG-001: pauses are scheduled blocks too and must be part of the overlap check.
+          ...s.pauses.map((b) => ({ start: b.at, end: b.at + b.duration })),
         ].sort((a, b) => a.start - b.start || a.end - b.end);
         for (let i = 0; i + 1 < blocks.length; i++) {
           expect((blocks[i] as { end: number }).end).toBeLessThanOrEqual(
@@ -193,10 +195,19 @@ describe("scheduler properties", () => {
         const s = must(p);
         const total = s.pauses.reduce((n, x) => n + x.duration, 0);
         expect(total).toBeLessThanOrEqual(p.config.pauseBudgetMs);
+        const overlaps = (a: { start: number; end: number }, b: { start: number; end: number }) =>
+          a.start < b.end && b.start < a.end;
         for (const x of s.pauses) {
           expect(x.duration).toBeLessThanOrEqual(p.config.pauseMaxMs);
-          const inside = [...p.speech, ...p.readAloud].some((b) => b.start < x.at && x.at < b.end);
-          expect(inside).toBe(false);
+          // BUG-001: check the whole window, not just its start, against blocks and placed cues.
+          const window = { start: x.at, end: x.at + x.duration };
+          expect([...p.speech, ...p.readAloud].some((b) => overlaps(window, b))).toBe(false);
+          expect(s.placed.some((b) => overlaps(window, b))).toBe(false);
+          expect(
+            s.pauses.some(
+              (o) => o !== x && overlaps(window, { start: o.at, end: o.at + o.duration }),
+            ),
+          ).toBe(false);
         }
       }),
       { numRuns: RUNS },

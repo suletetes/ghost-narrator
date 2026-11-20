@@ -20,13 +20,14 @@ async function handlePOST(
   const { correlationId, session, repo, storage, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
-  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
-  if (limited) return finish(limited);
   if (!PROJECT_ID_PATTERN.test(id)) {
     return finish(errorResponse("E_NOT_FOUND", "Project not found.", correlationId));
   }
   const body = await parseBody(uploadUrlSchema, request, UPLOAD_URL_MAX_BYTES);
   if (!body.ok) return finish(failureResponse(body, correlationId));
+  // Validate before claiming a slot so a malformed body does not burn the caller's quota (BUG-010).
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   const signed = await requestUpload({ repo, storage }, session, id, body.value);
   if (!signed.ok) return finish(failureResponse(signed, correlationId));
   return finish(Response.json(signed.value, { headers: { "Cache-Control": "no-store" } }));

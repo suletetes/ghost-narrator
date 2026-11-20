@@ -24,6 +24,13 @@ describe("BOOTH_E2E switch", () => {
     expect(e2eEnabled({})).toBe(false);
   });
 
+  it("ignores the switch at call time when a production signal is present (BUG-009)", () => {
+    for (const name of PRODUCTION_SIGNALS) {
+      expect(e2eEnabled({ BOOTH_E2E: "1", [name]: "set" })).toBe(false);
+      expect(mockEnabled({ NODE_ENV: "test", BOOTH_E2E: "1", [name]: "set" })).toBe(false);
+    }
+  });
+
   it("lets a local production build start with the test environment", () => {
     expect(() => assertE2eStartupAllowed(LOCAL_TEST_ENV)).not.toThrow();
   });

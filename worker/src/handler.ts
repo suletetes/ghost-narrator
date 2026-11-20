@@ -35,6 +35,8 @@ export const MERGE_WINDOW_MS = 1000;
 export const BLACK_MIN_MS = 1000;
 export const STAGE_TIMEOUT_MS = 600_000;
 export const INVOCATION_TIMEOUT_MS = 900_000;
+/** Longest interval between in-stage artifact writes, so a hard kill loses bounded work (BUG-024). */
+export const ARTIFACT_PERSIST_MS = 1_000;
 /** Drafting stops after this many consecutive E_VISION_UNAVAILABLE results (A-06, REQ-DRF-018). */
 export const CONSECUTIVE_UNAVAILABLE_LIMIT = 3;
 /** Version of the draft prompt, recorded with each draft call. */
@@ -174,26 +176,42 @@ function throwIfAllFailed(
   failures: readonly { errorCode: ErrorCode }[],
 ): void {
   if (targetCount === 0 || successCount > 0 || failures.length === 0) return;
+  // Count every failure first, then choose the most common code. Ordering the candidates by when
+  // they were first seen makes the tie-break match the comment, whatever the item order (BUG-025).
   const counts = new Map<ErrorCode, number>();
-  let dominant: ErrorCode | undefined;
+  const firstSeen: ErrorCode[] = [];
   for (const { errorCode } of failures) {
-    const count = (counts.get(errorCode) ?? 0) + 1;
-    counts.set(errorCode, count);
-    if (dominant === undefined || count > (counts.get(dominant) ?? 0)) dominant = errorCode;
+    if (!counts.has(errorCode)) firstSeen.push(errorCode);
+    counts.set(errorCode, (counts.get(errorCode) ?? 0) + 1);
+  }
+  let dominant: ErrorCode | undefined;
+  for (const code of firstSeen) {
+    if (dominant === undefined || (counts.get(code) ?? 0) > (counts.get(dominant) ?? 0)) {
+      dominant = code;
+    }
   }
   if (dominant !== undefined) {
     throw new StageError(dominant, "Every item in this stage failed.");
   }
 }
 
+/** Fixed label used in the cache-scope hash in place of random previous-cue ids (BUG-019). */
+export const CACHE_CUE_ID = "cue";
+
 /**
  * Cache scope of shot drafts. The prompt version and the model id are part of it (REQ-DRF-004), and
- * so is a hash of the exact user prompt. The prompt carries the cast, the previous cues and the
+ * so is a hash of the prompt inputs. The prompt carries the cast, the previous cues and the
  * read-aloud blocks, so editing any of them gives a new scope and a stale description is never
- * reused (F18). A cache miss stays an ordinary miss; the caller drafts again.
+ * reused (F18). Cue ids are random per run (BUG-019), so they are replaced by a fixed label before
+ * hashing: a second run over the same clip reuses the cache even though the ids changed. A cache
+ * miss stays an ordinary miss; the caller drafts again.
  */
 export function draftCacheScope(modelId: string, input: DraftInput): string {
-  const promptHash = createHash("sha256").update(buildDraftPrompt(input)).digest("hex");
+  const cacheInput: DraftInput = {
+    ...input,
+    previousCues: input.previousCues.map((cue) => ({ id: CACHE_CUE_ID, text: cue.text })),
+  };
+  const promptHash = createHash("sha256").update(buildDraftPrompt(cacheInput)).digest("hex");
   return `draft|${PROMPT_VERSION}|${modelId}|${promptHash}`;
 }
 
@@ -226,6 +244,24 @@ interface RunState {
 
 function snapshot(record: StageRecord): StageRecord {
   return { ...record, failedShots: record.failedShots.map((f) => ({ ...f })) };
+}
+
+/**
+ * A detached copy of the artifacts. They are stored as JSON anyway, so a JSON round-trip makes a
+ * snapshot that shares no nested object with the live one. Used when a stage stops before its work:
+ * a late mutation from that orphaned work cannot change what is persisted or published (BUG-016).
+ */
+function copyArtifacts(artifacts: Artifacts): Artifacts {
+  return JSON.parse(JSON.stringify(artifacts)) as Artifacts;
+}
+
+/** Freezes a value recursively, so a late write to a committed snapshot fails instead of leaking. */
+function deepFreeze<T>(value: T): T {
+  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value as Record<string, unknown>)) deepFreeze(child);
+  }
+  return value;
 }
 
 function freshRecord(projectId: string, stage: StageName, now: string): StageRecord {
@@ -378,6 +414,7 @@ export async function runAnalysis(
     }
 
     let stopped = false;
+    let lastArtifactPersist = deps.monotonicMs();
     const budget = Math.min(config.stageTimeoutMs, deadline - deps.monotonicMs());
     record.state = "running";
     record.startedAt = nowIso();
@@ -391,6 +428,13 @@ export async function runAnalysis(
         if (await deps.repo.isCancelRequested(projectId)) throw new CancelledError();
         record.updatedAt = nowIso();
         await deps.repo.putStage(snapshot(record));
+        // Persist the in-stage artifacts too, throttled. A hard Lambda kill mid-stage then loses at
+        // most ARTIFACT_PERSIST_MS of work instead of everything this stage produced (BUG-024).
+        const nowMs = deps.monotonicMs();
+        if (nowMs - lastArtifactPersist >= ARTIFACT_PERSIST_MS) {
+          await deps.repo.putArtifacts(projectId, state.artifacts);
+          lastArtifactPersist = nowMs;
+        }
       },
       failShot(shotId, errorCode) {
         // A shot is listed once per code, even when two of its cues fail the same way.
@@ -411,9 +455,13 @@ export async function runAnalysis(
       );
     });
 
+    // Keep the work promise: the race can settle on timeout or cancel before the work does.
+    const workPromise = work(ctx);
     let outcome: RunOutcome;
+    let stageWorkWon = false;
     try {
-      await Promise.race([work(ctx), timeout]);
+      await Promise.race([workPromise, timeout]);
+      stageWorkWon = true;
       record.state = "done";
       outcome = "done";
     } catch (error) {
@@ -428,6 +476,14 @@ export async function runAnalysis(
     } finally {
       clearTimeout(timer);
       stopped = true;
+      if (!stageWorkWon) {
+        // The budget or a cancel ended the stage while its work can still be running. Commit a
+        // detached, frozen snapshot: anything the orphaned work mutates afterwards is either the
+        // old object or fails on the frozen one, so it cannot leak into what gets published. Do not
+        // await the work here: an in-flight call may never settle, yet the stage must still end.
+        state.artifacts = deepFreeze(copyArtifacts(state.artifacts));
+        void workPromise.catch(() => {});
+      }
       record.endedAt = nowIso();
       record.updatedAt = record.endedAt;
       await deps.repo.putStage(snapshot(record));
@@ -571,16 +627,17 @@ export async function runAnalysis(
    * Each card with read text gets one draft cue that reads it aloud as written (REQ-TIT-005). The cue
    * has the card id, so the scheduler places it at its read-aloud block (N-09). A person reviews it
    * like any draft. It is never sent to the drafter or the critic, so the text is not rewritten.
-   * A card whose text changed on a retry replaces its unmeasured cue.
+   * A card whose text changed on a retry replaces the old cue with a fresh, unmeasured draft, so
+   * the approval and measurement of the old text are dropped along with it. A card that becomes
+   * unreadable loses its cue even when it was approved and measured, so stale text is never read.
    */
   function syncCardCues(): void {
     for (const card of state.artifacts.cards) {
       const block = card.readAloud;
       const index = state.artifacts.cues.findIndex((c) => c.id === block.id);
       if (block.textNotRead || block.text === "") {
-        if (index >= 0 && state.artifacts.cues[index]?.measuredHash === undefined) {
-          state.artifacts.cues.splice(index, 1);
-        }
+        // Always remove the cue: an approved, measured cue holding old text must never be scheduled.
+        if (index >= 0) state.artifacts.cues.splice(index, 1);
         continue;
       }
       const existing = index >= 0 ? state.artifacts.cues[index] : undefined;
@@ -599,6 +656,8 @@ export async function runAnalysis(
         confidence: 0.5,
         source: "title-card",
       };
+      // The fresh cue has no duration or measuredHash and is a draft: the old cue's approval and
+      // measurement are invalidated with its text, so it cannot be scheduled before re-measuring.
       if (index >= 0) state.artifacts.cues[index] = cue;
       else state.artifacts.cues.push(cue);
     }
@@ -641,6 +700,10 @@ export async function runAnalysis(
   async function speechStage(ctx: StageContext): Promise<void> {
     const probe = requireProbe(state);
     await ctx.checkpoint();
+    // Fetch the source even when there is no audio stream. Other stages fetch it themselves today,
+    // but a resumed run starting here must still leave the local source ready for later work
+    // (BUG-028).
+    await ensureSource();
     // A clip with no audio stream has no speech, so no span blocks a description.
     if (probe.audioCodec === null) {
       state.artifacts.speech = [];

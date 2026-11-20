@@ -5,8 +5,8 @@ import { hashMeasurement } from "../src/measure/hash";
 // REQ-REV-014: the hash changes when the text, voice or rate change.
 
 describe("hashMeasurement (REQ-REV-014)", () => {
-  it("is SHA-256 hex over the v1 field string", () => {
-    const expected = createHash("sha256").update("v1|Joanna|1.000|A door opens.").digest("hex");
+  it("is SHA-256 hex over the v1 field string with the Polly rate percent", () => {
+    const expected = createHash("sha256").update("v1|Joanna|100|A door opens.").digest("hex");
     expect(hashMeasurement("A door opens.", "Joanna", 1)).toBe(expected);
   });
 
@@ -14,9 +14,11 @@ describe("hashMeasurement (REQ-REV-014)", () => {
     expect(hashMeasurement("A door opens.", "Joanna", 1)).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it("formats the rate with exactly three decimals", () => {
-    expect(hashMeasurement("a", "v", 1.25)).toBe(hashMeasurement("a", "v", 1.2504));
-    expect(hashMeasurement("a", "v", 1.25)).not.toBe(hashMeasurement("a", "v", 1.255));
+  it("hashes the integer rate percent that Polly renders, so no collision is possible", () => {
+    // Both render SSML at 101%, and both hash to that same canonical percent.
+    expect(hashMeasurement("a", "v", 1.0051)).toBe(hashMeasurement("a", "v", 1.0149));
+    // 1.0049 renders 100%, so it must not collide with a cue rendered at 101% (BUG-017).
+    expect(hashMeasurement("a", "v", 1.0049)).not.toBe(hashMeasurement("a", "v", 1.0051));
   });
 
   it("ignores edge spaces, space runs and CRLF that normalizeCueText removes", () => {

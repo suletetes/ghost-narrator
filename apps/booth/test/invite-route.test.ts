@@ -16,7 +16,7 @@ function attempt(code: string, address = "203.0.113.7") {
   return invite(
     new Request("http://localhost/api/session/invite", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": address },
+      headers: { "content-type": "application/json", "x-vercel-forwarded-for": address },
       body: JSON.stringify({ inviteCode: code }),
     }),
   );
@@ -48,7 +48,7 @@ describe("invite route (audit findings 5 and 6)", () => {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "x-forwarded-for": "203.0.113.9",
+          "x-vercel-forwarded-for": "203.0.113.9",
           cookie: oldCookie,
         },
         body: JSON.stringify({ inviteCode: CODE }),
@@ -66,7 +66,7 @@ describe("invite route (audit findings 5 and 6)", () => {
       repo,
       new Date(),
     );
-    expect(withNew.ok && withNew.value.session).toEqual({
+    expect(withNew.ok && withNew.value.session).toMatchObject({
       id: visitor.value.session.id,
       class: "describer",
     });

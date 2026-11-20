@@ -57,6 +57,31 @@ describe("guardCall (AC-MCP-11, AC-MCP-12)", () => {
     const result = await guardCall(async () => success({ ok: 1 }), 1000);
     expect(bodyOf(result)).toEqual({ schemaVersion: 1, ok: 1 });
   });
+
+  it("maps a thrown RangeError to E_VALIDATION (BUG-049)", async () => {
+    const result = await guardCall(async () => {
+      throw new RangeError("argument out of range");
+    }, 1000);
+    expect(bodyOf(result)).toMatchObject({ error: { code: "E_VALIDATION" } });
+  });
+
+  it("aborts the work signal when the request is cancelled (BUG-037)", async () => {
+    const cancellation = new AbortController();
+    let seen: AbortSignal | undefined;
+    const pending = guardCall(
+      async (signal): Promise<never> => {
+        seen = signal;
+        return new Promise<never>(() => {});
+      },
+      1000,
+      cancellation.signal,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    cancellation.abort();
+    const result = await pending;
+    expect(seen?.aborted).toBe(true);
+    expect(bodyOf(result)).toMatchObject({ error: { code: "E_FFMPEG" } });
+  });
 });
 
 describe("ffmpeg failures (AC-MCP-12)", () => {

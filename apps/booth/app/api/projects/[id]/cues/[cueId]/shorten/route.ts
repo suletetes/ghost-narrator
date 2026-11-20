@@ -42,6 +42,7 @@ async function handlePOST(request: Request, { params }: Params): Promise<Respons
     session,
     id,
     cueId,
+    request.headers.get("x-idempotency-key") ?? undefined,
   );
   if (!result.ok) {
     const response = failureResponse(result, correlationId);

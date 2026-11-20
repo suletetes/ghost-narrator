@@ -8,6 +8,7 @@ import {
   exitCodeFor,
   formatJson,
   formatText,
+  printable,
 } from "../src/report.ts";
 import { FAIL_MESSAGE, HINT } from "../src/rules/videoDescriptionTrack.ts";
 
@@ -87,6 +88,20 @@ describe("text output", () => {
     expect(formatText([failing, failing], 2)).toContain(
       "2 video(s) without a description track or documented alternative.",
     );
+  });
+});
+
+describe("printable (REQ-SEC-003, BUG-044)", () => {
+  it("escapes bidi, isolate and zero-width characters instead of printing them raw", () => {
+    expect(printable("a\u202Eb")).toBe("a\\u202eb");
+    expect(printable("\u2066x\u2069")).toBe("\\u2066x\\u2069");
+    expect(printable("a\u200Db")).toBe("a\\u200db");
+    expect(printable("\uFEFFx")).toBe("\\ufeffx");
+  });
+
+  it("leaves ordinary text and existing C0 escapes unchanged", () => {
+    expect(printable("plain.html:1:2")).toBe("plain.html:1:2");
+    expect(printable("a\nb")).toBe("a\\x0ab");
   });
 });
 

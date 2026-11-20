@@ -9,6 +9,12 @@ export interface Session {
   /** Random session id. It is the only owner proof in the hackathon build. */
   id: string;
   class: SessionClass;
+  /**
+   * Trusted client address, derived by the server from the request for rate limiting (BUG-012).
+   * Never taken from a client-supplied forwarded header directly. Absent on sessions built in
+   * tests or from stored records that predate the field.
+   */
+  address?: string;
 }
 
 /**

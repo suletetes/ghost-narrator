@@ -4,8 +4,14 @@ import { hashMeasurement } from "@ghost-narrator/worker/src/measure/hash";
 import { MEASURER_NOT_CONFIGURED, RATE_MAX, RATE_MIN, isRateAllowed } from "./cue-measure";
 import type { BoothCueMeasurer } from "./cue-measure";
 import { claimGeneration } from "./gate";
+import {
+  acquireIdempotency,
+  completedIdempotency,
+  idempotencyScope,
+  isReplayable,
+} from "./idempotency";
 import { REMEASURE_MAX_CUES, REMEASURE_WALL_CLOCK_BUDGET_MS } from "./limits";
-import { WRITES_PER_MINUTE } from "./transition";
+import { IDEMPOTENCY_WINDOW_MS, WRITES_PER_MINUTE } from "./transition";
 import { publicProject, validateCast } from "./projects";
 import type { BoothRepository, CueWrite } from "./repository/types";
 import { VersionConflictError } from "./repository/types";
@@ -90,95 +96,158 @@ export async function patchProject(
     return err("E_RATE_LIMITED", "Too many requests. Wait a minute.");
   }
 
-  const changes: CueWrite[] = [];
-  if (remeasure && cues.length > 0) {
-    if (!deps.measurer.configured) return err("E_POLLY", MEASURER_NOT_CONFIGURED);
-    const gate = await claimGeneration({ repo, session, now: deps.now, cap: deps.cap });
-    if (!gate.ok) return gate;
-    const voiceId = next.voiceId ?? deps.voiceIds[0] ?? "";
-    const rate = next.speakingRate ?? 1;
-    const budgetMs = deps.remeasureBudgetMs ?? REMEASURE_WALL_CLOCK_BUDGET_MS;
-    const clock = deps.clock ?? Date.now;
-    const start = clock();
-    let partial = false;
-    for (const cue of cues) {
-      // A cue already rendered for the target voice and rate was paid for in an earlier pass (F10).
-      // The project settings are saved only on a full pass, so a retry with the same voice or rate
-      // re-enters here and skips these cues instead of paying for them again.
-      if (cue.measuredHash === hashMeasurement(cue.text, voiceId, rate)) continue;
-      if (clock() - start >= budgetMs) {
-        partial = true;
-        break;
-      }
-      const rendered = await deps.measurer.measureAndRender({
+  // BUG-006: claim a deterministic scope before the paid re-measure. Two concurrent PATCHes with the
+  // same target voice/rate and the same cue versions share one slot, so only one spends the daily
+  // generation cap or calls Polly. A resumed pass sees changed cue versions and gets a fresh scope,
+  // which keeps the F10 partial-remeasure flow working.
+  const voiceId = next.voiceId ?? deps.voiceIds[0] ?? "";
+  const rate = next.speakingRate ?? 1;
+  const scope = remeasure
+    ? idempotencyScope(
         projectId,
-        cueId: cue.id,
-        text: cue.text,
-        voiceId,
-        rate,
-      });
-      if (!rendered.ok) return rendered;
-      changes.push({
-        cue: {
-          ...cue,
-          measuredHash: rendered.value.measuredHash,
-          duration: rendered.value.durationMs,
-          version: cue.version + 1,
-        },
-        expectedVersion: cue.version,
-      });
+        session.id,
+        "settings",
+        `${voiceId}|${rate}|${cues
+          .map((cue) => `${cue.id}:${cue.version}`)
+          .sort()
+          .join(",")}`,
+      )
+    : undefined;
+  const expiresAt = new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString();
+  if (scope !== undefined) {
+    const stored = await repo.getIdempotency(scope);
+    if (isReplayable(stored, deps.now.getTime())) {
+      return ok(stored.response as PatchProjectResult);
     }
-    if (partial) {
-      // Persist the work already paid for instead of losing it when the route nears its deadline.
-      // The project settings stay as they were, so the caller can resend them to resume the rest.
-      try {
-        await repo.writeCues(projectId, changes);
-      } catch (error) {
-        if (error instanceof VersionConflictError) {
-          return err(
-            "E_VERSION_CONFLICT",
-            "A cue changed while the voice was measured. Nothing was saved.",
-          );
-        }
-        throw error;
-      }
-      return ok({
-        project: publicProject(current),
-        partial: true,
-        remeasured: changes.length,
-        total: cues.length,
-      });
+  }
+  let holdsClaim = false;
+  if (scope !== undefined) {
+    const acquired = await acquireIdempotency(repo, scope, expiresAt, deps.now.getTime());
+    if (acquired.kind === "replay") return ok(acquired.response as PatchProjectResult);
+    if (acquired.kind === "busy") {
+      return err("E_RATE_LIMITED", "A matching settings update is in progress. Try again shortly.");
     }
+    holdsClaim = true;
   }
 
-  try {
-    await repo.writeCues(projectId, changes);
-  } catch (error) {
-    if (error instanceof VersionConflictError) {
-      return err(
-        "E_VERSION_CONFLICT",
-        "A cue changed while the voice was measured. Nothing was saved.",
-      );
+  const settle = async (
+    result: Result<PatchProjectResult>,
+  ): Promise<Result<PatchProjectResult>> => {
+    if (scope === undefined || !holdsClaim) return result;
+    if (!result.ok) {
+      await repo.releaseIdempotency(scope);
+      return result;
     }
+    if (!(await repo.finalizeIdempotency(scope, completedIdempotency(result.value, expiresAt)))) {
+      const done = await repo.getIdempotency(scope);
+      if (isReplayable(done, deps.now.getTime())) return ok(done.response as PatchProjectResult);
+      await repo.releaseIdempotency(scope);
+      return err("E_INTERNAL", "The settings claim was completed elsewhere.");
+    }
+    return result;
+  };
+
+  try {
+    const changes: CueWrite[] = [];
+    if (remeasure && cues.length > 0) {
+      if (!deps.measurer.configured) return settle(err("E_POLLY", MEASURER_NOT_CONFIGURED));
+      const gate = await claimGeneration({ repo, session, now: deps.now, cap: deps.cap });
+      if (!gate.ok) return settle(gate);
+      const budgetMs = deps.remeasureBudgetMs ?? REMEASURE_WALL_CLOCK_BUDGET_MS;
+      const clock = deps.clock ?? Date.now;
+      const start = clock();
+      let partial = false;
+      for (const cue of cues) {
+        // A cue already rendered for the target voice and rate was paid for in an earlier pass (F10).
+        // The project settings are saved only on a full pass, so a retry with the same voice or rate
+        // re-enters here and skips these cues instead of paying for them again.
+        if (cue.measuredHash === hashMeasurement(cue.text, voiceId, rate)) continue;
+        if (clock() - start >= budgetMs) {
+          partial = true;
+          break;
+        }
+        const rendered = await deps.measurer.measureAndRender({
+          projectId,
+          cueId: cue.id,
+          text: cue.text,
+          voiceId,
+          rate,
+        });
+        if (!rendered.ok) return settle(rendered);
+        changes.push({
+          cue: {
+            ...cue,
+            measuredHash: rendered.value.measuredHash,
+            duration: rendered.value.durationMs,
+            version: cue.version + 1,
+          },
+          expectedVersion: cue.version,
+        });
+      }
+      if (partial) {
+        // Persist the work already paid for instead of losing it when the route nears its deadline.
+        // The project settings stay as they were, so the caller can resend them to resume the rest.
+        try {
+          await repo.writeCues(projectId, changes);
+        } catch (error) {
+          if (error instanceof VersionConflictError) {
+            return settle(
+              err(
+                "E_VERSION_CONFLICT",
+                "A cue changed while the voice was measured. Nothing was saved.",
+              ),
+            );
+          }
+          throw error;
+        }
+        return settle(
+          ok({
+            project: publicProject(current),
+            partial: true,
+            remeasured: changes.length,
+            total: cues.length,
+          }),
+        );
+      }
+    }
+
+    try {
+      await repo.writeCues(projectId, changes);
+    } catch (error) {
+      if (error instanceof VersionConflictError) {
+        return settle(
+          err(
+            "E_VERSION_CONFLICT",
+            "A cue changed while the voice was measured. Nothing was saved.",
+          ),
+        );
+      }
+      throw error;
+    }
+    const owned: Partial<Project> = {};
+    if (input.voiceId !== undefined) owned.voiceId = input.voiceId;
+    if (input.speakingRate !== undefined) owned.speakingRate = input.speakingRate;
+    if (cast?.ok) owned.cast = cast.value;
+    let saved: Project;
+    try {
+      saved = await saveSettings(repo, projectId, owned);
+    } catch (error) {
+      if (error instanceof VersionConflictError) {
+        return settle(
+          err(
+            "E_VERSION_CONFLICT",
+            "The project changed while the settings were saved. Reload and try again.",
+          ),
+        );
+      }
+      throw error;
+    }
+    return settle(ok({ project: publicProject(saved) }));
+  } catch (error) {
+    // An unexpected failure must not leave a pending claim that blocks retries (BUG-005/006).
+    if (scope !== undefined && holdsClaim) await repo.releaseIdempotency(scope);
     throw error;
   }
-  const owned: Partial<Project> = {};
-  if (input.voiceId !== undefined) owned.voiceId = input.voiceId;
-  if (input.speakingRate !== undefined) owned.speakingRate = input.speakingRate;
-  if (cast?.ok) owned.cast = cast.value;
-  let saved: Project;
-  try {
-    saved = await saveSettings(repo, projectId, owned);
-  } catch (error) {
-    if (error instanceof VersionConflictError) {
-      return err(
-        "E_VERSION_CONFLICT",
-        "The project changed while the settings were saved. Reload and try again.",
-      );
-    }
-    throw error;
-  }
-  return ok({ project: publicProject(saved) });
 }
 
 /** Attempts to save the settings before the project is reported as changed too often. */

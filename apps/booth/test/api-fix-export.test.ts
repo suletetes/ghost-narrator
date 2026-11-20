@@ -158,7 +158,9 @@ afterEach(() => vi.unstubAllEnvs());
 describe("F14: export counts anonymous callers by address and globally", () => {
   it("names both counters and bounds them", () => {
     const keys = exportRequestKeys(
-      new Request("http://localhost/", { headers: { "x-forwarded-for": "203.0.113.7" } }),
+      new Request("http://localhost/", {
+        headers: { "x-vercel-forwarded-for": "203.0.113.7" },
+      }),
       NOW,
     );
     expect(keys).toHaveLength(2);
@@ -178,15 +180,16 @@ describe("F14: export counts anonymous callers by address and globally", () => {
           method: "POST",
           headers: {
             "content-type": "application/json",
-            "x-forwarded-for": "203.0.113.44",
+            "x-vercel-forwarded-for": "203.0.113.44",
           },
-          // Invalid body: reached only after the counters are claimed, so no storage is used.
-          body: JSON.stringify({ includeMix: "bad" }),
+          // A valid body that fails on the missing project: the address counters are still claimed,
+          // but no storage is used. The body is validated before any slot is taken (BUG-010).
+          body: JSON.stringify({ includeMix: false }),
         }),
         PARAMS,
       );
     for (let i = 0; i < EXPORT_REQUESTS_PER_ADDRESS_MINUTE; i++) {
-      expect((await request()).status).toBe(400);
+      expect((await request()).status).toBe(404);
     }
     const blocked = await request();
     expect(blocked.status).toBe(429);

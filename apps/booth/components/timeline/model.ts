@@ -95,7 +95,11 @@ export function stepIndex(count: number, current: number, delta: 1 | -1): number
   return Math.min(count - 1, Math.max(0, next));
 }
 
-/** Moves the playhead by `frames` frames (negative for back), or by one second with `shift`. */
+/**
+ * Moves the playhead by `frames` frames (negative for back), clamped to the clip. There is no
+ * `shift` parameter: callers that want a Shift-arrow second step pass `framesPerSecond(rate)` frames
+ * (see Timeline.onKeyDown), so the frame step and the second step share this one boundary.
+ */
 export function movePlayhead(
   frame: number,
   frames: number,

@@ -2,6 +2,13 @@ import { randomUUID } from "node:crypto";
 import type { Result, Session } from "@ghost-narrator/core";
 import { authorizeFlag, err, ok } from "@ghost-narrator/core";
 import type { BoothRepository, FlagRecord } from "./repository/types";
+import {
+  acquireIdempotency,
+  completedIdempotency,
+  idempotencyScope,
+  isReplayable,
+  releaseOnFailure,
+} from "./idempotency";
 import { auditActorLabel } from "./session";
 import { WRITES_PER_MINUTE, IDEMPOTENCY_WINDOW_MS } from "./transition";
 
@@ -30,9 +37,9 @@ export async function flagCue(
   ) {
     return err("E_RATE_LIMITED", "Too many requests. Wait a minute.");
   }
-  const scope = `${session.id}|${cueId}|flag|${idempotencyKey}`;
+  const scope = idempotencyScope(projectId, session.id, cueId, "flag", idempotencyKey);
   const stored = await repo.getIdempotency(scope);
-  if (stored && Date.parse(stored.expiresAt) > deps.now.getTime()) {
+  if (isReplayable(stored, deps.now.getTime())) {
     return ok(stored.response as { decision: FlagRecord });
   }
   const cue = (await repo.listCues(projectId)).find((c) => c.id === cueId);
@@ -49,18 +56,29 @@ export async function flagCue(
     to: cue.status,
   };
   const response = { decision: flag };
-  const record = {
-    response,
-    expiresAt: new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString(),
-  };
-  // O1: claim the scope atomically before appending the flag, so two concurrent identical requests
-  // cannot both leave a flag. The loser returns the winner's stored response, an expired claim does
-  // not block the append and is replaced by the write below.
-  const claim = await repo.claimIdempotency(scope, record);
-  if (claim !== null && Date.parse(claim.expiresAt) > deps.now.getTime()) {
-    return ok(claim.response as { decision: FlagRecord });
+  const expiresAt = new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString();
+  const acquired = await acquireIdempotency(repo, scope, expiresAt, deps.now.getTime());
+  if (acquired.kind === "replay") return ok(acquired.response as { decision: FlagRecord });
+  if (acquired.kind === "busy") {
+    return err("E_RATE_LIMITED", "A matching request is in progress. Try again shortly.");
   }
-  await repo.appendFlag(projectId, flag);
-  await repo.putIdempotency(scope, record);
+  try {
+    await repo.appendFlag(projectId, flag);
+  } catch (error) {
+    await repo.releaseIdempotency(scope);
+    throw error;
+  }
+  // The response is stored only after the flag exists, and only for the holder of the pending
+  // claim. A failure in appendFlag leaves no replayable success (BUG-005).
+  if (!(await repo.finalizeIdempotency(scope, completedIdempotency(response, expiresAt)))) {
+    const done = await repo.getIdempotency(scope);
+    if (isReplayable(done, deps.now.getTime()))
+      return ok(done.response as { decision: FlagRecord });
+    return releaseOnFailure(
+      repo,
+      scope,
+      err("E_INTERNAL", "The flag claim was completed elsewhere."),
+    );
+  }
   return ok(response);
 }

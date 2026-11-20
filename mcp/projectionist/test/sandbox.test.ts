@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -54,6 +54,24 @@ describe("path sandbox (AC-MCP-10)", () => {
   it("accepts an absolute path that is inside the working directory", async () => {
     const result = await resolveInside(workdir, join(workdir, "clips", "a.mp4"));
     expect(result.ok).toBe(true);
+  });
+
+  it("pins a validated file into a private scratch directory (BUG-038)", async () => {
+    const scratch = mkdtempSync(join(root, "scratch-"));
+    try {
+      writeFileSync(join(workdir, "clips", "seed.mp4"), "pinned-content");
+      const result = await resolveInside(workdir, "clips/seed.mp4", scratch);
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.value.startsWith(scratch)).toBe(true);
+      expect(readFileSync(result.value, "utf8")).toBe("pinned-content");
+      // The original can be replaced by a symlink afterwards without changing what ffmpeg reads.
+      rmSync(join(workdir, "clips", "seed.mp4"));
+      if (CAN_SYMLINK) symlinkSync(join(outside, "secret.mp4"), join(workdir, "clips", "seed.mp4"));
+      expect(readFileSync(result.value, "utf8")).toBe("pinned-content");
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
   });
 
   it("rejects an absolute path outside the working directory without reading it", async () => {
@@ -175,6 +193,16 @@ describe("catalog ids (AC-MCP-14)", () => {
     writeFileSync(join(workdir, "published", "CATALOG.json"), "[1, 2]");
     const result = await resolveCatalogId(workdir, "demo-clip");
     expect(result.ok ? "" : result.error.code).toBe("E_NOT_FOUND");
+  });
+
+  it("rejects a catalog id with a trailing newline (BUG-046)", async () => {
+    writeFileSync(
+      join(workdir, "published", "CATALOG.json"),
+      JSON.stringify({ "demo-clip": "clips/demo.mp4" }),
+    );
+    const result = await resolveCatalogId(workdir, "demo-clip\n");
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe("E_NOT_FOUND");
   });
 
   it("returns E_NOT_FOUND for an inherited object key such as constructor", async () => {

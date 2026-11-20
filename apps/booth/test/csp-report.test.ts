@@ -40,7 +40,7 @@ function post(body: string, type = "application/csp-report", address = "203.0.11
   return report(
     new Request("http://localhost/api/csp-report", {
       method: "POST",
-      headers: { "content-type": type, "x-forwarded-for": address },
+      headers: { "content-type": type, "x-vercel-forwarded-for": address },
       body,
     }),
   );

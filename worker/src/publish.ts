@@ -61,6 +61,9 @@ export interface BoothFlag {
  */
 export function instructionFlagFor(cue: BoothCue, at: string): BoothFlag | null {
   if (instructionPhrasesIn(cue.text).length === 0) return null;
+  // This flag annotates a cue as stored, it does not record a status transition: the worker never
+  // changes the cue's status. The Booth FlagRecord requires both fields, so from and to are both the
+  // cue's current status by design (BUG-034).
   return {
     id: `instruction-${cue.id}`,
     cueId: cue.id,

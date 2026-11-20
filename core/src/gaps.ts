@@ -33,6 +33,15 @@ export function validateReadAloud(
     if (!r || !validInterval(r, durationMs))
       return `Read-aloud block ${i} is not a valid interval inside the clip.`;
   }
+  // Title-card cues are placed at their read-aloud block. Two overlapping blocks would therefore
+  // place two descriptions on top of each other, so reject them (BUG-023). Sort a copy so callers
+  // are not required to supply blocks in order.
+  const sorted = [...readAloud].sort((a, b) => a.start - b.start || a.end - b.end);
+  for (let i = 1; i < sorted.length; i++) {
+    const previous = sorted[i - 1] as ReadAloud;
+    const current = sorted[i] as ReadAloud;
+    if (current.start < previous.end) return `Read-aloud block ${i} overlaps another block.`;
+  }
   return null;
 }
 

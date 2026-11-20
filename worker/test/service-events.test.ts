@@ -65,6 +65,19 @@ describe("mix event (REQ-EXP-006)", () => {
       parseServiceEvent({ kind: "mix", projectId: PID, cues: [{ ...CUE, cueId: "../c1" }] }),
     ).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
   });
+
+  it("refuses overlapping cue windows, even when they are listed in order (BUG-018)", () => {
+    const second = { ...CUE, cueId: "c2", startMs: 2500, endMs: 3500 };
+    expect(parseServiceEvent({ kind: "mix", projectId: PID, cues: [CUE, second] })).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+    // Reversed order must be rejected just the same.
+    expect(parseServiceEvent({ kind: "mix", projectId: PID, cues: [second, CUE] })).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
 });
 
 describe("shorten event (REQ-CRT-003)", () => {
@@ -125,6 +138,15 @@ describe("measure event (REQ-SCH-001, A-12)", () => {
       { rate: Number.NaN },
     ]) {
       expect(parseServiceEvent({ ...MEASURE, ...bad })).toMatchObject({
+        ok: false,
+        error: { code: "E_VALIDATION" },
+      });
+    }
+  });
+
+  it("refuses a rate outside the measurer's range, not just a non-finite number (BUG-029)", () => {
+    for (const rate of [0.49, 2.01, -1, Number.POSITIVE_INFINITY]) {
+      expect(parseServiceEvent({ ...MEASURE, rate })).toMatchObject({
         ok: false,
         error: { code: "E_VALIDATION" },
       });

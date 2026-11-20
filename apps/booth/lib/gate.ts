@@ -16,6 +16,16 @@ export function dailyCapFrom(raw: string | undefined): number {
   return /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : 0;
 }
 
+/**
+ * Reads an optional secondary cap. Unset means "do not enforce this scope", so the documented
+ * global-only contract is the default (BUG-012). A malformed value is 0, which stops generation
+ * rather than silently removing the cap, matching `dailyCapFrom`.
+ */
+export function optionalCapFrom(raw: string | undefined): number | undefined {
+  if (raw === undefined || raw.trim() === "") return undefined;
+  return /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : 0;
+}
+
 /** The UTC calendar day as YYYY-MM-DD. The cap resets when this value changes (A-15). */
 export function utcDay(now: Date): string {
   return now.toISOString().slice(0, 10);
@@ -48,12 +58,23 @@ export async function claimGeneration(input: {
   session: Session;
   now: Date;
   cap: number;
+  /** Optional per-session ceiling; defaults to PER_SESSION_GENERATION_CAP when omitted. */
+  sessionCap?: number | undefined;
+  /** Optional per-address ceiling; defaults to PER_ADDRESS_GENERATION_CAP when omitted. */
+  addressCap?: number | undefined;
 }): Promise<Result<{ day: string }>> {
   if (input.session.class !== "describer") {
     return err("E_AUTH_INVITE", "Enter the invite code to make changes.");
   }
   const day = utcDay(input.now);
-  const claimed = await input.repo.claimGenerationSlot(day, input.cap);
+  // The global cap stays the hard cost ceiling. Secondary caps are additive and opt-in (BUG-012).
+  // Session ids and addresses are already server-derived hashes, so they are safe as counter keys.
+  const claimed = await input.repo.claimGenerationSlot(day, input.cap, {
+    sessionId: input.session.id,
+    sessionCap: input.sessionCap ?? optionalCapFrom(process.env.PER_SESSION_GENERATION_CAP),
+    address: input.session.address,
+    addressCap: input.addressCap ?? optionalCapFrom(process.env.PER_ADDRESS_GENERATION_CAP),
+  });
   if (!claimed) {
     return err(
       "E_CAP_EXCEEDED",

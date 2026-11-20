@@ -27,7 +27,9 @@ Names only. These are in `.env.example`. Values live in `.env.local` (ignored), 
 | `S3_BUCKET` | Bucket for video, frames, exports |
 | `DDB_TABLE` | DynamoDB table name |
 | `INVITE_CODE` | Gate for generation endpoints, compared in constant time (REQ-SEC-026). At least 16 characters, or the invite form is off. Attempts are rate limited per address and per hour |
-| `DAILY_GENERATION_CAP` | Maximum generations per UTC day, default 20 (Assumption A-15) |
+| `DAILY_GENERATION_CAP` | Maximum generations per UTC day, default 20 (Assumption A-15). This global ceiling is always enforced |
+| `PER_SESSION_GENERATION_CAP` | Optional extra ceiling per session per UTC day. Unset leaves only the global cap. A session is a renewable cookie, so this mainly stops accidental exhaustion |
+| `PER_ADDRESS_GENERATION_CAP` | Optional extra ceiling per trusted client address per UTC day. Unset leaves only the global cap. This is the abuse control that survives cookie rotation; the address comes from `x-vercel-forwarded-for`/`request.ip`, never a client-set header |
 | `WORKER_FUNCTION_NAME` | Name of the Worker Lambda the Booth starts for an analysis run |
 
 AWS access keys are not used. Vercel reaches AWS through an IAM role with OIDC federation (REQ-SEC-001, ADR 0003).

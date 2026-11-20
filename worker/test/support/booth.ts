@@ -1,4 +1,5 @@
 import {
+  DeleteItemCommand,
   DynamoDBClient,
   GetItemCommand,
   PutItemCommand,
@@ -56,6 +57,11 @@ export class FakeDynamo {
     if (command instanceof GetItemCommand) {
       const key = command.input.Key as Item;
       return { Item: this.items.get(`${key.pk.S}|${key.sk.S}`) };
+    }
+    if (command instanceof DeleteItemCommand) {
+      const key = command.input.Key as Item;
+      this.items.delete(`${key.pk.S}|${key.sk.S}`);
+      return {};
     }
     if (command instanceof QueryCommand) {
       const values = command.input.ExpressionAttributeValues as Record<string, { S: string }>;

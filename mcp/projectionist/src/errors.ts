@@ -1,4 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { ErrorCode } from "@ghost-narrator/core";
 
 /** Version of the JSON result shape. Every successful result carries it (projectionist-mcp design 4). */
@@ -19,17 +22,26 @@ export function success(value: Record<string, unknown>): CallToolResult {
 }
 
 /**
- * Runs one tool call under a deadline (AC-MCP-12). A call that runs past the deadline returns
- * `E_FFMPEG`, and the signal it passes to the work is aborted. The work checks that signal before
- * each ffmpeg run or OCR call, so nothing new starts after the deadline, and the title-card reader
- * forwards it to the Bedrock Converse request so a paid call already running is aborted (F25). Other
- * running processes are bounded by their own per-process timeout. A thrown error returns `E_FFMPEG`
- * with a fixed message, so no stack trace, error text or path reaches the client (AC-MCP-11).
+ * Runs one tool call under a deadline (AC-MCP-12). The signal handed to the work aborts on the
+ * deadline *or* when the client cancels the request, so the ffmpeg child (`execFile`'s `signal`)
+ * and a paid Bedrock Converse request are stopped as well as no new work starting (BUG-036/037).
+ * A `RangeError` from an argument builder maps to `E_VALIDATION`; any other thrown error returns
+ * `E_FFMPEG` with a fixed message, so no stack trace, error text or path reaches the client
+ * (AC-MCP-11, BUG-049).
  */
 export async function guardCall(
-  work: (signal: AbortSignal) => Promise<CallToolResult>,
+  work: (signal: AbortSignal, scratchDir: string) => Promise<CallToolResult>,
   timeoutMs: number,
+  cancellation?: AbortSignal | undefined,
 ): Promise<CallToolResult> {
+  // A private scratch directory per call lets the sandbox hand ffmpeg an inode-pinned copy of each
+  // validated input instead of a path string that can be swapped between check and use (BUG-038).
+  let scratchDir = "";
+  try {
+    scratchDir = await mkdtemp(join(tmpdir(), "gn-projectionist-"));
+  } catch {
+    // Degrade to the re-checked path if a private directory cannot be created.
+  }
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<CallToolResult>((resolve) => {
@@ -38,12 +50,40 @@ export async function guardCall(
       resolve(failure("E_FFMPEG", "The tool call took longer than its time limit."));
     }, timeoutMs);
   });
+
+  // The MCP SDK surfaces `notifications/cancelled` as an abort on the request signal. Join it
+  // with our deadline controller so a client cancellation reaches the work without waiting for
+  // the (possibly long) per-process timeout.
+  let removeCancel: (() => void) | undefined;
+  const cancelled = new Promise<CallToolResult>((resolve) => {
+    if (cancellation === undefined) return;
+    const onCancel = () => {
+      controller.abort();
+      resolve(failure("E_FFMPEG", "The tool call was cancelled."));
+    };
+    if (cancellation.aborted) {
+      onCancel();
+      return;
+    }
+    cancellation.addEventListener("abort", onCancel, { once: true });
+    removeCancel = () => cancellation.removeEventListener("abort", onCancel);
+  });
+
   const attempt = Promise.resolve()
-    .then(() => work(controller.signal))
-    .catch(() => failure("E_FFMPEG", "The media step failed."));
+    .then(() => work(controller.signal, scratchDir))
+    .catch((error: unknown) =>
+      error instanceof RangeError
+        ? failure("E_VALIDATION", "The arguments are out of range.")
+        : failure("E_FFMPEG", "The media step failed."),
+    );
   try {
-    return await Promise.race([attempt, deadline]);
+    return await Promise.race([attempt, deadline, cancelled]);
   } finally {
     clearTimeout(timer);
+    removeCancel?.();
+    if (scratchDir !== "") void rm(scratchDir, { recursive: true, force: true }).catch(() => {});
+    // `attempt` has a catch, so its rejection is handled even when the race has already settled
+    // on timeout/cancel. The aborted signal has been handed to the work and from there to
+    // execFile, which kills the in-flight child instead of leaving it running.
   }
 }

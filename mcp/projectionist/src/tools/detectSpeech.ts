@@ -60,7 +60,7 @@ export async function runDetectSpeech(
   input: DetectSpeechInput,
   context: ToolContext,
 ): Promise<CallToolResult> {
-  const file = await resolveTarget(context.workdir, input);
+  const file = await resolveTarget(context.workdir, input, context.scratchDir);
   if (!file.ok) return failure(file.error.code, file.error.message);
   const plan = await planSpeech(context, file.value, input.noiseDb, input.minSilenceMs);
   if (!plan.ok) return failure(plan.error.code, plan.error.message);

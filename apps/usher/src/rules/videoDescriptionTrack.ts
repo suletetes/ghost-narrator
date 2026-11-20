@@ -31,13 +31,22 @@ const HTML_SUPPRESSION = /^\s*<!--\s*usher-disable-next-line video-description-t
 const JSX_SUPPRESSION = /^\s*\{\/\*\s*usher-disable-next-line video-description-track\s*\*\/\}\s*$/;
 
 /**
- * True when the line above a video carries the suppression comment for this rule. The comment is
- * the HTML or JSX form given in usher design 4. Any other line does not suppress.
+ * True when a comment's text is the suppression directive for this rule, in the HTML or JSX form
+ * given in usher design 4. Both parsers use this on real comment nodes/ranges only, so a string
+ * literal or script text that merely looks like a comment cannot suppress a finding (BUG-040/041).
+ */
+export function isSuppressionComment(text: string, syntax: Syntax): boolean {
+  const pattern = syntax === "html" ? HTML_SUPPRESSION : JSX_SUPPRESSION;
+  return pattern.test(text.trim());
+}
+
+/**
+ * Kept for callers that only have a raw line. The lint itself uses parser-derived comment lines
+ * (see `suppressionLines` on `ParseResult`), which is why this cannot be spoofed by string content.
  */
 export function isSuppressed(previousLine: string | undefined, syntax: Syntax): boolean {
   if (previousLine === undefined) return false;
-  const pattern = syntax === "html" ? HTML_SUPPRESSION : JSX_SUPPRESSION;
-  return pattern.test(previousLine);
+  return isSuppressionComment(previousLine, syntax);
 }
 
 function literalOf(value: AttrValue): string | undefined {
@@ -64,6 +73,18 @@ export function evaluateVideo(video: VideoFacts, file: string): Finding | null {
   });
   const position = { file, line: video.line, column: video.column, rule: RULE_ID };
 
+  // Check what may be hidden before trusting a literal `data-usher-alt`: a spread prop on the
+  // video can override that literal at runtime, so it must not be reported as a verified note
+  // (BUG-039). The same applies to children we could not inspect statically (BUG-042).
+  const unknown =
+    video.spread ||
+    video.opaqueChildren === true ||
+    video.dataUsherAlt.kind === "dynamic" ||
+    video.tracks.some((track) => track.spread || track.kind.kind === "dynamic");
+  if (unknown) {
+    return { ...position, severity: "info", message: UNKNOWN_MESSAGE, hint: UNKNOWN_HINT };
+  }
+
   if (verdict.kind === "explicit" && alternative !== undefined) {
     return {
       ...position,
@@ -71,14 +92,6 @@ export function evaluateVideo(video: VideoFacts, file: string): Finding | null {
       message: `alternative present, not verified: data-usher-alt=${JSON.stringify(alternative)}`,
       hint: NOTE_HINT,
     };
-  }
-
-  const unknown =
-    video.spread ||
-    video.dataUsherAlt.kind === "dynamic" ||
-    video.tracks.some((track) => track.spread || track.kind.kind === "dynamic");
-  if (unknown) {
-    return { ...position, severity: "info", message: UNKNOWN_MESSAGE, hint: UNKNOWN_HINT };
   }
 
   if (verdict.failsRun) {

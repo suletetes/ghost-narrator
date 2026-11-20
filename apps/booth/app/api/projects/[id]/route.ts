@@ -52,11 +52,12 @@ async function handleDELETE(request: Request, { params }: Params): Promise<Respo
   const { correlationId, session, repo, storage, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
-  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
-  if (limited) return finish(limited);
   const empty = await requireEmptyBody(request);
   if (!empty.ok) return finish(failureResponse(empty, correlationId));
   if (!PROJECT_ID_PATTERN.test(id)) return finish(notFound(correlationId));
+  // Validate before claiming a slot so an invalid request does not burn the caller's quota (BUG-010).
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   const removed = await deleteProject({ repo, storage, now }, session, id);
   if (!removed.ok) return finish(failureResponse(removed, correlationId));
   return finish(new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } }));

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Session } from "@ghost-narrator/core";
 import { actorLabel, err, ok } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
+import { clientAddress } from "./invite";
 import { MOCK_SESSION, isLocalRequest, mockEnabled, mockReady } from "./mock";
 import type { BoothRepository, SessionRecord } from "./repository/types";
 
@@ -87,13 +88,16 @@ export async function resolveSession(
       : { id: "mock-remote-visitor", class: "visitor" };
     return ok({ session, newToken: null });
   }
+  // Trusted address for the per-address generation cap (BUG-012). Derived here, server-side, from
+  // the same header policy the invite/export limits use; never accepted from a client field.
+  const address = clientAddress(request);
   const token = readCookie(request, SESSION_COOKIE);
   if (token !== null && TOKEN_PATTERN.test(token)) {
     const idHash = hashSessionToken(token);
     const record = await repo.getSession(idHash);
     if (record && Date.parse(record.expiresAt) > now.getTime()) {
       return ok({
-        session: { id: record.sessionId ?? idHash, class: record.class },
+        session: { id: record.sessionId ?? idHash, class: record.class, address },
         newToken: null,
         recordKey: idHash,
       });
@@ -110,7 +114,7 @@ export async function resolveSession(
   // A read with no session needs none stored. Reads stay free of writes, so a crawler cannot grow
   // the table. The visitor gets a stored session and its cookie on its first write.
   if (options.persist === false) {
-    return ok({ session: { id: idHash, class: "visitor" }, newToken: null });
+    return ok({ session: { id: idHash, class: "visitor", address }, newToken: null });
   }
   const record: SessionRecord = {
     idHash,
@@ -119,7 +123,11 @@ export async function resolveSession(
     expiresAt: new Date(now.getTime() + SESSION_MAX_AGE_SECONDS * 1000).toISOString(),
   };
   await repo.putSession(record);
-  return ok({ session: { id: idHash, class: "visitor" }, newToken: fresh, recordKey: idHash });
+  return ok({
+    session: { id: idHash, class: "visitor", address },
+    newToken: fresh,
+    recordKey: idHash,
+  });
 }
 
 /**
@@ -136,7 +144,7 @@ export async function markDescriber(
   if (!record)
     return err("E_SESSION_EXPIRED", "Your session is no longer available. Reload the page.");
   await repo.putSession({ ...record, class: "describer" });
-  return ok({ id: session.id, class: "describer" });
+  return ok({ ...session, id: session.id, class: "describer" });
 }
 
 /**

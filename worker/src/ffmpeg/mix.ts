@@ -43,12 +43,24 @@ export function buildMixArgs(input: {
       );
     }
   }
+  // Sort by start and reject overlap. Ducking is a chain of volume filters; a second filter acting
+  // inside an earlier window would duck the original twice, and two cues at once would be spoken
+  // over each other. Sorting also makes the generated argument array independent of input order.
+  const cues = [...input.cues].sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
+  for (let i = 1; i < cues.length; i++) {
+    const previous = cues[i - 1] as MixCue;
+    const current = cues[i] as MixCue;
+    if (current.startMs < previous.endMs) {
+      return err("E_VALIDATION", "Cue windows must not overlap.");
+    }
+  }
   const gain = duckGain(DUCK_DB);
   // Ducking runs as a chain of volume filters. Each one acts only inside its own window, and the
-  // windows do not overlap, so the chain reduces the original audio by 12 dB inside every window.
+  // windows are disjoint (checked above), so the chain reduces the original audio by 12 dB inside
+  // every window.
   const duck: string[] = [];
   let label = "0:a";
-  input.cues.forEach((c, i) => {
+  cues.forEach((c, i) => {
     const next = `d${i}`;
     const prefix = duck.length === 0 ? "" : ";";
     duck.push(
@@ -56,15 +68,15 @@ export function buildMixArgs(input: {
     );
     label = next;
   });
-  const delays = input.cues.map((c, i) => `[${i + 1}:a]adelay=${c.startMs}|${c.startMs}[c${i}]`);
-  const mixInputs = [`[${label}]`, ...input.cues.map((_, i) => `[c${i}]`)].join("");
+  const delays = cues.map((c, i) => `[${i + 1}:a]adelay=${c.startMs}|${c.startMs}[c${i}]`);
+  const mixInputs = [`[${label}]`, ...cues.map((_, i) => `[c${i}]`)].join("");
   const filter = [
     duck.join(""),
     ...delays,
-    `${mixInputs}amix=inputs=${input.cues.length + 1}:duration=first:normalize=0[out]`,
+    `${mixInputs}amix=inputs=${cues.length + 1}:duration=first:normalize=0[out]`,
   ].join(";");
   const args = ["-hide_banner", "-nostdin", "-y", "-i", input.sourcePath];
-  for (const c of input.cues) args.push("-i", c.path);
+  for (const c of cues) args.push("-i", c.path);
   args.push("-filter_complex", filter, "-map", "[out]", input.outPath);
   return ok(args);
 }

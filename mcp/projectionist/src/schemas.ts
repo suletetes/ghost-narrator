@@ -1,7 +1,11 @@
 import { z } from "zod";
 
-/** Catalog ids are lower-case letters, digits and hyphens, 1 to 64 characters (projectionist-mcp design 4). */
-export const CATALOG_ID_PATTERN = "^[a-z0-9-]{1,64}$";
+/**
+ * Catalog ids are lower-case letters, digits and hyphens, 1 to 64 characters (projectionist-mcp
+ * design 4). The end is anchored with a look-ahead rather than `$`: in JavaScript `$` also matches
+ * just before a final line terminator, so `"abc\n"` would otherwise pass (BUG-046).
+ */
+export const CATALOG_ID_PATTERN = "^[a-z0-9-]{1,64}(?![\\s\\S])";
 
 /** Largest list of times or shot ids for one extract_frames call (Assumption A-27). */
 export const MAX_FRAMES_PER_CALL = 50;

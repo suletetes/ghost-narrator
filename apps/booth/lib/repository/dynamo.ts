@@ -1,5 +1,6 @@
 import {
   ConditionalCheckFailedException,
+  DeleteItemCommand,
   DynamoDBClient,
   GetItemCommand,
   PutItemCommand,
@@ -11,10 +12,16 @@ import {
 import type { AttributeValue, TransactWriteItem } from "@aws-sdk/client-dynamodb";
 import type { Decision, Project } from "@ghost-narrator/core";
 import type { StageRecord } from "@ghost-narrator/worker";
-import { DuplicateDecisionError, VersionConflictError, compareDecisions } from "./types";
+import {
+  DuplicateDecisionError,
+  IdempotencyConflictError,
+  VersionConflictError,
+  compareDecisions,
+} from "./types";
 import type {
   BoothRepository,
   CueWrite,
+  GenerationScopes,
   IdempotencyRecord,
   RunRecord,
   SessionRecord,
@@ -287,6 +294,9 @@ export class DynamoRepository implements BoothRepository {
       Put: {
         TableName: this.table,
         Item: this.idempotencyItem(commit.idempotency.scope, commit.idempotency.record),
+        // Only the holder of the pending claim may finalize it. A completed record is never
+        // overwritten, so a failed write cannot leave a replayable success (BUG-005).
+        ...this.idempotencyFinalizeCondition(),
       },
     };
     try {
@@ -300,8 +310,12 @@ export class DynamoRepository implements BoothRepository {
         const reasons = error.CancellationReasons ?? [];
         const failed = reasons.findIndex((r) => r.Code === "ConditionalCheckFailed");
         if (failed >= 0 && failed < cueItems.length) throw new VersionConflictError();
-        const decision = commit.decisions[failed - cueItems.length];
+        const decisionIndex = failed - cueItems.length;
+        const decision = commit.decisions[decisionIndex];
         if (decision !== undefined) throw new DuplicateDecisionError(decision.id);
+        if (failed >= cueItems.length + commit.decisions.length + commit.flags.length) {
+          throw new IdempotencyConflictError(commit.idempotency.scope);
+        }
       }
       throw error;
     }
@@ -514,9 +528,52 @@ export class DynamoRepository implements BoothRepository {
     }
   }
 
-  /** One counter item per UTC day. The condition stops the add once the cap is reached. */
-  async claimGenerationSlot(utcDay: string, cap: number): Promise<boolean> {
-    return this.claimCounter(`CAP#${utcDay}`, cap);
+  /**
+   * Claims the global day counter and any configured secondary counters in one transaction (BUG-012).
+   * All-or-nothing: a full per-session or per-address bucket never leaves a consumed global slot.
+   */
+  async claimGenerationSlot(
+    utcDay: string,
+    cap: number,
+    scopes: GenerationScopes = {},
+  ): Promise<boolean> {
+    const counters: Array<{ key: string; limit: number }> = [{ key: `CAP#${utcDay}`, limit: cap }];
+    if (scopes.sessionId !== undefined && scopes.sessionCap !== undefined) {
+      counters.push({
+        key: `CAP#${utcDay}#session#${scopes.sessionId}`,
+        limit: scopes.sessionCap,
+      });
+    }
+    if (scopes.address !== undefined && scopes.addressCap !== undefined) {
+      counters.push({ key: `CAP#${utcDay}#addr#${scopes.address}`, limit: scopes.addressCap });
+    }
+    if (counters.length === 1) return this.claimCounter(`CAP#${utcDay}`, cap);
+
+    const ttl = Math.ceil(this.nowMs() / 1000) + COUNTER_TTL_SECONDS;
+    try {
+      await this.client.send(
+        new TransactWriteItemsCommand({
+          TransactItems: counters.map(({ key, limit }): TransactWriteItem => ({
+            Update: {
+              TableName: this.table,
+              Key: toKey({ pk: "COUNTER", sk: key }),
+              UpdateExpression: "ADD #n :one SET #ttl = if_not_exists(#ttl, :ttl)",
+              ConditionExpression: "attribute_not_exists(#n) OR #n < :cap",
+              ExpressionAttributeNames: { "#n": "count", "#ttl": TTL_ATTRIBUTE },
+              ExpressionAttributeValues: {
+                ":one": { N: "1" },
+                ":cap": { N: String(limit) },
+                ":ttl": { N: String(ttl) },
+              },
+            },
+          })),
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof TransactionCanceledException) return false;
+      throw error;
+    }
   }
 
   async claimCounter(key: string, limit: number): Promise<boolean> {
@@ -615,13 +672,62 @@ export class DynamoRepository implements BoothRepository {
   }
 
   private idempotencyItem(scope: string, record: IdempotencyRecord): Item {
-    return { ...writeItem({ pk: "IDEMPOTENCY", sk: scope }, record), ...ttlAt(record.expiresAt) };
+    return {
+      ...writeItem({ pk: "IDEMPOTENCY", sk: scope }, record),
+      ...ttlAt(record.expiresAt),
+      // A top-level attribute lets a transaction condition the finalize on the claim still
+      // being pending. Final records carry 0, pending claims carry 1.
+      pending: { N: record.pending === true ? "1" : "0" },
+    };
+  }
+
+  /** The condition shared by the transactional finalize and the standalone finalize. */
+  private idempotencyFinalizeCondition() {
+    return {
+      ConditionExpression: "attribute_not_exists(sk) OR #pending = :pending",
+      ExpressionAttributeNames: { "#pending": "pending" },
+      ExpressionAttributeValues: { ":pending": { N: "1" } },
+    };
   }
 
   async putIdempotency(scope: string, record: IdempotencyRecord): Promise<void> {
     await this.client.send(
       new PutItemCommand({ TableName: this.table, Item: this.idempotencyItem(scope, record) }),
     );
+  }
+
+  async finalizeIdempotency(scope: string, record: IdempotencyRecord): Promise<boolean> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: this.idempotencyItem(scope, record),
+          ...this.idempotencyFinalizeCondition(),
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
+  }
+
+  async releaseIdempotency(scope: string): Promise<void> {
+    try {
+      await this.client.send(
+        new DeleteItemCommand({
+          TableName: this.table,
+          Key: toKey({ pk: "IDEMPOTENCY", sk: scope }),
+          ConditionExpression: "#pending = :pending",
+          ExpressionAttributeNames: { "#pending": "pending" },
+          ExpressionAttributeValues: { ":pending": { N: "1" } },
+        }),
+      );
+    } catch (error) {
+      // A completed claim belongs to another writer; it is not ours to remove.
+      if (error instanceof ConditionalCheckFailedException) return;
+      throw error;
+    }
   }
 
   /**

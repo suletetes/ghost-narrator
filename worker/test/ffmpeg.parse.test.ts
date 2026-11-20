@@ -123,6 +123,15 @@ describe("parseMediaDurationMs (rendered audio length, REQ-SCH-001)", () => {
   it("returns E_INGEST_UNSUPPORTED when the duration is missing", () => {
     expect(parseMediaDurationMs('{"format":{}}')).toMatchObject({ ok: false });
   });
+
+  it("clamps a sub-millisecond positive duration to 1 ms instead of failing (BUG-027)", () => {
+    expect(parseMediaDurationMs('{"format":{"duration":"0.0004"}}')).toEqual({
+      ok: true,
+      value: 1,
+    });
+    // A truly absent/zero duration is still refused.
+    expect(parseMediaDurationMs('{"format":{"duration":"0"}}')).toMatchObject({ ok: false });
+  });
 });
 
 describe("scene cuts (REQ-SHT-001, A-31)", () => {
@@ -159,6 +168,27 @@ describe("black spans and title-card candidates (REQ-TIT-001, A-04, N-10)", () =
     ]);
   });
 
+  it("merges overlapping or touching black spans so candidates stay disjoint (BUG-023)", () => {
+    const stderr = [
+      "black_start:0 black_end:2.5",
+      "black_start:1 black_end:3", // overlaps the first
+      "black_start:5 black_end:6",
+      "black_start:6 black_end:7", // touches the previous
+    ].join("\n");
+    expect(parseBlackSpans(stderr, 10000)).toEqual([
+      { start: 0, end: 3000 },
+      { start: 5000, end: 7000 },
+    ]);
+  });
+
+  it("reads negative and scientific-notation times from unusual logs (BUG-030)", () => {
+    const stderr = ["black_start:-0.5 black_end:1e0", "black_start:2E1"].join("\n");
+    expect(parseBlackSpans(stderr, 30000)).toEqual([
+      { start: -500, end: 1000 },
+      { start: 20000, end: 30000 },
+    ]);
+  });
+
   it("pairs each sampled frame time with its mean luma on a 0 to 1 scale", () => {
     const stderr = [
       "[Parsed_metadata_3 @ 0x1] frame:0    pts:0       pts_time:0",
@@ -172,6 +202,17 @@ describe("black spans and title-card candidates (REQ-TIT-001, A-04, N-10)", () =
     expect(samples[0]?.luma).toBeCloseTo(16 / 255, 6);
     expect(samples[1]?.ptsMs).toBe(500);
     expect(samples[1]?.luma).toBe(1);
+  });
+
+  it("pairs YAVG with its own pts_time when no frame line precedes it (BUG-031)", () => {
+    const stderr = [
+      "[Parsed_metadata_3 @ 0x1] lavfi.signalstats.YAVG=16.000000 pts_time:0",
+      "[Parsed_metadata_3 @ 0x1] lavfi.signalstats.YAVG=255.000000 pts_time:0.5",
+    ].join("\n");
+    const samples = parseLumaSamples(stderr);
+    expect(samples).toHaveLength(2);
+    expect(samples[0]).toEqual({ ptsMs: 0, luma: 16 / 255 });
+    expect(samples[1]).toEqual({ ptsMs: 500, luma: 1 });
   });
 
   it("accepts a span only when every sample inside it is at or below 0.10", () => {

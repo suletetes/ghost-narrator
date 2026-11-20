@@ -12,6 +12,9 @@ import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
  * copy imports `node:crypto`, so the browser keeps this copy and the parity test is the control.
  */
 export function measureHash(text: string, voiceId: string, speakingRate: number): string {
-  const input = `v1|${voiceId}|${speakingRate.toFixed(3)}|${normalizeCueText(text)}`;
+  // Keep parity with the worker's `hashMeasurement`: hash the integer percent that Polly actually
+  // renders (BUG-017), not a higher-resolution value that can collide with a different SSML rate.
+  const ratePercent = Math.round(speakingRate * 100);
+  const input = `v1|${voiceId}|${ratePercent}|${normalizeCueText(text)}`;
   return bytesToHex(sha256(utf8ToBytes(input)));
 }

@@ -22,11 +22,14 @@ export function runStage(
   if (context.signal?.aborted) {
     return Promise.resolve(err("E_FFMPEG", `${stage} was not run: the tool call timed out.`));
   }
-  const guarded: ProcessRunner = (file, runArgs, timeoutMs) =>
+  // Forward the call's signal to the runner (and on to execFile). A timeout now kills the child
+  // already in flight, not just the next stage, so an orphan process cannot outlive the tool call
+  // (BUG-036). The guard still avoids starting a new process once the deadline has passed.
+  const guarded: ProcessRunner = (file, runArgs, timeoutMs, childSignal) =>
     context.signal?.aborted
       ? Promise.reject(new Error("the tool call timed out"))
-      : context.runner(file, runArgs, timeoutMs);
-  return runFfmpeg({ binary, args, stage }, guarded, context.toolTimeoutMs);
+      : context.runner(file, runArgs, timeoutMs, childSignal ?? context.signal);
+  return runFfmpeg({ binary, args, stage }, guarded, context.toolTimeoutMs, context.signal);
 }
 
 /** Reads duration, audio presence and stream facts of a clip with ffprobe. */

@@ -16,3 +16,7 @@ package-lock.json
 
 # Generated Playwright HTML report (BS-T14). Its UI text belongs to Playwright, not to this project.
 evidence/booth-e2e/html/
+
+# Generated audit report. Its severity pictograms and em dashes are part of the reporting format,
+# not project-facing copy (the same rationale as the generated report above).
+bugs.md

@@ -39,6 +39,18 @@ export class FakeDynamo {
           $metadata: {},
         });
       }
+      if (input.ConditionExpression?.includes("#pending")) {
+        const stored = this.items.get(id);
+        const expected = input.ExpressionAttributeValues?.[":pending"]?.N;
+        const missingPasses = input.ConditionExpression.startsWith("attribute_not_exists(sk) OR");
+        const passes = stored === undefined ? missingPasses : stored.pending?.N === expected;
+        if (!passes) {
+          throw new ConditionalCheckFailedException({
+            message: "The conditional request failed",
+            $metadata: {},
+          });
+        }
+      }
       if (
         input.ConditionExpression ===
         "attribute_not_exists(sk) OR attribute_not_exists(#a) OR #a = :inactive"
@@ -72,7 +84,18 @@ export class FakeDynamo {
       return found ? { Item: found } : {};
     }
     if (command instanceof DeleteItemCommand) {
-      this.items.delete(FakeDynamo.keyOf(command.input.Key as Item));
+      const id = FakeDynamo.keyOf(command.input.Key as Item);
+      if (command.input.ConditionExpression?.includes("#pending")) {
+        const stored = this.items.get(id);
+        const expected = command.input.ExpressionAttributeValues?.[":pending"]?.N;
+        if (stored === undefined || stored.pending?.N !== expected) {
+          throw new ConditionalCheckFailedException({
+            message: "The conditional request failed",
+            $metadata: {},
+          });
+        }
+      }
+      this.items.delete(id);
       return {};
     }
     if (command instanceof UpdateItemCommand) {
@@ -101,30 +124,44 @@ export class FakeDynamo {
   }
 
   /**
-   * Handles a transaction of puts and deletes. A versioned put needs its stored item to exist with
-   * the `version` the condition names. An `attribute_not_exists(sk)` put needs no stored item. A
-   * conditional delete with `#body = :seen` needs a stored item whose body equals the expected value.
-   * An action with no condition always passes; an unconditional delete of a missing item also passes.
-   * All conditions are checked before any action is applied, so one failure cancels the whole
-   * transaction with ConditionalCheckFailed, as DynamoDB does.
+   * Handles a transaction of puts, deletes and counter updates (the generation-cap transaction).
+   * A versioned put needs its stored item to exist with the `version` the condition names. An
+   * `attribute_not_exists(sk)` put needs no stored item. A conditional delete with `#body = :seen`
+   * needs a stored item whose body equals the expected value. A counter update needs its current
+   * value below `:cap`. All conditions are checked before any action is applied, so one failure
+   * cancels the whole transaction with ConditionalCheckFailed, as DynamoDB does.
    */
   private transactWrite(command: TransactWriteItemsCommand): unknown {
     const actions = (command.input.TransactItems ?? []).map((t) => {
       if (t.Put) return { kind: "put" as const, action: t.Put };
       if (t.Delete) return { kind: "delete" as const, action: t.Delete };
-      throw new Error("FakeDynamo: only Put and Delete are supported in a transaction");
+      if (t.Update) return { kind: "update" as const, action: t.Update };
+      throw new Error("FakeDynamo: unsupported transaction action");
     });
+    const keyOfAction = (kind: "put" | "delete" | "update", action: unknown): string =>
+      FakeDynamo.keyOf(
+        (kind === "put" ? (action as { Item: Item }).Item : (action as { Key: Item }).Key) as Item,
+      );
     const cancelled = actions.map(({ kind, action }) => {
-      const id = FakeDynamo.keyOf((kind === "put" ? action.Item : action.Key) as Item);
+      const id = keyOfAction(kind, action);
       const stored = this.items.get(id);
       let ok = true;
-      if (kind === "delete") {
+      if (kind === "update") {
+        const name = action.ExpressionAttributeNames?.["#n"] ?? "count";
+        const cap = Number(action.ExpressionAttributeValues?.[":cap"]?.N ?? 0);
+        const count = Number(stored?.[name]?.N ?? 0);
+        ok = stored === undefined ? 0 < cap : count < cap;
+      } else if (kind === "delete") {
         if (action.ConditionExpression !== undefined) {
           const expected = action.ExpressionAttributeValues?.[":seen"]?.S;
           ok = stored !== undefined && expected !== undefined && stored.body?.S === expected;
         }
       } else if (action.ConditionExpression === "attribute_not_exists(sk)") {
         ok = stored === undefined;
+      } else if (action.ConditionExpression?.includes("#pending")) {
+        const expected = action.ExpressionAttributeValues?.[":pending"]?.N;
+        const missingPasses = action.ConditionExpression.startsWith("attribute_not_exists(sk) OR");
+        ok = stored === undefined ? missingPasses : stored.pending?.N === expected;
       } else if (action.ConditionExpression?.includes(":expected")) {
         const expected = action.ExpressionAttributeValues?.[":expected"]?.N;
         ok = stored !== undefined && stored.version?.N === expected;
@@ -139,9 +176,27 @@ export class FakeDynamo {
       });
     }
     for (const { kind, action } of actions) {
-      const id = FakeDynamo.keyOf((kind === "put" ? action.Item : action.Key) as Item);
-      if (kind === "put") this.items.set(id, action.Item as Item);
-      else this.items.delete(id);
+      const id = keyOfAction(kind, action);
+      if (kind === "put") {
+        this.items.set(id, action.Item as Item);
+      } else if (kind === "delete") {
+        this.items.delete(id);
+      } else {
+        const stored = this.items.get(id);
+        const name = action.ExpressionAttributeNames?.["#n"] ?? "count";
+        const count = Number(stored?.[name]?.N ?? 0);
+        const ttlName = action.ExpressionAttributeNames?.["#ttl"];
+        const ttlValue = action.ExpressionAttributeValues?.[":ttl"];
+        const ttl =
+          ttlName === undefined || ttlValue === undefined
+            ? {}
+            : { [ttlName]: stored?.[ttlName] ?? ttlValue };
+        this.items.set(id, {
+          ...(action.Key as Item),
+          [name]: { N: String(count + 1) },
+          ...ttl,
+        });
+      }
     }
     return {};
   }

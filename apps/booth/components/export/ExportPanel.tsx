@@ -162,7 +162,8 @@ export function ExportPanel({ projectId }: { projectId: string }) {
       const res = await fetch(`/api/projects/${projectId}/export`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ includeMix }),
+        // The server allows visitors to export VTT + sidecar, but never the paid mix (BUG-011).
+        body: JSON.stringify({ includeMix: includeMix && !isVisitor }),
       });
       if (!res.ok) {
         const message = await failureText(res);
@@ -301,7 +302,7 @@ export function ExportPanel({ projectId }: { projectId: string }) {
           </label>
           {isVisitor && (
             <p className="gn-hint" role="note">
-              Invite required to export.{" "}
+              You can download the WebVTT and sidecar. The audio mix needs an invite.{" "}
               <a href="/app" className="gn-link">
                 Get an invite code
               </a>
@@ -311,7 +312,7 @@ export function ExportPanel({ projectId }: { projectId: string }) {
             <Button
               variant="primary"
               size="lg"
-              disabled={busy || blocked.length > 0 || isVisitor}
+              disabled={busy || blocked.length > 0}
               loading={busy}
               onClick={() => void exportNow()}
             >

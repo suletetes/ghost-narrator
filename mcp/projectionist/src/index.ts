@@ -67,14 +67,26 @@ export function createServer(context: ToolContext): Server {
     })),
   }));
 
-  server.setRequestHandler(CallToolRequestSchema, async (request): Promise<CallToolResult> => {
-    const name = request.params.name;
-    // Own keys only: a name such as "constructor" must not reach Object.prototype.
-    const spec: ToolSpec | undefined = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
-    if (spec === undefined) return failure("E_NOT_FOUND", "There is no tool with that name.");
-    const args = request.params.arguments ?? {};
-    return guardCall((signal) => spec.execute(args, { ...context, signal }), context.toolTimeoutMs);
-  });
+  server.setRequestHandler(
+    CallToolRequestSchema,
+    async (request, extra): Promise<CallToolResult> => {
+      const name = request.params.name;
+      // Own keys only: a name such as "constructor" must not reach Object.prototype.
+      const spec: ToolSpec | undefined = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
+      if (spec === undefined) return failure("E_NOT_FOUND", "There is no tool with that name.");
+      const args = request.params.arguments ?? {};
+      // The SDK handles `notifications/cancelled` and aborts `extra.signal` for the matching
+      // request id. Feeding that signal into guardCall lets a client cancel a paid or ffmpeg-bound
+      // call mid-flight instead of waiting for the deadline (BUG-037). We do not register our own
+      // cancellation notification handler: doing so would replace the SDK's internal handler that
+      // drives this per-request signal.
+      return guardCall(
+        (signal, scratchDir) => spec.execute(args, { ...context, signal, scratchDir }),
+        context.toolTimeoutMs,
+        extra.signal,
+      );
+    },
+  );
 
   return server;
 }

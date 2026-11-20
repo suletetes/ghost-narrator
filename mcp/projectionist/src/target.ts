@@ -9,7 +9,12 @@ export interface Target {
 }
 
 /** Resolves a tool target to a real file inside the working directory. */
-export async function resolveTarget(workdir: string, target: Target): Promise<Result<string>> {
-  if (target.catalogId !== undefined) return resolveCatalogId(workdir, target.catalogId);
-  return resolveInside(workdir, target.path ?? "");
+export async function resolveTarget(
+  workdir: string,
+  target: Target,
+  scratchDir?: string | undefined,
+): Promise<Result<string>> {
+  if (target.catalogId !== undefined)
+    return resolveCatalogId(workdir, target.catalogId, scratchDir);
+  return resolveInside(workdir, target.path ?? "", scratchDir);
 }

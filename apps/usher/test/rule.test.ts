@@ -94,6 +94,30 @@ describe("video-description-track on JSX and TSX (AC-USH-5)", () => {
     const [finding] = lintSource(tsxFile, tsx, "tsx");
     expect(finding?.severity).toBe("info");
   });
+
+  it("does not trust a literal alternative when a spread prop can override it (BUG-039)", () => {
+    const tsx = 'export const V = (p: object) => <video {...p} data-usher-alt="#t" />;';
+    const [finding] = lintSource(tsxFile, tsx, "tsx");
+    expect(finding?.severity).toBe("info");
+    expect(finding?.message).toMatch(/cannot tell whether/);
+  });
+
+  it("finds a descriptions track inside a conditional or fragment child (BUG-042)", () => {
+    const conditional =
+      'export const V = () => <video>{true && <track kind="descriptions" />}</video>;';
+    expect(lintSource(tsxFile, conditional, "tsx")).toEqual([]);
+    const fragment = 'export const V = () => <video><>{<track kind="descriptions" />}</></video>;';
+    expect(lintSource(tsxFile, fragment, "tsx")).toEqual([]);
+  });
+
+  it("reports info, not error, when a component child may render a track (BUG-042)", () => {
+    const [finding] = lintSource(
+      tsxFile,
+      "export const V = () => <video><Tracks /></video>;",
+      "tsx",
+    );
+    expect(finding?.severity).toBe("info");
+  });
 });
 
 describe("hint and wording (AC-USH-11)", () => {
@@ -135,6 +159,20 @@ describe("suppression comment", () => {
     const html =
       '<!-- usher-disable-next-line video-description-track -->\n<p>x</p>\n<video src="a.mp4"></video>';
     expect(lintSource(htmlFile, html, "html")).toHaveLength(1);
+  });
+
+  it("does not suppress from a string literal that looks like a JSX comment (BUG-040)", () => {
+    const tsx =
+      'export const V = () => (\n  <div>\n    {"{/* usher-disable-next-line video-description-track */}"}\n    <video src="a.mp4" />\n  </div>\n);';
+    const findings = lintSource(tsxFile, tsx, "tsx");
+    expect(findings.map((f) => f.severity)).toEqual(["error"]);
+  });
+
+  it("does not suppress from comment-like text inside a script (BUG-041)", () => {
+    const html =
+      '<script>var s = "<!-- usher-disable-next-line video-description-track -->";</script>\n<video src="a.mp4"></video>';
+    const findings = lintSource(htmlFile, html, "html");
+    expect(findings.map((f) => f.severity)).toEqual(["error"]);
   });
 });
 

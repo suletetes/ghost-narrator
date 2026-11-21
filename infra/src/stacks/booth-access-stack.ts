@@ -83,13 +83,19 @@ export class BoothAccessStack extends cdk.Stack {
       }),
     );
     // ListBucket makes a missing key answer 404, which storage.exists reads as "not uploaded", and
-    // lets a project delete list its prefixes.
+    // lets a project delete list its prefixes. The prefix condition keeps listing inside the Booth's
+    // own prefixes; it stays on this separate statement so the object statement above is unaffected.
     role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         actions: ["s3:ListBucket"],
         resources: [props.bucket.bucketArn],
+        conditions: {
+          StringLike: { "s3:prefix": BOOTH_OBJECT_PREFIXES.map((prefix) => `${prefix}*`) },
+        },
       }),
     );
+    // This grant and the one WorkerStack makes for BOOTH_ROLE_NAME are mutually exclusive: buildApp
+    // fails synth when both the Vercel context and BOOTH_ROLE_NAME are set (audit finding 8).
     role.addToPrincipalPolicy(
       new iam.PolicyStatement({
         actions: ["lambda:InvokeFunction"],

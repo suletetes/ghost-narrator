@@ -3,16 +3,33 @@ import { Match, Template } from "aws-cdk-lib/assertions";
 import { describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.ts";
 import {
+  DEFAULT_DEPLOY_STAGE,
+  DEFAULT_WORKER_RESERVED_CONCURRENCY,
+  readBedrockInferenceRegions,
   readBoothOrigins,
   readBoothRoleName,
   readConfig,
+  readDeployStage,
+  readGitHubOidcProviderArn,
   readVercelContext,
   readWorkerReservedConcurrency,
   REQUIRED_ENV,
 } from "../src/config.ts";
-import { EXPIRING_PREFIXES, MEDIA_RETENTION_DAYS } from "../src/stacks/storage-stack.ts";
+import {
+  EXPIRING_PREFIXES,
+  MEDIA_RETENTION_DAYS,
+  NONCURRENT_VERSION_RETENTION_DAYS,
+  PERMANENT_PREFIXES,
+} from "../src/stacks/storage-stack.ts";
 import { ecrRepositoryOf } from "../src/stacks/deploy-stack.ts";
-import { baseModelId, WORKER_OBJECT_PREFIXES } from "../src/stacks/worker-stack.ts";
+import { BOOTH_OBJECT_PREFIXES } from "../src/stacks/booth-access-stack.ts";
+import {
+  baseModelId,
+  foundationModelArns,
+  INFERENCE_PROFILE_REGIONS,
+  inferenceProfileGeography,
+  WORKER_OBJECT_PREFIXES,
+} from "../src/stacks/worker-stack.ts";
 
 const config = {
   workerImageUri: "ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/ghost-narrator-worker:test",
@@ -37,12 +54,34 @@ function templates(): Record<string, Template> {
   );
 }
 
+/** The media bucket, not the separate access-log bucket, from a storage template. */
+function mediaBucket(template: Template): { Properties: Record<string, unknown> } {
+  const found = Object.entries(template.findResources("AWS::S3::Bucket")).find(([id]) =>
+    id.startsWith("MediaBucket"),
+  );
+  if (!found) throw new Error("the storage stack has no MediaBucket");
+  return found[1] as { Properties: Record<string, unknown> };
+}
+
+function workerTemplate(context: Record<string, string> = {}): Template {
+  const app = buildApp(config, { ...CONTEXT, ...context });
+  return Template.fromStack(app.node.findChild("GhostNarratorWorker") as cdk.Stack);
+}
+
+/** All IAM policy statements in a template, flattened. */
+function iamStatements(template: Template): Array<Record<string, unknown>> {
+  return Object.values(template.findResources("AWS::IAM::Policy")).flatMap(
+    (policy) =>
+      (policy as { Properties: { PolicyDocument: { Statement: Array<Record<string, unknown>> } } })
+        .Properties.PolicyDocument.Statement,
+  );
+}
+
 describe("BOOTH_ORIGINS and the bucket CORS rule", () => {
   const corsOf = (context: Record<string, string>): unknown => {
     const app = buildApp(config, { ...CONTEXT, ...context });
     const template = Template.fromStack(app.node.findChild("GhostNarratorStorage") as cdk.Stack);
-    const [bucket] = Object.values(template.findResources("AWS::S3::Bucket"));
-    return (bucket as { Properties: { CorsConfiguration?: unknown } }).Properties.CorsConfiguration;
+    return mediaBucket(template).Properties.CorsConfiguration;
   };
 
   it("makes no CORS rule when BOOTH_ORIGINS is not set", () => {
@@ -84,8 +123,33 @@ describe("BOOTH_ORIGINS and the bucket CORS rule", () => {
     }
   });
 
-  it("allows http://localhost with a port for local runs", () => {
-    expect(readBoothOrigins(() => "http://localhost:3000")).toEqual(["http://localhost:3000"]);
+  it("allows http://localhost with a port only when STAGE is local", () => {
+    expect(readBoothOrigins(() => "http://localhost:3000", "local")).toEqual([
+      "http://localhost:3000",
+    ]);
+  });
+
+  it("rejects plaintext http in a deployed stage, including localhost (audit finding 7)", () => {
+    for (const stage of ["production", undefined] as const) {
+      let message = "";
+      try {
+        readBoothOrigins(() => "http://localhost:3000", stage);
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toContain("BOOTH_ORIGINS");
+      expect(message).not.toContain("http://localhost:3000");
+    }
+    // Even in a local stage, plaintext http is limited to localhost.
+    expect(() => readBoothOrigins(() => "http://example.com", "local")).toThrow(/BOOTH_ORIGINS/);
+  });
+
+  it("defaults to production and validates the STAGE context key", () => {
+    expect(readDeployStage(() => undefined)).toBe("production");
+    expect(DEFAULT_DEPLOY_STAGE).toBe("production");
+    expect(readDeployStage(() => "local")).toBe("local");
+    expect(readDeployStage(() => "production")).toBe("production");
+    expect(() => readDeployStage(() => "staging")).toThrow(/STAGE/);
   });
 });
 
@@ -153,6 +217,18 @@ describe("worker Polly permission and the Booth invoke grant (REQ-SCH-001, least
       /polly:[A-Za-z]+/g,
     );
     expect([...new Set(actions ?? [])]).toEqual(["polly:SynthesizeSpeech"]);
+  });
+
+  it("keeps the resource wildcard on Polly and keeps voice ids out of IAM (audit finding 9)", () => {
+    const template = workerTemplate();
+    const polly = iamStatements(template).find((s) => s.Action === "polly:SynthesizeSpeech");
+    // Polly actions take no resource ARN. The allowlist is enforced in the worker process
+    // (worker/src/measure/types.ts validateMeasureInput), not by IAM.
+    expect(polly?.Resource).toBe("*");
+    const policies = JSON.stringify(Object.values(template.findResources("AWS::IAM::Policy")));
+    for (const voice of CONTEXT.POLLY_VOICE_IDS.split(",")) {
+      expect(policies).not.toContain(voice.trim());
+    }
   });
 
   it("lets the worker role call Bedrock InvokeModel on the configured model only", () => {
@@ -242,8 +318,12 @@ describe("worker S3 grant (least privilege)", () => {
 
     const list = s3.find((statement) => statement.Action === "s3:ListBucket");
     expect(list).toMatchObject({ Effect: "Allow" });
-    expect(list?.Condition).toBeUndefined();
     expect(JSON.stringify(list?.Resource)).toContain("MediaBucket");
+    // Only the ListBucket statement gains the prefix condition (audit finding 3).
+    expect(list?.Condition).toEqual({
+      StringLike: { "s3:prefix": WORKER_OBJECT_PREFIXES.map((prefix) => `${prefix}*`) },
+    });
+    expect(objects?.Condition).toBeUndefined();
     expect(JSON.stringify(s3)).not.toMatch(/s3:(Delete|Abort|\*)/);
   });
 });
@@ -312,25 +392,64 @@ describe("infra stacks (A-17, planner decision 11, budgets, OIDC)", () => {
     });
   });
 
-  it("expires regenerable objects after 30 days, including source videos and exports (A-17, D-010)", () => {
-    const rules = stacks.GhostNarratorStorage!.findResources("AWS::S3::Bucket");
-    const [bucket] = Object.values(rules);
+  it("expires regenerable objects after 30 days and keeps the permanent prefixes (A-17, D-010)", () => {
+    const bucket = mediaBucket(stacks.GhostNarratorStorage!);
     const lifecycle = (
-      bucket as {
-        Properties: { LifecycleConfiguration: { Rules: Array<Record<string, unknown>> } };
-      }
-    ).Properties.LifecycleConfiguration.Rules;
-    expect(lifecycle.map((rule) => rule.Prefix)).toEqual([...EXPIRING_PREFIXES]);
-    for (const rule of lifecycle) {
+      bucket.Properties.LifecycleConfiguration as { Rules: Array<Record<string, unknown>> }
+    ).Rules;
+    const regenerable = lifecycle.filter((rule) =>
+      (EXPIRING_PREFIXES as readonly string[]).includes(rule.Prefix as string),
+    );
+    expect(regenerable.map((rule) => rule.Prefix)).toEqual([...EXPIRING_PREFIXES]);
+    for (const rule of regenerable) {
       expect(rule.ExpirationInDays).toBe(MEDIA_RETENTION_DAYS);
       expect(rule.Status).toBe("Enabled");
+      expect(rule.NoncurrentVersionExpiration).toEqual({
+        NoncurrentDays: NONCURRENT_VERSION_RETENTION_DAYS,
+      });
     }
-    const prefixes = lifecycle.map((r) => r.Prefix);
-    // Source video, exports and rendered cue audio live for the project (A-17). Only regenerable
-    // media expires.
-    expect(prefixes).not.toContain("projects/");
-    expect(prefixes).not.toContain("audio/");
-    expect(prefixes).toEqual(expect.arrayContaining(["frames/", "keyframes/", "cache/"]));
+    const permanent = lifecycle.filter((rule) =>
+      (PERMANENT_PREFIXES as readonly string[]).includes(rule.Prefix as string),
+    );
+    expect(permanent.map((rule) => rule.Prefix)).toEqual([...PERMANENT_PREFIXES]);
+    for (const rule of permanent) {
+      // Current versions of source video, exports and rendered cue audio never expire; only old
+      // versions do, so versioning cannot grow storage without bound (audit finding 1).
+      expect(rule.ExpirationInDays).toBeUndefined();
+      expect(rule.NoncurrentVersionExpiration).toEqual({
+        NoncurrentDays: NONCURRENT_VERSION_RETENTION_DAYS,
+      });
+      expect(rule.Status).toBe("Enabled");
+    }
+    expect(lifecycle).toHaveLength(EXPIRING_PREFIXES.length + PERMANENT_PREFIXES.length);
+    expect(lifecycle.map((r) => r.Prefix)).not.toContain("projects/<id>/scratch/");
+  });
+
+  it("versions the media bucket and sends access logs to a separate private bucket (audit findings 1 and 10)", () => {
+    const storage = stacks.GhostNarratorStorage!;
+    const bucket = mediaBucket(storage);
+    expect(bucket.Properties.VersioningConfiguration).toEqual({ Status: "Enabled" });
+    const logging = bucket.Properties.LoggingConfiguration as {
+      DestinationBucketName: { Ref: string };
+      LogFilePrefix: string;
+    };
+    expect(logging.DestinationBucketName.Ref).toMatch(/^AccessLogBucket/);
+    expect(logging.LogFilePrefix).toBe("media-bucket-access-logs/");
+    const buckets = storage.findResources("AWS::S3::Bucket");
+    expect(Object.keys(buckets)).toHaveLength(2);
+    const log = Object.entries(buckets).find(([id]) => id.startsWith("AccessLogBucket"))?.[1] as {
+      Properties: Record<string, unknown>;
+    };
+    expect(log.Properties.PublicAccessBlockConfiguration).toEqual({
+      BlockPublicAcls: true,
+      BlockPublicPolicy: true,
+      IgnorePublicAcls: true,
+      RestrictPublicBuckets: true,
+    });
+    expect(log.Properties.BucketEncryption).toBeDefined();
+    // SSE-S3, not a CMK: there is no key-policy requirement for this private, TLS-only bucket.
+    expect(JSON.stringify(bucket.Properties.BucketEncryption)).toContain("AES256");
+    expect(JSON.stringify(bucket.Properties)).not.toContain("aws:kms");
   });
 
   it("uses an on-demand DynamoDB table with string keys pk and sk", () => {
@@ -585,6 +704,16 @@ describe("the Booth OIDC role (audit finding 1, ADR 0003)", () => {
     }
   });
 
+  it("scopes ListBucket to the Booth prefixes and leaves the object statement alone (audit finding 3)", () => {
+    const statements = roleStatements(boothAccess());
+    const list = statements.find((s) => s.Action === "s3:ListBucket");
+    expect(list?.Condition).toEqual({
+      StringLike: { "s3:prefix": BOOTH_OBJECT_PREFIXES.map((prefix) => `${prefix}*`) },
+    });
+    const objects = statements.filter((s) => s.Action === "s3:GetObject");
+    expect(objects[0]?.Condition).toBeUndefined();
+  });
+
   it("outputs the role ARN for AWS_ROLE_ARN", () => {
     boothAccess().hasOutput("BoothRoleArn", {});
   });
@@ -626,18 +755,14 @@ describe("readVercelContext", () => {
 });
 
 describe("worker invoke settings (audit finding 8)", () => {
-  const workerTemplate = (context: Record<string, string> = {}): Template => {
-    const app = buildApp(config, { ...CONTEXT, ...context });
-    return Template.fromStack(app.node.findChild("GhostNarratorWorker") as cdk.Stack);
-  };
-
-  it("runs on x86_64 with 2048 MB of scratch space and no reserved concurrency by default", () => {
+  it("runs on x86_64 with 2048 MB of scratch space and a small reserved concurrency by default", () => {
     const template = workerTemplate();
     template.hasResourceProperties("AWS::Lambda::Function", {
       Architectures: ["x86_64"],
       EphemeralStorage: { Size: 2048 },
-      ReservedConcurrentExecutions: Match.absent(),
+      ReservedConcurrentExecutions: DEFAULT_WORKER_RESERVED_CONCURRENCY,
     });
+    expect(DEFAULT_WORKER_RESERVED_CONCURRENCY).toBe(2);
   });
 
   it("reserves the given concurrency when WORKER_RESERVED_CONCURRENCY is set", () => {
@@ -645,6 +770,15 @@ describe("worker invoke settings (audit finding 8)", () => {
       "AWS::Lambda::Function",
       { ReservedConcurrentExecutions: 3 },
     );
+  });
+
+  it("leaves concurrency unbounded only when the owner explicitly opts out (audit finding 5)", () => {
+    workerTemplate({ WORKER_RESERVED_CONCURRENCY: "none" }).hasResourceProperties(
+      "AWS::Lambda::Function",
+      { ReservedConcurrentExecutions: Match.absent() },
+    );
+    expect(readWorkerReservedConcurrency(() => "OFF")).toBeUndefined();
+    expect(readWorkerReservedConcurrency(() => " unlimited ")).toBeUndefined();
   });
 
   it("never retries a failed async run and sends the event to an encrypted queue", () => {
@@ -673,7 +807,192 @@ describe("worker invoke settings (audit finding 8)", () => {
     for (const bad of ["0", "101", "-1", "2.5", "many", ""]) {
       expect(() => readWorkerReservedConcurrency(() => bad)).toThrow(/WORKER_RESERVED_CONCURRENCY/);
     }
-    expect(readWorkerReservedConcurrency(() => undefined)).toBeUndefined();
+    expect(readWorkerReservedConcurrency(() => undefined)).toBe(
+      DEFAULT_WORKER_RESERVED_CONCURRENCY,
+    );
     expect(readWorkerReservedConcurrency(() => " 10 ")).toBe(10);
+  });
+});
+
+describe("Bedrock inference-profile regions (audit finding 2)", () => {
+  const PROFILE = "us.amazon.nova-lite-v1:0";
+
+  it("recognises geography prefixes and maps them to explicit destinations", () => {
+    expect(inferenceProfileGeography(PROFILE)).toBe("us");
+    expect(inferenceProfileGeography("eu.anthropic.claude-3-haiku-v1:0")).toBe("eu");
+    expect(inferenceProfileGeography("amazon.nova-lite-v1:0")).toBeUndefined();
+    expect(INFERENCE_PROFILE_REGIONS.us).toEqual(["us-east-1", "us-east-2", "us-west-2"]);
+  });
+
+  it("grants the base model in each destination region without a region wildcard", () => {
+    const worker = buildApp(config, { ...CONTEXT, BEDROCK_MODEL_ID: PROFILE }).node.findChild(
+      "GhostNarratorWorker",
+    ) as cdk.Stack;
+    const bedrock = iamStatements(Template.fromStack(worker)).filter(
+      (s) => s.Action === "bedrock:InvokeModel",
+    );
+    expect(bedrock).toHaveLength(1);
+    const resources = JSON.stringify(bedrock[0]?.Resource);
+    for (const region of INFERENCE_PROFILE_REGIONS.us ?? []) {
+      expect(resources).toContain(`bedrock:${region}::foundation-model/amazon.nova-lite-v1:0`);
+    }
+    expect(resources).not.toContain("bedrock:*");
+    expect(resources).not.toContain('"*"');
+  });
+
+  it("uses explicit regions from context when supplied", () => {
+    expect(foundationModelArns("aws", PROFILE, ["us-west-2", "us-east-1"])).toEqual([
+      "arn:aws:bedrock:us-west-2::foundation-model/amazon.nova-lite-v1:0",
+      "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0",
+    ]);
+    const worker = buildApp(config, {
+      ...CONTEXT,
+      BEDROCK_MODEL_ID: PROFILE,
+      BEDROCK_INFERENCE_REGIONS: "us-west-2,us-east-1",
+    }).node.findChild("GhostNarratorWorker") as cdk.Stack;
+    const resources = JSON.stringify(
+      iamStatements(Template.fromStack(worker)).find((s) => s.Action === "bedrock:InvokeModel")
+        ?.Resource,
+    );
+    expect(resources).not.toContain("us-east-2");
+    expect(resources).toContain("us-west-2");
+  });
+
+  it("fails synth for an unknown geography instead of granting every region", () => {
+    // `global` is a known geography prefix but has no fixed destination region list.
+    expect(() => foundationModelArns("aws", "global.anthropic.example-v1:0")).toThrow(
+      /BEDROCK_INFERENCE_REGIONS/,
+    );
+    expect(() =>
+      buildApp(config, { ...CONTEXT, BEDROCK_MODEL_ID: "global.anthropic.example-v1:0" }),
+    ).toThrow(/BEDROCK_INFERENCE_REGIONS/);
+  });
+
+  it("validates BEDROCK_INFERENCE_REGIONS without echoing the bad value", () => {
+    for (const bad of ["", "not-a-region", "us-east-1, xx"]) {
+      let message = "";
+      try {
+        readBedrockInferenceRegions(() => bad);
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toContain("BEDROCK_INFERENCE_REGIONS");
+      if (bad.trim().length > 0) expect(message).not.toContain(bad.trim());
+    }
+    expect(readBedrockInferenceRegions(() => undefined)).toBeUndefined();
+    expect(readBedrockInferenceRegions(() => " us-east-1 , eu-west-1 ")).toEqual([
+      "us-east-1",
+      "eu-west-1",
+    ]);
+  });
+});
+
+describe("failure visibility (audit finding 4)", () => {
+  it("alarms on messages left on the failure queue and emails the budget address", () => {
+    const template = workerTemplate();
+    const [queueId] = Object.keys(template.findResources("AWS::SQS::Queue"));
+    const [topicId] = Object.keys(template.findResources("AWS::SNS::Topic"));
+    template.hasResourceProperties("AWS::CloudWatch::Alarm", {
+      Namespace: "AWS/SQS",
+      MetricName: "ApproximateNumberOfMessagesVisible",
+      Threshold: 1,
+      EvaluationPeriods: 1,
+      ComparisonOperator: "GreaterThanOrEqualToThreshold",
+      Dimensions: [{ Name: "QueueName", Value: { "Fn::GetAtt": [queueId, "QueueName"] } }],
+      AlarmActions: [{ Ref: topicId }],
+    });
+    template.hasResourceProperties("AWS::SNS::Subscription", {
+      Protocol: "email",
+      Endpoint: config.budgetAlertEmail,
+      TopicArn: { Ref: topicId },
+    });
+  });
+});
+
+describe("GitHub OIDC provider import (audit finding 6)", () => {
+  const ARN = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com";
+
+  it("creates a provider when no ARN is configured", () => {
+    // The L2 OpenIdConnectProvider is a custom resource that creates the IAM provider at deploy,
+    // so it needs its own provider Lambda and role; importing an ARN removes all of those.
+    templates().GhostNarratorDeploy!.resourceCountIs("Custom::AWSCDKOpenIdConnectProvider", 1);
+  });
+
+  it("imports the configured provider and creates no duplicate", () => {
+    const app = buildApp(config, { ...CONTEXT, GITHUB_OIDC_PROVIDER_ARN: ARN });
+    const deploy = Template.fromStack(app.node.findChild("GhostNarratorDeploy") as cdk.Stack);
+    deploy.resourceCountIs("Custom::AWSCDKOpenIdConnectProvider", 0);
+    deploy.resourceCountIs("AWS::Lambda::Function", 0);
+    expect(JSON.stringify(Object.values(deploy.findResources("AWS::IAM::Role")))).toContain(ARN);
+  });
+
+  it("validates the ARN without echoing it", () => {
+    for (const bad of ["", "not-an-arn", "arn:aws:iam::123:oidc-provider/x"]) {
+      let message = "";
+      try {
+        readGitHubOidcProviderArn(() => bad);
+      } catch (error) {
+        message = (error as Error).message;
+      }
+      expect(message).toContain("GITHUB_OIDC_PROVIDER_ARN");
+      if (bad.trim().length > 0) expect(message).not.toContain(bad.trim());
+    }
+    expect(readGitHubOidcProviderArn(() => undefined)).toBeUndefined();
+    expect(readGitHubOidcProviderArn(() => ARN)).toBe(ARN);
+  });
+});
+
+describe("one Booth invoke grant only (audit finding 8)", () => {
+  it("fails synth when BOOTH_ROLE_NAME and the Vercel context are both set", () => {
+    let message = "";
+    try {
+      buildApp(config, {
+        ...CONTEXT,
+        BOOTH_ROLE_NAME: "booth-role",
+        VERCEL_TEAM_SLUG: "acme-team",
+        VERCEL_PROJECT_NAME: "ghost-booth",
+      });
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).toContain("BOOTH_ROLE_NAME");
+    expect(message).toContain("VERCEL");
+  });
+
+  it("still makes exactly one invoke grant with either key alone", () => {
+    const workerOnly = workerTemplate({ BOOTH_ROLE_NAME: "booth-role" });
+    expect(
+      iamStatements(workerOnly).filter((s) => s.Action === "lambda:InvokeFunction"),
+    ).toHaveLength(1);
+
+    const app = buildApp(config, {
+      ...CONTEXT,
+      VERCEL_TEAM_SLUG: "acme-team",
+      VERCEL_PROJECT_NAME: "ghost-booth",
+    });
+    const booth = Template.fromStack(app.node.findChild("GhostNarratorBoothAccess") as cdk.Stack);
+    expect(iamStatements(booth).filter((s) => s.Action === "lambda:InvokeFunction")).toHaveLength(
+      1,
+    );
+  });
+});
+
+describe("localhost origins never reach a deployed CORS rule (audit finding 7)", () => {
+  it("fails synth when BOOTH_ORIGINS is localhost without STAGE=local", () => {
+    expect(() => buildApp(config, { ...CONTEXT, BOOTH_ORIGINS: "http://localhost:3000" })).toThrow(
+      /BOOTH_ORIGINS/,
+    );
+  });
+
+  it("allows localhost only with STAGE=local", () => {
+    const app = buildApp(config, {
+      ...CONTEXT,
+      STAGE: "local",
+      BOOTH_ORIGINS: "http://localhost:3000",
+    });
+    const template = Template.fromStack(app.node.findChild("GhostNarratorStorage") as cdk.Stack);
+    expect(JSON.stringify(mediaBucket(template).Properties.CorsConfiguration)).toContain(
+      "http://localhost:3000",
+    );
   });
 });

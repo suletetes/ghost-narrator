@@ -17,7 +17,15 @@ export type BudgetStackProps = cdk.StackProps & {
   readonly alertEmail: string;
 };
 
-/** AWS Budgets notifications per limit. Each one emails the address from BUDGET_ALERT_EMAIL. */
+/**
+ * AWS Budgets notifications per limit. Each one emails the address from BUDGET_ALERT_EMAIL.
+ *
+ * After the first deploy the owner must open the AWS Budgets console and confirm the subscription
+ * to that email address; AWS sends a confirmation link and does not deliver alerts until it is
+ * accepted. These budgets only notify: they do not attach an action to stop or throttle resources,
+ * so reaching a limit never hard-caps spend. The reserved worker concurrency and the Polly/bedrock
+ * call sites are the actual spend controls; the budgets are early warning only (audit finding 11).
+ */
 export class BudgetStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: BudgetStackProps) {
     super(scope, id, props);

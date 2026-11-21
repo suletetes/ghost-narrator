@@ -12,6 +12,12 @@ export type DeployStackProps = cdk.StackProps & {
   readonly workerFunctionArn: string;
   /** WORKER_IMAGE_URI. Names the ECR repository the deploy role may push to. */
   readonly workerImageUri: string;
+  /**
+   * Optional ARN of an existing GitHub OIDC provider, from the GITHUB_OIDC_PROVIDER_ARN CDK context
+   * key. When set, the provider is imported and no second one is created: AWS allows only one
+   * provider per URL in an account, and a duplicate fails the deploy (audit finding 6).
+   */
+  readonly githubOidcProviderArn?: string;
 };
 
 const ECR_IMAGE_URI =
@@ -37,10 +43,19 @@ export class DeployStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: DeployStackProps) {
     super(scope, id, props);
 
-    const provider = new iam.OpenIdConnectProvider(this, "GitHubOidcProvider", {
-      url: GITHUB_OIDC_URL,
-      clientIds: ["sts.amazonaws.com"],
-    });
+    // Import the account's existing provider when the owner supplies its ARN; otherwise create one.
+    // `openIdConnectProviderArn` works the same for an imported provider and a newly created one.
+    const provider =
+      props.githubOidcProviderArn === undefined
+        ? new iam.OpenIdConnectProvider(this, "GitHubOidcProvider", {
+            url: GITHUB_OIDC_URL,
+            clientIds: ["sts.amazonaws.com"],
+          })
+        : iam.OpenIdConnectProvider.fromOpenIdConnectProviderArn(
+            this,
+            "GitHubOidcProvider",
+            props.githubOidcProviderArn,
+          );
 
     this.workerDeployRole = new iam.Role(this, "WorkerDeployRole", {
       assumedBy: new iam.FederatedPrincipal(

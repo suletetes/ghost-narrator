@@ -154,7 +154,7 @@ describe("validateVtt (AC-VTT-3)", () => {
 describe("validate:vtt command (AC-VTT-3)", () => {
   const cli = join(__dirname, "../src/webvtt/cli.ts");
   const run = (file: string) =>
-    spawnSync("node", ["--experimental-strip-types", "--no-warnings", cli, file], {
+    spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", cli, file], {
       encoding: "utf8",
     });
 
@@ -185,7 +185,7 @@ describe("validate:vtt command (AC-VTT-3)", () => {
   });
   function execFileSyncStatus(): number {
     try {
-      execFileSync("node", ["--experimental-strip-types", "--no-warnings", cli], {
+      execFileSync(process.execPath, ["--experimental-strip-types", "--no-warnings", cli], {
         stdio: "ignore",
       });
       return 0;

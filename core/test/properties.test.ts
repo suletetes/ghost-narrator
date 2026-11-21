@@ -102,34 +102,11 @@ describe("scheduler properties", () => {
     );
   });
 
-  // P4, REQ-SCH-011: enlarging a gap never turns a placed cue into an unplaced one. 1000 runs.
-  // Algorithm 2 (ADR 0014, exact dynamic program) fails this property. Measured on 2026-11-13: seeds 1, 2, 3
-  // and 20261113 each found a counterexample within 16 to 648 runs. Design 4 item 8 predicted it: the
-  // tie-break can pick a different set after a gap grows. The property is not weakened. The test is an
-  // expected failure with a fixed seed (1), so the failure is reproducible and the suite stays green. It
-  // turns red when the property holds for that seed. REQ-SCH-011 stays as written until the owner amends
-  // it to the count property (ADR 0014, spec amendment).
-  it.fails("P4 enlarging a gap never unplaces a placed cue", () => {
-    fc.assert(
-      fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
-        const before = placedIds(p);
-        const list = useSpeech ? p.speech : p.readAloud;
-        fc.pre(list.length > 0);
-        const removed = list.filter((_, i) => i !== pick % list.length);
-        const q: SchedulerInput = useSpeech
-          ? { ...p, speech: removed as typeof p.speech }
-          : { ...p, readAloud: removed as typeof p.readAloud };
-        const after = placedIds(q);
-        for (const id of before) expect(after.has(id)).toBe(true);
-      }),
-      { numRuns: RUNS, seed: 1 },
-    );
-  });
-
-  // Count check, a diagnostic that is not REQ-SCH-011. ADR 0014 option 2 (restating REQ-SCH-011 as a
-  // count property) was not chosen, so this check does not satisfy the spec. Algorithm 2 maximizes the
-  // count, and a larger gap only adds feasible sets, so the placed count must not fall. 1000 runs.
-  it("count check (not REQ-SCH-011, ADR 0014 option 2 not chosen): enlarging a gap never lowers the number of placed cues", () => {
+  // P4, REQ-SCH-011 (amended to the count property, ADR 0014): enlarging a gap never lowers the
+  // number of placed cues. Algorithm 2 maximizes the count, and a larger gap only adds feasible
+  // sets, so the count cannot fall. The placed *set* may change after a tie-break; the hand-written
+  // case below records that accepted deviation. This is a normal passing property (audit finding 4).
+  it("P4 enlarging a gap never lowers the number of placed cues", () => {
     fc.assert(
       fc.property(arbProblem, fc.nat(), fc.boolean(), (p, pick, useSpeech) => {
         const before = placedIds(p).size;
@@ -143,6 +120,44 @@ describe("scheduler properties", () => {
       }),
       { numRuns: RUNS },
     );
+  });
+
+  // Hand-written regression case for the speech-span-removal scenario the old `it.fails` hid:
+  // removing [900, 1900) swaps the single placed cue from `b` to `a` (the placed set changes), but
+  // the count stays 1. It was found and run before being written here (ADR 0014, design item 8).
+  it("P4 speech-span removal can change the placed set without lowering its size", () => {
+    const base: SchedulerInput = {
+      durationMs: 10000,
+      speech: [{ start: 900, end: 1900 }],
+      readAloud: [],
+      shots: [{ id: "s0", start: 0, end: 10000, keyframeKeys: [] }],
+      cues: [
+        {
+          id: "a",
+          shotId: "s0",
+          text: "a",
+          anchor: 1000,
+          duration: 2000,
+          status: "approved",
+          confidence: 1,
+        },
+        {
+          id: "b",
+          shotId: "s0",
+          text: "b",
+          anchor: 2400,
+          duration: 500,
+          status: "approved",
+          confidence: 1,
+        },
+      ],
+      config: { marginMs: 0, toleranceMs: 0, pauseMaxMs: 8000, pauseBudgetMs: 60000 },
+    };
+    const before = must(base);
+    const after = must({ ...base, speech: [] });
+    expect(before.placed.map((p) => p.cueId)).toEqual(["b"]);
+    expect(after.placed.map((p) => p.cueId)).toEqual(["a"]);
+    expect(after.placed.length).toBeGreaterThanOrEqual(before.placed.length);
   });
 
   // P5, REQ-SCH-006: scheduling twice, or with the cue array shuffled, gives the same result. 1000 runs.

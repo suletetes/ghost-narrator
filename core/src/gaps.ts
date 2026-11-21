@@ -27,11 +27,21 @@ export function validateSpeech(durationMs: Millis, speech: readonly SpeechSpan[]
 export function validateReadAloud(
   durationMs: Millis,
   readAloud: readonly ReadAloud[],
+  speech: readonly SpeechSpan[] = [],
 ): string | null {
+  const ids = new Set<string>();
   for (let i = 0; i < readAloud.length; i++) {
     const r = readAloud[i];
     if (!r || !validInterval(r, durationMs))
       return `Read-aloud block ${i} is not a valid interval inside the clip.`;
+    if (ids.has(r.id)) return `Read-aloud id ${r.id} is repeated.`;
+    ids.add(r.id);
+    // A title-card cue is placed at its whole block, so a block covering dialogue would put the
+    // description on top of speech. deriveGaps alone cannot prevent that (audit finding 1).
+    for (const s of speech) {
+      if (r.start < s.end && s.start < r.end)
+        return `Read-aloud block ${i} overlaps a speech span.`;
+    }
   }
   // Title-card cues are placed at their read-aloud block. Two overlapping blocks would therefore
   // place two descriptions on top of each other, so reject them (BUG-023). Sort a copy so callers
@@ -56,7 +66,8 @@ export function deriveGaps(
 ): Result<Gap[]> {
   if (!isMillis(durationMs) || durationMs === 0)
     return err("E_VALIDATION", "Duration must be a positive integer.");
-  const bad = validateSpeech(durationMs, speech) ?? validateReadAloud(durationMs, readAloud);
+  const bad =
+    validateSpeech(durationMs, speech) ?? validateReadAloud(durationMs, readAloud, speech);
   if (bad) return err("E_VALIDATION", bad);
   const kind = speech.length === 0 ? "no-speech" : "silence";
   return ok(complement(durationMs, [...speech, ...readAloud]).map((g) => ({ ...g, kind })));

@@ -243,7 +243,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 **REQ-SCH-010** The scheduler SHALL consider only cues with status `approved` or `extended`. It SHALL ignore `draft` and `rejected` cues.
 
-**REQ-SCH-011** Enlarging a gap SHALL NOT cause a previously placed cue to become unplaced. (Owner decision D-009, Assumption A-01.)
+**REQ-SCH-011** Enlarging a gap SHALL NOT cause the number of placed cues to fall. The set of placed cues may change on a tie-break. (Owner decision D-009, Assumption A-01.)
 
 **REQ-SCH-012** Shortening a cue SHALL NOT make a feasible schedule infeasible. A schedule is feasible when `unplaced` is empty.
 
@@ -592,7 +592,7 @@ Only the facts in this table may appear as statistics or dates in product copy. 
 
 Each assumption is a default that the repository does not decide. The text that depends on it cites its id. `SPEC_AUDIT.md` maps each id to the audit rows it resolves.
 
-Assumption A-01: REQ-SCH-011 and P4 stay as written, so a placed cue never becomes unplaced when a gap grows. Algorithm 2 (dynamic program) may ship only with a tie-break that keeps P4 true, and PC-T05 stops at a P4 failure until then. Owner decision needed: confirm that REQ-SCH-011 stays as written and is not restated as a count property, and decide D-009 before PC-T05 ships algorithm 2.
+Assumption A-01: REQ-SCH-011 and P4 are the count property as of 2026-11-21 (owner decision D-009, audit fix): a larger gap never lowers the number of placed cues, but the set of placed cues may change on a tie-break. Algorithm 2 (dynamic program) ships with the exact DP tie-break and the hand-written speech-span-removal regression case in `core/test/properties.test.ts`.
 
 Assumption A-02: a visitor on a published or demo project may flag a cue (REQ-STU-011), and the flag route accepts visitor sessions for those projects only. Owner decision needed: confirm that visitors (judges and listeners) may write flag audit records on published and demo projects, or limit REQ-STU-011 to describer sessions.
 

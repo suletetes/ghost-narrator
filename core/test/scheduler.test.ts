@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SCHEDULER_CONFIG } from "../src/config";
+import type { SchedulerConfig } from "../src/config";
 import type { Cue, CueStatus, ReadAloud, Shot } from "../src/index";
 import { schedule } from "../src/scheduler";
 import type { SchedulerInput } from "../src/scheduler";
@@ -149,6 +150,97 @@ describe("schedule", () => {
     expect(s.placed).toEqual([{ cueId: "t1", start: 5000, end: 9000 }]);
     expect(s.unplaced).toEqual([]);
     expect(s.reasons).toEqual({});
+  });
+
+  it("rejects a read-aloud block covering dialogue (audit finding 1)", () => {
+    // deriveGaps removes the block from the gaps, but the title-card branch places the cue at the
+    // *whole* block, so a block over speech would still put a description on top of dialogue.
+    const block: ReadAloud = {
+      id: "t1",
+      text: "Title",
+      start: 5000,
+      end: 9000,
+      flagged: false,
+      textNotRead: false,
+    };
+    const titleCue: Cue = {
+      id: "t1",
+      shotId: "s0",
+      text: "Title",
+      anchor: 0,
+      duration: 4000,
+      status: "approved",
+      confidence: 1,
+      source: "title-card",
+    };
+    for (const speech of [
+      [{ start: 6000, end: 7000 }], // dialogue fully inside the card
+      [{ start: 4000, end: 6000 }], // dialogue crossing the card's start
+    ]) {
+      expect(schedule(input({ speech, readAloud: [block], cues: [titleCue] }))).toMatchObject({
+        ok: false,
+        error: { code: "E_VALIDATION" },
+      });
+    }
+  });
+
+  it("rejects a title-card cue whose duration differs from its block length (audit finding 3)", () => {
+    const block: ReadAloud = {
+      id: "t1",
+      text: "Title",
+      start: 5000,
+      end: 9000,
+      flagged: false,
+      textNotRead: false,
+    };
+    const titleCue: Cue = {
+      id: "t1",
+      shotId: "s0",
+      text: "Title",
+      anchor: 0,
+      duration: 3500, // the block is 4000 ms long
+      status: "approved",
+      confidence: 1,
+      source: "title-card",
+    };
+    expect(schedule(input({ readAloud: [block], cues: [titleCue] }))).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+
+  it("rejects a partial or NaN config instead of unplacing every cue (audit finding 6)", () => {
+    const good = cue("a", "s0", 100, 1000);
+    const partial = {
+      marginMs: config.marginMs,
+      toleranceMs: config.toleranceMs,
+      pauseMaxMs: config.pauseMaxMs,
+    } as SchedulerConfig;
+    const bad: SchedulerConfig[] = [
+      { ...config, marginMs: Number.NaN },
+      { ...config, toleranceMs: Number.NaN },
+      { ...config, pauseMaxMs: Number.NaN },
+      { ...config, pauseBudgetMs: Number.NaN },
+      partial,
+    ];
+    for (const cfg of bad) {
+      expect(schedule(input({ cues: [good], config: cfg }))).toMatchObject({
+        ok: false,
+        error: { code: "E_VALIDATION" },
+      });
+    }
+    expect(run(input({ cues: [good] })).placed).toEqual([{ cueId: "a", start: 250, end: 1250 }]);
+  });
+
+  it("rejects a cue anchored outside its shot (audit finding 9)", () => {
+    // s0 is [0, 10000) and s1 is [10000, 20000).
+    for (const c of [cue("before", "s1", 9999, 500), cue("at-end", "s0", 10000, 500)]) {
+      expect(schedule(input({ cues: [c] }))).toMatchObject({
+        ok: false,
+        error: { code: "E_VALIDATION" },
+      });
+    }
+    expect(run(input({ cues: [cue("inside", "s0", 9999, 500)] })).placed).toHaveLength(1);
   });
 
   it("N-09: a title-card cue with no read-aloud block is E_VALIDATION", () => {

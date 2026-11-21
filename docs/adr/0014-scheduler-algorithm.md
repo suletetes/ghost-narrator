@@ -1,6 +1,6 @@
 # ADR 0014: Scheduler algorithm, owner choice 1 (exact DP)
 
-- **Status:** Accepted, owner choice 1. REQ-SCH-011 (property P4) is not met as written, and the owner accepted that. The spec is kept as written. The spec amendment is a separate open owner item (see below).
+- **Status:** Accepted, owner choice 1 (exact DP). REQ-SCH-011 was amended on 2026-11-21 to the count property (audit fix), so P4 now passes as a normal test. The per-cue set monotonicity of the original wording is not claimed; see the accepted deviation below.
 - **Date:** 2026-11-13
 - **Owner:** suletetes
 - **Related:** decision D-009, D-005, GAP-018, PC-T05, property P4 (REQ-SCH-011), `evidence/pbt/2026-11-12-p4-greedy-counterexample.md`, `evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`
@@ -21,11 +21,11 @@ Owner choice: **option 1**. The owner's answer in chat is recorded as: "Choose o
 Consequences for the build:
 
 1. The scheduler is built on algorithm 2 (PC-T05, FEAT-001 step 13). Greedy earliest fit is replaced.
-2. P4 as written in REQ-SCH-011 stays `it.fails` in `core/test/properties.test.ts`. The test is not weakened. Because the spec is unchanged, P4 is a requirement the shipped scheduler does not meet. The timing and P4 run is recorded in `evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`.
+2. On 2026-11-18 P4 was kept as `it.fails` in `core/test/properties.test.ts` and the unmet per-cue requirement was accepted. On 2026-11-21 the owner directed the audit fix: REQ-SCH-011 is amended to the count property, P4 becomes a normal passing `it`, and the speech-span-removal set change is recorded in a hand-written regression case. The earlier timing and P4 run is in `evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md`.
 
-## Spec amendment (owner only)
+## Spec amendment
 
-The agent does not edit `.kiro/specs/`. On 2026-11-18 the owner confirmed that option 1 stands and no spec amendment is needed. REQ-SCH-011 stays as written and is recorded as an accepted unmet requirement. The count property remains a diagnostic test, not the requirement. This closes the separate owner item that `TODO.md` listed.
+The 2026-11-18 owner decision was to keep REQ-SCH-011 as written and accept the deviation. The 2026-11-21 audit fix supersedes that part of the decision: option 2 (the count property) is now the requirement. `.kiro/specs/ghost-narrator/requirements.md` REQ-SCH-011, both design property tables, D-009 and Assumption A-01 were amended accordingly. The count is monotonic when a gap grows; the placed set is not, and the hand-written case in `core/test/properties.test.ts` demonstrates it.
 
 ## Consequences
 

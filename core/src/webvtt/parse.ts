@@ -75,9 +75,13 @@ export function parseVtt(input: string): Result<ParsedCue[]> {
     const blockStart = i;
     const block: string[] = [];
     while (i < lines.length && (lines[i] ?? "") !== "") block.push(lines[i++] as string);
-    if (SKIPPED_BLOCK.test(block[0] as string) && !(block[0] as string).includes("-->")) continue;
+    const first = block[0] as string;
+    const secondIsTiming = TIMING.test(block[1] ?? "");
+    // A skipped block is skipped only when it has no separate timing line. Its text may contain
+    // `-->`, and an identifier line may contain `-->` too; neither makes a full timing line.
+    if (SKIPPED_BLOCK.test(first) && !secondIsTiming) continue;
 
-    const timingIndex = (block[0] as string).includes("-->") ? 0 : 1;
+    const timingIndex = TIMING.test(first) ? 0 : secondIsTiming ? 1 : first.includes("-->") ? 0 : 1;
     const timingLine = block[timingIndex];
     const line = blockStart + timingIndex + 1;
     if (timingLine === undefined)

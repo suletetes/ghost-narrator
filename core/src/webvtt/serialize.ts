@@ -15,8 +15,13 @@ export function formatTimestamp(ms: Millis): string {
   return `${pad(h, 2)}:${pad(m, 2)}:${pad(s, 2)}.${pad(ms % 1000, 3)}`;
 }
 
-// An identifier line must not look like a timing line or a skipped block.
+// An identifier line must not look like a timing line or a skipped block. `$` also matches before a
+// trailing newline, so line breaks are checked separately before an id is written into the header.
 const SAFE_ID = /^(?!NOTE|STYLE|REGION|WEBVTT)[A-Za-z0-9_.:-]+$/;
+
+function isSafeId(id: string): boolean {
+  return SAFE_ID.test(id) && !id.includes("-->") && !/[\r\n\u2028\u2029]/.test(id);
+}
 
 /**
  * Serialize placed cues as WebVTT. Timed blocks come first, sorted by start, then one NOTE block per
@@ -34,12 +39,15 @@ export function serializeVtt(
     .sort((a, b) => a.start - b.start || a.end - b.end || (a.cueId < b.cueId ? -1 : 1))
     .map((p) => {
       const text = escapeCueText(normalizeCueText(byId.get(p.cueId)?.text ?? ""));
-      const id = SAFE_ID.test(p.cueId) && !p.cueId.includes("-->") ? `${p.cueId}\n` : "";
+      const id = isSafeId(p.cueId) ? `${p.cueId}\n` : "";
       return `${id}${formatTimestamp(p.start)} --> ${formatTimestamp(p.end)}\n${text}\n`;
     });
   const notes = sortedPauses(pauses).map((p) => {
     const text = escapeCueText(normalizeCueText(byId.get(p.cueId)?.text ?? ""));
-    const head = `NOTE cueId ${p.cueId}: pause ${p.at} ms, duration ${p.duration} ms`;
+    // The same gate as for timed ids: a raw cueId must not be able to inject lines or timing
+    // syntax into the NOTE header. The pause metadata is kept either way (audit finding 2).
+    const label = isSafeId(p.cueId) ? `cueId ${p.cueId}: ` : "";
+    const head = `NOTE ${label}pause ${p.at} ms, duration ${p.duration} ms`;
     return `${head}\n${text}\n`;
   });
   return ["WEBVTT\n", ...timed, ...notes].join("\n");

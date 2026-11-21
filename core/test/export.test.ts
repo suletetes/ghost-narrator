@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SCHEDULER_CONFIG } from "../src/config";
 import { buildExport } from "../src/export";
-import type { Cue, CueStatus, Shot } from "../src/index";
+import type { Cue, CueStatus, Schedule, Shot } from "../src/index";
 import { schedule } from "../src/scheduler";
 import type { SchedulerInput } from "../src/scheduler";
 
@@ -79,5 +79,28 @@ describe("buildExport refusals", () => {
   it("returns E_VALIDATION and writes nothing when no approved or extended cue exists (AC-EXP-3)", () => {
     const r = exported([cue("d", 1000, 1000, "draft"), cue("x", 2000, 1000, "rejected")]);
     expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+  });
+
+  it("ignores placed and paused ids that are not approved or extended (audit finding 5)", () => {
+    const input = problem([
+      cue("a", 1000, 1000, "approved"),
+      cue("d", 5000, 500, "draft"),
+      cue("x", 9000, 500, "rejected"),
+    ]);
+    const schedule: Schedule = {
+      placed: [
+        { cueId: "a", start: 1000, end: 2000 },
+        { cueId: "d", start: 5000, end: 5500 },
+      ],
+      pauses: [{ cueId: "x", at: 9000, duration: 500 }],
+      unplaced: [],
+      reasons: {},
+    };
+    const r = buildExport({ ...input, schedule });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.value.vtt).not.toContain("Text d");
+    expect(r.value.vtt).not.toContain("Text x");
+    expect(r.value.sidecar.pauses).toEqual([]);
   });
 });

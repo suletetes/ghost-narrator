@@ -50,7 +50,7 @@ The hackathon build has no user accounts. A session cookie (`__Host-gn_session`,
 
 ## Tooling
 
-- **`npm audit` reports 2 moderate vulnerabilities** as of 2026-11-15 (minimatch bundled inside aws-cdk-lib, an accepted exception recorded in `docs/DEPENDENCY-OVERRIDES.md`; 13 before the Vitest 5.1 upgrade, logs in `evidence/runs/`). New advisories can appear at any time, so re-run it before submission.
+- **`npm audit` reports 0 vulnerabilities** as of 2026-11-21, after bumping `aws-cdk-lib` from 2.277.0 to 2.278.0 to replace its bundled minimatch (see `docs/DEPENDENCY-OVERRIDES.md`). Earlier logs are in `evidence/runs/`. New advisories can appear at any time, so re-run it before submission.
 - **CI files are on `main`, and no CI run was verified here.** `.github/workflows/ci.yml` is tracked on `main`. The branch `chore/ci-workflow` was not found among the remote heads or local branches on 2026-11-12. This audit did not check a CI run result. Owner confirmation needed on the intended rule (GAP-036).
 - **Moto is the local AWS emulator, and a few services are incomplete.** A test-only launcher adds presign expiry, a Bedrock Converse response and a no-Docker Lambda reply so those code paths are exercised over HTTP; see `scripts/moto-test-server.py` and `docs/TESTING.md`. The stubs do not call a model or run function code, and the Bedrock control plane is still unimplemented. The Worker emulator suite forces HTTP/1.1 for Polly and Bedrock Runtime because Moto serves no HTTP/2. No live AWS run is recorded; the smoke checklist is in `docs/RUNBOOK.md`.
 - **External links are not fetched** by `links:check`. Only internal files and anchors are checked.

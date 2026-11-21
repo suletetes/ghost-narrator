@@ -46,6 +46,14 @@ describe("objectDescriptionCache", () => {
     expect(keys).toHaveLength(1);
     expect(keys[0]).toMatch(/^cache\/p1\/descriptions\/[0-9a-f]{64}\.json$/);
   });
+
+  it("refuses an entry that does not match the cache schema, and stores nothing", async () => {
+    const store = memoryStore();
+    const cache = objectDescriptionCache(store.store);
+    const bad = { text: "", confidence: 2 } as unknown as { text: string; confidence?: number };
+    await expect(cache.put("p1", "abc", "model-a", bad)).rejects.toThrow();
+    expect(store.objects.size).toBe(0);
+  });
 });
 
 describe("imageHash", () => {

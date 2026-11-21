@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { errorResponse } from "../lib/http";
 import { MemoryRepository } from "../lib/repository/memory";
 import { resolveSession } from "../lib/session";
@@ -22,6 +22,8 @@ function attempt(code: string, address = "203.0.113.7") {
   );
 }
 
+// These journeys use x-vercel-forwarded-for as the per-address key; it is trusted only on Vercel.
+beforeEach(() => vi.stubEnv("VERCEL", "1"));
 afterEach(() => vi.unstubAllEnvs());
 
 describe("invite route (audit findings 5 and 6)", () => {

@@ -1,4 +1,3 @@
-import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -13,11 +12,26 @@ import {
 import type { Interval, Millis } from "@ghost-narrator/core";
 import type { ToolContext } from "../context";
 import { failure, success } from "../errors";
-import { probeClip, runStage } from "../ffmpeg";
+import { probeClip, runStage, validateFrameDimensions } from "../ffmpeg";
 import { OCR_PROVIDER } from "../ocr";
-import { readTitleCardsInput } from "../schemas";
+import {
+  readTitleCardsInput,
+  MAX_PAID_CALLS_PER_TOOL_CALL,
+  MAX_PARSED_LOG_BYTES,
+  MAX_PARSED_SAMPLES,
+  MAX_PARSED_SPANS,
+  MAX_TITLE_CARD_CANDIDATES,
+} from "../schemas";
 import { resolveTarget } from "../target";
-import { FRAME_ROOT, frameHash, frameJpegArgs } from "./extractFrames";
+import {
+  ensureScratch,
+  evictOldOutputs,
+  FRAME_ROOT,
+  frameHash,
+  prepareOutputDir,
+  releaseScratch,
+  writeFrame,
+} from "./extractFrames";
 
 export type ReadTitleCardsInput = z.infer<typeof readTitleCardsInput>;
 
@@ -46,7 +60,8 @@ const OCR_FRAME_WIDTH = 640;
 /**
  * Title-card candidates are black spans of at least `blackMinMs` whose sampled luma is dark
  * (planner decision 5). Each candidate's text is read only when a card reader is configured. The
- * frame is taken at the middle of the candidate.
+ * frame is taken at the middle of the candidate. The parsed logs, the candidate list and the number
+ * of paid reads are all capped, and the abort signal is checked before every paid call (audit #2).
  */
 export async function runReadTitleCards(
   input: ReadTitleCardsInput,
@@ -57,6 +72,8 @@ export async function runReadTitleCards(
 
   const probe = await probeClip(context, file.value);
   if (!probe.ok) return failure(probe.error.code, probe.error.message);
+  const sized = validateFrameDimensions(probe.value, OCR_FRAME_WIDTH);
+  if (!sized.ok) return failure(sized.error.code, sized.error.message);
   const durationMs = probe.value.durationMs;
 
   const black = await runStage(
@@ -66,22 +83,41 @@ export async function runReadTitleCards(
     "title-cards",
   );
   if (!black.ok) return failure(black.error.code, black.error.message);
+  if (context.signal?.aborted) return failure("E_FFMPEG", "The tool call timed out.");
   const luma = await runStage(context, "ffmpeg", lumaArgs(file.value), "title-cards");
   if (!luma.ok) return failure(luma.error.code, luma.error.message);
+  if (context.signal?.aborted) return failure("E_FFMPEG", "The tool call timed out.");
 
-  const spans: Interval[] = parseBlackSpans(black.value.stderr, durationMs);
-  const candidates = titleCardCandidates(
-    spans,
-    parseLumaSamples(luma.value.stderr),
-    input.blackMinMs,
+  const spans = parseBlackSpans(
+    black.value.stderr.slice(0, MAX_PARSED_LOG_BYTES),
+    durationMs,
+  ).slice(0, MAX_PARSED_SPANS);
+  const samples = parseLumaSamples(luma.value.stderr.slice(0, MAX_PARSED_LOG_BYTES)).slice(
+    0,
+    MAX_PARSED_SAMPLES,
+  );
+  const candidates = titleCardCandidates(spans, samples, input.blackMinMs).slice(
+    0,
+    MAX_TITLE_CARD_CANDIDATES,
   );
 
-  const cards: TitleCardResult[] = [];
-  for (const candidate of candidates) {
-    if (context.signal?.aborted) break;
-    cards.push(await readCandidate(candidate, file.value, context));
+  const scratch = await ensureScratch(context);
+  if (!scratch.ok) return failure(scratch.error.code, scratch.error.message);
+  const active: ToolContext = { ...context, scratchDir: scratch.value.dir };
+  try {
+    const cards: TitleCardResult[] = [];
+    let paid = 0;
+    for (const candidate of candidates) {
+      if (context.signal?.aborted) break;
+      if (context.cardReader !== undefined && paid >= MAX_PAID_CALLS_PER_TOOL_CALL) break;
+      if (context.cardReader !== undefined) paid += 1;
+      cards.push(await readCandidate(candidate, file.value, active));
+    }
+    await evictOldOutputs(context.workdir);
+    return success({ durationMs, blackMinMs: input.blackMinMs, cards });
+  } finally {
+    await releaseScratch(scratch.value);
   }
-  return success({ durationMs, blackMinMs: input.blackMinMs, cards });
 }
 
 async function readCandidate(
@@ -100,30 +136,41 @@ async function readCandidate(
   const outDir = join(context.workdir, FRAME_ROOT, hash);
   const name = `card-${midMs}.jpg`;
   const ref: ImageRef = `${hash}/${name}`;
-  try {
-    await mkdir(outDir, { recursive: true });
-  } catch {
+  const prepared = await prepareOutputDir(context.workdir, outDir);
+  if (!prepared.ok) {
     return {
       ...base,
       text: "",
       provider: OCR_PROVIDER,
       status: CARD_STATUS.ocrFailed,
-      errorCode: "E_VALIDATION",
+      errorCode: prepared.error.code,
     };
   }
-  const framed = await runStage(
-    context,
-    "ffmpeg",
-    frameJpegArgs(file, midMs, join(outDir, name), OCR_FRAME_WIDTH),
-    "title-cards",
-  );
-  if (!framed.ok) {
+  if (context.signal?.aborted) {
     return {
       ...base,
       text: "",
       provider: OCR_PROVIDER,
       status: CARD_STATUS.ocrFailed,
-      errorCode: framed.error.code,
+      errorCode: "E_FFMPEG",
+    };
+  }
+  const written = await writeFrame(
+    context,
+    file,
+    midMs,
+    OCR_FRAME_WIDTH,
+    outDir,
+    name,
+    "title-cards",
+  );
+  if (!written.ok) {
+    return {
+      ...base,
+      text: "",
+      provider: OCR_PROVIDER,
+      status: CARD_STATUS.ocrFailed,
+      errorCode: written.error.code,
     };
   }
 

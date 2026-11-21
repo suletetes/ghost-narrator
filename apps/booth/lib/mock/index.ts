@@ -28,7 +28,8 @@ export const REAL_CONFIG_SIGNALS = [
 
 export function mockEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   // A production signal wins at call time too, so a runtime switch cannot turn on the mock session
-  // in a deployed build (BUG-009). Playwright's local production build has none of these signals.
+  // in a deployed build (BUG-009). S3_BUCKET/AWS_REGION count as signals unless the local Playwright
+  // marker vouches for them (audit finding 6).
   if (productionSignal(env) !== null) return false;
   // Playwright forces the mock session behaviour even though NODE_ENV is production and S3_BUCKET is
   // set. This is the only e2e concession in this module. It gives local requests a describer session

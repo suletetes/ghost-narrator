@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { copyFile, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { BedrockRuntimeClient } from "@aws-sdk/client-bedrock-runtime";
 import { PollyClient } from "@aws-sdk/client-polly";
 import type { Project } from "../../core/src/index";
@@ -18,7 +18,7 @@ import type { AnalysisDeps, AnalysisRepository } from "./handler";
 import { audioDurationMs, runAnalysisEvent } from "./lambda";
 import { FakeMeasurer } from "./measure/fake";
 import { PollyMeasurer, synthesizeClientFrom } from "./measure/polly";
-import type { CueMeasurer } from "./measure/types";
+import { parsePollyVoiceIds, type CueMeasurer } from "./measure/types";
 import { draftKey, type BoothCue, type BoothPublisher, type BoothTimeline } from "./publish";
 import type { StageRecord } from "./stages";
 import { assertObjectKey, type ObjectStore } from "./store";
@@ -71,11 +71,16 @@ export interface LocalReport {
 
 /** Folder-backed object store. A key maps to a file under `root`. */
 export function directoryStore(root: string): ObjectStore {
+  const rootPath = resolve(root);
   const pathFor = (key: string): string => {
     assertObjectKey(key);
-    const full = resolve(root, key);
-    if (!full.startsWith(resolve(root)))
+    const full = resolve(rootPath, key);
+    // A raw string prefix check would accept a sibling folder that shares the root's name
+    // (audit finding 9). `relative` compares path components, so only descendants pass.
+    const within = relative(rootPath, full);
+    if (within === ".." || within.startsWith(`..${sep}`) || isAbsolute(within)) {
       throw new RangeError("Object key leaves the store folder.");
+    }
     return full;
   };
   return {
@@ -371,11 +376,9 @@ export function buildAdapters(
   if (!region) return err("E_VALIDATION", "AWS_REGION is not set.");
   const model = modelIdFromEnv(env);
   if (!model.ok) return err("E_VALIDATION", "BEDROCK_MODEL_ID is not set.");
-  const voiceIds = (env.POLLY_VOICE_IDS ?? "")
-    .split(",")
-    .map((v) => v.trim())
-    .filter((v) => v !== "");
-  if (voiceIds.length === 0) return err("E_VALIDATION", "POLLY_VOICE_IDS is not set.");
+  const voices = parsePollyVoiceIds(env.POLLY_VOICE_IDS);
+  if (!voices.ok) return voices;
+  const voiceIds = voices.value;
   const bedrock = new BedrockRuntimeClient({ region });
   const polly = new PollyClient({ region });
   return ok({

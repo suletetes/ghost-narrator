@@ -40,6 +40,32 @@ describe("deriveGaps", () => {
     expect(deriveGaps(5000, [{ start: -1, end: 10 }], [])).toMatchObject({ ok: false });
   });
 
+  it("rejects a read-aloud block that overlaps speech (audit finding 1)", () => {
+    const block = {
+      id: "r",
+      text: "t",
+      start: 1000,
+      end: 3000,
+      flagged: false,
+      textNotRead: false,
+    };
+    expect(deriveGaps(5000, [{ start: 2000, end: 2500 }], [block])).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+
+  it("rejects duplicate read-aloud ids (audit finding 7)", () => {
+    const blocks = [
+      { id: "r", text: "a", start: 0, end: 1000, flagged: false, textNotRead: false },
+      { id: "r", text: "b", start: 2000, end: 3000, flagged: false, textNotRead: false },
+    ];
+    expect(deriveGaps(5000, [], blocks)).toMatchObject({
+      ok: false,
+      error: { code: "E_VALIDATION" },
+    });
+  });
+
   it("allows touching speech spans", () => {
     const r = deriveGaps(
       5000,

@@ -23,7 +23,7 @@ import {
 } from "./drafter/critic";
 import type { DraftInput, VisionDrafter } from "./drafter/port";
 import { buildDraftPrompt } from "./drafter/prompt";
-import { RATE_DEFAULT, type CueMeasurer } from "./measure/types";
+import { RATE_DEFAULT, resolveVoiceId, type CueMeasurer } from "./measure/types";
 import type { ObjectStore } from "./store";
 import { STAGE_NAMES, type StageName, type StageRecord } from "./stages";
 import { readCardText, validateRetryIds, type TitleOcrDeps } from "./titles";
@@ -126,6 +126,11 @@ export interface AnalysisResult {
   artifacts: Artifacts;
   /** Result of the schedule stage, or null when it did not run. */
   schedule: Schedule | null;
+  /**
+   * Set when the analysis finished but publishing failed after bounded retries. The paid work is
+   * kept; a later invocation can republish the stored artifacts without redoing it (audit finding 6).
+   */
+  publishError?: { code: ErrorCode; message: string };
 }
 
 /** A stage stopped with an error code. The code goes into the stage record. */
@@ -225,6 +230,8 @@ function frameKey(projectId: string, cardId: string): string {
 
 interface StageContext {
   record: StageRecord;
+  /** Aborted when the stage times out, is cancelled or fails, killing any in-flight ffmpeg call. */
+  signal: AbortSignal;
   /** Stops the stage when the run is cancelled or the stage budget ran out. Writes `updatedAt`. */
   checkpoint(): Promise<void>;
   /** Records one failed shot in the stage record (N-05). */
@@ -337,7 +344,14 @@ export async function runAnalysis(
     if (!ids.value.every((id) => known.has(id))) {
       return err("E_NOT_FOUND", "A card id does not exist in this project.");
     }
-    plan = [["title-cards", cardsRetryStage(new Set(ids.value))]];
+    // A card retry finds new text and replaces the card's cue. Measure it and run the scheduler in
+    // the same invocation, otherwise the fresh cue has no duration and publishing drops it
+    // (audit finding 1).
+    plan = [
+      ["title-cards", cardsRetryStage(new Set(ids.value))],
+      ["measure", measureStage(null)],
+      ["schedule", scheduleStage],
+    ];
   } else {
     const ids = validateRetryIds(retry.shotIds ?? []);
     if (!ids.ok) return ids;
@@ -421,8 +435,10 @@ export async function runAnalysis(
     record.updatedAt = record.startedAt;
     await deps.repo.putStage(snapshot(record));
 
+    const controller = new AbortController();
     const ctx: StageContext = {
       record,
+      signal: controller.signal,
       async checkpoint() {
         if (stopped) throw new StageError("E_RUN_TIMEOUT", "The stage reached its time limit.");
         if (await deps.repo.isCancelRequested(projectId)) throw new CancelledError();
@@ -449,6 +465,8 @@ export async function runAnalysis(
       timer = setTimeout(
         () => {
           stopped = true;
+          // Kill an in-flight media process now; the work promise may never settle on its own.
+          controller.abort();
           reject(new StageError("E_RUN_TIMEOUT", "The stage reached its time limit."));
         },
         Math.max(budget, 0),
@@ -466,6 +484,8 @@ export async function runAnalysis(
       outcome = "done";
     } catch (error) {
       if (error instanceof CancelledError) {
+        // A cancel detected at a checkpoint must also stop a process already started by this stage.
+        controller.abort();
         record.state = "cancelled";
         outcome = "cancelled";
       } else {
@@ -477,6 +497,7 @@ export async function runAnalysis(
       clearTimeout(timer);
       stopped = true;
       if (!stageWorkWon) {
+        controller.abort();
         // The budget or a cancel ended the stage while its work can still be running. Commit a
         // detached, frozen snapshot: anything the orphaned work mutates afterwards is either the
         // old object or fails on the frozen one, so it cannot leak into what gets published. Do not
@@ -486,8 +507,10 @@ export async function runAnalysis(
       }
       record.endedAt = nowIso();
       record.updatedAt = record.endedAt;
-      await deps.repo.putStage(snapshot(record));
+      // Persist the artifacts first. A stage record that says "done" must never be visible while
+      // its output is still missing (audit finding 5).
       await deps.repo.putArtifacts(projectId, state.artifacts);
+      await deps.repo.putStage(snapshot(record));
     }
     return outcome;
   }
@@ -518,7 +541,7 @@ export async function runAnalysis(
     if (size > config.maxFileBytes) {
       throw new StageError("E_INGEST_TOO_LARGE", "The file is larger than the configured limit.");
     }
-    const probe = unwrap(await deps.media.probe(state.source));
+    const probe = unwrap(await deps.media.probe(state.source, ctx.signal));
     if (probe.durationMs > config.maxDurationMs) {
       throw new StageError("E_INGEST_TOO_LARGE", "The clip is longer than the configured limit.");
     }
@@ -537,7 +560,13 @@ export async function runAnalysis(
     for (const shot of shots) {
       await ctx.checkpoint();
       const outPath = join(deps.workDir, `${shot.id}.jpg`);
-      const frame = await deps.media.frameAt(state.source, keyframeTimeMs(shot), outPath, "shots");
+      const frame = await deps.media.frameAt(
+        state.source,
+        keyframeTimeMs(shot),
+        outPath,
+        "shots",
+        ctx.signal,
+      );
       if (!frame.ok) {
         ctx.failShot(shot.id, frame.error.code);
         continue;
@@ -554,7 +583,7 @@ export async function runAnalysis(
     const probe = requireProbe(state);
     await ctx.checkpoint();
     await ensureSource();
-    const cuts = unwrap(await deps.media.sceneCuts(state.source));
+    const cuts = unwrap(await deps.media.sceneCuts(state.source, ctx.signal));
     const shots = buildShots(mergeCuts(cuts, config.mergeWindowMs), probe.durationMs);
     // Shots are saved before the keyframes, so a stopped stage keeps the shot list (REQ-STU-025).
     state.artifacts.shots = shots;
@@ -577,9 +606,9 @@ export async function runAnalysis(
     await ctx.checkpoint();
     await ensureSource();
     const black = unwrap(
-      await deps.media.blackSpans(state.source, config.blackMinMs, probe.durationMs),
+      await deps.media.blackSpans(state.source, config.blackMinMs, probe.durationMs, ctx.signal),
     );
-    const luma = unwrap(await deps.media.lumaSamples(state.source));
+    const luma = unwrap(await deps.media.lumaSamples(state.source, ctx.signal));
     const candidates = titleCardCandidates(black, luma, config.blackMinMs);
     state.artifacts.cards = [];
     for (const span of candidates) {
@@ -604,6 +633,7 @@ export async function runAnalysis(
         Math.floor((span.start + span.end) / 2),
         outPath,
         "title-cards",
+        ctx.signal,
       );
       if (!frame.ok) {
         card.errorCode = frame.error.code;
@@ -627,17 +657,25 @@ export async function runAnalysis(
    * Each card with read text gets one draft cue that reads it aloud as written (REQ-TIT-005). The cue
    * has the card id, so the scheduler places it at its read-aloud block (N-09). A person reviews it
    * like any draft. It is never sent to the drafter or the critic, so the text is not rewritten.
-   * A card whose text changed on a retry replaces the old cue with a fresh, unmeasured draft, so
-   * the approval and measurement of the old text are dropped along with it. A card that becomes
-   * unreadable loses its cue even when it was approved and measured, so stale text is never read.
+   * A card whose text changed on a retry gets a brand new cue id, shared with its read-aloud block.
+   * BoothPublisher cannot delete or replace a title-card cue, so a changed text written under the old
+   * id would be silently skipped (audit finding 1). The new id also drops the old text's approval
+   * and measurement. A card that becomes unreadable loses its cue even when it was approved and
+   * measured, so stale text is never read.
    */
   function syncCardCues(): void {
     for (const card of state.artifacts.cards) {
       const block = card.readAloud;
-      const index = state.artifacts.cues.findIndex((c) => c.id === block.id);
+      const storedId = block.id;
+      const index = state.artifacts.cues.findIndex((c) => c.id === storedId);
       if (block.textNotRead || block.text === "") {
         // Always remove the cue: an approved, measured cue holding old text must never be scheduled.
-        if (index >= 0) state.artifacts.cues.splice(index, 1);
+        if (index >= 0) {
+          state.artifacts.cues.splice(index, 1);
+          if (!state.artifacts.retiredCueIds.includes(storedId)) {
+            state.artifacts.retiredCueIds.push(storedId);
+          }
+        }
         continue;
       }
       const existing = index >= 0 ? state.artifacts.cues[index] : undefined;
@@ -646,8 +684,13 @@ export async function runAnalysis(
         state.artifacts.shots.find((s) => s.start <= block.start && block.start < s.end) ??
         state.artifacts.shots[0];
       if (shot === undefined) continue;
+      // On a text change, reuse no id: publishing writes the new id instead of skipping an existing
+      // one. The block must carry the same id, or the scheduler cannot place the cue at its card
+      // (N-09 and core's schedule validation).
+      const id = existing === undefined ? storedId : deps.newId();
+      block.id = id;
       const cue: CueRecord = {
-        id: block.id,
+        id,
         shotId: shot.id,
         text: block.text,
         anchor: block.start,
@@ -658,8 +701,14 @@ export async function runAnalysis(
       };
       // The fresh cue has no duration or measuredHash and is a draft: the old cue's approval and
       // measurement are invalidated with its text, so it cannot be scheduled before re-measuring.
-      if (index >= 0) state.artifacts.cues[index] = cue;
-      else state.artifacts.cues.push(cue);
+      if (index >= 0) {
+        if (!state.artifacts.retiredCueIds.includes(storedId)) {
+          state.artifacts.retiredCueIds.push(storedId);
+        }
+        state.artifacts.cues[index] = cue;
+      } else {
+        state.artifacts.cues.push(cue);
+      }
     }
   }
 
@@ -667,13 +716,13 @@ export async function runAnalysis(
    * Extracts the frame of a card that has none, so a card whose frame failed can be read on retry
    * (REQ-TIT-012). The frame is taken at the midpoint of the card, as in the first pass.
    */
-  async function ensureCardFrame(card: CardRecord): Promise<CardRecord> {
+  async function ensureCardFrame(card: CardRecord, signal: AbortSignal): Promise<CardRecord> {
     if (card.frameKey !== undefined) return card;
     await ensureSource();
     const id = card.readAloud.id;
     const outPath = join(deps.workDir, `${id}.jpg`);
     const midpoint = Math.floor((card.readAloud.start + card.readAloud.end) / 2);
-    const frame = await deps.media.frameAt(state.source, midpoint, outPath, "title-cards");
+    const frame = await deps.media.frameAt(state.source, midpoint, outPath, "title-cards", signal);
     if (!frame.ok) return { ...card, errorCode: frame.error.code };
     const key = frameKey(projectId, id);
     await deps.store.upload(key, outPath, "image/jpeg");
@@ -690,7 +739,7 @@ export async function runAnalysis(
           continue;
         }
         await ctx.checkpoint();
-        next.push(await readCardText(titles(), await ensureCardFrame(card)));
+        next.push(await readCardText(titles(), await ensureCardFrame(card, ctx.signal)));
       }
       state.artifacts.cards = next;
       syncCardCues();
@@ -710,7 +759,7 @@ export async function runAnalysis(
     } else {
       await ensureSource();
       const silences: Interval[] = unwrap(
-        await deps.media.silenceSpans(state.source, probe.durationMs),
+        await deps.media.silenceSpans(state.source, probe.durationMs, ctx.signal),
       );
       state.artifacts.speech = speechSpansFromSilence(silences, probe.durationMs);
     }
@@ -868,7 +917,9 @@ export async function runAnalysis(
   /** Stage 7. Each draft cue is rendered and measured. The duration is set only after the audio is stored. */
   function measureStage(only: Set<string> | null): StageWork {
     return async (ctx) => {
-      const voiceId = state.project.voiceId ?? deps.voiceIds[0] ?? "";
+      const voice = resolveVoiceId(state.project.voiceId, deps.voiceIds);
+      if (!voice.ok) throw new StageError(voice.error.code, voice.error.message);
+      const voiceId = voice.value;
       const rate = state.project.speakingRate ?? RATE_DEFAULT;
       const targets = state.artifacts.cues.filter(
         (c) =>

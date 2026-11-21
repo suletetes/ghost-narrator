@@ -17,6 +17,7 @@ import {
   IdempotencyConflictError,
   VersionConflictError,
   compareDecisions,
+  generationCounterKeys,
 } from "./types";
 import type {
   BoothRepository,
@@ -547,6 +548,11 @@ export class DynamoRepository implements BoothRepository {
     if (scopes.address !== undefined && scopes.addressCap !== undefined) {
       counters.push({ key: `CAP#${utcDay}#addr#${scopes.address}`, limit: scopes.addressCap });
     }
+    // A limit of 0 means "refuse". DynamoDB evaluates `attribute_not_exists(#n) OR #n < :cap`
+    // as true for a missing counter even when :cap is 0, which would open the gate on the first
+    // call. Fail closed before sending the transaction, exactly as claimCounter does (audit
+    // finding 1). MemoryRepository and the test fake already fail closed here.
+    if (counters.some(({ limit }) => limit <= 0)) return false;
     if (counters.length === 1) return this.claimCounter(`CAP#${utcDay}`, cap);
 
     const ttl = Math.ceil(this.nowMs() / 1000) + COUNTER_TTL_SECONDS;
@@ -573,6 +579,31 @@ export class DynamoRepository implements BoothRepository {
     } catch (error) {
       if (error instanceof TransactionCanceledException) return false;
       throw error;
+    }
+  }
+
+  /** Return slots taken by a claim that could not be launched (audit finding 4). Never below zero. */
+  async refundGenerationSlot(utcDay: string, scopes: GenerationScopes = {}): Promise<void> {
+    for (const key of generationCounterKeys(utcDay, scopes)) {
+      try {
+        await this.client.send(
+          new UpdateItemCommand({
+            TableName: this.table,
+            Key: toKey({ pk: "COUNTER", sk: key }),
+            UpdateExpression: "ADD #n :minusOne",
+            ConditionExpression: "attribute_exists(#n) AND #n > :zero",
+            ExpressionAttributeNames: { "#n": "count" },
+            ExpressionAttributeValues: {
+              ":minusOne": { N: "-1" },
+              ":zero": { N: "0" },
+            },
+          }),
+        );
+      } catch (error) {
+        // A bucket that was never claimed (or is already at zero) needs no refund.
+        if (error instanceof ConditionalCheckFailedException) continue;
+        throw error;
+      }
     }
   }
 
@@ -694,6 +725,35 @@ export class DynamoRepository implements BoothRepository {
     await this.client.send(
       new PutItemCommand({ TableName: this.table, Item: this.idempotencyItem(scope, record) }),
     );
+  }
+
+  /**
+   * Compare-and-swap takeover of an expired claim (audit finding 2). The stored body must still be
+   * the one the caller read, so two takers cannot both start the paid operation.
+   */
+  async takeoverIdempotency(
+    scope: string,
+    expected: IdempotencyRecord,
+    record: IdempotencyRecord,
+  ): Promise<boolean> {
+    try {
+      await this.client.send(
+        new PutItemCommand({
+          TableName: this.table,
+          Item: this.idempotencyItem(scope, record),
+          ConditionExpression: "#body = :expectedBody AND #pending = :pending",
+          ExpressionAttributeNames: { "#body": "body", "#pending": "pending" },
+          ExpressionAttributeValues: {
+            ":expectedBody": { S: JSON.stringify(expected) },
+            ":pending": { N: expected.pending === true ? "1" : "0" },
+          },
+        }),
+      );
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
   }
 
   async finalizeIdempotency(scope: string, record: IdempotencyRecord): Promise<boolean> {

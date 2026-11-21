@@ -1,7 +1,10 @@
 import * as cdk from "aws-cdk-lib";
 import {
+  readBedrockInferenceRegions,
   readBoothOrigins,
   readBoothRoleName,
+  readDeployStage,
+  readGitHubOidcProviderArn,
   readVercelContext,
   readWorkerContext,
   readWorkerReservedConcurrency,
@@ -25,10 +28,21 @@ export function buildApp(
 ): cdk.App {
   const app = new cdk.App({ context });
   const workerContext = readWorkerContext((key) => app.node.tryGetContext(key));
+  const stage = readDeployStage((key) => app.node.tryGetContext(key));
   const boothRoleName = readBoothRoleName((key) => app.node.tryGetContext(key));
-  const boothOrigins = readBoothOrigins((key) => app.node.tryGetContext(key));
+  const boothOrigins = readBoothOrigins((key) => app.node.tryGetContext(key), stage);
   const vercel = readVercelContext((key) => app.node.tryGetContext(key));
   const reservedConcurrency = readWorkerReservedConcurrency((key) => app.node.tryGetContext(key));
+  const inferenceRegions = readBedrockInferenceRegions((key) => app.node.tryGetContext(key));
+  const githubOidcProviderArn = readGitHubOidcProviderArn((key) => app.node.tryGetContext(key));
+
+  // Two grants to invoke the worker would be two sources of truth for the same Booth role. Fail the
+  // synth rather than silently creating both (audit finding 8).
+  if (boothRoleName !== undefined && vercel !== undefined) {
+    throw new Error(
+      "Set either BOOTH_ROLE_NAME or VERCEL_TEAM_SLUG and VERCEL_PROJECT_NAME, not both: they grant the same Booth invoke permission through two paths.",
+    );
+  }
 
   const storage = new StorageStack(app, "GhostNarratorStorage", { boothOrigins });
   const data = new DataStack(app, "GhostNarratorData");
@@ -38,8 +52,10 @@ export function buildApp(
     imageUri: config.workerImageUri,
     modelId: workerContext.modelId,
     voiceIds: workerContext.voiceIds,
+    alertEmail: config.budgetAlertEmail,
     ...(boothRoleName === undefined ? {} : { boothRoleName }),
     ...(reservedConcurrency === undefined ? {} : { reservedConcurrency }),
+    ...(inferenceRegions === undefined ? {} : { inferenceRegions }),
   });
   if (vercel !== undefined) {
     new BoothAccessStack(app, "GhostNarratorBoothAccess", {
@@ -54,6 +70,7 @@ export function buildApp(
     githubRepository: config.githubRepository,
     workerFunctionArn: worker.functionArn,
     workerImageUri: config.workerImageUri,
+    ...(githubOidcProviderArn === undefined ? {} : { githubOidcProviderArn }),
   });
   new BudgetStack(app, "GhostNarratorBudgets", { alertEmail: config.budgetAlertEmail });
 

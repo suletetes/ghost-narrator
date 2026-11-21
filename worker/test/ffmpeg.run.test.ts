@@ -62,6 +62,27 @@ describe("runFfmpeg (AC-WRK-1, AC-WRK-2, REQ-SEC-009, REQ-SHT-006)", () => {
     await runFfmpeg({ binary: "ffmpeg", args: [], stage: "silence" }, runner);
     expect(calls).toHaveLength(2);
   });
+
+  it("forwards the abort signal and does not retry once it is aborted (audit finding 4)", async () => {
+    const seen: Array<AbortSignal | undefined> = [];
+    let calls = 0;
+    const runner: ProcessRunner = async (_file, _args, _timeoutMs, signal) => {
+      calls += 1;
+      seen.push(signal);
+      throw new Error("aborted");
+    };
+    const controller = new AbortController();
+    controller.abort();
+    const r = await runFfmpeg(
+      { binary: "ffmpeg", args: [], stage: "shots" },
+      runner,
+      FFMPEG_TIMEOUT_MS,
+      controller.signal,
+    );
+    expect(calls).toBe(1);
+    expect(r.ok).toBe(false);
+    expect(seen[0]).toBe(controller.signal);
+  });
 });
 
 describe("binaryAvailable probe (AC-WRK-1, REQ-SEC-009)", () => {

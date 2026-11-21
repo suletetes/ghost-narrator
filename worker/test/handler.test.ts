@@ -350,7 +350,7 @@ describe("title cards and speech map (REQ-TIT-001, REQ-TIT-012, REQ-SPC-001, REQ
     const r = await run(s);
     expect(r.artifacts.speech).toEqual([
       { start: 0, end: 1000 },
-      { start: 2000, end: 6000 },
+      { start: 2000, end: 5000 },
     ]);
     expect(r.artifacts.speechMap).toEqual({ noiseDb: -30, minSilenceMs: 500 });
   });
@@ -721,10 +721,30 @@ describe("measure and schedule (REQ-SCH-001, N-04, REQ-SCH-015)", () => {
     expect(stage(r.stages, "schedule").state).toBe("done");
     expect(r.schedule).toEqual({ placed: [], unplaced: [], pauses: [], reasons: {} });
   });
+
+  it("fails the measure stage when no Polly voice can be resolved, before measuring", async () => {
+    let calls = 0;
+    const withoutVoice = { ...PROJECT };
+    delete withoutVoice.voiceId;
+    const s = setup({
+      project: withoutVoice,
+      measureAndRender: async () => {
+        calls += 1;
+        return ok({ durationMs: 1000, key: "k", measuredHash: "f".repeat(64) });
+      },
+    });
+    s.deps.voiceIds = [];
+    const r = await run(s);
+    expect(stage(r.stages, "measure")).toMatchObject({
+      state: "failed",
+      errorCode: "E_VALIDATION",
+    });
+    expect(calls).toBe(0);
+  });
 });
 
 describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
-  it("redoes one card's OCR without running any other stage, and clears its error", async () => {
+  it("redoes one card's OCR and measures and schedules it, without drafting or critic work", async () => {
     const s = setup({ drafter: { readCard: () => err("E_VISION_UNAVAILABLE", "down") } });
     const first = await run(s);
     expect(first.artifacts.cards[0]?.errorCode).toBe("E_VISION_UNAVAILABLE");
@@ -733,8 +753,31 @@ describe("retry modes (REQ-DRF-013, N-08, design 10.1)", () => {
     const second = await run(s, { cardIds: ["card-5000-6000"] });
     expect(second.artifacts.cards[0]?.readAloud.text).toBe("THE END");
     expect(second.artifacts.cards[0]?.errorCode).toBeUndefined();
+    const cardCue = second.artifacts.cues.find((c) => c.source === "title-card");
+    expect(cardCue?.duration).toBeGreaterThan(0);
     const touched = [...new Set(s.repo.state.stageWrites.slice(before).map((w) => w.stage))];
-    expect(touched).toEqual(["title-cards"]);
+    expect(touched).toEqual(["title-cards", "measure", "schedule"]);
+    expect(s.drafter.draftCalls).toHaveLength(3);
+  });
+
+  it("gives a card whose text changed a fresh cue id, matched by its read-aloud block", async () => {
+    const s = setup({ drafter: { readCard: () => ok({ text: "OLD TEXT" }) } });
+    const first = await run(s);
+    const old = first.artifacts.cues.find((c) => c.source === "title-card");
+    if (!old) throw new Error("no original card cue");
+    expect(old.id).toBe("card-5000-6000");
+    s.deps.drafter = new FakeDrafter({ readCard: () => ok({ text: "NEW TEXT" }) });
+    s.deps.cache = objectDescriptionCache(memoryStore().store);
+    const second = await run(s, { cardIds: [old.id] });
+    const next = second.artifacts.cues.find((c) => c.source === "title-card");
+    expect(next?.text).toBe("NEW TEXT");
+    expect(next?.id).not.toBe(old.id);
+    expect(second.artifacts.cards[0]?.readAloud.id).toBe(next?.id);
+    expect(next?.duration).toBeGreaterThan(0);
+    // A matched cue id and block id is required by the scheduler's validation: a mismatch fails the
+    // stage with E_VALIDATION, so a done stage proves the new cue is placed at its block.
+    expect(stage(second.stages, "schedule").state).toBe("done");
+    expect(second.schedule).not.toBeNull();
   });
 
   it("extracts the frame of a card whose frame failed, then reads it on retry (REQ-TIT-012)", async () => {
@@ -899,6 +942,44 @@ describe("stage time limits, cancel and failures (N-07, REQ-STU-025)", () => {
     expect(r.outcome).toBe("failed");
     expect(r.artifacts.shots).toHaveLength(3);
     expect(r.artifacts.shots[0]?.keyframeKeys).toEqual(["keyframes/p1/shot-1.jpg"]);
+  });
+
+  it("aborts an in-flight media call when the stage budget runs out", async () => {
+    let aborted = false;
+    const s = setup({
+      media: {
+        frame: (_timeMs, _outPath, signal) => {
+          signal?.addEventListener("abort", () => {
+            aborted = true;
+          });
+          return new Promise<Result<void>>(() => undefined);
+        },
+      },
+    });
+    const r = await run(s, undefined, { ...DEFAULT_ANALYSIS_CONFIG, stageTimeoutMs: 2000 });
+    expect(stage(r.stages, "shots").errorCode).toBe("E_RUN_TIMEOUT");
+    expect(aborted).toBe(true);
+  });
+
+  it("persists artifacts before writing the final stage record", async () => {
+    const s = setup();
+    const order: string[] = [];
+    const putStage = s.repo.repo.putStage.bind(s.repo.repo);
+    const putArtifacts = s.repo.repo.putArtifacts.bind(s.repo.repo);
+    s.repo.repo.putStage = async (record) => {
+      order.push(`stage:${record.stage}:${record.state}`);
+      await putStage(record);
+    };
+    s.repo.repo.putArtifacts = async (id, artifacts) => {
+      order.push("artifacts");
+      await putArtifacts(id, artifacts);
+    };
+    await run(s);
+    for (const name of STAGE_NAMES) {
+      const done = order.lastIndexOf(`stage:${name}:done`);
+      expect(done).toBeGreaterThan(-1);
+      expect(order.lastIndexOf("artifacts", done - 1)).toBeGreaterThan(-1);
+    }
   });
 
   it("marks the running stage cancelled when a cancel arrives mid-run", async () => {

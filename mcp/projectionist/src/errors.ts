@@ -36,11 +36,12 @@ export async function guardCall(
 ): Promise<CallToolResult> {
   // A private scratch directory per call lets the sandbox hand ffmpeg an inode-pinned copy of each
   // validated input instead of a path string that can be swapped between check and use (BUG-038).
-  let scratchDir = "";
+  // If it cannot be created, the call fails closed: never fall back to an unpinned path (audit #4).
+  let scratchDir: string;
   try {
     scratchDir = await mkdtemp(join(tmpdir(), "gn-projectionist-"));
   } catch {
-    // Degrade to the re-checked path if a private directory cannot be created.
+    return failure("E_INTERNAL", "A private working directory could not be created.");
   }
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -76,14 +77,29 @@ export async function guardCall(
         ? failure("E_VALIDATION", "The arguments are out of range.")
         : failure("E_FFMPEG", "The media step failed."),
     );
-  try {
-    return await Promise.race([attempt, deadline, cancelled]);
-  } finally {
-    clearTimeout(timer);
+  const outcome = await Promise.race([
+    attempt.then((result) => ({ result, fromWork: true })),
+    deadline.then((result) => ({ result, fromWork: false })),
+    cancelled.then((result) => ({ result, fromWork: false })),
+  ]);
+  // The timer has done its job (or is no longer needed once the work has returned). Stop it now so
+  // it cannot keep the process alive after a cancellation.
+  clearTimeout(timer);
+
+  const cleanup = async (): Promise<void> => {
+    // Keep the cancellation listener until the work has settled (audit #5). A late cancellation
+    // still reaches an in-flight child, even though the client has already been answered.
     removeCancel?.();
-    if (scratchDir !== "") void rm(scratchDir, { recursive: true, force: true }).catch(() => {});
-    // `attempt` has a catch, so its rejection is handled even when the race has already settled
-    // on timeout/cancel. The aborted signal has been handed to the work and from there to
-    // execFile, which kills the in-flight child instead of leaving it running.
+    await rm(scratchDir, { recursive: true, force: true }).catch(() => {});
+  };
+  if (outcome.fromWork) {
+    await cleanup();
+  } else {
+    // A deadline or cancellation only stops *new* work; an ffmpeg child or a paid request already in
+    // flight was handed the aborted signal. Deleting the scratch directory here would pull the
+    // filesystem out from under that attempt. Defer cleanup (and listener removal) until it settles,
+    // while returning the timeout/cancel result to the client immediately (audit #5).
+    void attempt.then(cleanup, cleanup);
   }
+  return outcome.result;
 }

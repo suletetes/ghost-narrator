@@ -19,8 +19,18 @@ export interface Artifacts {
   /** Noise floor and minimum silence the speech map used (REQ-SPC-007). */
   speechMap: { noiseDb: number; minSilenceMs: number } | null;
   cues: CueRecord[];
+  /** Title-card cue ids whose text changed or became unreadable on a retry, to retire in the Booth. */
+  retiredCueIds: string[];
 }
 
 export function emptyArtifacts(): Artifacts {
-  return { probe: null, shots: [], cards: [], speech: [], speechMap: null, cues: [] };
+  return {
+    probe: null,
+    shots: [],
+    cards: [],
+    speech: [],
+    speechMap: null,
+    cues: [],
+    retiredCueIds: [],
+  };
 }

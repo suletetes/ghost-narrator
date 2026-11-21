@@ -6,6 +6,7 @@ import type {
   SpeechCorrection,
 } from "../../core/src/index";
 import { instructionPhrasesIn } from "../../core/src/instruction-text";
+import { err, ok, type Result } from "../../core/src/result";
 import type { Artifacts } from "./artifacts";
 
 /**
@@ -117,6 +118,9 @@ export interface BoothPublisher {
 /** How many times the timeline is read and written again after a person changed it mid-write. */
 export const TIMELINE_WRITE_ATTEMPTS = 3;
 
+/** Bounded attempts for one publish step after a transient Booth write failure. */
+export const PUBLISH_ATTEMPTS = 3;
+
 export interface PublishResult {
   cuesWritten: number;
   timelineWritten: boolean;
@@ -164,6 +168,19 @@ export async function publishArtifacts(
 ): Promise<PublishResult> {
   const existing = await publisher.listCueIds(projectId);
   const drafts = await publisher.listDrafts(projectId);
+  const storedCues = await publisher.listCues(projectId);
+  const retired = new Set(artifacts.retiredCueIds ?? []);
+  for (const stored of storedCues) {
+    if (retired.has(stored.id) && (stored.status === "approved" || stored.status === "extended")) {
+      // OCR changed or lost the card on a retry. Reject the old reading in the Booth store so it
+      // cannot be scheduled with stale text, and so its block is not kept beside the new one.
+      await publisher.putCue(projectId, {
+        ...stored,
+        status: "rejected",
+        version: stored.version + 1,
+      });
+    }
+  }
   let cuesWritten = 0;
   for (const cue of artifacts.cues) {
     if (cue.duration === undefined || existing.has(cue.id)) continue;
@@ -201,9 +218,12 @@ export async function publishArtifacts(
   // An approved or extended title-card cue keeps its block, even when a rerun no longer finds the
   // card, so the scheduler never meets a card cue without its block.
   const keptCardIds = new Set(
-    (await publisher.listCues(projectId))
+    storedCues
       .filter(
-        (c) => c.source === "title-card" && (c.status === "approved" || c.status === "extended"),
+        (c) =>
+          !retired.has(c.id) &&
+          c.source === "title-card" &&
+          (c.status === "approved" || c.status === "extended"),
       )
       .map((c) => c.id),
   );
@@ -216,7 +236,13 @@ export async function publishArtifacts(
         : artifacts.speech.map((span) => ({ id: newId(), start: span.start, end: span.end }));
     const readAloud = artifacts.cards.map((card) => card.readAloud);
     for (const block of prior?.readAloud ?? []) {
-      if (keptCardIds.has(block.id) && !readAloud.some((b) => b.id === block.id)) {
+      // An approved card cue whose OCR text changed on a retry keeps its id in the Booth even though
+      // the retry wrote a new cue and block. Keeping both blocks would overlap and fail schedule
+      // validation, so a stale block that overlaps a current one is dropped.
+      const overlapsCurrent = readAloud.some(
+        (b) => b.id === block.id || (b.start < block.end && block.start < b.end),
+      );
+      if (keptCardIds.has(block.id) && !overlapsCurrent) {
         readAloud.push(block);
       }
     }
@@ -234,4 +260,31 @@ export async function publishArtifacts(
   }
   // A person kept changing the timeline. Their version stands, and the run's cues are kept.
   return { cuesWritten, timelineWritten: false };
+}
+
+/**
+ * Publishes with a bounded retry and returns a coded Result instead of throwing out of the Lambda
+ * handler after the paid analysis work is already done (audit finding 6). Each attempt re-reads the
+ * Booth state: cue writes are keyed by cue id, flags by flag id and the timeline write is conditional
+ * on the version read in that attempt, so a failed attempt leaves at most a partial set of new cues
+ * that the next attempt skips rather than duplicating.
+ */
+export async function publishArtifactsResult(
+  publisher: BoothPublisher,
+  projectId: string,
+  artifacts: Artifacts,
+  newId: () => string,
+  attempt?: string,
+  now: () => string = () => new Date().toISOString(),
+): Promise<Result<PublishResult>> {
+  for (let tryNumber = 1; tryNumber <= PUBLISH_ATTEMPTS; tryNumber++) {
+    try {
+      return ok(await publishArtifacts(publisher, projectId, artifacts, newId, attempt, now));
+    } catch (error) {
+      console.error(
+        `publish attempt ${tryNumber} failed: ${error instanceof Error ? error.name : "unknown"}`,
+      );
+    }
+  }
+  return err("E_INTERNAL", "The analysis output could not be published.");
 }

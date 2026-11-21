@@ -55,6 +55,13 @@ function isTextField(target: EventTarget): boolean {
   return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
 }
 
+/** A focused control owns its keys: a global shortcut must never steal Space or Enter from it. */
+function isInteractiveTarget(target: EventTarget): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (isTextField(target)) return true;
+  return target.closest('button, [role="button"], a[href], [role="link"]') !== null;
+}
+
 export function Studio({ bundle }: { bundle: StoredBundle }) {
   const [review, setReview] = useState<ReviewState>(() => initialReview(bundle));
   const [selectedId, setSelectedId] = useState<string>(bundle.cues[0]?.id ?? "");
@@ -73,7 +80,6 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
   const [isEditingText, setIsEditingText] = useState(false);
   const [editedText, setEditedText] = useState("");
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const lastDecisionTime = useRef<number>(0);
   const tabsBase = useId();
   const tabRefs = useRef<Record<Pane, HTMLButtonElement | null>>({
     cues: null,
@@ -138,6 +144,16 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
     setReview((r) => (r.bundle === bundle ? r : { ...r, bundle }));
   }, [bundle]);
 
+  // The transport is a simulation: advance the demo clock in real time while playing, clamp it to
+  // the clip, and stop the timer on pause or unmount so no state is set on a stale component.
+  useEffect(() => {
+    if (!isPlaying) return;
+    const id = setInterval(() => {
+      setCurrentTimeMs((t) => Math.min(bundle.durationMs, t + 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [isPlaying, bundle.durationMs]);
+
   const dialogOpen = rejectOpen || showKeyboardMap;
   const summary = reviewSummary(review);
   const selected = review.cues.find((c) => c.id === selectedId);
@@ -157,10 +173,7 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
     cueId: string,
     options: { note?: string; newText?: string } = {},
   ): boolean {
-    const now = Date.now();
-    if (now - lastDecisionTime.current < 400) return false;
-    lastDecisionTime.current = now;
-
+    // No debounce: key repeat is already ignored by keyToAction, so every deliberate press counts.
     const result = applyDecision(review, cueId, action, new Date().toISOString(), options);
     if (!result.ok) {
       setError(result.error.message);
@@ -197,20 +210,21 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
       return;
     }
     // The audit log keeps the reason, so a rejection is never silent.
-    lastDecisionTime.current = 0;
     if (decide("reject", selected.id, { note: note.value })) setRejectOpen(false);
   }
 
   function move(delta: number) {
-    const i = review.cues.findIndex((c) => c.id === selectedId);
-    const next = review.cues[Math.min(Math.max(i + delta, 0), review.cues.length - 1)];
+    // Follow the rendered list, not the full review list: a filtered-out row has no element to focus.
+    const i = visibleCues.findIndex((c) => c.id === selectedId);
+    const next = visibleCues[Math.min(Math.max(i + delta, 0), visibleCues.length - 1)];
     if (!next) return;
     setSelectedId(next.id);
-    rowRefs.current[next.id]?.focus();
+    const row = rowRefs.current[next.id];
+    if (row) row.focus();
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLElement>) {
-    if (isTextField(e.target) || dialogOpen) return;
+    if (isInteractiveTarget(e.target) || dialogOpen) return;
     if (
       singleKeys &&
       e.key.toLowerCase() === "e" &&
@@ -686,12 +700,12 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
               {/* Lane 1: Speech */}
               <div className="gn-timeline-lane">
                 <span className="gn-timeline-lane-label">Speech</span>
-                {bundle.speech.map((s, i) => {
+                {bundle.speech.map((s) => {
                   const leftPct = (s.start / bundle.durationMs) * 100;
                   const widthPct = ((s.end - s.start) / bundle.durationMs) * 100;
                   return (
                     <div
-                      key={i}
+                      key={`speech-${s.start}-${s.end}`}
                       className="gn-timeline-block gn-timeline-block--speech"
                       style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                       title={`Speech: ${formatTimestamp(s.start)} - ${formatTimestamp(s.end)}`}
@@ -705,12 +719,12 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
               {/* Lane 2: Read-aloud / Titles */}
               <div className="gn-timeline-lane">
                 <span className="gn-timeline-lane-label">Titles</span>
-                {bundle.readAloud.map((r, i) => {
+                {bundle.readAloud.map((r) => {
                   const leftPct = (r.start / bundle.durationMs) * 100;
                   const widthPct = ((r.end - r.start) / bundle.durationMs) * 100;
                   return (
                     <div
-                      key={i}
+                      key={r.id}
                       className="gn-timeline-block"
                       style={{
                         left: `${leftPct}%`,
@@ -786,13 +800,13 @@ export function Studio({ bundle }: { bundle: StoredBundle }) {
                   lineHeight: "1.6",
                 }}
               >
-                {bundle.speech.map((s, idx) => (
-                  <li key={`speech-${idx}`}>
+                {bundle.speech.map((s) => (
+                  <li key={`speech-${s.start}-${s.end}`}>
                     Speech, {formatTimestamp(s.start)} to {formatTimestamp(s.end)}
                   </li>
                 ))}
-                {bundle.readAloud.map((r, idx) => (
-                  <li key={`read-${idx}`}>
+                {bundle.readAloud.map((r) => (
+                  <li key={r.id}>
                     Read aloud, {formatTimestamp(r.start)} to {formatTimestamp(r.end)}
                   </li>
                 ))}

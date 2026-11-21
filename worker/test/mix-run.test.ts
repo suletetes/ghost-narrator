@@ -104,6 +104,33 @@ describe("mixApprovedCues (REQ-EXP-006, A-11)", () => {
     expect(objects.has(mixKey(PROJECT_ID))).toBe(false);
   });
 
+  it("reports a storage read failure as E_AUDIO_UNAVAILABLE, not E_FFMPEG", async () => {
+    const { store } = memoryStore({ [SOURCE_KEY]: new TextEncoder().encode("video") });
+    store.download = async () => {
+      throw new Error("bucket down");
+    };
+    const r = await mixApprovedCues(
+      { getProject: async () => PROJECT, store, workDir, runner: fakeFfmpeg([]) },
+      PLAN,
+    );
+    expect(r).toMatchObject({ ok: false, error: { code: "E_AUDIO_UNAVAILABLE" } });
+  });
+
+  it("reports a storage write failure as E_AUDIO_UNAVAILABLE, not E_FFMPEG", async () => {
+    const { store } = memoryStore({
+      [SOURCE_KEY]: new TextEncoder().encode("video"),
+      [AUDIO_KEY]: new TextEncoder().encode("cue audio"),
+    });
+    store.upload = async () => {
+      throw new Error("bucket down");
+    };
+    const r = await mixApprovedCues(
+      { getProject: async () => PROJECT, store, workDir, runner: fakeFfmpeg([]) },
+      PLAN,
+    );
+    expect(r).toMatchObject({ ok: false, error: { code: "E_AUDIO_UNAVAILABLE" } });
+  });
+
   it("returns E_NOT_FOUND when the project does not exist", async () => {
     const { store } = memoryStore();
     const r = await mixApprovedCues(

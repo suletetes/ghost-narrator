@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ConverseCommandInput } from "@aws-sdk/client-bedrock-runtime";
 import { err, ok } from "../../core/src/result";
-import { BedrockDrafter, modelIdFromEnv, type ConverseClient } from "../src/drafter/bedrock";
+import {
+  BedrockDrafter,
+  CRITIC_MAX_OUTPUT_TOKENS,
+  MAX_OUTPUT_TOKENS,
+  modelIdFromEnv,
+  type ConverseClient,
+} from "../src/drafter/bedrock";
 import { criticOutputSchema } from "../src/drafter/critic";
 import { FakeDrafter } from "../src/drafter/fake";
 import type { DraftInput } from "../src/drafter/port";
@@ -175,6 +181,18 @@ describe("BedrockDrafter.readCard (REQ-TIT-002, REQ-TIT-011, REQ-TIT-012)", () =
       }).success,
     ).toBe(false);
     expect(criticOutputSchema.safeParse({ findings: [] }).success).toBe(true);
+  });
+});
+
+describe("critic token cap (audit finding 7)", () => {
+  it("gives critique calls a larger output cap than draft calls", async () => {
+    const { client, calls } = scripted(['{"findings": []}', VALID]);
+    const d = drafter(client);
+    expect((await d.critique({ text: "A door.", neighbors: [] })).ok).toBe(true);
+    expect((await d.draft(input())).ok).toBe(true);
+    expect(calls[0]?.inferenceConfig?.maxTokens).toBe(CRITIC_MAX_OUTPUT_TOKENS);
+    expect(calls[1]?.inferenceConfig?.maxTokens).toBe(MAX_OUTPUT_TOKENS);
+    expect(CRITIC_MAX_OUTPUT_TOKENS).toBeGreaterThan(MAX_OUTPUT_TOKENS);
   });
 });
 

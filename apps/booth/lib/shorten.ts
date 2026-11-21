@@ -77,7 +77,7 @@ export async function shortenCue(
   const expiresAt = new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString();
   const prior = await deps.repo.getIdempotency(scope);
   if (isReplayable(prior, deps.now.getTime())) return ok(prior.response as StoredCue);
-  const acquired = await acquireIdempotency(deps.repo, scope, expiresAt, deps.now.getTime());
+  const acquired = await acquireIdempotency(deps.repo, scope, deps.now.getTime());
   if (acquired.kind === "replay") return ok(acquired.response as StoredCue);
   if (acquired.kind === "busy") {
     return err("E_RATE_LIMITED", "A matching request is in progress. Try again shortly.");

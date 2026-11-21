@@ -93,13 +93,33 @@ export class PollyMeasurer implements CueMeasurer {
     const ssml = ssmlFor(input.text, input.rate);
 
     let audio: Uint8Array | null = null;
+    // The object key is the measurement identity. If the audio was already rendered by an earlier
+    // attempt, reuse it instead of paying for another synthesis (audit finding 3). Recompute the
+    // duration from the stored bytes, so a cached object with an unreadable duration is repaired by
+    // the ordinary synthesis path below.
+    try {
+      if (await this.options.store.exists(key)) {
+        const stored = await this.options.store.getBytes(key);
+        if (stored !== null && stored.byteLength > 0) {
+          const cachedDuration = await this.options.durationOf(stored);
+          if (cachedDuration.ok) {
+            return ok({ durationMs: cachedDuration.value, key, measuredHash });
+          }
+        }
+      }
+    } catch {
+      // A failed existence/read probe must not block measurement. Fall through to Polly; a real
+      // storage failure will surface from the putBytes below.
+    }
     for (let attempt = 1; attempt <= this.attempts && audio === null; attempt++) {
       audio = await this.synthesizeOnce(input.voiceId, ssml);
     }
     if (audio === null) return err("E_POLLY", "Amazon Polly did not return audio.");
 
     const duration = await this.options.durationOf(audio);
-    if (!duration.ok) return err("E_POLLY", "The rendered audio could not be measured.");
+    // ffprobe reports E_FFMPEG (process failed) or E_INGEST_UNSUPPORTED (unreadable output). Keep
+    // the originating code instead of mislabelling it as a Polly failure (audit finding 8).
+    if (!duration.ok) return duration;
 
     // The object is stored before the duration is returned, so every measured hash has audio.
     try {

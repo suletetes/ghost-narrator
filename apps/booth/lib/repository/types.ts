@@ -113,6 +113,21 @@ export interface GenerationScopes {
   addressCap?: number | undefined;
 }
 
+/**
+ * The counter keys one generation claims. Shared by the claim and its refund so a slot taken
+ * before a failed worker launch is returned to exactly the buckets it came from (audit finding 4).
+ */
+export function generationCounterKeys(utcDay: string, scopes: GenerationScopes = {}): string[] {
+  const keys = [`CAP#${utcDay}`];
+  if (scopes.sessionId !== undefined && scopes.sessionCap !== undefined) {
+    keys.push(`CAP#${utcDay}#session#${scopes.sessionId}`);
+  }
+  if (scopes.address !== undefined && scopes.addressCap !== undefined) {
+    keys.push(`CAP#${utcDay}#addr#${scopes.address}`);
+  }
+  return keys;
+}
+
 export interface BoothRepository {
   putProject(project: Project): Promise<void>;
   /**
@@ -173,6 +188,13 @@ export interface BoothRepository {
   claimGenerationSlot(utcDay: string, cap: number, scopes?: GenerationScopes): Promise<boolean>;
 
   /**
+   * Return one slot to each counter a generation claimed, when a claimed run could not be launched.
+   * Counters never go below zero, and a bucket that was never claimed is untouched. The keys are the
+   * same ones `generationCounterKeys` produced for the claim (audit finding 4).
+   */
+  refundGenerationSlot(utcDay: string, scopes?: GenerationScopes): Promise<void>;
+
+  /**
    * Add one to a named counter if it is below `limit`. Returns false, and changes nothing, when it is
    * at the limit or `limit` is 0 or less. Used for the write rate limit (A-20). It is atomic.
    */
@@ -203,6 +225,16 @@ export interface BoothRepository {
    * `commitTransition`/`finalizeIdempotency` only after the business write succeeds (BUG-005).
    */
   claimIdempotency(scope: string, record: IdempotencyRecord): Promise<IdempotencyRecord | null>;
+  /**
+   * Replace a stored claim with `record` only while the stored body is still `expected`. Used to
+   * take over an expired claim: two callers that read the same expired record cannot both win, so
+   * only one starts the paid operation (audit finding 2). Returns false when the scope changed.
+   */
+  takeoverIdempotency(
+    scope: string,
+    expected: IdempotencyRecord,
+    record: IdempotencyRecord,
+  ): Promise<boolean>;
   /**
    * Replace a pending claim with its committed response, but only while the scope is still pending
    * (or was never claimed). A completed record is never overwritten, so a stale writer cannot turn

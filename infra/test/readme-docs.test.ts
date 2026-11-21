@@ -55,4 +55,30 @@ describe("infra/README.md matches the stacks (worker timeout, grants, GITHUB_REP
     const names = environment.map((cells) => cells[0]);
     expect(names).toContain("`GITHUB_REPOSITORY`");
   });
+
+  it("lists the context keys added by the audit fixes", () => {
+    const keys = contextKeys.map((cells) => cells[0]);
+    for (const key of [
+      "`STAGE`",
+      "`WORKER_RESERVED_CONCURRENCY`",
+      "`BEDROCK_INFERENCE_REGIONS`",
+      "`GITHUB_OIDC_PROVIDER_ARN`",
+    ]) {
+      expect(keys.some((cell) => cell?.startsWith(key) === true)).toBe(true);
+    }
+  });
+
+  it("documents that budgets need email confirmation and alert but do not hard-cap (audit finding 11)", () => {
+    expect(text).toMatch(/confirm the email subscription/i);
+    expect(text).toMatch(/alert only/i);
+    expect(text).toContain("do not hard-cap");
+  });
+
+  it("documents versioning, noncurrent expiration and why SSE-S3 is used (audit findings 1 and 10)", () => {
+    expect(text).toContain("versioned");
+    expect(text).toContain("Superseded versions");
+    expect(text).toContain("SSE-S3");
+    expect(text).toContain("CMK");
+    expect(text).toContain("access logs");
+  });
 });

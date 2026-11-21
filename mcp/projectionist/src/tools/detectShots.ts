@@ -6,7 +6,12 @@ import type { Millis, Result, Shot } from "@ghost-narrator/core";
 import type { ToolContext } from "../context";
 import { failure, success } from "../errors";
 import { probeClip, runStage } from "../ffmpeg";
-import { detectShotsInput } from "../schemas";
+import {
+  detectShotsInput,
+  MAX_PARSED_CUTS,
+  MAX_PARSED_LOG_BYTES,
+  MAX_SHOTS_PER_CALL,
+} from "../schemas";
 import { resolveTarget } from "../target";
 
 export type DetectShotsInput = z.infer<typeof detectShotsInput>;
@@ -31,7 +36,13 @@ export async function planShots(
   if (!probe.ok) return probe;
   const scenes = await runStage(context, "ffmpeg", sceneArgs(file, threshold), "shots");
   if (!scenes.ok) return scenes;
-  const cuts = mergeCuts(parseSceneCuts(scenes.value.stderr), mergeWindowMs);
+  // A malicious or corrupt clip can make ffmpeg log an unbounded number of showinfo lines. Cap the
+  // log text that is parsed, the parsed cuts and the returned shot list (audit #2).
+  const parsed = parseSceneCuts(scenes.value.stderr.slice(0, MAX_PARSED_LOG_BYTES)).slice(
+    0,
+    MAX_PARSED_CUTS,
+  );
+  const cuts = mergeCuts(parsed, mergeWindowMs).slice(0, MAX_SHOTS_PER_CALL - 1);
   return {
     ok: true,
     value: {

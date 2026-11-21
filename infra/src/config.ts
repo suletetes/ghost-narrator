@@ -21,7 +21,12 @@ export const REQUIRED_ENV = [
 export type WorkerContext = {
   /** Model id the worker calls through Bedrock (REQ-DRF-003). */
   readonly modelId: string;
-  /** Neural Polly voice ids the worker may use, from POLLY_VOICE_IDS (A-12). */
+  /**
+   * Neural Polly voice ids the worker may use, from POLLY_VOICE_IDS (A-12). This is an application
+   * allowlist, not an IAM one: Polly actions take no resource ARN, so the IAM grant must stay `*` on
+   * the resource. The worker enforces the list in process (worker/src/measure/types.ts
+   * validateMeasureInput) before calling Polly. Keep the ids out of policies and synth output.
+   */
   readonly voiceIds: readonly string[];
 };
 
@@ -56,24 +61,37 @@ export function readWorkerContext(get: (key: string) => unknown): WorkerContext 
 
 const ROLE_NAME = /^[A-Za-z0-9+=,.@_-]{1,64}$/;
 
+/** The safe default for a worker that spends on Bedrock, Polly and ffmpeg CPU per concurrent run. */
+export const DEFAULT_WORKER_RESERVED_CONCURRENCY = 2;
+
+const CONCURRENCY_OPT_OUT = /^(none|off|unlimited)$/i;
+
 /**
- * Reads the optional CDK context key WORKER_RESERVED_CONCURRENCY, a whole number from 1 to 100. Unset
- * means no reservation, because a new account may have too small a concurrency limit to reserve any
- * (audit finding 8). A bad value stops the synth, and the message names the key, never a value.
+ * Reads the optional CDK context key WORKER_RESERVED_CONCURRENCY. Unset means the safe default of 2,
+ * which caps parallel runs and therefore spend per minute (audit finding 5). An owner on a new
+ * account with too small a Lambda concurrency limit can opt out explicitly with `none`. A bad value
+ * stops the synth, and the message names the key, never a value.
  */
 export function readWorkerReservedConcurrency(get: (key: string) => unknown): number | undefined {
   const value = get("WORKER_RESERVED_CONCURRENCY");
-  if (value === undefined) return undefined;
+  if (value === undefined) return DEFAULT_WORKER_RESERVED_CONCURRENCY;
   const text = typeof value === "number" ? String(value) : value;
-  if (typeof text !== "string" || !/^\d{1,3}$/.test(text.trim())) {
+  if (typeof text !== "string") {
     throw new Error(
-      "CDK context WORKER_RESERVED_CONCURRENCY must be a whole number from 1 to 100. Pass it with -c WORKER_RESERVED_CONCURRENCY=<n>.",
+      "CDK context WORKER_RESERVED_CONCURRENCY must be a whole number from 1 to 100, or `none` to opt out. Pass it with -c WORKER_RESERVED_CONCURRENCY=<n|none>.",
     );
   }
-  const count = Number(text.trim());
+  const trimmed = text.trim();
+  if (CONCURRENCY_OPT_OUT.test(trimmed)) return undefined;
+  if (!/^\d{1,3}$/.test(trimmed)) {
+    throw new Error(
+      "CDK context WORKER_RESERVED_CONCURRENCY must be a whole number from 1 to 100, or `none` to opt out. Pass it with -c WORKER_RESERVED_CONCURRENCY=<n|none>.",
+    );
+  }
+  const count = Number(trimmed);
   if (count < 1 || count > 100) {
     throw new Error(
-      "CDK context WORKER_RESERVED_CONCURRENCY must be a whole number from 1 to 100. Pass it with -c WORKER_RESERVED_CONCURRENCY=<n>.",
+      "CDK context WORKER_RESERVED_CONCURRENCY must be a whole number from 1 to 100, or `none` to opt out. Pass it with -c WORKER_RESERVED_CONCURRENCY=<n|none>.",
     );
   }
   return count;
@@ -97,13 +115,33 @@ export function readBoothRoleName(get: (key: string) => unknown): string | undef
 
 const ORIGIN = /^(https:\/\/[A-Za-z0-9][A-Za-z0-9.-]*|http:\/\/localhost)(:\d{1,5})?$/;
 
+export type DeployStage = "local" | "production";
+
+/** Unset means production, so a plaintext origin can never reach a deployed CORS rule by default. */
+export const DEFAULT_DEPLOY_STAGE: DeployStage = "production";
+
+/** Reads the optional CDK context key STAGE, which decides whether a localhost http origin is allowed. */
+export function readDeployStage(get: (key: string) => unknown): DeployStage {
+  const value = get("STAGE");
+  if (value === undefined) return DEFAULT_DEPLOY_STAGE;
+  if (value !== "local" && value !== "production") {
+    throw new Error(
+      "CDK context STAGE must be `local` or `production`. Pass it with -c STAGE=<stage>.",
+    );
+  }
+  return value;
+}
+
 /**
  * Reads the optional CDK context key BOOTH_ORIGINS, a comma separated list of the origins that may send a
  * browser PUT or GET to the media bucket. Unset means no CORS rule is made. Each origin must be https, or
- * http://localhost, with no path and no wildcard. A bad value stops the synth and the message names the
- * key, never a value.
+ * http://localhost only when stage is local, with no path and no wildcard. A bad value stops the synth
+ * and the message names the key, never a value.
  */
-export function readBoothOrigins(get: (key: string) => unknown): readonly string[] {
+export function readBoothOrigins(
+  get: (key: string) => unknown,
+  stage: DeployStage = DEFAULT_DEPLOY_STAGE,
+): readonly string[] {
   const value = get("BOOTH_ORIGINS");
   if (value === undefined) return [];
   if (typeof value !== "string") {
@@ -120,7 +158,58 @@ export function readBoothOrigins(get: (key: string) => unknown): readonly string
       "CDK context BOOTH_ORIGINS must list origins such as https://example.com, with no path and no wildcard.",
     );
   }
+  if (stage !== "local" && origins.some((origin) => origin.startsWith("http://"))) {
+    throw new Error(
+      "CDK context BOOTH_ORIGINS must use https unless STAGE is `local`; plaintext http is only allowed for localhost in a local stage.",
+    );
+  }
   return [...new Set(origins)];
+}
+
+const AWS_REGION = /^[a-z]{2}(-gov)?-[a-z]+-\d+$/;
+
+/**
+ * Reads the optional CDK context key BEDROCK_INFERENCE_REGIONS, the comma separated destination
+ * regions of a cross-region inference profile. Unset means the documented geography map is used.
+ * A bad value stops the synth and names the key, never a value.
+ */
+export function readBedrockInferenceRegions(
+  get: (key: string) => unknown,
+): readonly string[] | undefined {
+  const value = get("BEDROCK_INFERENCE_REGIONS");
+  if (value === undefined) return undefined;
+  if (typeof value !== "string") {
+    throw new Error(
+      "CDK context BEDROCK_INFERENCE_REGIONS is not a list of regions. Pass it with -c BEDROCK_INFERENCE_REGIONS=<region,region>.",
+    );
+  }
+  const regions = value
+    .split(",")
+    .map((region) => region.trim())
+    .filter((region) => region !== "");
+  if (regions.length === 0 || regions.some((region) => !AWS_REGION.test(region))) {
+    throw new Error(
+      "CDK context BEDROCK_INFERENCE_REGIONS must list AWS region names such as us-east-1,eu-west-1.",
+    );
+  }
+  return [...new Set(regions)];
+}
+
+const OIDC_PROVIDER_ARN = /^arn:[a-z0-9-]+:iam::\d{12}:oidc-provider\/[^/\s]+$/;
+
+/**
+ * Reads the optional CDK context key GITHUB_OIDC_PROVIDER_ARN, the ARN of an existing provider.
+ * Unset means the stack creates one. A bad value stops the synth and names the key, never a value.
+ */
+export function readGitHubOidcProviderArn(get: (key: string) => unknown): string | undefined {
+  const value = get("GITHUB_OIDC_PROVIDER_ARN");
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || !OIDC_PROVIDER_ARN.test(value.trim())) {
+    throw new Error(
+      "CDK context GITHUB_OIDC_PROVIDER_ARN must be an IAM OIDC provider ARN. Pass it with -c GITHUB_OIDC_PROVIDER_ARN=<arn>.",
+    );
+  }
+  return value.trim();
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

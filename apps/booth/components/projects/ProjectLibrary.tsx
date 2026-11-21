@@ -53,6 +53,9 @@ export function ProjectLibrary() {
   const [toDelete, setToDelete] = useState<ProjectListItem | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [moreError, setMoreError] = useState<string | null>(null);
+  // F06: one page request at a time; a reload invalidates any page still in flight.
+  const [moreBusy, setMoreBusy] = useState(false);
+  const loadMoreGeneration = useRef(0);
   const fileInput = useRef<HTMLInputElement | null>(null);
   const titleId = useId();
   const fileId = useId();
@@ -81,6 +84,8 @@ export function ProjectLibrary() {
   }, []);
 
   const reload = useCallback(async () => {
+    loadMoreGeneration.current += 1;
+    setMoreBusy(false);
     setLoad({ status: "loading" });
     try {
       const res = await fetch("/api/projects", { cache: "no-store" });
@@ -103,12 +108,16 @@ export function ProjectLibrary() {
 
   /** Reads the next page and adds it to the list (the server pages by 50, REQ-STU-019). */
   async function loadMore(cursor: string) {
+    if (moreBusy) return;
+    const generation = ++loadMoreGeneration.current;
+    setMoreBusy(true);
     setMoreError(null);
     try {
       const res = await fetch(`/api/projects?cursor=${encodeURIComponent(cursor)}`, {
         cache: "no-store",
       });
       if (!res.ok) {
+        if (generation !== loadMoreGeneration.current) return;
         setMoreError(await failureText(res));
         return;
       }
@@ -116,6 +125,7 @@ export function ProjectLibrary() {
         projects: ProjectListItem[];
         nextCursor?: string | null;
       };
+      if (generation !== loadMoreGeneration.current) return;
       setLoad((prev) =>
         prev.status === "ready"
           ? {
@@ -126,7 +136,10 @@ export function ProjectLibrary() {
           : prev,
       );
     } catch {
+      if (generation !== loadMoreGeneration.current) return;
       setMoreError("More projects could not be loaded. Check the connection.");
+    } finally {
+      if (generation === loadMoreGeneration.current) setMoreBusy(false);
     }
   }
 
@@ -366,8 +379,11 @@ export function ProjectLibrary() {
             </div>
             {load.nextCursor !== null && (
               <div className="gn-row">
-                <Button onClick={() => void loadMore(load.nextCursor as string)}>
-                  Load more projects
+                <Button
+                  disabled={moreBusy}
+                  onClick={() => void loadMore(load.nextCursor as string)}
+                >
+                  {moreBusy ? "Loading more projects" : "Load more projects"}
                 </Button>
                 {moreError && <p role="alert">{moreError}</p>}
               </div>

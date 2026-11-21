@@ -214,6 +214,14 @@ describe("shortenCue (REQ-CRT-003, REQ-CRT-006)", () => {
     expect(written).toHaveLength(1);
   });
 
+  it("refuses to call the critic or Polly when no voice is configured (audit finding 10)", async () => {
+    const { deps, drafter, written } = setup({});
+    const r = await shortenCue({ ...deps, voiceIds: [] }, EVENT);
+    expect(r).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+    expect(drafter.critiqueCalls).toHaveLength(0);
+    expect(written).toHaveLength(0);
+  });
+
   it("passes the first configured voice and the default rate when the project has none", async () => {
     const seen: Array<{ voiceId: string; rate: number }> = [];
     const recording: CueMeasurer = {

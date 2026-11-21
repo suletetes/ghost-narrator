@@ -1,7 +1,7 @@
 import type { Session } from "@ghost-narrator/core";
 import { err, ok, verifyInvite } from "@ghost-narrator/core";
 import type { Result } from "@ghost-narrator/core";
-import type { BoothRepository } from "./repository/types";
+import type { BoothRepository, GenerationScopes } from "./repository/types";
 import { markDescriber } from "./session";
 
 /** Default daily generation cap (Assumption A-15). */
@@ -62,26 +62,29 @@ export async function claimGeneration(input: {
   sessionCap?: number | undefined;
   /** Optional per-address ceiling; defaults to PER_ADDRESS_GENERATION_CAP when omitted. */
   addressCap?: number | undefined;
-}): Promise<Result<{ day: string }>> {
+}): Promise<Result<{ day: string; scopes: GenerationScopes }>> {
   if (input.session.class !== "describer") {
     return err("E_AUTH_INVITE", "Enter the invite code to make changes.");
   }
   const day = utcDay(input.now);
   // The global cap stays the hard cost ceiling. Secondary caps are additive and opt-in (BUG-012).
   // Session ids and addresses are already server-derived hashes, so they are safe as counter keys.
-  const claimed = await input.repo.claimGenerationSlot(day, input.cap, {
+  const scopes: GenerationScopes = {
     sessionId: input.session.id,
     sessionCap: input.sessionCap ?? optionalCapFrom(process.env.PER_SESSION_GENERATION_CAP),
     address: input.session.address,
     addressCap: input.addressCap ?? optionalCapFrom(process.env.PER_ADDRESS_GENERATION_CAP),
-  });
+  };
+  const claimed = await input.repo.claimGenerationSlot(day, input.cap, scopes);
   if (!claimed) {
     return err(
       "E_CAP_EXCEEDED",
       "The daily generation limit has been reached. It resets at 00:00 UTC.",
     );
   }
-  return ok({ day });
+  // The scopes are returned so a caller whose paid operation never started can refund the exact
+  // counters it consumed (audit finding 4).
+  return ok({ day, scopes });
 }
 
 /**

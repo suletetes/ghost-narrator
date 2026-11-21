@@ -45,8 +45,9 @@ export function ExportPanel({ projectId }: { projectId: string }) {
   const [view, setView] = useState<ExportView | null>(null);
   const [viewFailed, setViewFailed] = useState(false);
   const [listen, setListen] = useState<ListenState>({ status: "idle" });
-  // F07: only a known visitor is gated. An unreadable session stays ungated for the server to judge.
-  const [isVisitor, setIsVisitor] = useState(false);
+  // F07: fail closed. Until a describer session is read, treat the viewer as a visitor so the paid
+  // mix is never offered on a guess. The server still enforces the real class on export.
+  const [isVisitor, setIsVisitor] = useState(true);
   // F06: a listen link lives DOWNLOAD_SECONDS; when that passes the stored url is dead. The timer
   // drops the player back to idle so a stale link is never used. It is cleared on every reset.
   const listenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -102,10 +103,10 @@ export function ExportPanel({ projectId }: { projectId: string }) {
         return ((await res.json()) as { session?: { class?: string } }).session?.class;
       })
       .then((value) => {
-        if (current) setIsVisitor(value === "visitor");
+        if (current) setIsVisitor(value !== "describer");
       })
       .catch(() => {
-        if (current) setIsVisitor(false);
+        if (current) setIsVisitor(true);
       });
     return () => {
       current = false;

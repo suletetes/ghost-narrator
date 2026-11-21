@@ -172,7 +172,7 @@ export async function exportProject(
   // The record lives only as long as the links it holds; after that a replay would be a dead link.
   const expiresAt = new Date(deps.now.getTime() + DOWNLOAD_SECONDS * 1000).toISOString();
   if (scope !== null) {
-    const acquired = await acquireIdempotency(deps.repo, scope, expiresAt, deps.now.getTime());
+    const acquired = await acquireIdempotency(deps.repo, scope, deps.now.getTime());
     if (acquired.kind === "replay") return ok(acquired.response as ExportLinks);
     if (acquired.kind === "busy") {
       return err("E_RATE_LIMITED", "A matching request is in progress. Try again shortly.");

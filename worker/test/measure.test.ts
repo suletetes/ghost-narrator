@@ -65,6 +65,27 @@ describe("PollyMeasurer result and key (N-04, REQ-SCH-001)", () => {
     expect(objects.has(`audio/p1/c1/${hash}.mp3`)).toBe(true);
   });
 
+  it("reuses stored audio for the same identity without paying for another synthesis", async () => {
+    const { client, calls } = scripted([AUDIO, AUDIO]);
+    const { m, objects } = measurer(client);
+    const first = await m.measureAndRender(INPUT);
+    const second = await m.measureAndRender(INPUT);
+    expect(second).toEqual(first);
+    expect(calls).toHaveLength(1);
+    expect(objects.size).toBe(1);
+  });
+
+  it("synthesizes again when the stored audio is unreadable", async () => {
+    const { client, calls } = scripted([AUDIO, AUDIO]);
+    const { m, objects } = measurer(client);
+    const first = await m.measureAndRender(INPUT);
+    if (!first.ok) throw new Error("first measure failed");
+    objects.delete(first.value.key);
+    const second = await m.measureAndRender(INPUT);
+    expect(second.ok).toBe(true);
+    expect(calls).toHaveLength(2);
+  });
+
   it("changes the key when the text, the voice or the rate changes", () => {
     const base = audioKey("p1", "c1", hashMeasurement("A", "Joanna", 1));
     expect(audioKey("p1", "c1", hashMeasurement("B", "Joanna", 1))).not.toBe(base);
@@ -72,11 +93,12 @@ describe("PollyMeasurer result and key (N-04, REQ-SCH-001)", () => {
     expect(audioKey("p1", "c1", hashMeasurement("A", "Joanna", 1.5))).not.toBe(base);
   });
 
-  it("stores nothing and returns E_POLLY when the duration cannot be read", async () => {
+  it("stores nothing and keeps the originating code when the duration cannot be read", async () => {
     const { client } = scripted([AUDIO]);
     const { m, objects } = measurer(client, { durationOf: "fail" });
     const r = await m.measureAndRender(INPUT);
-    expect(r).toEqual(err("E_POLLY", "The rendered audio could not be measured."));
+    // An ffprobe failure is not a Polly failure (audit finding 8).
+    expect(r).toEqual(err("E_INGEST_UNSUPPORTED", "x"));
     expect(objects.size).toBe(0);
   });
 

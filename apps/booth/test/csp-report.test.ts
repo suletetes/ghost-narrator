@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRepository } from "../lib/repository/memory";
 import {
   CSP_REPORT_MAX_BYTES,
@@ -46,7 +46,12 @@ function post(body: string, type = "application/csp-report", address = "203.0.11
   );
 }
 
-afterEach(() => vi.restoreAllMocks());
+// The address bucket in these tests comes from x-vercel-forwarded-for, trusted only on Vercel.
+beforeEach(() => vi.stubEnv("VERCEL", "1"));
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 describe("cspViolations", () => {
   it("reads the report-uri format and keeps only directive, path and blocked kind", () => {

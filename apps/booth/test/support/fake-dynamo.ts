@@ -51,6 +51,18 @@ export class FakeDynamo {
           });
         }
       }
+      if (input.ConditionExpression?.includes("#body = :expectedBody")) {
+        // Takeover of an expired idempotency claim (audit finding 2): the stored body must still
+        // be the exact record the caller read, so two takers race and only one wins.
+        const stored = this.items.get(id);
+        const expectedBody = input.ExpressionAttributeValues?.[":expectedBody"]?.S;
+        if (stored === undefined || stored.body?.S !== expectedBody) {
+          throw new ConditionalCheckFailedException({
+            message: "The conditional request failed",
+            $metadata: {},
+          });
+        }
+      }
       if (
         input.ConditionExpression ===
         "attribute_not_exists(sk) OR attribute_not_exists(#a) OR #a = :inactive"
@@ -201,11 +213,25 @@ export class FakeDynamo {
     return {};
   }
 
-  /** Handles `ADD #n :one` guarded by `attribute_not_exists(#n) OR #n < :cap`, the only update used. */
+  /** Handles the counter claim (`ADD #n :one`) and the launch-failure refund (`ADD #n :minusOne`). */
   private counterUpdate(command: UpdateItemCommand): unknown {
     const input = command.input;
     const key = FakeDynamo.keyOf(input.Key as Item);
     const name = input.ExpressionAttributeNames?.["#n"] ?? "count";
+    const minus = Number(input.ExpressionAttributeValues?.[":minusOne"]?.N ?? 0);
+    if (minus !== 0) {
+      // A generation-slot refund (audit finding 4): decrement, never below zero.
+      const stored = this.items.get(key);
+      const count = Number(stored?.[name]?.N ?? 0);
+      if (stored === undefined || count <= 0) {
+        throw new ConditionalCheckFailedException({
+          message: "The conditional request failed",
+          $metadata: {},
+        });
+      }
+      this.items.set(key, { ...stored, [name]: { N: String(count - 1) } });
+      return {};
+    }
     const cap = Number(input.ExpressionAttributeValues?.[":cap"]?.N ?? 0);
     const current = this.items.get(key);
     const count = Number(current?.[name]?.N ?? 0);

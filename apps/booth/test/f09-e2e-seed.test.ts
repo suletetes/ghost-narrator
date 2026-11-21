@@ -12,6 +12,7 @@ import { MemoryRepository } from "../lib/repository/memory";
 /** The exact environment the Playwright web server sets for every project, including mobile. */
 const WEB_SERVER_ENV: NodeJS.ProcessEnv = {
   BOOTH_E2E: "1",
+  BOOTH_PLAYWRIGHT: "1",
   NODE_ENV: "production",
   S3_BUCKET: "upload-bucket",
   AWS_REGION: "us-east-1",
@@ -53,9 +54,16 @@ describe("F09 mobile startup guard", () => {
 
   it("still refuses the switch when a production signal is present", () => {
     for (const name of PRODUCTION_SIGNALS) {
-      expect(() => assertE2eStartupAllowed({ ...WEB_SERVER_ENV, [name]: "set" })).toThrow(
-        new RegExp(name),
-      );
+      // S3_BUCKET/AWS_REGION are excused by the local marker, so drop it to prove they are signals.
+      const unmarked: Record<string, string | undefined> = {
+        ...WEB_SERVER_ENV,
+        [name]: "set",
+      };
+      delete unmarked.BOOTH_PLAYWRIGHT;
+      // Leave only the signal under test, so the error names it.
+      if (name !== "S3_BUCKET") delete unmarked.S3_BUCKET;
+      if (name !== "AWS_REGION") delete unmarked.AWS_REGION;
+      expect(() => assertE2eStartupAllowed(unmarked)).toThrow(new RegExp(name));
     }
   });
 });

@@ -23,14 +23,19 @@ export function buildExport(input: SchedulerInput & { schedule: Schedule }): Res
   if (active.length === 0) {
     return err("E_VALIDATION", "There is no approved or extended cue to export.");
   }
-  const placed = new Set(schedule.placed.map((p) => p.cueId));
-  const paused = new Set(schedule.pauses.map((p) => p.cueId));
+  // A supplied schedule is untrusted: never export a timed block or pause whose cue is not active,
+  // even if the schedule claims it is placed (audit finding 5).
+  const activeIds = new Set(active.map((c) => c.id));
+  const placedCues = schedule.placed.filter((p) => activeIds.has(p.cueId));
+  const pausedCues = schedule.pauses.filter((p) => activeIds.has(p.cueId));
+  const placed = new Set(placedCues.map((p) => p.cueId));
+  const paused = new Set(pausedCues.map((p) => p.cueId));
   const blocked = active.filter((c) => !placed.has(c.id) && !paused.has(c.id)).map((c) => c.id);
   if (blocked.length > 0) {
     return err("E_EXPORT_BLOCKED", `Unplaced cues block the export: ${blocked.join(", ")}.`);
   }
   return ok({
-    vtt: serializeVtt(schedule.placed, schedule.pauses, cues),
-    sidecar: toSidecar(schedule.pauses),
+    vtt: serializeVtt(placedCues, pausedCues, cues),
+    sidecar: toSidecar(pausedCues),
   });
 }

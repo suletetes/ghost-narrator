@@ -13,6 +13,31 @@ export const MAX_FRAMES_PER_CALL = 50;
 /** Largest time accepted, in milliseconds (projectionist-mcp design 4). */
 export const MAX_TIME_MS = 10_000_000;
 
+/**
+ * Hard caps on the work one tool call may do (audit 2026-11-21). ffmpeg logs are attacker-influenced
+ * and can contain far more matches than a real clip has cuts/spans/samples. Cap both the log text
+ * that is parsed and the parsed arrays, then cap the expensive per-candidate work as well.
+ */
+export const MAX_PARSED_LOG_BYTES = 512 * 1024;
+export const MAX_PARSED_CUTS = 2_000;
+export const MAX_PARSED_SPANS = 500;
+export const MAX_PARSED_SAMPLES = 20_000;
+export const MAX_SHOTS_PER_CALL = 1_000;
+export const MAX_TITLE_CARD_CANDIDATES = 20;
+export const MAX_PAID_CALLS_PER_TOOL_CALL = 20;
+
+/**
+ * Hard caps on probed dimensions and on the pixels a rendered frame may occupy. `maxWidth` alone is
+ * not enough: an extreme probed aspect ratio still makes ffmpeg allocate a very large intermediate
+ * frame, so both the probed source dimensions and the computed output pixels are checked (audit
+ * 2026-11-21).
+ */
+export const MAX_PROBE_DIMENSION = 8_192;
+export const MAX_FRAME_PIXELS = 8_000_000;
+
+/** Largest total size of the frame output root before the oldest call folders are evicted. */
+export const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
 const CATALOG_ID = new RegExp(CATALOG_ID_PATTERN);
 
 const targetFields = {

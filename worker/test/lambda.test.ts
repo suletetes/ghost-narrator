@@ -8,7 +8,14 @@ import { err } from "../../core/src/result";
 import { emptyArtifacts } from "../src/artifacts";
 import { objectDescriptionCache } from "../src/cache";
 import { FakeDrafter } from "../src/drafter/fake";
-import { handler, parseAnalysisEvent, runAnalysisEvent, workerSettingsFrom } from "../src/lambda";
+import {
+  audioDurationMs,
+  handler,
+  parseAnalysisEvent,
+  runAnalysisEvent,
+  scratchDir,
+  workerSettingsFrom,
+} from "../src/lambda";
 import type { AnalysisDeps } from "../src/handler";
 import { FakeMeasurer } from "../src/measure/fake";
 import { DynamoAnalysisRepository, DynamoBoothPublisher } from "../src/repository";
@@ -122,6 +129,24 @@ describe("parseAnalysisEvent", () => {
   });
 });
 
+describe("audioDurationMs (audit finding 8)", () => {
+  it("returns a coded Result when the scratch file cannot be written", async () => {
+    const missing = join(workDir, "no-such-folder");
+    expect(await audioDurationMs(new Uint8Array([1, 2, 3]), missing)).toEqual(
+      err("E_INTERNAL", "The rendered audio could not be written to scratch space."),
+    );
+  });
+});
+
+describe("scratchDir (audit finding 2)", () => {
+  it("gives every invocation its own folder, even for the same kind", () => {
+    const first = scratchDir("analysis");
+    const second = scratchDir("analysis");
+    expect(first).not.toBe(second);
+    expect(first).toMatch(/analysis-[0-9a-f-]{36}$/);
+  });
+});
+
 describe("workerSettingsFrom", () => {
   const full = {
     S3_BUCKET: "bucket",
@@ -144,6 +169,12 @@ describe("workerSettingsFrom", () => {
       ok: true,
       value: { bucket: "bucket", table: "table", modelId: "model-a", voiceIds: VOICES },
     });
+  });
+
+  it("refuses a voice id that Amazon Polly does not have (audit finding 10)", () => {
+    expect(workerSettingsFrom({ ...full, POLLY_VOICE_IDS: "Joanna,NotAPollyVoice" })).toEqual(
+      err("E_VALIDATION", "POLLY_VOICE_IDS contains a voice that Amazon Polly does not have."),
+    );
   });
 });
 

@@ -60,8 +60,9 @@ export function StudioView({ projectId }: { projectId: string }) {
   const [pane, setPane] = useState<Pane>("cues");
   // A reload that fails keeps the last good view and shows this message above it.
   const [reloadError, setReloadError] = useState<string | null>(null);
-  // F07: gate privileged controls in the UI when the session is a visitor. Unknown stays ungated.
-  const [isVisitor, setIsVisitor] = useState(false);
+  // F07: fail closed. Until a describer session is read, treat the viewer as a visitor so no
+  // privileged control is offered on a guess. The server still enforces the real class.
+  const [isVisitor, setIsVisitor] = useState(true);
 
   const tabsBase = useId();
   const tabRefs = useRef<Record<Pane, HTMLButtonElement | null>>({
@@ -83,6 +84,8 @@ export function StudioView({ projectId }: { projectId: string }) {
   // drops the player back to idle so a stale link is never used. It is cleared on every reset.
   const listenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
+  // F05: overlapping reloads are common after a save. Only the newest response may update state.
+  const reloadGeneration = useRef(0);
 
   function clearListenTimer(): void {
     if (listenTimer.current !== null) {
@@ -115,10 +118,10 @@ export function StudioView({ projectId }: { projectId: string }) {
         return ((await res.json()) as { session?: { class?: string } }).session?.class;
       })
       .then((value) => {
-        if (current) setIsVisitor(value === "visitor");
+        if (current) setIsVisitor(value !== "describer");
       })
       .catch(() => {
-        if (current) setIsVisitor(false);
+        if (current) setIsVisitor(true);
       });
     return () => {
       current = false;
@@ -166,15 +169,18 @@ export function StudioView({ projectId }: { projectId: string }) {
   }, [pane]);
 
   const reload = useCallback(async () => {
+    const generation = ++reloadGeneration.current;
     try {
       const res = await fetch(`/api/projects/${projectId}`, { cache: "no-store" });
       if (!res.ok) {
         const message = await failureText(res);
+        if (generation !== reloadGeneration.current) return;
         setLoad((prev) => (prev.status === "ready" ? prev : { status: "error", message }));
         setReloadError(message);
         return;
       }
       const body = (await res.json()) as StudioData & { voices: string[] };
+      if (generation !== reloadGeneration.current) return;
       // A transition changes the cue set or a version, and previously fetched audio links expire.
       // Drop listen state so the player never shows cues or links from the old set.
       const signature = `${body.timeline.version}|${body.cues.map((c) => `${c.id}:${c.version}`).join(",")}`;
@@ -192,6 +198,7 @@ export function StudioView({ projectId }: { projectId: string }) {
           : (body.cues[0]?.id ?? null),
       );
     } catch {
+      if (generation !== reloadGeneration.current) return;
       const message = "The project could not be loaded. Check the connection.";
       setLoad((prev) => (prev.status === "ready" ? prev : { status: "error", message }));
       setReloadError(message);

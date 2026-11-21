@@ -22,10 +22,11 @@ import {
 } from "./handler";
 import { mixApprovedCues, type MixPlan, type MixPlanCue } from "./mix";
 import { PollyMeasurer, synthesizeClientFrom } from "./measure/polly";
-import { RATE_MAX, RATE_MIN, type MeasureInput } from "./measure/types";
-import { publishArtifacts, type BoothPublisher } from "./publish";
+import { parsePollyVoiceIds, RATE_MAX, RATE_MIN, type MeasureInput } from "./measure/types";
+import { publishArtifactsResult, type BoothPublisher } from "./publish";
 import { DynamoAnalysisRepository, DynamoBoothPublisher } from "./repository";
 import { shortenCue, type ShortenEvent } from "./shorten";
+import { STAGE_NAMES } from "./stages";
 import { createS3ObjectStore, type ObjectStore } from "./store";
 
 /**
@@ -40,6 +41,15 @@ import { createS3ObjectStore, type ObjectStore } from "./store";
  */
 
 const PROJECT_ID_PATTERN = /^[0-9a-f]{32}$/;
+
+/**
+ * Local scratch space for one invocation. The suffix is always a fresh UUID: two analysis runs of
+ * the same project must never share a folder, or a stale file from one run can be read by the other
+ * (audit finding 2). Service events already use the same shape.
+ */
+export function scratchDir(kind: string): string {
+  return join(tmpdir(), "ghost-narrator", `${kind}-${randomUUID()}`);
+}
 
 export interface AnalysisEvent {
   kind: "analysis";
@@ -246,12 +256,9 @@ export function workerSettingsFrom(
   if (!table) return err("E_VALIDATION", "DDB_TABLE is not set.");
   const model = modelIdFromEnv(env);
   if (!model.ok) return err("E_VALIDATION", "BEDROCK_MODEL_ID is not set.");
-  const voiceIds = (env.POLLY_VOICE_IDS ?? "")
-    .split(",")
-    .map((v) => v.trim())
-    .filter((v) => v !== "");
-  if (voiceIds.length === 0) return err("E_VALIDATION", "POLLY_VOICE_IDS is not set.");
-  return ok({ bucket, table, modelId: model.value, voiceIds });
+  const voiceIds = parsePollyVoiceIds(env.POLLY_VOICE_IDS);
+  if (!voiceIds.ok) return voiceIds;
+  return ok({ bucket, table, modelId: model.value, voiceIds: voiceIds.value });
 }
 
 export interface WorkerClients {
@@ -264,17 +271,23 @@ export interface WorkerClients {
 /** Runs ffprobe on the rendered audio bytes and returns its duration in milliseconds. */
 export async function audioDurationMs(audio: Uint8Array, workDir: string): Promise<Result<number>> {
   const path = join(workDir, `audio-${randomUUID()}.mp3`);
-  await writeFile(path, audio);
+  try {
+    await writeFile(path, audio);
+  } catch {
+    return err("E_INTERNAL", "The rendered audio could not be written to scratch space.");
+  }
   try {
     const out = await runFfmpeg({
       binary: "ffprobe",
       args: ffprobeDurationArgs(path),
       stage: "measure",
     });
+    // Keep ffprobe's own code (E_FFMPEG) and the parser's (E_INGEST_UNSUPPORTED); neither is a
+    // Polly failure (audit finding 8).
     if (!out.ok) return out;
     return parseMediaDurationMs(out.value.stdout);
   } finally {
-    await rm(path, { force: true });
+    await rm(path, { force: true }).catch(() => {});
   }
 }
 
@@ -338,7 +351,9 @@ export function analysisDepsFrom(
 /**
  * Runs one analysis event with the given adapters, then publishes the output the studio reads.
  * Publishing runs after a failed or cancelled run too, so the cues and timeline it finished are
- * kept. This is the function tests call with fakes.
+ * kept. A publish failure is a coded Result, never an unhandled Lambda error (audit finding 6).
+ * When every stage is already done, a repeated event only republishes the stored artifacts, so a
+ * retry never redoes the paid Bedrock and Polly work.
  */
 export async function runAnalysisEvent(
   deps: AnalysisDeps,
@@ -347,22 +362,53 @@ export async function runAnalysisEvent(
 ): Promise<Result<AnalysisResult>> {
   const parsed = parseAnalysisEvent(event);
   if (!parsed.ok) return parsed;
-  const result = await runAnalysis(
-    deps,
-    DEFAULT_ANALYSIS_CONFIG,
-    parsed.value.projectId,
-    parsed.value.retry,
-  );
-  if (!result.ok) return result;
-  const published = await publishArtifacts(
+  const projectId = parsed.value.projectId;
+  const result = await runAnalysis(deps, DEFAULT_ANALYSIS_CONFIG, projectId, parsed.value.retry);
+  if (!result.ok) {
+    if (result.error.code === "E_STATE_ILLEGAL_TRANSITION") {
+      const [stages, artifacts] = await Promise.all([
+        deps.repo.getStages(projectId),
+        deps.repo.getArtifacts(projectId),
+      ]);
+      const hasOutput =
+        artifacts.cues.length > 0 ||
+        artifacts.shots.length > 0 ||
+        artifacts.speech.length > 0 ||
+        artifacts.cards.length > 0;
+      if (
+        stages.length === STAGE_NAMES.length &&
+        stages.every((s) => s.state === "done") &&
+        hasOutput
+      ) {
+        const republished = await publishArtifactsResult(
+          publisher,
+          projectId,
+          artifacts,
+          deps.newId,
+          parsed.value.attempt,
+        );
+        if (!republished.ok) return republished;
+        console.info(
+          `republished ${republished.value.cuesWritten} cue(s) from the stored analysis output`,
+        );
+        return ok({ outcome: "done", stages, artifacts, schedule: null });
+      }
+    }
+    return result;
+  }
+  const published = await publishArtifactsResult(
     publisher,
-    parsed.value.projectId,
+    projectId,
     result.value.artifacts,
     deps.newId,
     parsed.value.attempt,
   );
+  if (!published.ok) {
+    console.error(`analysis output not published: ${published.error.code}`);
+    return ok({ ...result.value, publishError: published.error });
+  }
   console.info(
-    `published ${published.cuesWritten} cue(s), timeline ${published.timelineWritten ? "written" : "not written"}`,
+    `published ${published.value.cuesWritten} cue(s), timeline ${published.value.timelineWritten ? "written" : "not written"}`,
   );
   return result;
 }
@@ -419,7 +465,7 @@ async function serviceHandler(event: unknown): Promise<ServiceResult> {
   if (!settings.ok) throw new Error(settings.error.message);
 
   const kind = parsed.value.kind;
-  const workDir = join(tmpdir(), "ghost-narrator", `${kind}-${randomUUID()}`);
+  const workDir = scratchDir(kind);
   await mkdir(workDir, { recursive: true });
   try {
     const clients = clientsFor(process.env.AWS_REGION);
@@ -481,7 +527,7 @@ export async function handler(event: unknown): Promise<HandlerResult | ServiceRe
   const settings = workerSettingsFrom(process.env);
   if (!settings.ok) throw new Error(settings.error.message);
 
-  const workDir = join(tmpdir(), "ghost-narrator", parsed.value.projectId);
+  const workDir = scratchDir("analysis");
   await mkdir(workDir, { recursive: true });
   try {
     const clients = clientsFor(process.env.AWS_REGION);
@@ -495,6 +541,12 @@ export async function handler(event: unknown): Promise<HandlerResult | ServiceRe
         return { outcome: "rejected", code: result.error.code };
       }
       console.info(`analysis ${result.value.outcome}`);
+      if (result.value.publishError) {
+        // The analysis is paid for and already stored. Report the publish code instead of throwing,
+        // which would make Lambda retry the whole analysis (audit finding 6).
+        console.error(`analysis output not published: ${result.value.publishError.code}`);
+        return { outcome: result.value.outcome, code: result.value.publishError.code };
+      }
       return { outcome: result.value.outcome };
     } finally {
       // Every outcome ends the run, so the Booth does not wait 900 s for the stale check.

@@ -7,7 +7,7 @@ import {
   type CriticModel,
 } from "./drafter/critic";
 import type { CueMeasurer } from "./measure/types";
-import { RATE_DEFAULT } from "./measure/types";
+import { RATE_DEFAULT, resolveVoiceId } from "./measure/types";
 import { instructionFlagFor, type BoothCue, type BoothFlag } from "./publish";
 
 /** The shorten request from the Booth: one approved cue that the scheduler could not place. */
@@ -57,6 +57,10 @@ export async function shortenCue(
   if (original.status !== "approved") {
     return err("E_STATE_ILLEGAL_TRANSITION", "Only an approved cue can get a shorter version.");
   }
+  // Refuse a missing voice before claiming a slot or calling the critic (audit finding 10).
+  const voice = resolveVoiceId(project.voiceId, deps.voiceIds);
+  if (!voice.ok) return voice;
+  const voiceId = voice.value;
   // Claim a cap slot before the critic and Polly calls. Counting the stored cues and then writing
   // unconditionally let two concurrent requests both pass the cap (BUG-020); a conditional write
   // of the slot item gives exactly one winner per slot.
@@ -79,7 +83,6 @@ export async function shortenCue(
     const made = shortenedDraft(original, review.value.shortened, slot, deps.newId());
     if (!made.ok) return made;
 
-    const voiceId = project.voiceId ?? deps.voiceIds[0] ?? "";
     const rate = project.speakingRate ?? RATE_DEFAULT;
     const measured = await deps.measurer.measureAndRender({
       projectId: event.projectId,

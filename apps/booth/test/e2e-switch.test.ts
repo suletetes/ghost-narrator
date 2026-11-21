@@ -11,6 +11,7 @@ import { hashMeasurement } from "@ghost-narrator/worker/src/measure/hash";
 
 const LOCAL_TEST_ENV: NodeJS.ProcessEnv = {
   BOOTH_E2E: "1",
+  BOOTH_PLAYWRIGHT: "1",
   NODE_ENV: "production",
   S3_BUCKET: "upload-bucket",
   AWS_REGION: "us-east-1",
@@ -37,17 +38,26 @@ describe("BOOTH_E2E switch", () => {
 
   it("refuses to start when the switch reaches any production signal", () => {
     for (const name of PRODUCTION_SIGNALS) {
-      expect(() => assertE2eStartupAllowed({ ...LOCAL_TEST_ENV, [name]: "set" })).toThrow(
+      // Without the dedicated local marker every production signal is a deploy signal (audit finding 6).
+      expect(() => assertE2eStartupAllowed({ BOOTH_E2E: "1", [name]: "set" })).toThrow(
         new RegExp(name),
       );
     }
   });
 
-  it("does not look at S3_BUCKET or AWS_REGION as deploy signals", () => {
-    expect(PRODUCTION_SIGNALS).not.toContain("S3_BUCKET");
-    expect(PRODUCTION_SIGNALS).not.toContain("AWS_REGION");
+  it("treats S3_BUCKET and AWS_REGION as deploy signals unless the Playwright marker vouches for them", () => {
+    expect(PRODUCTION_SIGNALS).toContain("S3_BUCKET");
+    expect(PRODUCTION_SIGNALS).toContain("AWS_REGION");
     expect(() =>
       assertE2eStartupAllowed({ BOOTH_E2E: "1", S3_BUCKET: "b", AWS_REGION: "r" }),
+    ).toThrow(/S3_BUCKET/);
+    expect(() =>
+      assertE2eStartupAllowed({
+        BOOTH_E2E: "1",
+        BOOTH_PLAYWRIGHT: "1",
+        S3_BUCKET: "b",
+        AWS_REGION: "r",
+      }),
     ).not.toThrow();
   });
 

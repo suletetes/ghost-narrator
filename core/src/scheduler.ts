@@ -30,19 +30,24 @@ export interface SchedulerInput {
 function validate(input: SchedulerInput): string | null {
   const { durationMs, speech, readAloud, shots, cues, config } = input;
   if (!isMillis(durationMs) || durationMs === 0) return "Duration must be a positive integer.";
-  for (const [k, v] of Object.entries(config)) {
-    if (!isMillis(v)) return `Config ${k} must be a non-negative integer.`;
+  // Check each named setting explicitly: a missing or NaN value is not a millis value and would
+  // otherwise leave arithmetic operations on `undefined`/`NaN`, which silently unplaces every cue.
+  for (const k of ["marginMs", "toleranceMs", "pauseMaxMs", "pauseBudgetMs"] as const) {
+    if (!isMillis(config[k])) return `Config ${k} must be a non-negative integer.`;
   }
-  const bad = validateSpeech(durationMs, speech) ?? validateReadAloud(durationMs, readAloud);
+  const bad =
+    validateSpeech(durationMs, speech) ?? validateReadAloud(durationMs, readAloud, speech);
   if (bad) return bad;
   const shotIds = new Set<string>();
+  const shotById = new Map<string, Shot>();
   for (const s of shots) {
     if (!isMillis(s.start) || !isMillis(s.end) || s.start >= s.end)
       return `Shot ${s.id} is not a valid interval.`;
     if (shotIds.has(s.id)) return `Shot id ${s.id} is repeated.`;
     shotIds.add(s.id);
+    shotById.set(s.id, s);
   }
-  const blockIds = new Set(readAloud.map((r) => r.id));
+  const blockById = new Map(readAloud.map((r) => [r.id, r]));
   const cueIds = new Set<string>();
   for (const c of cues) {
     if (cueIds.has(c.id)) return `Cue id ${c.id} is repeated.`;
@@ -54,14 +59,18 @@ function validate(input: SchedulerInput): string | null {
       if (!isMillis(c.duration) || c.duration === 0)
         return `Cue ${c.id} duration must be a positive integer.`;
     }
-    if (
-      (c.status === "approved" || c.status === "extended") &&
-      c.source === "title-card" &&
-      !blockIds.has(c.id)
-    ) {
-      return `Title-card cue ${c.id} has no read-aloud block with the same id.`;
+    if ((c.status === "approved" || c.status === "extended") && c.source === "title-card") {
+      const block = blockById.get(c.id);
+      if (!block) return `Title-card cue ${c.id} has no read-aloud block with the same id.`;
+      // The cue is written as the block interval, so its measured duration must describe that
+      // whole interval. Otherwise the VTT would claim the wrong spoken length (audit finding 3).
+      if (c.duration !== block.end - block.start)
+        return `Title-card cue ${c.id} duration must equal its read-aloud block length.`;
     }
-    if (!shotIds.has(c.shotId)) return `Cue ${c.id} names an unknown shot.`;
+    const shot = shotById.get(c.shotId);
+    if (!shot) return `Cue ${c.id} names an unknown shot.`;
+    if (!(shot.start <= c.anchor && c.anchor < shot.end))
+      return `Cue ${c.id} anchor must be inside shot ${c.shotId}.`;
   }
   return null;
 }
@@ -264,7 +273,12 @@ export function schedule(input: SchedulerInput): Result<Schedule> {
     // N-09: a title-card cue sits at its read-aloud block, whatever its active status. An extended
     // title-card cue must not fall through to the generic pause path (BUG-003).
     if (cue.source === "title-card") {
-      const block = readAloud.find((r) => r.id === cue.id) as ReadAloud;
+      const block = readAloud.find((r) => r.id === cue.id);
+      // A stored title-card cue can outlive its block (for example after an OCR retry changed the
+      // card id). Fail with a validation error instead of dereferencing a missing block.
+      if (block === undefined) {
+        return err("E_VALIDATION", `Title-card cue ${cue.id} has no read-aloud block.`);
+      }
       placed.push({ cueId: cue.id, start: block.start, end: block.end });
       continue;
     }

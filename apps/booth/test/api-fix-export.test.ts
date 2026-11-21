@@ -157,6 +157,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("F14: export counts anonymous callers by address and globally", () => {
   it("names both counters and bounds them", () => {
+    vi.stubEnv("VERCEL", "1");
     const keys = exportRequestKeys(
       new Request("http://localhost/", {
         headers: { "x-vercel-forwarded-for": "203.0.113.7" },
@@ -172,6 +173,7 @@ describe("F14: export counts anonymous callers by address and globally", () => {
   it("refuses with 429 after the per-address budget, even though every request is a new session", async () => {
     repoHolder.repo = new MemoryRepository();
     vi.stubEnv("BOOTH_MOCK", "0");
+    vi.stubEnv("VERCEL", "1");
     // openRoute reads storage eagerly; a non-empty value lets construction succeed without a call.
     vi.stubEnv("S3_BUCKET", "ghost-narrator-test");
     const request = () =>

@@ -34,9 +34,52 @@ export async function resolveCatalogId(
   // Reject a trailing newline (or any other character) explicitly: the schema check below uses
   // the same absolute-end pattern for catalog keys (BUG-046).
   if (!catalogIdPattern.test(catalogId)) return notFound;
+
+  // Follow both symlinks and check containment BEFORE reading the catalog file. Reading first let a
+  // `published/` link to an outside directory hand us attacker-controlled JSON (audit #8).
+  let publishedRoot: string;
+  let workdirRoot: string;
+  try {
+    [publishedRoot, workdirRoot] = await Promise.all([
+      realpath(join(workdir, PUBLISHED_DIR)),
+      realpath(workdir),
+    ]);
+  } catch {
+    return notFound;
+  }
+  if (!isInside(workdirRoot, publishedRoot)) {
+    return err("E_VALIDATION", "The catalog is outside the working directory.");
+  }
+
+  // Re-check the roots immediately before reading and resolving the entry. This narrows the window
+  // in which `published/` could be swapped for an out-of-sandbox symlink (BUG-038).
+  let currentPublished: string;
+  let currentWorkdir: string;
+  try {
+    [currentPublished, currentWorkdir] = await Promise.all([
+      realpath(join(workdir, PUBLISHED_DIR)),
+      realpath(workdir),
+    ]);
+  } catch {
+    return notFound;
+  }
+  if (!isInside(currentWorkdir, currentPublished)) {
+    return err("E_VALIDATION", "The catalog is outside the working directory.");
+  }
+
+  // Resolve the catalog file itself through realpath too, so a symlink at CATALOG.json cannot make
+  // us read a file outside the (already validated) published directory (audit #8).
+  let catalogPath: string;
+  try {
+    catalogPath = await realpath(join(currentPublished, CATALOG_FILE));
+  } catch {
+    return notFound;
+  }
+  if (!isInside(currentPublished, catalogPath)) return notFound;
+
   let raw: string;
   try {
-    raw = await readFile(join(workdir, PUBLISHED_DIR, CATALOG_FILE), "utf8");
+    raw = await readFile(catalogPath, "utf8");
   } catch {
     return notFound;
   }
@@ -51,38 +94,5 @@ export async function resolveCatalogId(
   const relative = catalog.data[catalogId];
   if (relative === undefined) return notFound;
 
-  let publishedRoot: string;
-  let workdirRoot: string;
-  try {
-    // Follow both symlinks: a `published/` link that points outside the working directory must not
-    // become a wider sandbox root for a catalogId call (F22).
-    [publishedRoot, workdirRoot] = await Promise.all([
-      realpath(join(workdir, PUBLISHED_DIR)),
-      realpath(workdir),
-    ]);
-  } catch {
-    return notFound;
-  }
-  if (!isInside(workdirRoot, publishedRoot)) {
-    return err("E_VALIDATION", "The catalog is outside the working directory.");
-  }
-
-  // Re-check the roots immediately before resolving the entry. This narrows the window in which
-  // `published/` could be swapped for an out-of-sandbox symlink (BUG-038). As in sandbox.ts a
-  // handle-based API would be needed to eliminate the race entirely; the residual window is
-  // documented there.
-  let currentPublished: string;
-  let currentWorkdir: string;
-  try {
-    [currentPublished, currentWorkdir] = await Promise.all([
-      realpath(join(workdir, PUBLISHED_DIR)),
-      realpath(workdir),
-    ]);
-  } catch {
-    return notFound;
-  }
-  if (!isInside(currentWorkdir, currentPublished)) {
-    return err("E_VALIDATION", "The catalog is outside the working directory.");
-  }
   return resolveInside(currentPublished, relative, scratchDir);
 }

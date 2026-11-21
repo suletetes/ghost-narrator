@@ -1,5 +1,5 @@
 import { constants as fsConstants, createWriteStream } from "node:fs";
-import { open, realpath, stat } from "node:fs/promises";
+import { lstat, open, realpath, stat } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { join, resolve, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
@@ -60,7 +60,13 @@ export async function resolveInside(
   // compare the opened descriptor's device/inode with the validated one, then copy through that
   // descriptor into the caller's private scratch directory. ffmpeg reads only the private copy,
   // which an untrusted writer cannot predict or replace.
-  if (scratchDir === undefined || scratchDir === "") return ok(final);
+  // `undefined` is the explicit opt-out used by direct/internal callers that do not pin. An empty
+  // string can only come from a failed scratch creation, which guardCall now treats as fatal, so
+  // refuse it here too instead of silently downgrading to an unpinned path (audit #4).
+  if (scratchDir === undefined) return ok(final);
+  if (scratchDir === "") {
+    return err("E_INTERNAL", "The private working directory is unavailable.");
+  }
   let identity;
   try {
     identity = await stat(final);
@@ -68,16 +74,47 @@ export async function resolveInside(
     return err("E_NOT_FOUND", "The file was not found.");
   }
   if (!identity.isFile()) return err("E_VALIDATION", "The path is not a file.");
+  // O_NOFOLLOW is not defined on Windows. `O_NOFOLLOW ?? 0` silently degraded to an unpinned open
+  // there (audit #3). Fail closed instead: when the flag is unavailable, refuse a symbolic link with
+  // an explicit lstat immediately before *and* after the open, and keep the device/inode check in
+  // both cases so a swapped file is never read even if the platform follows a link.
+  const noFollow = fsConstants.O_NOFOLLOW;
+  const flags = noFollow === undefined ? fsConstants.O_RDONLY : fsConstants.O_RDONLY | noFollow;
+  const changed = err("E_VALIDATION", "The path changed while it was being checked.");
+  if (noFollow === undefined) {
+    let before;
+    try {
+      before = await lstat(final);
+    } catch {
+      return changed;
+    }
+    if (before.isSymbolicLink() || before.dev !== identity.dev || before.ino !== identity.ino) {
+      return changed;
+    }
+  }
   let handle;
   try {
-    handle = await open(final, fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0));
+    handle = await open(final, flags);
   } catch {
-    return err("E_VALIDATION", "The path changed while it was being checked.");
+    return changed;
   }
   try {
     const opened = await handle.stat();
     if (opened.dev !== identity.dev || opened.ino !== identity.ino) {
-      return err("E_VALIDATION", "The path changed while it was being checked.");
+      return changed;
+    }
+    if (noFollow === undefined) {
+      // Windows has no O_NOFOLLOW and no reliable way to bind a path to an inode for the whole read.
+      // Re-check after opening: if the name became a link (or another file), refuse to copy it.
+      let after;
+      try {
+        after = await lstat(final);
+      } catch {
+        return changed;
+      }
+      if (after.isSymbolicLink() || after.dev !== identity.dev || after.ino !== identity.ino) {
+        return changed;
+      }
     }
     const pinned = join(scratchDir, randomUUID());
     await pipeline(handle.createReadStream(), createWriteStream(pinned, { flags: "wx" }));

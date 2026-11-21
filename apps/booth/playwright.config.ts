@@ -39,6 +39,9 @@ export default defineConfig({
     // upload links. POLLY_VOICE_IDS lets the settings form offer a voice the seeded projects use.
     env: {
       BOOTH_E2E: "1",
+      // Declares this server as the local Playwright fixture so the production-startup guard can
+      // tolerate S3_BUCKET/AWS_REGION here while still refusing them in a real deployment.
+      BOOTH_PLAYWRIGHT: "1",
       S3_BUCKET: "upload-bucket",
       AWS_REGION: "us-east-1",
       POLLY_VOICE_IDS: "Joanna,Matthew",

@@ -66,12 +66,23 @@ describe("mock gate (audit finding 11)", () => {
     expect(
       mockEnabled({
         BOOTH_E2E: "1",
+        BOOTH_PLAYWRIGHT: "1",
         BOOTH_MOCK: "0",
         NODE_ENV: "production",
         S3_BUCKET: "b",
         AWS_REGION: "us-east-1",
       }),
     ).toBe(true);
+    // Without the marker the same variables are real config and the mock stays off (audit finding 6).
+    expect(
+      mockEnabled({
+        BOOTH_E2E: "1",
+        BOOTH_MOCK: "0",
+        NODE_ENV: "production",
+        S3_BUCKET: "b",
+        AWS_REGION: "us-east-1",
+      }),
+    ).toBe(false);
     expect(mockEnabled({ BOOTH_E2E: "0", NODE_ENV: "development" })).toBe(true);
   });
 });

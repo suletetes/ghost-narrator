@@ -36,6 +36,18 @@ export function isReplayable(
   );
 }
 
+/**
+ * How long a pending claim lives. It must outlast the longest route (300 s, `maxDuration`) plus the
+ * worker call, otherwise a live request that is still working can be taken over and both requests
+ * issue a paid call (audit finding 2). The short response TTL is applied only when the result is
+ * finalized, so a completed response still expires with the links it holds.
+ */
+export const PENDING_CLAIM_MS = 15 * 60 * 1000;
+
+function pendingClaimExpiry(nowMs: number): string {
+  return new Date(nowMs + PENDING_CLAIM_MS).toISOString();
+}
+
 /** Scopes carry an explicit project marker so MemoryRepository can purge them on project delete. */
 export function idempotencyScope(projectId: string, sessionId: string, ...parts: string[]): string {
   return `${sessionId}|p:${projectId}|${parts.join("|")}`;
@@ -49,20 +61,25 @@ const CLAIM_POLL_MS = 5;
  *
  * A completed, unexpired record is replayed without doing the work again. A pending claim belongs
  * to a concurrent identical request; we wait briefly for it to commit and replay that response
- * instead of spending the cap twice. An expired record is not a claim and is taken over.
+ * instead of spending the cap twice. An expired record is not a claim and is taken over with a
+ * compare-and-swap on the exact record we read, so two takers cannot both start the work.
  */
 export async function acquireIdempotency(
   repo: BoothRepository,
   scope: string,
-  expiresAt: string,
   nowMs: number,
 ): Promise<IdempotencyAcquire> {
-  const stored = await repo.claimIdempotency(scope, pendingIdempotency(expiresAt));
+  const claimExpiry = pendingClaimExpiry(nowMs);
+  const stored = await repo.claimIdempotency(scope, pendingIdempotency(claimExpiry));
   if (stored === null) return { kind: "claim" };
   if (isReplayable(stored, nowMs)) return { kind: "replay", response: stored.response };
   if (Date.parse(stored.expiresAt) <= nowMs) {
-    // An expired claim is not a claim. Replace it so this request can take the slot.
-    await repo.putIdempotency(scope, pendingIdempotency(expiresAt));
+    // An expired claim is not a claim, but only one taker may replace the record it read.
+    if (!(await repo.takeoverIdempotency(scope, stored, pendingIdempotency(claimExpiry)))) {
+      const current = await repo.getIdempotency(scope);
+      if (isReplayable(current, nowMs)) return { kind: "replay", response: current.response };
+      return { kind: "busy" };
+    }
     return { kind: "claim" };
   }
 
@@ -72,8 +89,8 @@ export async function acquireIdempotency(
     await new Promise((resolve) => setTimeout(resolve, CLAIM_POLL_MS));
     const next = await repo.getIdempotency(scope);
     if (next === null) {
-      // The owner failed and released the claim; take it over.
-      const retry = await repo.claimIdempotency(scope, pendingIdempotency(expiresAt));
+      // The owner failed and released the claim; claimIdempotency is atomic here.
+      const retry = await repo.claimIdempotency(scope, pendingIdempotency(claimExpiry));
       if (retry === null) return { kind: "claim" };
       current = retry;
       continue;

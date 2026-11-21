@@ -5,6 +5,7 @@ import {
   IdempotencyConflictError,
   VersionConflictError,
   compareDecisions,
+  generationCounterKeys,
 } from "./types";
 import type {
   BoothRepository,
@@ -229,6 +230,13 @@ export class MemoryRepository implements BoothRepository {
     return true;
   }
 
+  async refundGenerationSlot(utcDay: string, scopes: GenerationScopes = {}): Promise<void> {
+    for (const key of generationCounterKeys(utcDay, scopes)) {
+      const taken = this.counters.get(key) ?? 0;
+      if (taken > 0) this.counters.set(key, taken - 1);
+    }
+  }
+
   async claimCounter(key: string, limit: number): Promise<boolean> {
     const taken = this.counters.get(key) ?? 0;
     if (limit <= 0 || taken >= limit) return false;
@@ -282,6 +290,26 @@ export class MemoryRepository implements BoothRepository {
     if (stored !== undefined) return structuredClone(stored);
     this.idempotency.set(scope, structuredClone(record));
     return null;
+  }
+
+  async takeoverIdempotency(
+    scope: string,
+    expected: IdempotencyRecord,
+    record: IdempotencyRecord,
+  ): Promise<boolean> {
+    // No await between the read and the write, so two takers that read the same expired record
+    // cannot both replace it (audit finding 2).
+    const stored = this.idempotency.get(scope);
+    if (
+      stored === undefined ||
+      stored.expiresAt !== expected.expiresAt ||
+      stored.pending !== expected.pending ||
+      (stored.response === undefined) !== (expected.response === undefined)
+    ) {
+      return false;
+    }
+    this.idempotency.set(scope, structuredClone(record));
+    return true;
   }
 
   async finalizeIdempotency(scope: string, record: IdempotencyRecord): Promise<boolean> {

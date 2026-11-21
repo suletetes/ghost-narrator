@@ -57,7 +57,7 @@ export async function flagCue(
   };
   const response = { decision: flag };
   const expiresAt = new Date(deps.now.getTime() + IDEMPOTENCY_WINDOW_MS).toISOString();
-  const acquired = await acquireIdempotency(repo, scope, expiresAt, deps.now.getTime());
+  const acquired = await acquireIdempotency(repo, scope, deps.now.getTime());
   if (acquired.kind === "replay") return ok(acquired.response as { decision: FlagRecord });
   if (acquired.kind === "busy") {
     return err("E_RATE_LIMITED", "A matching request is in progress. Try again shortly.");

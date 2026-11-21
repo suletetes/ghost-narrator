@@ -25,13 +25,14 @@ async function handlePOST(request: Request, { params }: Params): Promise<Respons
   const { correlationId, session, repo, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
-  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
-  if (limited) return finish(limited);
+  // Validate before claiming a slot so an invalid request does not burn the caller's quota (BUG-010).
   if (!PROJECT_ID_PATTERN.test(id) || !CUE_ID_PATTERN.test(cueId)) {
     return finish(errorResponse("E_NOT_FOUND", "Cue not found.", correlationId));
   }
   const empty = await requireEmptyBody(request);
   if (!empty.ok) return finish(failureResponse(empty, correlationId));
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   const result = await shortenCue(
     {
       repo,

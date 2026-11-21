@@ -122,7 +122,7 @@ export async function patchProject(
   }
   let holdsClaim = false;
   if (scope !== undefined) {
-    const acquired = await acquireIdempotency(repo, scope, expiresAt, deps.now.getTime());
+    const acquired = await acquireIdempotency(repo, scope, deps.now.getTime());
     if (acquired.kind === "replay") return ok(acquired.response as PatchProjectResult);
     if (acquired.kind === "busy") {
       return err("E_RATE_LIMITED", "A matching settings update is in progress. Try again shortly.");

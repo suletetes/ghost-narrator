@@ -17,13 +17,14 @@ async function handlePOST(
   const { correlationId, session, repo, now, finish } = ctx.value;
   const refused = requireDescriber(session, correlationId);
   if (refused) return finish(refused);
-  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
-  if (limited) return finish(limited);
+  // Validate before claiming a slot so an invalid request does not burn the caller's quota (BUG-010).
   const empty = await requireEmptyBody(request);
   if (!empty.ok) return finish(failureResponse(empty, correlationId));
   if (!PROJECT_ID_PATTERN.test(id)) {
     return finish(errorResponse("E_NOT_FOUND", "Project not found.", correlationId));
   }
+  const limited = await refuseOverWriteLimit(repo, session, now, correlationId);
+  if (limited) return finish(limited);
   const cancelled = await cancelRun({ repo, now }, session, id);
   if (!cancelled.ok) return finish(failureResponse(cancelled, correlationId));
   return finish(

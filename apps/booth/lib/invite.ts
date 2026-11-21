@@ -8,16 +8,22 @@ export const INVITE_ATTEMPTS_PER_HOUR = 300;
 /**
  * The client address used only as a counter key (never stored on its own or logged).
  *
- * Trust boundary (BUG-008): only a value the edge platform itself overwrites is trusted.
- * `x-vercel-forwarded-for` is set by Vercel; the platform-populated `request.ip` is accepted where a
- * host provides it. `x-forwarded-for` and `x-real-ip` are deliberately ignored: on a bare host they
- * are ordinary client headers and can be rotated to reset a per-address bucket. Where no trusted
- * value exists the caller falls back to a single shared "unknown" bucket, so the global counters
- * still bound the total.
+ * Trust boundary (BUG-008, audit finding 3): only a value the edge platform itself overwrites is
+ * trusted. `x-vercel-forwarded-for` is read only when `VERCEL` is set; on any other host it is an
+ * ordinary client header that a caller can rotate to reset a per-address bucket. The
+ * platform-populated `request.ip` is accepted where a host provides it. `x-forwarded-for` and
+ * `x-real-ip` are deliberately ignored. Where no trusted value exists the caller falls back to a
+ * single shared "unknown" bucket, so the global counters still bound the total.
  */
-export function clientAddress(request: Request): string {
+export function clientAddress(
+  request: Request,
+  env: Record<string, string | undefined> = process.env,
+): string {
   const platform = (request as Request & { ip?: string | undefined }).ip?.trim();
-  const forwarded = request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  const onVercel = (env.VERCEL ?? "").trim() !== "";
+  const forwarded = onVercel
+    ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
+    : undefined;
   const address = forwarded || platform || "unknown";
   return address.slice(0, 64).replace(/[^0-9A-Za-z.:-]/g, "_");
 }
@@ -26,12 +32,13 @@ export function clientAddress(request: Request): string {
 export function inviteAttemptKeys(
   request: Request,
   now: Date,
+  env: Record<string, string | undefined> = process.env,
 ): Array<{ key: string; limit: number }> {
   const minute = now.toISOString().slice(0, 16);
   const hour = now.toISOString().slice(0, 13);
   return [
     {
-      key: `INVITE#addr#${clientAddress(request)}#${minute}`,
+      key: `INVITE#addr#${clientAddress(request, env)}#${minute}`,
       limit: INVITE_ATTEMPTS_PER_ADDRESS_MINUTE,
     },
     { key: `INVITE#all#${hour}`, limit: INVITE_ATTEMPTS_PER_HOUR },

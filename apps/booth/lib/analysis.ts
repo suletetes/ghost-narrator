@@ -284,6 +284,9 @@ export async function startRun(
     ...(retry.value !== undefined ? { retry: retry.value } : {}),
   });
   if (!launched.ok) {
+    // The slot was claimed before the launch. A Worker that never started must not consume the
+    // caller's daily budget (audit finding 4); return it to the same counters the gate took.
+    await deps.repo.refundGenerationSlot(gate.value.day, gate.value.scopes);
     await deactivateClaimedRun(deps.repo, projectId, nowIso);
     return launched;
   }

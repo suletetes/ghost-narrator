@@ -23,8 +23,15 @@ export const VISION_TIMEOUT_MS = 60_000;
 /** Attempts for a call whose output fails the schema: one call and one retry (REQ-DRF-006). */
 const SCHEMA_ATTEMPTS = 2;
 
-/** Output cap for one call. Drafts are at most 500 characters, so this is generous. */
-const MAX_OUTPUT_TOKENS = 400;
+/** Output cap for a draft or OCR call. Drafts are at most 500 characters, so this is generous. */
+export const MAX_OUTPUT_TOKENS = 400;
+
+/**
+ * A critic answer holds up to eight findings, each with a note, and an optional shortened cue. The
+ * shared 400-token cap cut long critiques off mid-JSON, so the strict schema rejected them (audit
+ * finding 7). Critique calls get their own, larger cap.
+ */
+export const CRITIC_MAX_OUTPUT_TOKENS = 1200;
 
 /**
  * The part of the Bedrock Runtime client the drafter uses. It returns the text of the first text
@@ -119,6 +126,7 @@ export class BedrockDrafter implements VisionDrafter {
       CRITIC_SYSTEM,
       [{ text: buildCriticPrompt(input) }],
       criticOutputSchema,
+      CRITIC_MAX_OUTPUT_TOKENS,
     );
   }
 
@@ -141,9 +149,10 @@ export class BedrockDrafter implements VisionDrafter {
     system: string,
     content: ContentBlock[],
     schema: { safeParse(value: unknown): { success: true; data: T } | { success: false } },
+    maxTokens: number = MAX_OUTPUT_TOKENS,
   ): Promise<Result<T>> {
     for (let attempt = 1; attempt <= SCHEMA_ATTEMPTS; attempt++) {
-      const answer = await this.converse(system, content);
+      const answer = await this.converse(system, content, maxTokens);
       if (!answer.ok) return answer;
       const parsed = parseModelJson(answer.value, schema);
       if (parsed !== null) return ok(parsed);
@@ -151,7 +160,11 @@ export class BedrockDrafter implements VisionDrafter {
     return err("E_VISION_INVALID", "The model output did not match the schema.");
   }
 
-  private async converse(system: string, content: ContentBlock[]): Promise<Result<string>> {
+  private async converse(
+    system: string,
+    content: ContentBlock[],
+    maxTokens: number = MAX_OUTPUT_TOKENS,
+  ): Promise<Result<string>> {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const timeout = new Promise<never>((_, reject) => {
@@ -168,7 +181,7 @@ export class BedrockDrafter implements VisionDrafter {
             // Rules live in the system field. The user message holds only data and images.
             system: [{ text: system }],
             messages: [{ role: "user", content }],
-            inferenceConfig: { maxTokens: MAX_OUTPUT_TOKENS, temperature: 0 },
+            inferenceConfig: { maxTokens, temperature: 0 },
           },
           { signal: controller.signal },
         ),

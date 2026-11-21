@@ -56,7 +56,9 @@ export async function mixApprovedCues(
     try {
       await deps.store.download(project.videoKey, sourcePath);
     } catch {
-      return err("E_FFMPEG", "The source video could not be read from storage.");
+      // A storage failure is not an ffmpeg failure. Keep the code of the operation that failed
+      // (audit finding 8).
+      return err("E_AUDIO_UNAVAILABLE", "The source video could not be read from storage.");
     }
     for (const [i, cue] of plan.cues.entries()) {
       const bytes = await deps.store.getBytes(cue.audioKey);
@@ -82,7 +84,7 @@ export async function mixApprovedCues(
     try {
       await deps.store.upload(key, outPath, "audio/mp4");
     } catch {
-      return err("E_FFMPEG", "The mixed audio could not be stored.");
+      return err("E_AUDIO_UNAVAILABLE", "The mixed audio could not be stored.");
     }
     return ok({ key });
   } finally {

@@ -51,7 +51,10 @@ export function objectDescriptionCache(store: ObjectStore): DescriptionCache {
       return parsed.success ? parsed.data : null;
     },
     async put(projectId, hash, scope, entry) {
-      const body = new TextEncoder().encode(JSON.stringify(entry));
+      // Validate before storing: a bad entry (blank text, out-of-range confidence) must never
+      // pollute the cache with a value that `get` would then treat as a miss (audit finding 11).
+      const parsed = entrySchema.parse(entry);
+      const body = new TextEncoder().encode(JSON.stringify(parsed));
       await store.putBytes(entryKey(projectId, hash, scope), body, "application/json");
     },
   };

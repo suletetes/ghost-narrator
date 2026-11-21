@@ -108,6 +108,15 @@ describe("buildAdapters", () => {
     const result = buildAdapters(false, {});
     expect(result.ok && result.value.mode).toBe("fake");
   });
+
+  it("refuses an unknown Polly voice before building a live measurer (audit finding 10)", () => {
+    const result = buildAdapters(true, {
+      AWS_REGION: "us-east-1",
+      BEDROCK_MODEL_ID: "m",
+      POLLY_VOICE_IDS: "Nobody",
+    });
+    expect(result).toMatchObject({ ok: false, error: { code: "E_VALIDATION" } });
+  });
 });
 
 describe("directoryStore", () => {

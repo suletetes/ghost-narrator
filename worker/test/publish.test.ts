@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Project } from "../../core/src/index";
+import { err, ok } from "../../core/src/result";
 import { emptyArtifacts, type Artifacts } from "../src/artifacts";
 import { objectDescriptionCache } from "../src/cache";
 import type { CueRecord } from "../src/cues";
@@ -11,7 +12,9 @@ import type { AnalysisDeps } from "../src/handler";
 import { runAnalysisEvent } from "../src/lambda";
 import { FakeMeasurer } from "../src/measure/fake";
 import {
+  PUBLISH_ATTEMPTS,
   publishArtifacts,
+  publishArtifactsResult,
   type BoothCue,
   type BoothPublisher,
   type BoothTimeline,
@@ -90,6 +93,25 @@ function artifacts(over: Partial<Artifacts> = {}): Artifacts {
     speech: [{ start: 100, end: 900 }],
     cards: [],
     ...over,
+  };
+}
+
+/** Full fake pipeline used by the runAnalysisEvent tests below. */
+function depsForRun(media = fakeMedia().port): AnalysisDeps {
+  const store = memoryStore({ [PROJECT.videoKey]: new Uint8Array([1, 2, 3]) });
+  return {
+    repo: memoryRepository(PROJECT).repo,
+    store: store.store,
+    media,
+    drafter: new FakeDrafter(),
+    measurer: new FakeMeasurer(store.store, VOICES),
+    cache: objectDescriptionCache(store.store),
+    modelId: "model-a",
+    voiceIds: VOICES,
+    newId,
+    workDir,
+    now: () => NOW,
+    monotonicMs: () => performance.now(),
   };
 }
 
@@ -562,5 +584,143 @@ describe("publishArtifacts: instruction phrase flags (REQ-SEC-023, audit finding
       cueId: "c1",
       reason: "instruction-phrase",
     });
+  });
+});
+
+describe("publishArtifactsResult (audit finding 6)", () => {
+  it("retries a transient Booth failure and writes each cue once", async () => {
+    const { publisher, state } = memoryPublisher();
+    let failures = 2;
+    const flaky: BoothPublisher = {
+      ...publisher,
+      async putCue(id, stored) {
+        if (failures > 0) {
+          failures -= 1;
+          throw new Error("ddb down");
+        }
+        await publisher.putCue(id, stored);
+      },
+    };
+    const r = await publishArtifactsResult(
+      flaky,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c1")] }),
+      newId,
+    );
+    expect(r.ok).toBe(true);
+    expect(r.ok ? r.value.cuesWritten : 0).toBe(1);
+    expect([...state.cues.keys()]).toEqual(["c1"]);
+    expect(failures).toBe(0);
+  });
+
+  it("returns a coded Result after bounded attempts instead of throwing", async () => {
+    const { publisher } = memoryPublisher();
+    const broken: BoothPublisher = {
+      ...publisher,
+      async putCue() {
+        throw new Error("ddb down");
+      },
+    };
+    const r = await publishArtifactsResult(
+      broken,
+      PROJECT_ID,
+      artifacts({ cues: [cue("c1")] }),
+      newId,
+    );
+    expect(r).toEqual(err("E_INTERNAL", "The analysis output could not be published."));
+    expect(PUBLISH_ATTEMPTS).toBeGreaterThan(1);
+  });
+
+  it("keeps the paid analysis result and reports a publish error instead of throwing", async () => {
+    const { publisher } = memoryPublisher();
+    const broken: BoothPublisher = {
+      ...publisher,
+      async putCue() {
+        throw new Error("ddb down");
+      },
+    };
+    const result = await runAnalysisEvent(
+      depsForRun(),
+      { kind: "analysis", projectId: PROJECT_ID },
+      broken,
+    );
+    expect(result.ok).toBe(true);
+    expect(result.ok ? result.value.publishError : undefined).toMatchObject({
+      code: "E_INTERNAL",
+    });
+  });
+
+  it("republishes stored output on a repeated event without redoing the analysis", async () => {
+    const media = fakeMedia();
+    const deps = depsForRun(media.port);
+    const { publisher, state } = memoryPublisher();
+    const first = await runAnalysisEvent(
+      deps,
+      { kind: "analysis", projectId: PROJECT_ID },
+      publisher,
+    );
+    expect(first.ok).toBe(true);
+    const callsAfterFirst = media.calls.length;
+    // The Booth lost the published cues, but the analysis artifacts are still stored.
+    state.cues.clear();
+    state.timeline = null;
+    const second = await runAnalysisEvent(
+      deps,
+      { kind: "analysis", projectId: PROJECT_ID },
+      publisher,
+    );
+    expect(second.ok).toBe(true);
+    expect(state.cues.size).toBeGreaterThan(0);
+    expect(media.calls.length).toBe(callsAfterFirst);
+  });
+});
+
+describe("card retry publishes changed title-card cues (audit finding 1)", () => {
+  it("publishes the new reading of a card under a fresh id, with a duration", async () => {
+    let text = "OLD TEXT";
+    const store = memoryStore({ [PROJECT.videoKey]: new Uint8Array([1, 2, 3]) });
+    const deps: AnalysisDeps = {
+      repo: memoryRepository(PROJECT).repo,
+      store: store.store,
+      media: fakeMedia().port,
+      drafter: new FakeDrafter({ readCard: () => ok({ text }) }),
+      measurer: new FakeMeasurer(store.store, VOICES),
+      cache: objectDescriptionCache(store.store),
+      modelId: "model-a",
+      voiceIds: VOICES,
+      newId,
+      workDir,
+      now: () => NOW,
+      monotonicMs: () => performance.now(),
+    };
+    const { publisher, state } = memoryPublisher();
+    await runAnalysisEvent(deps, { kind: "analysis", projectId: PROJECT_ID }, publisher);
+    const old = [...state.cues.values()].find((c) => c.source === "title-card");
+    expect(old?.text).toBe("OLD TEXT");
+    if (!old) throw new Error("no card cue was published");
+    // Approve the old reading: a live describer must not keep hearing stale text after the retry.
+    state.cues.set(old.id, { ...old, status: "approved" });
+
+    text = "NEW TEXT";
+    deps.drafter = new FakeDrafter({ readCard: () => ok({ text }) });
+    deps.cache = objectDescriptionCache(memoryStore().store);
+    const retry = await runAnalysisEvent(
+      deps,
+      { kind: "analysis", projectId: PROJECT_ID, retry: { cardIds: [old.id] } },
+      publisher,
+    );
+    expect(retry.ok).toBe(true);
+    const cardCues = [...state.cues.values()].filter((c) => c.source === "title-card");
+    const changed = cardCues.find((c) => c.text === "NEW TEXT");
+    expect(changed).toMatchObject({ id: expect.any(String), status: "draft" });
+    expect(changed?.id).not.toBe(old.id);
+    expect(changed?.duration).toBeGreaterThan(0);
+    // The timeline block follows the new id, so the studio can still place the reading.
+    expect(state.timeline?.readAloud.some((b) => b.id === changed?.id)).toBe(true);
+    // The stale approved cue's old block overlaps the new one and must not be re-added: two
+    // overlapping read-aloud blocks fail schedule validation.
+    expect(state.timeline?.readAloud.some((b) => b.id === old.id)).toBe(false);
+    // The old reading is retired in the Booth store, so it cannot be scheduled with stale text.
+    expect([...state.cues.values()].find((c) => c.id === old.id)?.status).toBe("rejected");
   });
 });

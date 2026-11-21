@@ -94,7 +94,7 @@ export interface FakeMediaOptions {
   luma?: Result<LumaSample[]>;
   silence?: Result<Interval[]>;
   /** Called for each frame. Return a result, or a promise that never settles to test timeouts. */
-  frame?: (timeMs: Millis, outPath: string) => Promise<Result<void>>;
+  frame?: (timeMs: Millis, outPath: string, signal?: AbortSignal) => Promise<Result<void>>;
 }
 
 export const DEFAULT_PROBE: ProbeResult = {
@@ -144,11 +144,19 @@ export function fakeMedia(options: FakeMediaOptions = {}) {
     },
     async silenceSpans() {
       calls.push({ op: "silenceSpans" });
-      return options.silence ?? ok([{ start: 1000, end: 2000 }]);
+      // The last second is silent too, so speech never overlaps the default title-card block at
+      // 5000-6000 (core now rejects an overlapping read-aloud block as invalid input).
+      return (
+        options.silence ??
+        ok([
+          { start: 1000, end: 2000 },
+          { start: 5000, end: 6000 },
+        ])
+      );
     },
-    async frameAt(_file, timeMs, outPath, stage) {
+    async frameAt(_file, timeMs, outPath, stage, signal) {
       calls.push({ op: "frameAt", timeMs, stage });
-      return options.frame ? options.frame(timeMs, outPath) : writeFrame(timeMs, outPath);
+      return options.frame ? options.frame(timeMs, outPath, signal) : writeFrame(timeMs, outPath);
     },
   };
   return { port, calls };

@@ -98,7 +98,11 @@ export function Timeline({
     if (key === "Enter") {
       const current = buttons.current.findIndex((b) => b === document.activeElement);
       const block = ordered[current];
-      if (block && onSelect) onSelect(block);
+      if (!block) return;
+      // A button also fires a click on Enter. Cancel that default so selection happens once, here.
+      event.preventDefault();
+      onSelect?.(block);
+      return;
     }
   }
 

@@ -37,6 +37,26 @@ export function Dialog({ title, onClose, children, initialFocus, hideTitle, wide
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    // The panel is a sibling of the rest of the page, so hiding the panel alone would leave the
+    // background reachable by Tab and readable by screen readers. Take the siblings out of the
+    // accessibility tree and the focus order until the dialog closes.
+    const backdrop = node.parentElement;
+    const host = backdrop?.parentElement ?? null;
+    const siblings = host
+      ? Array.from(host.children).filter(
+          (child): child is HTMLElement => child !== backdrop && child instanceof HTMLElement,
+        )
+      : [];
+    const previous = siblings.map((el) => ({
+      el,
+      inert: el.getAttribute("inert"),
+      ariaHidden: el.getAttribute("aria-hidden"),
+    }));
+    for (const { el } of previous) {
+      el.setAttribute("inert", "");
+      el.setAttribute("aria-hidden", "true");
+    }
+
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -59,6 +79,12 @@ export function Dialog({ title, onClose, children, initialFocus, hideTitle, wide
     return () => {
       document.removeEventListener("keydown", onKey, true);
       document.body.style.overflow = overflow;
+      for (const { el, inert, ariaHidden } of previous) {
+        if (inert === null) el.removeAttribute("inert");
+        else el.setAttribute("inert", inert);
+        if (ariaHidden === null) el.removeAttribute("aria-hidden");
+        else el.setAttribute("aria-hidden", ariaHidden);
+      }
       if (opener && document.contains(opener)) opener.focus();
     };
     // Runs once per open. initialFocus is a stable ref and onClose is read through closeRef.

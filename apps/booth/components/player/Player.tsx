@@ -40,10 +40,15 @@ export function Player({
     controller.audio.onended = () => described.audioEnded();
     controller.audio.onerror = () => described.audioFailed();
     return () => {
+      // Drop the ref as well: a time update after unmount must not reach the old DescriptionPlayer.
+      player.current = null;
       if (playerRef) playerRef.current = null;
       controller.audio.onended = null;
       controller.audio.onerror = null;
       controller.audio.pause();
+      // Release the media resource so a removed player cannot keep streaming in the background.
+      controller.audio.removeAttribute("src");
+      controller.audio.load();
     };
   }, [cues, controller, playerRef]);
 

@@ -16,7 +16,7 @@ Format: status, date, owner, related ids, context, decision, consequences. File 
 | 0008 | [Keep the app online until 2027-01-29](0008-hosting-until-judging-ends.md) | Accepted |
 | 0009 | [Editing-suite visual identity](0009-visual-identity.md) | Accepted |
 | 0010 | [Gate date and scope](0010-gate-date-and-scope.md) | Accepted |
-| 0011 | [Competition category and deadline tasks](0011-category-and-deadline-tasks.md) | Superseded in part by 0016 |
+| 0011 | [Competition category and deadline tasks](0011-category-and-deadline-tasks.md) | Superseded |
 | 0012 | [Identity, ownership and review lifecycle](0012-identity-and-review-lifecycle.md) | Accepted |
 | 0013 | [Defer Tailwind, shadcn and base-ui](0013-defer-tailwind-shadcn-base-ui.md) | Accepted |
 | 0014 | [Scheduler algorithm, owner choice 1 (exact DP)](0014-scheduler-algorithm.md) | Accepted |

@@ -135,9 +135,9 @@ export const GOLDEN_CASES: readonly GoldenCase[] = [
     id: "ocr-missing-text",
     kind: "ocr",
     userMessage: "The title card image follows.",
-    response: "",
+    response: "NO TEXT",
     reference: "EXIT",
     expected: { length: 10, speculation: 10, duplication: 10, exactness: 0 },
-    note: "An empty answer against a card with text scores zero exactness.",
+    note: "An answer with no overlapping words scores zero exactness. The response is distinct from the ocr-empty case so the golden set stays addressable by response.",
   },
 ];

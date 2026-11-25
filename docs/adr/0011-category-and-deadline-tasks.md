@@ -1,6 +1,7 @@
 # ADR 0011: Competition category and deadline tasks
 
-- **Status:** Accepted on 2026-11-18. Superseded in part on 2026-11-25 by [ADR 0016](0016-category-frankenstein.md), which changes only the category choice. All deadline tasks in this record stand.
+- **Status:** Superseded
+- **Accepted:** 2026-11-18. Superseded in part on 2026-11-25 by [ADR 0016](0016-category-frankenstein.md), which changes only the category choice. All deadline tasks in this record stand.
 - **Date:** 2026-11-12
 - **Owner:** suletetes
 - **Related:** GAP-013, GAP-043, `docs/SUBMISSION-CHECKLIST.md`, T-036, T-039 to T-042

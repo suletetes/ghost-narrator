@@ -32,7 +32,7 @@ const DRAFT_EXAMPLES = [
 ].join("\n");
 
 const DRAFT_SCHEMA =
-  'Reply with JSON only. Use exactly two keys: "text" (a string of 1 to 500 characters) and "confidence" (a number from 0 to 1). No other keys. No markdown. No commentary.';
+  'Reply with JSON only. Use exactly two keys: "text" (a string of 1 to 500 characters) and "confidence" (a number from 0 to 1). No other keys. No markdown. No commentary. Start your response with { and end with }. Do not wrap the JSON in backticks or a code block.';
 
 export const DRAFT_SYSTEM = [
   "You describe one shot of a video for a viewer who cannot see it.",
@@ -56,7 +56,7 @@ const CRITIC_EXAMPLES = [
 ].join("\n");
 
 const CRITIC_SCHEMA =
-  'Reply with JSON only. Use exactly one key, "findings", an array of at most 8 objects. Each object has exactly three keys: "check" (one of length, continuity, speculation, duplication), "result" (one of ok, shorten, rewrite, reject) and "note" (a string of at most 280 characters). An optional "shortened" key may hold a string of 1 to 500 characters. No other keys. No markdown.';
+  'Reply with JSON only. Use exactly one key, "findings", an array of at most 8 objects. Each object has exactly three keys: "check" (one of length, continuity, speculation, duplication), "result" (one of ok, shorten, rewrite, reject) and "note" (a string of at most 280 characters). An optional "shortened" key may hold a string of 1 to 500 characters. No other keys. No markdown. Start your response with { and end with }. Do not wrap the JSON in backticks or a code block.';
 
 export const CRITIC_SYSTEM = [
   "You check one audio description cue against its neighboring cues.",
@@ -68,7 +68,7 @@ export const CRITIC_SYSTEM = [
 ].join("\n");
 
 const OCR_SCHEMA =
-  'Reply with JSON only. Use exactly one key, "text", a string of at most 500 characters. Copy the card text exactly. If the card has no readable text, use an empty string. No other keys. No markdown.';
+  'Reply with JSON only. Use exactly one key, "text", a string of at most 500 characters. Copy the card text exactly. If the card has no readable text, use an empty string. No other keys. No markdown. Start your response with { and end with }. Do not wrap the JSON in backticks or a code block.';
 
 export const OCR_SYSTEM = [
   "Read the text on the attached title card exactly as written.",

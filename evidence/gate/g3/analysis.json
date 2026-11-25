@@ -1,0 +1,1672 @@
+{
+  "projectId": "d330d55a10144d1a9aafb6f73a6cf6c6",
+  "artifacts": {
+    "probe": {
+      "durationMs": 40000,
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "width": 640,
+      "height": 360,
+      "frameRateNumerator": 25,
+      "frameRateDenominator": 1,
+      "frameRateVariable": false
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "start": 0,
+        "end": 3000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-1.jpg"
+        ]
+      },
+      {
+        "id": "shot-2",
+        "start": 3000,
+        "end": 5000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-2.jpg"
+        ]
+      },
+      {
+        "id": "shot-3",
+        "start": 5000,
+        "end": 8000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-3.jpg"
+        ]
+      },
+      {
+        "id": "shot-4",
+        "start": 8000,
+        "end": 10000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-4.jpg"
+        ]
+      },
+      {
+        "id": "shot-5",
+        "start": 10000,
+        "end": 13000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-5.jpg"
+        ]
+      },
+      {
+        "id": "shot-6",
+        "start": 13000,
+        "end": 15000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-6.jpg"
+        ]
+      },
+      {
+        "id": "shot-7",
+        "start": 15000,
+        "end": 18000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-7.jpg"
+        ]
+      },
+      {
+        "id": "shot-8",
+        "start": 18000,
+        "end": 20000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-8.jpg"
+        ]
+      },
+      {
+        "id": "shot-9",
+        "start": 20000,
+        "end": 23000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-9.jpg"
+        ]
+      },
+      {
+        "id": "shot-10",
+        "start": 23000,
+        "end": 25000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-10.jpg"
+        ]
+      },
+      {
+        "id": "shot-11",
+        "start": 25000,
+        "end": 28000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-11.jpg"
+        ]
+      },
+      {
+        "id": "shot-12",
+        "start": 28000,
+        "end": 30000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-12.jpg"
+        ]
+      },
+      {
+        "id": "shot-13",
+        "start": 30000,
+        "end": 33000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-13.jpg"
+        ]
+      },
+      {
+        "id": "shot-14",
+        "start": 33000,
+        "end": 35000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-14.jpg"
+        ]
+      },
+      {
+        "id": "shot-15",
+        "start": 35000,
+        "end": 38000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-15.jpg"
+        ]
+      },
+      {
+        "id": "shot-16",
+        "start": 38000,
+        "end": 40000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-16.jpg"
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "readAloud": {
+          "id": "card-0-3000",
+          "text": "OPENING",
+          "start": 0,
+          "end": 3000,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/d330d55a10144d1a9aafb6f73a6cf6c6/card-0-3000.jpg"
+      },
+      {
+        "readAloud": {
+          "id": "card-5000-8000",
+          "text": "SHIP AT ANCHOR",
+          "start": 5000,
+          "end": 8000,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/d330d55a10144d1a9aafb6f73a6cf6c6/card-5000-8000.jpg"
+      },
+      {
+        "readAloud": {
+          "id": "card-10000-13000",
+          "text": "THE QUAY",
+          "start": 10000,
+          "end": 13000,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/d330d55a10144d1a9aafb6f73a6cf6c6/card-10000-13000.jpg"
+      },
+      {
+        "readAloud": {
+          "id": "card-15000-18000",
+          "text": "FOLDED LETTER",
+          "start": 15000,
+          "end": 18000,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/d330d55a10144d1a9aafb6f73a6cf6c6/card-15000-18000.jpg"
+      },
+      {
+        "readAloud": {
+          "id": "card-20000-23000",
+          "text": "EMPTY HALL",
+          "start": 20000,
+          "end": 23000,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/d330d55a10144d1a9aafb6f73a6cf6c6/card-20000-23000.jpg"
+      },
+      {
+        "readAloud": {
+          "id": "card-25000-28000",
+          "text": "CANDLES",
+          "start": 25000,
+          "end": 28000,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/d330d55a10144d1a9aafb6f73a6cf6c6/card-25000-28000.jpg"
+      },
+      {
+        "readAloud": {
+          "id": "card-30000-33000",
+          "text": "WIND RISES",
+          "start": 30000,
+          "end": 33000,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/d330d55a10144d1a9aafb6f73a6cf6c6/card-30000-33000.jpg"
+      },
+      {
+        "readAloud": {
+          "id": "card-35000-38000",
+          "text": "THE END",
+          "start": 35000,
+          "end": 38000,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/d330d55a10144d1a9aafb6f73a6cf6c6/card-35000-38000.jpg"
+      }
+    ],
+    "speech": [],
+    "speechMap": {
+      "noiseDb": -30,
+      "minSilenceMs": 500
+    },
+    "cues": [
+      {
+        "id": "card-0-3000",
+        "shotId": "shot-1",
+        "text": "OPENING",
+        "anchor": 0,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 840,
+        "measuredHash": "b7288bedaf9a59ff98a4135a985336966c18f2298ee952c89171d1bc9a23b549"
+      },
+      {
+        "id": "card-5000-8000",
+        "shotId": "shot-3",
+        "text": "SHIP AT ANCHOR",
+        "anchor": 5000,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 1200,
+        "measuredHash": "2bfc65576a9b2ed87a8be5f7ed924b6659ae0a3b33309ce03091e26b3e811bc0"
+      },
+      {
+        "id": "card-10000-13000",
+        "shotId": "shot-5",
+        "text": "THE QUAY",
+        "anchor": 10000,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 768,
+        "measuredHash": "bbfd4e6e26508a2b1a4b26192b6f6a9d07a1da209aaf027d39deb8f3974b0227"
+      },
+      {
+        "id": "card-15000-18000",
+        "shotId": "shot-7",
+        "text": "FOLDED LETTER",
+        "anchor": 15000,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 1032,
+        "measuredHash": "c7c7b52602de342156afa966cf7d324fc78cbf2268dfbda5931427392611d960"
+      },
+      {
+        "id": "card-20000-23000",
+        "shotId": "shot-9",
+        "text": "EMPTY HALL",
+        "anchor": 20000,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 984,
+        "measuredHash": "d593fdaba6376469904de45136f87b280f7f9f5a32ab1b0431e861ea020ff84e"
+      },
+      {
+        "id": "card-25000-28000",
+        "shotId": "shot-11",
+        "text": "CANDLES",
+        "anchor": 25000,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 864,
+        "measuredHash": "866551da17310106ac120264ef1d7aba4751222eef7b035304b44e88114fe3cd"
+      },
+      {
+        "id": "card-30000-33000",
+        "shotId": "shot-13",
+        "text": "WIND RISES",
+        "anchor": 30000,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 1176,
+        "measuredHash": "b6298e539a0d849fc26642753375659b94052b6307b6b56f85c48649b61aa1ab"
+      },
+      {
+        "id": "card-35000-38000",
+        "shotId": "shot-15",
+        "text": "THE END",
+        "anchor": 35000,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 840,
+        "measuredHash": "e2ada0c9bd92c2b661f327eecee2172384ad6265e1e13ba44f4b5d9a95c83df4"
+      },
+      {
+        "id": "82987b82-37c1-4229-8f6b-671c9ae3b947",
+        "shotId": "shot-1",
+        "text": "The word 'OPENING' is displayed in white on a black background.",
+        "anchor": 0,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "3ccd871bfe8246fc4c6638bab50447e8467da58123a88335be44773ddb5e6a1b"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "11 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighboring cue."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the visual content without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighboring cues."
+          }
+        ],
+        "duration": 3096,
+        "measuredHash": "8f1b48b15624c96e6439dab5feb3093176e700f1615199169e06d7f8bbdfe4af"
+      },
+      {
+        "id": "8a6a82c9-0a99-4afb-962a-b58bdf726b7e",
+        "shotId": "shot-3",
+        "text": "The words 'SHIP AT ANCHOR' are displayed in white on a black background.",
+        "anchor": 5000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "542aefb8ac6d5db9df06a8a870c3b1362bb492f014cbf21f2433f1e2fc32f61a"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "13 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue 'SHIP AT ANCHOR' matches the neighboring cue 'SHIP AT ANCHOR'."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighboring cue."
+          }
+        ],
+        "duration": 3600,
+        "measuredHash": "8e057efefedc45b2ba3c27e52f0446261ff38486ea44fff44d9a1bf05835a814"
+      },
+      {
+        "id": "8eeebec7-7ab9-4c91-a983-927efd5704e4",
+        "shotId": "shot-4",
+        "text": "A blue background with no visible objects or people.",
+        "anchor": 8000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the description of a blue background with no visible objects or people."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighboring cues."
+          }
+        ],
+        "duration": 3168,
+        "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda"
+      },
+      {
+        "id": "87ad69e9-6a8b-457f-be8d-7ae2368da564",
+        "shotId": "shot-5",
+        "text": "The words 'THE QUAY' are displayed in white on a black background.",
+        "anchor": 10000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "899a27b227c646c4a4989bd9734883b7cf66b55a567b5ac854af950e684c9741"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "12 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the neighboring cue 'THE QUAY'."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighboring cue."
+          }
+        ],
+        "duration": 3216,
+        "measuredHash": "8bf89cf45eb144bc802a0b8dab29d8d2c74ca348c9e7a7db7caa13191bfdea25"
+      },
+      {
+        "id": "2f7e7f71-77b5-4c2b-b463-5ed1f3d2d972",
+        "shotId": "shot-6",
+        "text": "A blue background with no visible objects or people.",
+        "anchor": 13000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The description matches the neighboring cues that describe a blue background with no visible objects or people."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The description is factual and does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 3168,
+        "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda"
+      },
+      {
+        "id": "49f2533a-6c3c-434b-b6ca-7772a7e28703",
+        "shotId": "shot-7",
+        "text": "The words 'FOLDED LETTER' are displayed in white on a black background.",
+        "anchor": 15000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "2cc758a883d6713b2886759b3d1cec1caaf383faeea2f46911da212b9ed84725"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "12 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the previous neighbor's description."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes what is displayed without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 3600,
+        "measuredHash": "8526a4777e4d96e526fc20a09b775846a3a48da4a3fa6babaa2cc05b03354f2a"
+      },
+      {
+        "id": "310725ac-4db0-48df-83fa-b83f7dabb75c",
+        "shotId": "shot-8",
+        "text": "A blue background with no visible objects or people.",
+        "anchor": 18000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the description of a blue background with no visible objects or people."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 3168,
+        "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda"
+      },
+      {
+        "id": "3f7d88ed-0a3e-41a3-9ae7-9ae2355ece8c",
+        "shotId": "shot-9",
+        "text": "The words 'EMPTY HALL' are displayed in white on a black background.",
+        "anchor": 20000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "291344923eeb9759ecc5e0cb9fb7cecdd4610d3f880ec4913a05d5d7660067e4"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "12 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue 'EMPTY HALL' matches the previous and next neighbor cues."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 3480,
+        "measuredHash": "9d289b82d5ab4cf7a35be9ceece308de503c9b280a73cebb0b21a7e0e2d5c4bb"
+      },
+      {
+        "id": "cb529138-955e-490c-87c2-fd3c43d9752c",
+        "shotId": "shot-10",
+        "text": "A blue background with no visible objects or people.",
+        "anchor": 23000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The description matches the neighboring cues in terms of content."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The description is factual and does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 3168,
+        "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda"
+      },
+      {
+        "id": "7458ef49-42a4-4762-a9f3-4ceba31184ae",
+        "shotId": "shot-11",
+        "text": "The word 'CANDLES' is displayed in white on a black background.",
+        "anchor": 25000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "f7dc7ff0a8aa840a798c7062ea002aea71019cced4d5c4900990be74f38fa935"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "11 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue 'CANDLES' matches the neighboring cue 'CANDLES'."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighboring cue."
+          }
+        ],
+        "duration": 3288,
+        "measuredHash": "60f693ea5bc91caaf389d458b8b4a6105d3b282e4844a24c4251ca0485026e16"
+      },
+      {
+        "id": "5cc50c44-9bae-458f-a4f8-1eb85d5f951c",
+        "shotId": "shot-12",
+        "text": "A blue background with no visible objects or people.",
+        "anchor": 28000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the description of a blue background with no visible objects or people."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue provides a factual description without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 3168,
+        "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda"
+      },
+      {
+        "id": "76588df5-ff3c-492a-809c-c06df01618a0",
+        "shotId": "shot-13",
+        "text": "The words 'WIND RISES' are displayed in white on a black background.",
+        "anchor": 30000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "adcc3a4100629e775a0b3122c2c9125cef60217f50ecce2be3f81b926c2c88c2"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "12 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the previous neighbor's description."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the visual content without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 3600,
+        "measuredHash": "868f82f96ae545be59b8c9ea2b39557292a4c7932ad324647e7f68a49da9417c"
+      },
+      {
+        "id": "0bf3e92c-fa57-485e-93e0-828b52b711b4",
+        "shotId": "shot-14",
+        "text": "A blue background with no visible objects or people.",
+        "anchor": 33000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the description of a blue background with no visible objects or people."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 3168,
+        "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda"
+      },
+      {
+        "id": "3354d938-f02b-43c0-9d97-57c9e55f9589",
+        "shotId": "shot-15",
+        "text": "The words 'THE END' are displayed in white on a black background.",
+        "anchor": 35000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "2e65551694214693e7f2d4bd445d4c70bcbb736a8cfbaa3fd788b7efba54854f"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "12 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue 'THE END' matches the last neighbor cue."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue provides a factual description without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 3216,
+        "measuredHash": "b4b9c7b7068f769c631750e22d00840eb0dca5b5fdb3eee51e0ade3c3cfcfc37"
+      },
+      {
+        "id": "cc8e6dea-11e6-4aeb-83f4-334469f919f7",
+        "shotId": "shot-16",
+        "text": "A blue background with no visible objects or people.",
+        "anchor": 38000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the description of a blue background with no visible objects or people."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplication of any neighboring cues."
+          }
+        ],
+        "duration": 3168,
+        "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda"
+      }
+    ],
+    "retiredCueIds": []
+  },
+  "cues": [
+    {
+      "id": "card-0-3000",
+      "shotId": "shot-1",
+      "text": "OPENING",
+      "anchor": 0,
+      "duration": 840,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "b7288bedaf9a59ff98a4135a985336966c18f2298ee952c89171d1bc9a23b549",
+      "version": 1
+    },
+    {
+      "id": "card-5000-8000",
+      "shotId": "shot-3",
+      "text": "SHIP AT ANCHOR",
+      "anchor": 5000,
+      "duration": 1200,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "2bfc65576a9b2ed87a8be5f7ed924b6659ae0a3b33309ce03091e26b3e811bc0",
+      "version": 1
+    },
+    {
+      "id": "card-10000-13000",
+      "shotId": "shot-5",
+      "text": "THE QUAY",
+      "anchor": 10000,
+      "duration": 768,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "bbfd4e6e26508a2b1a4b26192b6f6a9d07a1da209aaf027d39deb8f3974b0227",
+      "version": 1
+    },
+    {
+      "id": "card-15000-18000",
+      "shotId": "shot-7",
+      "text": "FOLDED LETTER",
+      "anchor": 15000,
+      "duration": 1032,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "c7c7b52602de342156afa966cf7d324fc78cbf2268dfbda5931427392611d960",
+      "version": 1
+    },
+    {
+      "id": "card-20000-23000",
+      "shotId": "shot-9",
+      "text": "EMPTY HALL",
+      "anchor": 20000,
+      "duration": 984,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "d593fdaba6376469904de45136f87b280f7f9f5a32ab1b0431e861ea020ff84e",
+      "version": 1
+    },
+    {
+      "id": "card-25000-28000",
+      "shotId": "shot-11",
+      "text": "CANDLES",
+      "anchor": 25000,
+      "duration": 864,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "866551da17310106ac120264ef1d7aba4751222eef7b035304b44e88114fe3cd",
+      "version": 1
+    },
+    {
+      "id": "card-30000-33000",
+      "shotId": "shot-13",
+      "text": "WIND RISES",
+      "anchor": 30000,
+      "duration": 1176,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "b6298e539a0d849fc26642753375659b94052b6307b6b56f85c48649b61aa1ab",
+      "version": 1
+    },
+    {
+      "id": "card-35000-38000",
+      "shotId": "shot-15",
+      "text": "THE END",
+      "anchor": 35000,
+      "duration": 840,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "e2ada0c9bd92c2b661f327eecee2172384ad6265e1e13ba44f4b5d9a95c83df4",
+      "version": 1
+    },
+    {
+      "id": "82987b82-37c1-4229-8f6b-671c9ae3b947",
+      "shotId": "shot-1",
+      "text": "The word 'OPENING' is displayed in white on a black background.",
+      "anchor": 0,
+      "duration": 3096,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "8f1b48b15624c96e6439dab5feb3093176e700f1615199169e06d7f8bbdfe4af",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "3ccd871bfe8246fc4c6638bab50447e8467da58123a88335be44773ddb5e6a1b"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "8a6a82c9-0a99-4afb-962a-b58bdf726b7e",
+      "shotId": "shot-3",
+      "text": "The words 'SHIP AT ANCHOR' are displayed in white on a black background.",
+      "anchor": 5000,
+      "duration": 3600,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "8e057efefedc45b2ba3c27e52f0446261ff38486ea44fff44d9a1bf05835a814",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "542aefb8ac6d5db9df06a8a870c3b1362bb492f014cbf21f2433f1e2fc32f61a"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "8eeebec7-7ab9-4c91-a983-927efd5704e4",
+      "shotId": "shot-4",
+      "text": "A blue background with no visible objects or people.",
+      "anchor": 8000,
+      "duration": 3168,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "87ad69e9-6a8b-457f-be8d-7ae2368da564",
+      "shotId": "shot-5",
+      "text": "The words 'THE QUAY' are displayed in white on a black background.",
+      "anchor": 10000,
+      "duration": 3216,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "8bf89cf45eb144bc802a0b8dab29d8d2c74ca348c9e7a7db7caa13191bfdea25",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "899a27b227c646c4a4989bd9734883b7cf66b55a567b5ac854af950e684c9741"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "2f7e7f71-77b5-4c2b-b463-5ed1f3d2d972",
+      "shotId": "shot-6",
+      "text": "A blue background with no visible objects or people.",
+      "anchor": 13000,
+      "duration": 3168,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "49f2533a-6c3c-434b-b6ca-7772a7e28703",
+      "shotId": "shot-7",
+      "text": "The words 'FOLDED LETTER' are displayed in white on a black background.",
+      "anchor": 15000,
+      "duration": 3600,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "8526a4777e4d96e526fc20a09b775846a3a48da4a3fa6babaa2cc05b03354f2a",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "2cc758a883d6713b2886759b3d1cec1caaf383faeea2f46911da212b9ed84725"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "310725ac-4db0-48df-83fa-b83f7dabb75c",
+      "shotId": "shot-8",
+      "text": "A blue background with no visible objects or people.",
+      "anchor": 18000,
+      "duration": 3168,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "3f7d88ed-0a3e-41a3-9ae7-9ae2355ece8c",
+      "shotId": "shot-9",
+      "text": "The words 'EMPTY HALL' are displayed in white on a black background.",
+      "anchor": 20000,
+      "duration": 3480,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "9d289b82d5ab4cf7a35be9ceece308de503c9b280a73cebb0b21a7e0e2d5c4bb",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "291344923eeb9759ecc5e0cb9fb7cecdd4610d3f880ec4913a05d5d7660067e4"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "cb529138-955e-490c-87c2-fd3c43d9752c",
+      "shotId": "shot-10",
+      "text": "A blue background with no visible objects or people.",
+      "anchor": 23000,
+      "duration": 3168,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "7458ef49-42a4-4762-a9f3-4ceba31184ae",
+      "shotId": "shot-11",
+      "text": "The word 'CANDLES' is displayed in white on a black background.",
+      "anchor": 25000,
+      "duration": 3288,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "60f693ea5bc91caaf389d458b8b4a6105d3b282e4844a24c4251ca0485026e16",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "f7dc7ff0a8aa840a798c7062ea002aea71019cced4d5c4900990be74f38fa935"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "5cc50c44-9bae-458f-a4f8-1eb85d5f951c",
+      "shotId": "shot-12",
+      "text": "A blue background with no visible objects or people.",
+      "anchor": 28000,
+      "duration": 3168,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "76588df5-ff3c-492a-809c-c06df01618a0",
+      "shotId": "shot-13",
+      "text": "The words 'WIND RISES' are displayed in white on a black background.",
+      "anchor": 30000,
+      "duration": 3600,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "868f82f96ae545be59b8c9ea2b39557292a4c7932ad324647e7f68a49da9417c",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "adcc3a4100629e775a0b3122c2c9125cef60217f50ecce2be3f81b926c2c88c2"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "0bf3e92c-fa57-485e-93e0-828b52b711b4",
+      "shotId": "shot-14",
+      "text": "A blue background with no visible objects or people.",
+      "anchor": 33000,
+      "duration": 3168,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "3354d938-f02b-43c0-9d97-57c9e55f9589",
+      "shotId": "shot-15",
+      "text": "The words 'THE END' are displayed in white on a black background.",
+      "anchor": 35000,
+      "duration": 3216,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "b4b9c7b7068f769c631750e22d00840eb0dca5b5fdb3eee51e0ade3c3cfcfc37",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "2e65551694214693e7f2d4bd445d4c70bcbb736a8cfbaa3fd788b7efba54854f"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "cc8e6dea-11e6-4aeb-83f4-334469f919f7",
+      "shotId": "shot-16",
+      "text": "A blue background with no visible objects or people.",
+      "anchor": 38000,
+      "duration": 3168,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "165a2c27ad0d1eead38d11f202abe3de6ca429c3f7a714a93b5ace561467aeda",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "1e1fd7ccae094d41c289e92afed10712aa3b91a96370871bcf48bc54e45278e8"
+        ]
+      },
+      "version": 1
+    }
+  ],
+  "timeline": {
+    "version": 1,
+    "speech": [],
+    "readAloud": [
+      {
+        "id": "card-0-3000",
+        "text": "OPENING",
+        "start": 0,
+        "end": 3000,
+        "flagged": false,
+        "textNotRead": false
+      },
+      {
+        "id": "card-5000-8000",
+        "text": "SHIP AT ANCHOR",
+        "start": 5000,
+        "end": 8000,
+        "flagged": false,
+        "textNotRead": false
+      },
+      {
+        "id": "card-10000-13000",
+        "text": "THE QUAY",
+        "start": 10000,
+        "end": 13000,
+        "flagged": false,
+        "textNotRead": false
+      },
+      {
+        "id": "card-15000-18000",
+        "text": "FOLDED LETTER",
+        "start": 15000,
+        "end": 18000,
+        "flagged": false,
+        "textNotRead": false
+      },
+      {
+        "id": "card-20000-23000",
+        "text": "EMPTY HALL",
+        "start": 20000,
+        "end": 23000,
+        "flagged": false,
+        "textNotRead": false
+      },
+      {
+        "id": "card-25000-28000",
+        "text": "CANDLES",
+        "start": 25000,
+        "end": 28000,
+        "flagged": false,
+        "textNotRead": false
+      },
+      {
+        "id": "card-30000-33000",
+        "text": "WIND RISES",
+        "start": 30000,
+        "end": 33000,
+        "flagged": false,
+        "textNotRead": false
+      },
+      {
+        "id": "card-35000-38000",
+        "text": "THE END",
+        "start": 35000,
+        "end": 38000,
+        "flagged": false,
+        "textNotRead": false
+      }
+    ],
+    "shots": [
+      {
+        "id": "shot-1",
+        "start": 0,
+        "end": 3000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-1.jpg"
+        ]
+      },
+      {
+        "id": "shot-2",
+        "start": 3000,
+        "end": 5000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-2.jpg"
+        ]
+      },
+      {
+        "id": "shot-3",
+        "start": 5000,
+        "end": 8000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-3.jpg"
+        ]
+      },
+      {
+        "id": "shot-4",
+        "start": 8000,
+        "end": 10000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-4.jpg"
+        ]
+      },
+      {
+        "id": "shot-5",
+        "start": 10000,
+        "end": 13000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-5.jpg"
+        ]
+      },
+      {
+        "id": "shot-6",
+        "start": 13000,
+        "end": 15000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-6.jpg"
+        ]
+      },
+      {
+        "id": "shot-7",
+        "start": 15000,
+        "end": 18000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-7.jpg"
+        ]
+      },
+      {
+        "id": "shot-8",
+        "start": 18000,
+        "end": 20000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-8.jpg"
+        ]
+      },
+      {
+        "id": "shot-9",
+        "start": 20000,
+        "end": 23000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-9.jpg"
+        ]
+      },
+      {
+        "id": "shot-10",
+        "start": 23000,
+        "end": 25000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-10.jpg"
+        ]
+      },
+      {
+        "id": "shot-11",
+        "start": 25000,
+        "end": 28000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-11.jpg"
+        ]
+      },
+      {
+        "id": "shot-12",
+        "start": 28000,
+        "end": 30000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-12.jpg"
+        ]
+      },
+      {
+        "id": "shot-13",
+        "start": 30000,
+        "end": 33000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-13.jpg"
+        ]
+      },
+      {
+        "id": "shot-14",
+        "start": 33000,
+        "end": 35000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-14.jpg"
+        ]
+      },
+      {
+        "id": "shot-15",
+        "start": 35000,
+        "end": 38000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-15.jpg"
+        ]
+      },
+      {
+        "id": "shot-16",
+        "start": 38000,
+        "end": 40000,
+        "keyframeKeys": [
+          "keyframes/d330d55a10144d1a9aafb6f73a6cf6c6/shot-16.jpg"
+        ]
+      }
+    ],
+    "corrections": []
+  },
+  "schedule": {
+    "placed": [],
+    "unplaced": [],
+    "pauses": [],
+    "reasons": {}
+  }
+}

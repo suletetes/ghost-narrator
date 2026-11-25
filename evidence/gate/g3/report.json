@@ -1,0 +1,71 @@
+{
+  "mode": "live",
+  "clipName": "g3-clip.mp4",
+  "clipBytes": 80212,
+  "clipSha256": "6f937b82d5474213567999c41e91c7843f1203d6e4d20d7b9fd8d6e8a444c62c",
+  "modelId": "amazon.nova-lite-v1:0",
+  "voiceIds": [
+    "Joanna"
+  ],
+  "startedAt": "2026-11-25T18:08:35.288Z",
+  "wallMs": 113630,
+  "outcome": "done",
+  "stages": [
+    {
+      "stage": "probe",
+      "state": "done",
+      "errorCode": null,
+      "ms": 174
+    },
+    {
+      "stage": "shots",
+      "state": "done",
+      "errorCode": null,
+      "ms": 3304
+    },
+    {
+      "stage": "title-cards",
+      "state": "done",
+      "errorCode": null,
+      "ms": 17111
+    },
+    {
+      "stage": "speech-map",
+      "state": "done",
+      "errorCode": null,
+      "ms": 199
+    },
+    {
+      "stage": "drafts",
+      "state": "done",
+      "errorCode": null,
+      "ms": 28208
+    },
+    {
+      "stage": "critic",
+      "state": "done",
+      "errorCode": null,
+      "ms": 33632
+    },
+    {
+      "stage": "measure",
+      "state": "done",
+      "errorCode": null,
+      "ms": 30992
+    },
+    {
+      "stage": "schedule",
+      "state": "done",
+      "errorCode": null,
+      "ms": 3
+    }
+  ],
+  "counts": {
+    "shots": 16,
+    "cards": 8,
+    "speechSpans": 0,
+    "cues": 23,
+    "placed": 0,
+    "unplaced": 0
+  }
+}

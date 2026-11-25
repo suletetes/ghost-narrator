@@ -1,0 +1,1507 @@
+{
+  "projectId": "42d5756e50494cd59e57283e66b9a199",
+  "artifacts": {
+    "probe": {
+      "durationMs": 80000,
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "width": 640,
+      "height": 360,
+      "frameRateNumerator": 25,
+      "frameRateDenominator": 1,
+      "frameRateVariable": false
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "start": 0,
+        "end": 6000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-1.jpg"
+        ]
+      },
+      {
+        "id": "shot-2",
+        "start": 6000,
+        "end": 9000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-2.jpg"
+        ]
+      },
+      {
+        "id": "shot-3",
+        "start": 9000,
+        "end": 12000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-3.jpg"
+        ]
+      },
+      {
+        "id": "shot-4",
+        "start": 12000,
+        "end": 15000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-4.jpg"
+        ]
+      },
+      {
+        "id": "shot-5",
+        "start": 15000,
+        "end": 21000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-5.jpg"
+        ]
+      },
+      {
+        "id": "shot-6",
+        "start": 21000,
+        "end": 27000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-6.jpg"
+        ]
+      },
+      {
+        "id": "shot-7",
+        "start": 27000,
+        "end": 30000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-7.jpg"
+        ]
+      },
+      {
+        "id": "shot-8",
+        "start": 30000,
+        "end": 33000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-8.jpg"
+        ]
+      },
+      {
+        "id": "shot-9",
+        "start": 33000,
+        "end": 36000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-9.jpg"
+        ]
+      },
+      {
+        "id": "shot-10",
+        "start": 36000,
+        "end": 39000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-10.jpg"
+        ]
+      },
+      {
+        "id": "shot-11",
+        "start": 39000,
+        "end": 42000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-11.jpg"
+        ]
+      },
+      {
+        "id": "shot-12",
+        "start": 42000,
+        "end": 45000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-12.jpg"
+        ]
+      },
+      {
+        "id": "shot-13",
+        "start": 45000,
+        "end": 48000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-13.jpg"
+        ]
+      },
+      {
+        "id": "shot-14",
+        "start": 48000,
+        "end": 51000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-14.jpg"
+        ]
+      },
+      {
+        "id": "shot-15",
+        "start": 51000,
+        "end": 60000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-15.jpg"
+        ]
+      },
+      {
+        "id": "shot-16",
+        "start": 60000,
+        "end": 63000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-16.jpg"
+        ]
+      },
+      {
+        "id": "shot-17",
+        "start": 63000,
+        "end": 80000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-17.jpg"
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "readAloud": {
+          "id": "card-63000-79960",
+          "text": "FOLDED LETTER",
+          "start": 63000,
+          "end": 79960,
+          "flagged": false,
+          "textNotRead": false
+        },
+        "frameKey": "frames/42d5756e50494cd59e57283e66b9a199/card-63000-79960.jpg"
+      }
+    ],
+    "speech": [
+      {
+        "start": 1200,
+        "end": 3000
+      },
+      {
+        "start": 4200,
+        "end": 6000
+      },
+      {
+        "start": 7200,
+        "end": 9000
+      },
+      {
+        "start": 10200,
+        "end": 12000
+      },
+      {
+        "start": 13200,
+        "end": 15000
+      },
+      {
+        "start": 16200,
+        "end": 18000
+      },
+      {
+        "start": 19200,
+        "end": 21000
+      },
+      {
+        "start": 22200,
+        "end": 24000
+      },
+      {
+        "start": 25200,
+        "end": 27000
+      },
+      {
+        "start": 28200,
+        "end": 30000
+      },
+      {
+        "start": 31200,
+        "end": 33000
+      },
+      {
+        "start": 34200,
+        "end": 36000
+      },
+      {
+        "start": 37200,
+        "end": 39000
+      },
+      {
+        "start": 40200,
+        "end": 42000
+      },
+      {
+        "start": 43200,
+        "end": 45000
+      },
+      {
+        "start": 46200,
+        "end": 48000
+      },
+      {
+        "start": 49200,
+        "end": 51000
+      },
+      {
+        "start": 52200,
+        "end": 54000
+      },
+      {
+        "start": 55200,
+        "end": 57000
+      },
+      {
+        "start": 58200,
+        "end": 60000
+      }
+    ],
+    "speechMap": {
+      "noiseDb": -30,
+      "minSilenceMs": 500
+    },
+    "cues": [
+      {
+        "id": "card-63000-79960",
+        "shotId": "shot-17",
+        "text": "FOLDED LETTER",
+        "anchor": 63000,
+        "status": "draft",
+        "confidence": 0.5,
+        "source": "title-card",
+        "duration": 1032,
+        "measuredHash": "c7c7b52602de342156afa966cf7d324fc78cbf2268dfbda5931427392611d960"
+      },
+      {
+        "id": "4da6a50b-ca85-4156-9e3e-3484372552a5",
+        "shotId": "shot-1",
+        "text": "A folded letter is displayed on a green background.",
+        "anchor": 0,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "e87003421603631a8ab9f6ee22ab8d64bf46152714b6bdbf05c7bfb1c6b8fecd"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighboring cue exactly."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the visual content without speculating on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighboring cues."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030"
+      },
+      {
+        "id": "516fb008-089e-4a0c-8896-e1fca18eddb1",
+        "shotId": "shot-3",
+        "text": "A folded letter is displayed on a green background.",
+        "anchor": 9000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "09279b9e6583b7a4e2ce21b4d7330698e5c239dcafab6b586732aa681243d578"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighboring cue exactly."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighboring cues."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030"
+      },
+      {
+        "id": "22f6608c-5ff2-41bb-94e5-b21757ecdfec",
+        "shotId": "shot-4",
+        "text": "A folded letter is displayed on a purple background.",
+        "anchor": 12000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "a9565ffccae37c3cf302064326ef4fb910662d2d65aaa773ced6d0bd5e4f6888"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighbor in describing a folded letter."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "f65c6c0f736e391c5defc19a63f4db660f198d3e12b56aa317f306a5d502e3c5"
+      },
+      {
+        "id": "bbef0711-9a00-405e-9d78-b23e5ea6054a",
+        "shotId": "shot-5",
+        "text": "A folded letter is displayed on a blue background.",
+        "anchor": 15000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "eb3918bcf8f978c591b753c48a9b0275d024c6aa1700ffcabe03d0ea31486174"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first and last neighbors in describing a folded letter on a blue background."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 2736,
+        "measuredHash": "4116f224cbd23571146eed2c181e2374e058e2f6743624764e82e98e2021e94f"
+      },
+      {
+        "id": "f57074ed-42ca-41ac-85bd-daec35c02b00",
+        "shotId": "shot-6",
+        "text": "A folded letter is displayed on a gray background.",
+        "anchor": 21000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "148e80122ded815fc6ed919f2b17feaf7d5e5576551a37ce62157f9a7a921ed3"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighbor in describing a folded letter."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 2784,
+        "measuredHash": "277d21889cac6b30f142b2df5dc6c4896a6472b4c61769d1484d9b19fe9708f0"
+      },
+      {
+        "id": "bf7ec375-5ac5-48f2-9296-bb2125bded62",
+        "shotId": "shot-7",
+        "text": "A folded letter is displayed on a red background.",
+        "anchor": 27000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "9de0a8199be6bafc7895fd5febab21473310324975462138f91f3530b2e27548"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is within the 20-word limit."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first and last neighbors in describing a folded letter on a red background."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 2784,
+        "measuredHash": "340e356d0eb7a8f9c3ad1451c9f48148a262eb887adecee47ba5e889d5e58ce1"
+      },
+      {
+        "id": "53f325a7-d242-48ba-a4bc-1aa875f8ca25",
+        "shotId": "shot-8",
+        "text": "A folded letter is displayed on a pink background.",
+        "anchor": 30000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "274a0aa16a87497ea8d1fe364f8d6bb921801562704ce518f54f76c0732433bd"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighbor in describing a folded letter."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "de9d3df5e0163ea4fc6e46cd4d657953c186e9e5176cee3c3dabea619b756542"
+      },
+      {
+        "id": "4dbd480b-b856-4b16-bdc6-83c6737f80b5",
+        "shotId": "shot-9",
+        "text": "A folded letter is displayed on a green background.",
+        "anchor": 33000,
+        "status": "draft",
+        "confidence": 0.93,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "6d2cd704977bc4e7b9d582353d257a6cb70be6ae3485e0bd6b40d44510eaf5ef"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighbor in content."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030"
+      },
+      {
+        "id": "65cf0d4a-9b39-4fbd-a2c9-065d9dcafc85",
+        "shotId": "shot-10",
+        "text": "A folded letter is displayed on a green background.",
+        "anchor": 36000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "25308f45639e7dba7a7d0bb4a97674ecbcee95a3c47acfae6457f1653c2be73e"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighbor in content."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030"
+      },
+      {
+        "id": "c3ae12e9-4496-4edf-9832-f0cc4e5b4939",
+        "shotId": "shot-11",
+        "text": "A folded letter is displayed on a blue background.",
+        "anchor": 39000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "85008b42c43e0f5d1a264f967c4cad7ac92388c63f35ed09a206a29cc313ba06"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first and last neighbors in describing a folded letter on a blue background."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 2736,
+        "measuredHash": "4116f224cbd23571146eed2c181e2374e058e2f6743624764e82e98e2021e94f"
+      },
+      {
+        "id": "4600fd38-dac8-4757-a76b-30e1d750c10c",
+        "shotId": "shot-12",
+        "text": "A folded letter is displayed on a green background.",
+        "anchor": 42000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "9078f76f70938a073abc2e0981f3dfca9d04883890eca354ce74d07b7d68b734"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighbor exactly."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030"
+      },
+      {
+        "id": "817774ec-3628-430c-bb65-44f30f86bc6a",
+        "shotId": "shot-13",
+        "text": "A folded letter is displayed on a green background.",
+        "anchor": 45000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "eb3918bcf8f978c591b753c48a9b0275d024c6aa1700ffcabe03d0ea31486174"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighbor exactly."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not duplicated among its neighbors."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030"
+      },
+      {
+        "id": "1957b155-e6e4-4c29-8f66-0f4e1e7dfc07",
+        "shotId": "shot-14",
+        "text": "A folded letter is displayed on a red background.",
+        "anchor": 48000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "b85ac3c9eb59c98545617c565ec3b1d758a698cd22a974313ce4b99b8045af6b"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first and last neighbors in describing a folded letter on a red background."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of any neighbor."
+          }
+        ],
+        "duration": 2784,
+        "measuredHash": "340e356d0eb7a8f9c3ad1451c9f48148a262eb887adecee47ba5e889d5e58ce1"
+      },
+      {
+        "id": "265b78b3-22e7-429e-9ddc-48ca059b64f1",
+        "shotId": "shot-15",
+        "text": "A folded letter is displayed on a green background.",
+        "anchor": 51000,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": [
+            "d8296f815b91ea83aeebc60d43eb628716838e495a35bf3b4a46c08149f8e3f8"
+          ]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "9 words."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the first neighboring cue exactly."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not speculate on intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not duplicated among its neighbors."
+          }
+        ],
+        "duration": 2856,
+        "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030"
+      }
+    ],
+    "retiredCueIds": []
+  },
+  "cues": [
+    {
+      "id": "card-63000-79960",
+      "shotId": "shot-17",
+      "text": "FOLDED LETTER",
+      "anchor": 63000,
+      "duration": 1032,
+      "status": "draft",
+      "confidence": 0.5,
+      "source": "title-card",
+      "measuredHash": "c7c7b52602de342156afa966cf7d324fc78cbf2268dfbda5931427392611d960",
+      "version": 1
+    },
+    {
+      "id": "4da6a50b-ca85-4156-9e3e-3484372552a5",
+      "shotId": "shot-1",
+      "text": "A folded letter is displayed on a green background.",
+      "anchor": 0,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "e87003421603631a8ab9f6ee22ab8d64bf46152714b6bdbf05c7bfb1c6b8fecd"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "516fb008-089e-4a0c-8896-e1fca18eddb1",
+      "shotId": "shot-3",
+      "text": "A folded letter is displayed on a green background.",
+      "anchor": 9000,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "09279b9e6583b7a4e2ce21b4d7330698e5c239dcafab6b586732aa681243d578"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "22f6608c-5ff2-41bb-94e5-b21757ecdfec",
+      "shotId": "shot-4",
+      "text": "A folded letter is displayed on a purple background.",
+      "anchor": 12000,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "f65c6c0f736e391c5defc19a63f4db660f198d3e12b56aa317f306a5d502e3c5",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "a9565ffccae37c3cf302064326ef4fb910662d2d65aaa773ced6d0bd5e4f6888"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "bbef0711-9a00-405e-9d78-b23e5ea6054a",
+      "shotId": "shot-5",
+      "text": "A folded letter is displayed on a blue background.",
+      "anchor": 15000,
+      "duration": 2736,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "4116f224cbd23571146eed2c181e2374e058e2f6743624764e82e98e2021e94f",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "eb3918bcf8f978c591b753c48a9b0275d024c6aa1700ffcabe03d0ea31486174"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "f57074ed-42ca-41ac-85bd-daec35c02b00",
+      "shotId": "shot-6",
+      "text": "A folded letter is displayed on a gray background.",
+      "anchor": 21000,
+      "duration": 2784,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "277d21889cac6b30f142b2df5dc6c4896a6472b4c61769d1484d9b19fe9708f0",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "148e80122ded815fc6ed919f2b17feaf7d5e5576551a37ce62157f9a7a921ed3"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "bf7ec375-5ac5-48f2-9296-bb2125bded62",
+      "shotId": "shot-7",
+      "text": "A folded letter is displayed on a red background.",
+      "anchor": 27000,
+      "duration": 2784,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "340e356d0eb7a8f9c3ad1451c9f48148a262eb887adecee47ba5e889d5e58ce1",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "9de0a8199be6bafc7895fd5febab21473310324975462138f91f3530b2e27548"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "53f325a7-d242-48ba-a4bc-1aa875f8ca25",
+      "shotId": "shot-8",
+      "text": "A folded letter is displayed on a pink background.",
+      "anchor": 30000,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "de9d3df5e0163ea4fc6e46cd4d657953c186e9e5176cee3c3dabea619b756542",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "274a0aa16a87497ea8d1fe364f8d6bb921801562704ce518f54f76c0732433bd"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "4dbd480b-b856-4b16-bdc6-83c6737f80b5",
+      "shotId": "shot-9",
+      "text": "A folded letter is displayed on a green background.",
+      "anchor": 33000,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.93,
+      "source": "shot",
+      "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "6d2cd704977bc4e7b9d582353d257a6cb70be6ae3485e0bd6b40d44510eaf5ef"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "65cf0d4a-9b39-4fbd-a2c9-065d9dcafc85",
+      "shotId": "shot-10",
+      "text": "A folded letter is displayed on a green background.",
+      "anchor": 36000,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "25308f45639e7dba7a7d0bb4a97674ecbcee95a3c47acfae6457f1653c2be73e"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "c3ae12e9-4496-4edf-9832-f0cc4e5b4939",
+      "shotId": "shot-11",
+      "text": "A folded letter is displayed on a blue background.",
+      "anchor": 39000,
+      "duration": 2736,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "4116f224cbd23571146eed2c181e2374e058e2f6743624764e82e98e2021e94f",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "85008b42c43e0f5d1a264f967c4cad7ac92388c63f35ed09a206a29cc313ba06"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "4600fd38-dac8-4757-a76b-30e1d750c10c",
+      "shotId": "shot-12",
+      "text": "A folded letter is displayed on a green background.",
+      "anchor": 42000,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "9078f76f70938a073abc2e0981f3dfca9d04883890eca354ce74d07b7d68b734"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "817774ec-3628-430c-bb65-44f30f86bc6a",
+      "shotId": "shot-13",
+      "text": "A folded letter is displayed on a green background.",
+      "anchor": 45000,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "eb3918bcf8f978c591b753c48a9b0275d024c6aa1700ffcabe03d0ea31486174"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "1957b155-e6e4-4c29-8f66-0f4e1e7dfc07",
+      "shotId": "shot-14",
+      "text": "A folded letter is displayed on a red background.",
+      "anchor": 48000,
+      "duration": 2784,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "340e356d0eb7a8f9c3ad1451c9f48148a262eb887adecee47ba5e889d5e58ce1",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "b85ac3c9eb59c98545617c565ec3b1d758a698cd22a974313ce4b99b8045af6b"
+        ]
+      },
+      "version": 1
+    },
+    {
+      "id": "265b78b3-22e7-429e-9ddc-48ca059b64f1",
+      "shotId": "shot-15",
+      "text": "A folded letter is displayed on a green background.",
+      "anchor": 51000,
+      "duration": 2856,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "d368fcfd77022ac2c726ac8f362c372705d3d0de16d002e117600188f4fd2030",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": [
+          "d8296f815b91ea83aeebc60d43eb628716838e495a35bf3b4a46c08149f8e3f8"
+        ]
+      },
+      "version": 1
+    }
+  ],
+  "timeline": {
+    "version": 1,
+    "speech": [
+      {
+        "id": "7055ed48-b36b-4196-88c8-ec1c55f7c0a2",
+        "start": 1200,
+        "end": 3000
+      },
+      {
+        "id": "1db6631a-5e16-41d7-862b-413d222bf69e",
+        "start": 4200,
+        "end": 6000
+      },
+      {
+        "id": "ac686978-bde4-4e25-a3cc-9166a318ce14",
+        "start": 7200,
+        "end": 9000
+      },
+      {
+        "id": "5486592f-86fb-420c-8802-39d64ce546a8",
+        "start": 10200,
+        "end": 12000
+      },
+      {
+        "id": "48e5ff06-cd34-4afb-8d07-2289bc6c85a8",
+        "start": 13200,
+        "end": 15000
+      },
+      {
+        "id": "664f18ce-5943-480f-af3f-103742e103dc",
+        "start": 16200,
+        "end": 18000
+      },
+      {
+        "id": "a0469550-fdd6-4d91-b9ef-77a0208e0186",
+        "start": 19200,
+        "end": 21000
+      },
+      {
+        "id": "7af9a9c1-be1c-443d-bd81-7e8ac5de2f71",
+        "start": 22200,
+        "end": 24000
+      },
+      {
+        "id": "ab9de386-34c7-457b-905a-7e7ecfc171e1",
+        "start": 25200,
+        "end": 27000
+      },
+      {
+        "id": "868a0214-aa14-42fd-b0b4-1191e2eb35b5",
+        "start": 28200,
+        "end": 30000
+      },
+      {
+        "id": "4fd173c1-cf3d-4bc5-9e40-63d8b84035a0",
+        "start": 31200,
+        "end": 33000
+      },
+      {
+        "id": "38dc1c21-98fc-42b2-ae00-a23e1108e132",
+        "start": 34200,
+        "end": 36000
+      },
+      {
+        "id": "7b85c322-8ffc-4617-89e1-96738cf8d90a",
+        "start": 37200,
+        "end": 39000
+      },
+      {
+        "id": "8eaedd00-e2c2-43c3-b7d5-9c792834364e",
+        "start": 40200,
+        "end": 42000
+      },
+      {
+        "id": "457a6cf2-2c64-40b7-b8b5-51001f053c27",
+        "start": 43200,
+        "end": 45000
+      },
+      {
+        "id": "a3133972-4a06-4016-b034-9c43532e1ece",
+        "start": 46200,
+        "end": 48000
+      },
+      {
+        "id": "542619e2-fc25-4051-8bfb-bb059158211e",
+        "start": 49200,
+        "end": 51000
+      },
+      {
+        "id": "5d0b74cb-0d7f-424f-9e6f-50e0881d772e",
+        "start": 52200,
+        "end": 54000
+      },
+      {
+        "id": "f0f9ccff-5216-4f33-b54d-9f644a1738a6",
+        "start": 55200,
+        "end": 57000
+      },
+      {
+        "id": "66b85967-3926-4f95-8b74-d6241ec82f50",
+        "start": 58200,
+        "end": 60000
+      }
+    ],
+    "readAloud": [
+      {
+        "id": "card-63000-79960",
+        "text": "FOLDED LETTER",
+        "start": 63000,
+        "end": 79960,
+        "flagged": false,
+        "textNotRead": false
+      }
+    ],
+    "shots": [
+      {
+        "id": "shot-1",
+        "start": 0,
+        "end": 6000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-1.jpg"
+        ]
+      },
+      {
+        "id": "shot-2",
+        "start": 6000,
+        "end": 9000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-2.jpg"
+        ]
+      },
+      {
+        "id": "shot-3",
+        "start": 9000,
+        "end": 12000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-3.jpg"
+        ]
+      },
+      {
+        "id": "shot-4",
+        "start": 12000,
+        "end": 15000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-4.jpg"
+        ]
+      },
+      {
+        "id": "shot-5",
+        "start": 15000,
+        "end": 21000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-5.jpg"
+        ]
+      },
+      {
+        "id": "shot-6",
+        "start": 21000,
+        "end": 27000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-6.jpg"
+        ]
+      },
+      {
+        "id": "shot-7",
+        "start": 27000,
+        "end": 30000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-7.jpg"
+        ]
+      },
+      {
+        "id": "shot-8",
+        "start": 30000,
+        "end": 33000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-8.jpg"
+        ]
+      },
+      {
+        "id": "shot-9",
+        "start": 33000,
+        "end": 36000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-9.jpg"
+        ]
+      },
+      {
+        "id": "shot-10",
+        "start": 36000,
+        "end": 39000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-10.jpg"
+        ]
+      },
+      {
+        "id": "shot-11",
+        "start": 39000,
+        "end": 42000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-11.jpg"
+        ]
+      },
+      {
+        "id": "shot-12",
+        "start": 42000,
+        "end": 45000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-12.jpg"
+        ]
+      },
+      {
+        "id": "shot-13",
+        "start": 45000,
+        "end": 48000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-13.jpg"
+        ]
+      },
+      {
+        "id": "shot-14",
+        "start": 48000,
+        "end": 51000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-14.jpg"
+        ]
+      },
+      {
+        "id": "shot-15",
+        "start": 51000,
+        "end": 60000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-15.jpg"
+        ]
+      },
+      {
+        "id": "shot-16",
+        "start": 60000,
+        "end": 63000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-16.jpg"
+        ]
+      },
+      {
+        "id": "shot-17",
+        "start": 63000,
+        "end": 80000,
+        "keyframeKeys": [
+          "keyframes/42d5756e50494cd59e57283e66b9a199/shot-17.jpg"
+        ]
+      }
+    ],
+    "corrections": []
+  },
+  "schedule": {
+    "placed": [],
+    "unplaced": [],
+    "pauses": [],
+    "reasons": {}
+  }
+}

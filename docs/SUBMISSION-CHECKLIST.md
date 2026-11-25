@@ -14,7 +14,7 @@ Source of truth: `kiroween.md` (official text, verbatim). Submission period: 202
 - [ ] Public GitHub repository (not GitLab or Bitbucket) with all source, assets and instructions needed to run the project
 - [ ] OSI-approved license file at the repository root (MIT), detected by GitHub and visible in the About section
 - [ ] `/.kiro` at the repository root, not in `.gitignore` (`npm run kiro:check`, `git check-ignore -v .kiro` prints nothing)
-- [ ] Category chosen on the Devpost form as Resurrection. The owner decided on 2026-11-18 (ADR 0011, D-013); T-036 copies the choice into README and submission text. Skeleton Crew would need two separate app folders and is not entered
+- [ ] Category chosen on the Devpost form as Frankenstein. The owner changed the choice on 2026-11-25 (ADR 0016, D-013); ADR 0011 had recorded Resurrection on 2026-11-18 and is superseded on this point. T-036 copies the choice into README and submission text. Skeleton Crew would need two separate app folders and is not entered
 - [ ] Bonus categories chosen on the form, if any
 - [ ] Demo video on YouTube, public, under 3 minutes (REQ-DEM-005), showing the project running on the device it was built for
 - [ ] Video has no third-party trademarks and no copyrighted music or other material without permission

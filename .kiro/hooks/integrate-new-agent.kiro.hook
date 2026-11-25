@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Integrate new agent",
+  "description": "Wire a newly added custom agent into the Crew workflow, the Kiro usage inventory, the agent config test and the project story.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".kiro/agents/*.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A new custom agent role card was added or changed at {filePath}. Integrate it across the repository:\n\n1. Read the card and identify the agent name, its purpose and its advisory boundary.\n2. Add or update its row in the Custom agents table in KIRO_USAGE.md.\n3. Add or update its entry in .kiro/crew.md so the Crew workflow can route to it.\n4. Confirm the matching ghost-*.json config exists beside the card and follows the Kiro custom agent reference.\n5. Add or update the case in scripts/check-agents.test.ts so the config shape is checked.\n6. Add or update the agent bullet in docs/devpost-story.md.\n7. Run npm run kiro:check and npm run typecheck.\n\nSkip this integration for a README or a note file. Do not give the agent power to approve a cue, apply a change or publish an export; that rule is in .kiro/crew.md. After integration, name the agent and list every file you changed."
+  },
+  "workspaceFolderName": "ghost-narrator"
+}

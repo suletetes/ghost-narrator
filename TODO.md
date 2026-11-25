@@ -2,7 +2,7 @@
 
 This file lists what is still open for Ghost Narrator, and who needs to act on each item. Update it when an item closes.
 
-Current state: the owner approved a live AWS run to fill the gates, chose the Resurrection category, and confirmed that ADR 0014 option 1 stands. The build decision is still blank in `docs/GATE.md` and will be written after the live run. The gate date of 2026-11-13 has passed.
+Current state: the owner approved a live AWS run to fill the gates, chose the Frankenstein category on 2026-11-25 under ADR 0016, and confirmed that ADR 0014 option 1 stands. The build decision is still blank in `docs/GATE.md` and will be written after the live run. The gate date of 2026-11-13 has passed.
 
 ## Owner
 
@@ -23,7 +23,7 @@ Current state: the owner approved a live AWS run to fill the gates, chose the Re
 ## Owner decisions on 2026-11-18
 
 - **Live AWS run approved.** Closed the gates with real evidence: $25 and $50 budgets first, then the five stacks, the worker image from a pinned ffmpeg digest, and one 60 to 90 second clip. G1, G3 and G6 get evidence from that run. The owner rates at least 20 cues for G2 and sends three messages for G7. Teardown after 2027-01-29.
-- **Category: Resurrection.** Recorded in ADR 0011 and decision D-013.
+- **Category: Frankenstein.** Changed on 2026-11-25 by ADR 0016, which supersedes the Resurrection choice in ADR 0011. Recorded in decision D-013.
 - **ADRs 0010 to 0013 accepted.** 0010 records the gate rule, with the final decision in a later ADR. D-004, D-005 and D-009 now point at ADRs 0014 and 0015. D-006 and D-007 stay open.
 - **Test-only e2e switches approved in principle.** The implementation must use a new variable, refuse to start in production when it is set, and add a test for that refusal. The existing `BOOTH_MOCK` cannot be reused because it is `NODE_ENV` gated and disabled by `S3_BUCKET`.
 - **Export page player approved.** Reuse the studio `ListenMode` and `Player` so REQ-EXP-007 is met. The export page keeps its H96 explanation.

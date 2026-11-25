@@ -61,3 +61,17 @@ Checked against `apps/booth/app`, `apps/booth/components` and `apps/booth/e2e` (
 - [ ] Captions added to the video
 - [ ] Length checked under 3:00
 - [ ] Public upload done by the owner (T-034)
+
+## Two minute cut, added 2026-11-24
+
+This is a shorter alternative to the shot list above. It follows the same honesty rules and the same checklist. Use it if you need a tighter video. The segment table above remains the source of truth for what exists in the repository.
+
+| Time | Screen | Narration |
+|---|---|---|
+| 0:00 to 0:15 | A short clip with speech and a title card | People who are blind cannot see a video. Audio description solves that, but writing it by hand means watching, drafting, checking gaps and re-timing. |
+| 0:15 to 0:35 | The README guarantee | Ghost Narrator drafts one description per shot. A describer approves every line. A deterministic scheduler keeps each line off speech and off title cards read aloud. |
+| 0:35 to 1:10 | Booth: project list, labeled demo project, three panes, status chips, approve, audit list | Only a person can change a status. The model drafts. The human authors. |
+| 1:10 to 1:40 | Scheduler widget on the home page | This runs the same core scheduler in the browser. Polly audio length sets duration, not word count. A cue that does not fit becomes a labeled pause or stays unplaced with a reason. |
+| 1:40 to 2:00 | Export page, WebVTT in a text editor, sidecar JSON | The export holds approved cues only. The product supports a WCAG 1.2.5 workflow and does not claim conformance. It is pre-alpha and no live pipeline run is recorded. |
+
+End on the public repo URL and the words "Frankenstein category". Keep the video under three minutes, public on YouTube, with no third-party music or trademarks. Map each segment to a judging criterion: the first 15 seconds cover Potential Impact, the studio and scheduler cover Technological Implementation and Innovation, the coherent three-pane layout covers Design, and the whole video covers Presentation.

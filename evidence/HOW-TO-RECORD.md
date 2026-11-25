@@ -13,9 +13,9 @@ The logs in `evidence/runs/` are script runs. A script run is a command typed in
 5. Commit the record in its own commit, for example `docs: record style-check hook run`.
 6. Then fill the Proof cell in `KIRO_USAGE.md` with the path or commit SHA, and update `docs/PROOF-MAP.md`.
 
-## Triggering the ten hooks in Kiro
+## Triggering the eleven hooks in Kiro
 
-Open the repository as a workspace in the Kiro IDE. Open the Agent Hooks view and check that the hook shows as enabled. All ten are `fileEdited` hooks that ask the agent to do something. Edit and save a matching file, then watch the chat for the agent's reply. Revert the edit afterwards unless it is a real change.
+Open the repository as a workspace in the Kiro IDE. Open the Agent Hooks view and check that the hook shows as enabled. All eleven are `fileEdited` hooks that ask the agent to do something. Edit and save a matching file, then watch the chat for the agent's reply. Revert the edit afterwards unless it is a real change.
 
 | Hook | Save a file matching | What the run should show | Save the record as |
 |---|---|---|---|
@@ -29,6 +29,7 @@ Open the repository as a workspace in the Kiro IDE. Open the Agent Hooks view an
 | link-check | any `*.md` | `npm run links:check` ran | `evidence/hooks/link-check/<timestamp>.md` |
 | validate-vtt | any `*.vtt` or `core/src/webvtt/**/*.ts` | `npm run validate:vtt` ran on the file and its exit status was reported | `evidence/hooks/validate-vtt/<timestamp>.md` |
 | video-without-descriptions-lint | any `*.html`, `*.tsx`, `*.jsx`, `*.md` | The Usher CLI runs (`npm run usher:lint -- <paths>` exists in `apps/usher`) and its exit status is reported. Check the hook file for the prompt it currently gives | `evidence/hooks/video-without-descriptions-lint/<timestamp>.md` |
+| integrate-new-agent | any `.kiro/agents/*.md` | The agent lists the files it changed and `npm run kiro:check` and `npm run typecheck` ran | `evidence/hooks/integrate-new-agent/<timestamp>.md` |
 
 The exact trigger patterns live in `.kiro/hooks/*.kiro.hook`. If a table row and a hook file disagree, the hook file is right.
 

@@ -26,6 +26,22 @@ The claim is precise, and it is the only claim the project makes about schedulin
 
 The guarantee covers placement only. It says nothing about whether a description is accurate or sufficient. The product supports a WCAG 1.2.5 (audio description, prerecorded) workflow. It does not claim that any video or page conforms to WCAG.
 
+## Category and competitive position
+
+Kiroween 2026 category: **Frankenstein**. The app stitches together ffmpeg shot detection, Bedrock vision, OCR title cards, Polly audio measurement, a deterministic scheduler, a local MCP server and a human approval gate. The unexpected result is a description track that cannot collide with speech. It is a chimera with one precise guarantee.
+
+The 2025 gallery had 747 projects. Dead tech revival, haunted interfaces and developer tools were the dominant clusters. Accessibility appeared in only a handful of entries, and no project targeted audio description. That white space is the reason this idea is worth building.
+
+One pipeline has four entry points: the Booth studio, the browser scheduler widget, the Usher CLI and Kiro Power, and the Projectionist MCP server. The 2025 first place project proved a similar idea with two applications on one skeleton.
+
+## Judge quick start
+
+1. Open the home page and run the scheduler widget. It works in the browser with no login.
+2. Open the labeled demo project to see cues, statuses and decisions. No upload is needed.
+3. Use the invite code in the submission form to enter describer mode and approve a cue.
+
+The two minute recording plan is in [`DEMO-SCRIPT`](docs/DEMO-SCRIPT.md).
+
 ## Who it is for
 
 - **Describers** who want a first draft that they can check line by line.
@@ -180,7 +196,10 @@ The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
 | [`.kiro/specs/ghost-narrator/requirements.md`](.kiro/specs/ghost-narrator/requirements.md) | The requirements, the single source of requirement ids |
 | [`.kiro/specs/ghost-narrator/tasks.md`](.kiro/specs/ghost-narrator/tasks.md) | Task list with owners and dates |
 | [`KIRO_USAGE.md`](KIRO_USAGE.md) | How Kiro was used in this project, with the status of each item |
+| [`DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) | Two minute video plan for the submission |
 | [`CHANGELOG.md`](CHANGELOG.md) | Notable changes |
+
+Competition notes, audits and decision logs are local working files. They are gitignored and are not part of the public submission.
 
 ## Contributing, security and license
 

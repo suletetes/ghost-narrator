@@ -31,6 +31,17 @@ npm-debug.log*
 # local agent task folders (never commit)
 .agents/
 
+# internal competition strategy and audit notes (local only, not part of the public submission)
+docs/KIROWEEN-2025-COMPETITIVE-ANALYSIS.md
+docs/KIROWEEN-2025-PROJECT-INDEX.md
+docs/KIROWEEN-2026-COMPLIANCE.md
+docs/SKILL-APPLICATION-LOG.md
+docs/WINNER-TEARDOWN-INTERACTIONKIT.md
+docs/FINAL-DECISIONS.md
+docs/PROJECT-SCORE.md
+docs/AUDITOR-PROMPT-v2.md
+docs/POST-ANALYSIS-TODO.md
+
 # NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.
 
 # browser test output (Playwright)

@@ -1,10 +1,12 @@
 import type { GoldenCase } from "./eval";
 
 /**
- * A small golden set for the three prompt families. Labels were curated during the 2026-11-18
- * audit from the documented rules, not measured from a human describer. Replace `expected` with
- * human labels before using this as a release gate. The cases carry no video or model call: each
- * response is a recorded answer, so scoring is offline and repeatable.
+ * A golden set for the three prompt families. Labels were curated from the documented rules, not
+ * measured from a human describer. The extra boundary cases were added on 2026-11-24 to cover the
+ * 20 word edge, a second hedge phrase, case-only duplication, a single critic finding and two OCR
+ * mismatch shapes. Replace `expected` with human labels before using this as a release gate. The
+ * cases carry no video or model call: each response is a recorded answer, so scoring is offline
+ * and repeatable.
  */
 export const GOLDEN_CASES: readonly GoldenCase[] = [
   {
@@ -85,5 +87,57 @@ export const GOLDEN_CASES: readonly GoldenCase[] = [
     reference: "",
     expected: { length: 10, speculation: 10, duplication: 10, exactness: 10 },
     note: "A card with no readable text is valid.",
+  },
+  {
+    id: "draft-21-words",
+    kind: "draft",
+    userMessage: "Prompt version: draft-v1",
+    response:
+      "A woman in a red coat walks along a wet street past a shop holding a black umbrella in light rain.",
+    expected: { length: 9, speculation: 10, duplication: 10 },
+    note: "Twenty one words. One word over the limit scores 9, not 0. Boundary case for the judge.",
+  },
+  {
+    id: "draft-hedge-perhaps",
+    kind: "draft",
+    userMessage: "Prompt version: draft-v1",
+    response: "A person perhaps waits by the door.",
+    expected: { length: 10, speculation: 0, duplication: 10 },
+    note: "The hedge perhaps interprets state of mind. Covers a second hedge phrase.",
+  },
+  {
+    id: "draft-duplicate-case-only",
+    kind: "draft",
+    userMessage: "Prompt version: draft-v1",
+    response: "A dog sits by the door.",
+    neighbors: ["a dog sits by the door."],
+    expected: { length: 10, speculation: 10, duplication: 0 },
+    note: "Same words, different capitalization. The deterministic rule lowercases before comparing.",
+  },
+  {
+    id: "critic-continuity-only",
+    kind: "critic",
+    userMessage: "<cue>\n  A dog runs across the grass.\n</cue>",
+    response: '{"findings":[{"check":"continuity","result":"ok","note":"Names match."}]}',
+    expected: { length: 10, speculation: 10, duplication: 10 },
+    note: "A single semantic finding. The critic system now asks the model to focus on these.",
+  },
+  {
+    id: "ocr-punctuation-difference",
+    kind: "ocr",
+    userMessage: "The title card image follows.",
+    response: "THE END.",
+    reference: "THE END",
+    expected: { length: 10, speculation: 10, duplication: 10, exactness: 3 },
+    note: "A trailing period is not normalized by the offline rule. The live judge may score this differently.",
+  },
+  {
+    id: "ocr-missing-text",
+    kind: "ocr",
+    userMessage: "The title card image follows.",
+    response: "",
+    reference: "EXIT",
+    expected: { length: 10, speculation: 10, duplication: 10, exactness: 0 },
+    note: "An empty answer against a card with text scores zero exactness.",
   },
 ];

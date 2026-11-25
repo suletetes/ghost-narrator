@@ -50,11 +50,11 @@ MUST DO (submission will fail without these)
 
 4. CHOOSE YOUR HACKATHON CATEGORY
    Pick one on the Devpost form:
-   - Resurrection (bringing audio description tooling back with AI)   <- fits best
+   - Resurrection (bringing audio description tooling back with AI)
    - Frankenstein (stitching AI + deterministic scheduler + human gate)
    - Costume Contest (polished haunting UI)
    - Skeleton Crew (needs two separate app folders -- skip unless you add a second app)
-   Chosen as Resurrection on 2026-11-18 (D-013, ADR 0011).
+   Chosen as Frankenstein on 2026-11-25 (D-013, ADR 0016). ADR 0011 recorded Resurrection on 2026-11-18 and is superseded on this point.
 
 5. SUBMIT THE DEVPOST FORM
    Use devpost-answers.txt for every field.

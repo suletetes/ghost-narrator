@@ -41,6 +41,7 @@ docs/FINAL-DECISIONS.md
 docs/PROJECT-SCORE.md
 docs/AUDITOR-PROMPT-v2.md
 docs/POST-ANALYSIS-TODO.md
+docs/LIVE-DEPLOYMENT-HANDOFF.md
 
 # NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.
 

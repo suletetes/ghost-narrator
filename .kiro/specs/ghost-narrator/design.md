@@ -600,7 +600,7 @@ Decision ids `D-NNN` are defined only in this table. Other documents cite them a
 | D-010 | Retention period for each object type (table in `docs/SECURITY-MODEL.md`, Assumption A-17). | Decision pending, owner task T-031. |
 | D-011 | Print of the public-domain film used for the demo. No rights record exists, so REQ-DEM-001 is Planned. | Decision pending, task T-026. |
 | D-012 | Hosting plan that keeps the app online until 2027-01-29 after the AWS Free plan window (`docs/COST.md`, hosting window). | Decision pending, owner task T-030. |
-| D-013 | Kiroween category for the submission (ADR 0011). | Decided on 2026-11-18: Resurrection. |
+| D-013 | Kiroween category for the submission (ADR 0011, ADR 0016). | Changed on 2026-11-25: Frankenstein. ADR 0016 supersedes the earlier Resurrection choice. |
 | D-014 | The pure authorization checks (session class, owner match, constant-time invite comparison) live in `core/src/authz.ts`. Cookie and storage code lives in Booth. | Decided. Implemented in PC-T15. |
 | D-015 | Transitions run in Booth through `core.transition`. The Worker is system-only, and `worker/src/transition.ts` moves to Booth. | Decided. Move in BS-T08. |
 | D-016 | Route contract: `/app` and `/app/[projectId]`, as in booth-studio requirements section 3. The flat `/projects`, `/studio` and `/settings` routes are a prototype until BS-T16. | Decided. Migration in BS-T16. |

@@ -5,6 +5,16 @@ Amazon DynamoDB, Amazon S3, Vercel, ffmpeg, WebVTT, fast-check, Vitest, Playwrig
 Kiro, MCP, accessibility, audio-description, WCAG, human-in-the-loop, scheduler,
 property-based-testing
 
+**Category:** Frankenstein
+
+**Category fit:** ffmpeg, Bedrock vision, OCR, Polly, a deterministic scheduler and a
+human review gate are stitched into one app. The unexpected result is a description
+track that cannot collide with speech.
+
+**Judge quick start:** The home page runs the scheduler in the browser with no login.
+Open the labeled demo project to see cues and decisions. A deployment URL is added to
+the submission form when available. The two minute demo plan is in `docs/DEMO-SCRIPT.md`.
+
 ---
 
 ## Inspiration
@@ -53,6 +63,17 @@ The honest claim is stated once and not embellished:
 The claim is about scheduling only. It says nothing about whether a
 description is accurate. The product supports a WCAG 1.2.5 workflow. It
 does not assert that any video or page conforms to WCAG.
+
+### One core, four surfaces
+
+The pipeline has one deterministic core and four entry points:
+
+- **Booth studio** for review, timeline and export.
+- **Scheduler widget** on the home page, which runs the core in the browser with no login.
+- **Usher CLI and Kiro Power**, which find videos that have no description track.
+- **Projectionist MCP server**, with four tools for inspecting a clip before the worker runs.
+
+They are separate ways into the same system, like the two applications built on the 2025 first place skeleton. One change to the scheduler reaches every surface that schedules.
 
 ### Eight pipeline stages
 
@@ -143,6 +164,20 @@ worker runs. The server starts over stdio and is configured in
 Kiro shaped every layer of this build. Here is what that looked like in
 practice, with the artifact path for each item.
 
+### Kiro at a glance
+
+| Kiro feature | How I used it | Why it mattered |
+|---|---|---|
+| Specs | Five spec files with 233 EARS requirements. `npm run spec:check` guards ids and mappings | Product decisions were written down before code, including the exact scheduling guarantee |
+| Steering | Twelve files. `npm run style:check` enforces the writing rule. Honesty and security rules govern claims and model output | Rules shaped the code: strict schemas, data blocks for OCR text, no invented statistics |
+| Hooks | Eleven hook files; nine event configurations. Ten are checks for style, types, PBT, accessibility and links. One wires a new agent into four files. A parse test checks the files | Checks sit next to the work, and one hook removes integration toil. No hook run is recorded, so this is configuration, not observed runs |
+| Custom agents | Six advisory role cards with JSON configs, routed through `.kiro/crew.md` | A clear line between drafting and authority. No agent run output is recorded |
+| MCP | Context7 for documentation and a local Projectionist server with four tools | Documentation lookup and raw pipeline inspection. No real clip has run through the tools |
+| Prompt evaluation | Fifteen golden cases scored offline, with a live judge that must differ from the model under test | Prompt changes can be measured without an AWS call |
+| Usher Kiro Power | `usher lint` finds `<video>` elements with no description track | Kiro extends into a concrete accessibility check, not just a coding aid |
+
+No hook run, agent run or Crew run is recorded in this environment. The rows describe committed configuration and script runs that have logs.
+
 ### Specs first
 
 The `.kiro/specs/` tree holds five specification files: an umbrella
@@ -179,7 +214,9 @@ render and on export.
 
 ### Eight hooks
 
-Ten hooks live in `.kiro/hooks/`. Eight fire on the events that matter most:
+Eleven hook files live in `.kiro/hooks/`. Nine are configured for the events that matter most.
+A parse test checks that the files are valid. No Kiro hook run is recorded in this
+environment, so the table describes configuration and not an observed run:
 
 | Hook | What it guards |
 |---|---|
@@ -191,11 +228,12 @@ Ten hooks live in `.kiro/hooks/`. Eight fire on the events that matter most:
 | `prompt-injection-review` | Checks prompts and parsers for injection paths |
 | `spec-integrity` | Runs `spec:check` and `links:check` on spec changes |
 | `link-check` | Internal link validation on Markdown changes |
+| `integrate-new-agent` | Wires a new role card into the Crew workflow, the usage inventory, the config test and this story |
 
-The `pbt-on-core-change` hook meant that every edit to the scheduler
-was tested against the ten properties before it could be committed.
-That is not a process rule. It is a mechanical check that fires on
-save.
+The `pbt-on-core-change` hook is configured to ask an agent to run the
+property tests on a core change. No hook run is recorded. The property
+tests themselves were run from a shell and the logs are in `evidence/pbt/`.
+Those are script runs, not Kiro hook runs.
 
 ### Six custom agents
 
@@ -209,9 +247,9 @@ Six custom agents are configured in `.kiro/agents/`:
 - `test-engineer` maps requirements to tests and proposes test cases that can fail.
 
 Each agent has a Markdown role card and a JSON config file following
-the Kiro custom agent reference. The agents are advisory. No agent
-approves a cue, applies a change, or publishes an export. That is a
-hard rule in `.kiro/crew.md`.
+the Kiro custom agent reference. No agent run output is recorded. The
+agents are advisory. No agent approves a cue, applies a change, or
+publishes an export. That is a hard rule in `.kiro/crew.md`.
 
 ### The Usher Kiro Power
 
@@ -304,14 +342,16 @@ to that rule.
 This project is pre-alpha. No real clip has run through the full live
 pipeline with a production video. The cost model is built from verified
 per-token prices and modeled workload sizes, not from a measured run.
-The Booth studio is deployed and accessible at the demo URL.
+The Booth studio runs locally in memory mode. A deployment URL is
+added to the submission form when it exists.
 
 Items that are not done are labeled Planned or Not done in every
 file they appear in, with an owner task id. Nothing is hidden.
 
-The property test suite has 1521 passing tests at HEAD. Property P4
-has one expected failure with a fixed seed, recorded honestly in
-`evidence/pbt/` and `docs/adr/0014-scheduler-algorithm.md`.
+The property test suite is recorded in `evidence/pbt/`. The last full
+audit run is in `docs/AUDIT-2026-11-15.md`. Property P4 has one expected
+failure with a fixed seed, recorded honestly in `evidence/pbt/` and
+`docs/adr/0014-scheduler-algorithm.md`.
 
 Keyboard and screen reader passes against the studio are not done.
 The accessibility reviewer agent is configured. The passes themselves

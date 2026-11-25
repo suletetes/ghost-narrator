@@ -11,7 +11,7 @@ Ghost Narrator
 
 === Elevator pitch (200 chars max) ===
 
-AI drafts audio descriptions from video frames. I approve every line. A deterministic scheduler places each approved line so it never overlaps speech, another description, or a title card read aloud.
+Frankenstein stack: ffmpeg, vision and Polly make a ghost that narrates video only in the gaps, so blind viewers never lose a word of speech. A human approves every line.
 
 
 === About the project (paste the full Markdown from docs/devpost-story.md) ===
@@ -58,7 +58,9 @@ https://github.com/suletetes/ghost-narrator
 
 === Testing instructions for judges (not public) ===
 
-The Booth studio is deployed at the URL above.
+Open the Booth studio at the URL above. If the deployment is not live yet,
+run `npm run dev --workspace @ghost-narrator/booth`. Without DDB_TABLE the
+studio keeps data in memory, so no AWS account is needed.
 
 To review cues without uploading a video, use the labeled demo project
 visible on the project list page. No login is needed to browse the
@@ -68,7 +70,11 @@ To unlock the reviewer role and approve or edit cues, go to /invite
 and enter the invite code: [add invite code before submitting]
 
 The scheduler widget on the home page (/) runs the core scheduler
-in the browser with no login required.
+in the browser with no login required. The two minute recording plan is
+in docs/DEMO-SCRIPT.md.
+
+Public demo video on YouTube (under three minutes):
+[add public YouTube URL before submitting]
 
 Source code and all instructions are at:
 https://github.com/suletetes/ghost-narrator
@@ -76,44 +82,46 @@ https://github.com/suletetes/ghost-narrator
 
 === How your project meets the main technology requirement (Kiro usage) ===
 
-I used Kiro CLI as the primary interface for the entire build.
+I built the artifacts with Kiro and kept the evidence boundary explicit.
+Every item below points to a committed file. Where no session record exists,
+I say so instead of claiming the tool ran.
+
+KIRO APPS: One Kiro CLI session is recorded at
+evidence/kiro-cli/2026-11-15-audit-session.md. No hook fired in that session.
+No IDE, Web or Crew session record exists, so I do not claim a comparison
+between them. The Kiro Crew workflow is written in .kiro/crew.md.
 
 SPECS: Five specification files in .kiro/specs/ define 233 requirements
 in EARS format across the umbrella ghost-narrator spec and four focused
 specs (projectionist-core, booth-studio, usher-cli, projectionist-mcp).
-Each requirement has at most one SHALL clause. npm run spec:check fails
-on any violation. Writing specs before code forced every architectural
-decision into writing: what the scheduler guarantee covers, what the
-cue lifecycle allows, what the export must and must not contain, and
-where the human is the only actor who can change a status.
+npm run spec:check fails on a requirement id problem or an unmapped task.
+Seven requirements still restate one obligation twice and are listed with
+a rationale in .kiro/specs/ghost-narrator/compound-allowlist.json. Writing
+specs first forced every architectural decision into writing: what the
+scheduler guarantee covers, what the cue lifecycle allows, what an export
+may contain, and where the human is the only actor who can change a status.
 
-STEERING: Twelve steering files in .kiro/steering/ are enforced
-constraints, not suggestions. writing-style.md bans em dashes and
-filler phrases and npm run style:check fails on a violation.
-honesty.md prohibits invented statistics and conformance claims the
-product cannot support. security.md requires model output to be parsed
-against a strict Zod schema and anything extracted from a video frame
-to be treated as data, never as an instruction. These rules shaped not
-just the text but the code: prompts put untrusted OCR output inside a
-delimited data block, the vision model has no tools and cannot call AWS,
-and cue text is escaped on render and on export.
+STEERING: Twelve steering files in .kiro/steering/ are enforced constraints,
+not suggestions. writing-style.md bans em dashes and filler phrases and
+npm run style:check fails on a violation. honesty.md bars invented numbers
+and conformance claims the product cannot support. security.md requires
+strict Zod parsing of model output and treats anything extracted from a
+video frame as data, never as an instruction. Those rules shaped the code:
+untrusted OCR text sits in a delimited data block, the vision model has no
+tools and cannot call AWS, and cue text is escaped on render and on export.
 
-HOOKS: Ten hook files in .kiro/hooks/. Eight fire on specific events:
-- style-check: style gate on every text file change
-- typecheck: TypeScript check on source changes
-- pbt-on-core-change: property tests on every change to core/
-- a11y-on-ui-change: accessibility review on every Booth UI change
-- kiro-ignore-guard: fails if .kiro/ appears in .gitignore
-- prompt-injection-review: checks prompts and parsers for injection paths
-- spec-integrity: runs spec:check and links:check on spec changes
-- link-check: internal link validation on Markdown changes
+HOOKS: Eleven hook files live in .kiro/hooks/. Nine are configured for these
+events: style-check, typecheck, pbt-on-core-change, a11y-on-ui-change,
+kiro-ignore-guard, prompt-injection-review, spec-integrity, link-check and
+integrate-new-agent. Ten are checks. The eleventh wires a new custom agent
+into the Crew workflow, the usage inventory, the config test and the story.
+A parse test in scripts/check-hooks.test.ts checks that the files are valid.
+The hook files are askAgent prompts. No Kiro hook run is recorded here, so
+I describe configuration rather than observed runs. How to record one is in
+evidence/HOW-TO-RECORD.md.
 
-The pbt-on-core-change hook meant every scheduler edit triggered the
-ten property tests before it could be committed. That is a mechanical
-check, not a process rule.
-
-CUSTOM AGENTS: Six agents in .kiro/agents/, each with a Markdown role
-card and a JSON config following the Kiro custom agent reference:
+CUSTOM AGENTS: Six agents in .kiro/agents/, each with a Markdown role card
+and a JSON config following the Kiro custom agent reference:
 - describer-critic: reviews draft cues against description guidelines
 - continuity-keeper: checks character name consistency across all cues
 - timing-auditor: reads a schedule and checks the ten timing properties
@@ -121,30 +129,34 @@ card and a JSON config following the Kiro custom agent reference:
 - security-reviewer: reviews prompt and parser changes for injection paths
 - test-engineer: maps requirements to tests and proposes cases that can fail
 
-No agent approves a cue, applies a change, or publishes an export.
-That rule is in .kiro/crew.md.
+No agent run output is recorded. The agents are advisory. No agent approves
+a cue, applies a change, or publishes an export. That rule is in .kiro/crew.md.
 
 MCP: mcp/projectionist/ is a local MCP server with four tools:
-detect_shots, detect_speech, extract_frames, and read_title_cards.
-Configured in .kiro/settings/mcp.json. The server starts over stdio.
-An agent running locally can call these tools against a clip to inspect
-raw pipeline output before the full worker runs. Context7 is also
-configured for live documentation lookup during development.
+detect_shots, detect_speech, extract_frames and read_title_cards. It is
+configured in .kiro/settings/mcp.json and starts over stdio; that startup
+is covered by a test. No real clip has run through the tools because ffmpeg
+and ffprobe were absent in the build environment. Context7 is also configured
+for documentation lookup during development.
 
-PROPERTY-BASED TESTING: Ten properties are defined in
-.kiro/specs/ghost-narrator/design.md section 7 and implemented in
-core/test/properties.test.ts with fast-check. The pbt-on-core-change
-hook triggers them on every core change. The greedy scheduler failed
-property P4 (enlarging a gap turned a placed cue unplaced). fast-check
-found the counterexample in a few hundred runs. The fix (algorithm 2,
-exact dynamic program) is in docs/adr/0014-scheduler-algorithm.md.
-Seeds and the shrunk counterexample are in evidence/pbt/. The test
-stays as an expected failure with a fixed seed because P4 still fails
-under some seeds. No test was deleted or softened to make the suite green.
+PROMPT ENGINEERING AND TESTING: The three prompt families are draft, critic
+and OCR. Their system prompts carry role framing, one positive example and one
+counterexample, and an exact JSON schema. The user message holds only escaped
+data. Ten properties are defined in .kiro/specs/ghost-narrator/design.md
+section 7 and implemented in core/test/properties.test.ts with fast-check.
+The greedy scheduler failed property P4, where enlarging a gap turned a placed
+cue into an unplaced one. fast-check found the counterexample in a few hundred
+runs from a shell. The fix, an exact dynamic program, is in
+docs/adr/0014-scheduler-algorithm.md, with seeds in evidence/pbt/. P4 still
+fails under some seeds, so the test stays an expected failure with a fixed
+seed. No test was deleted or softened to make the suite green. The offline
+prompt evaluation now has 15 recorded cases and passes with zero error under
+npm run eval:prompts. The recorded cases are in worker/src/drafter/eval-golden.ts.
 
-KIRO POWER: apps/usher/power/ defines a Kiro Power that runs
-usher lint on an HTML file from inside Kiro. It finds <video> elements
-without a <track kind="descriptions"> and reports them.
+KIRO POWER: apps/usher/power/ defines a Kiro Power that runs usher lint on
+an HTML file from inside Kiro. It finds <video> elements without a
+<track kind="descriptions"> and reports them. The power file exists; its use
+in a Kiro session is not recorded.
 
 
 === Disclose pre-existing code or work ===
@@ -179,6 +191,31 @@ NOT entering:
 
 [Add your blog post URL here. Must be on a third-party platform,
 published during the submission period, and mention Kiroween 2026]
+
+
+=== Social post draft, copy then paste the public URL above ===
+
+#KiroweenHackathon26
+
+I thought specs were paperwork until Kiro turned 233 of them into a build plan. Ghost Narrator drafts audio description from video, but a person approves every line and a deterministic scheduler keeps each line off speech. Steering files became gates that fail the build. fast-check found a scheduler bug I could not see by reading code. The lesson: the model drafts, the constraints hold, the human authors.
+
+Repo: https://github.com/suletetes/ghost-narrator
+
+
+=== Blog outline, publish on a third-party platform then paste the URL above ===
+
+Title: 233 specs, 12 steering files and one scheduler that cannot overlap speech
+
+Must state in the first paragraph that the post is written as part of Kiroween 2026.
+
+1. The accessibility problem and the sourced facts in README.md.
+2. Why the category is Frankenstein: ffmpeg, Bedrock, Polly, scheduler and a human gate.
+3. Specs first: 233 EARS requirements and what npm run spec:check enforces.
+4. Steering as constraints: style:check, honesty and the system/data boundary in the prompts.
+5. Property based testing: the P4 counterexample, the shrunk seed and the exact dynamic program in ADR 0014.
+6. What is not done: no live pipeline run, no deployed demo yet, no recorded Kiro hook run.
+
+Link to the public repo.
 
 
 === Were you registered for the Kiroween 2025 hackathon? ===

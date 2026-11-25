@@ -1,6 +1,6 @@
 # ADR 0011: Competition category and deadline tasks
 
-- **Status:** Accepted on 2026-11-18. The owner chose the Resurrection category.
+- **Status:** Accepted on 2026-11-18. Superseded in part on 2026-11-25 by [ADR 0016](0016-category-frankenstein.md), which changes only the category choice. All deadline tasks in this record stand.
 - **Date:** 2026-11-12
 - **Owner:** suletetes
 - **Related:** GAP-013, GAP-043, `docs/SUBMISSION-CHECKLIST.md`, T-036, T-039 to T-042
@@ -23,4 +23,4 @@ The category was decided only in T-036 (Dec 2), after the build and the video. T
 
 ## Owner confirmation needed
 
-The category is settled as Resurrection. The owner still decides which of T-040 to T-042 to keep.
+The category was settled as Resurrection on 2026-11-18 and changed to Frankenstein on 2026-11-25 by ADR 0016. The owner still decides which of T-040 to T-042 to keep.

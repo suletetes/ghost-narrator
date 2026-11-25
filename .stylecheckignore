@@ -20,3 +20,9 @@ evidence/booth-e2e/html/
 # Generated audit report. Its severity pictograms and em dashes are part of the reporting format,
 # not project-facing copy (the same rationale as the generated report above).
 bugs.md
+
+# Third-party hackathon data captured verbatim from the Devpost gallery and overview pages.
+# Em dashes, emoji and marketing phrases belong to the original submitters, not this project.
+docs/KIROWEEN-2025-PROJECT-INDEX.md
+docs/KIROWEEN-2025-COMPETITIVE-ANALYSIS.md
+docs/KIROWEEN-2026-COMPLIANCE.md

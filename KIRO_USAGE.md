@@ -58,9 +58,11 @@ Done means the prompt or config file is committed. It does not mean the agent ha
 | link-check | `.kiro/hooks/link-check.kiro.hook` | Done | d4aba53 |
 | validate-vtt | `.kiro/hooks/validate-vtt.kiro.hook` | Done | f05f464, 8fb0efd (script: `npm run validate:vtt`) |
 | video-without-descriptions-lint | `.kiro/hooks/video-without-descriptions-lint.kiro.hook` | Done | f2bbb7d, f3aa35d (script: `npm run usher:lint`) |
+| integrate-new-agent | `.kiro/hooks/integrate-new-agent.kiro.hook` | In progress | Not committed yet |
 | Hook files parse test (script run, not a hook run) | `scripts/check-hooks.test.ts` | Done | 7f305e4, `evidence/runs/2026-11-12-hooks-parse-test.md` |
 | Redacted hook run logs | `evidence/hooks/` | Planned | |
 
+The `integrate-new-agent` row is In progress because the file is added but not committed. It is the one builder hook; the other ten are checks. No hook run is recorded for any of them.
 Hook files are configuration. The parse test is an example-based test that checks the files are valid. It does not run a hook. A hook run log from inside Kiro is the only proof that a hook fired, and none is recorded yet. No Kiro agent or Crew output is recorded either. The Proof cells for hooks hold the commit that added or changed the file. How to record a hook run: `evidence/HOW-TO-RECORD.md`.
 
 ## 4. Spec-driven development

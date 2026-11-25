@@ -53,14 +53,14 @@ https://github.com/suletetes/ghost-narrator
 
 === Working demo URL ===
 
-[Add your Vercel deployment URL here after deploy - task T-033]
+https://ghost-narrator.vercel.app
 
 
 === Testing instructions for judges (not public) ===
 
-Open the Booth studio at the URL above. If the deployment is not live yet,
-run `npm run dev --workspace @ghost-narrator/booth`. Without DDB_TABLE the
-studio keeps data in memory, so no AWS account is needed.
+Open the Booth studio at the URL above. It is deployed and returns 200.
+The invite code is set in the Vercel Production environment. Ask the
+maintainer for the code rather than expecting it in this file.
 
 To review cues without uploading a video, use the labeled demo project
 visible on the project list page. No login is needed to browse the

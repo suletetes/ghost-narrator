@@ -62,3 +62,5 @@ docs/diagrams/build.mjs
 docs/diagrams/preview.mjs
 docs/diagrams/README.md
 docs/diagrams/svgkit.mjs
+
+.vercel

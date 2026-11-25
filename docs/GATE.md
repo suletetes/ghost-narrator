@@ -4,6 +4,10 @@
 **Owner:** suletetes
 **Related:** umbrella tasks T-014 to T-018 in `.kiro/specs/ghost-narrator/tasks.md`.
 
+## Deployment approval, 2026-11-25
+
+The owner approved deployment in chat and confirmed that the AWS account ending 8207 is theirs. Scope: `us-east-1`, Vercel team `suletete`, project `ghost-narrator`, model `amazon.nova-lite-v1:0`, budget email `sulea841@gmail.com`. The Bedrock API key from a different account is not used. The worker calls Bedrock through the account IAM role. Credentials were used in-session only and were not written to repository files. The judge invite code is generated in Vercel and is not printed or stored in the repo.
+
 ## Purpose
 
 Decide on 2026-11-13 whether to build Ghost Narrator or switch to the fallback. The hackathon deadline is Friday 2026-12-04 at 2:00 PM PT. Three weeks is enough to build one project well and not enough to rescue a project whose core idea fails.

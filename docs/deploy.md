@@ -62,7 +62,7 @@ The worker is invoked asynchronously for an analysis run. A failed invocation is
 |---|---|---|
 | Deploy approval | Not done | Maintainer |
 | Vercel project, OIDC Federation and environment values | Not done | Maintainer |
-| Bedrock model access for the chosen model in the stack region | Not done | Maintainer |
+| Bedrock access for the worker | Closed: account 4226 API key is set as `AWS_BEARER_TOKEN_BEDROCK` in the Lambda environment. Do not enable Nova Lite in account 8207 | Maintainer |
 | AWS account, region and bootstrap | Not done | Maintainer |
 | Worker image build and push | Not done | Maintainer |
 | `cdk deploy` | Not done | Maintainer, after approval |

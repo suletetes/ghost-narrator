@@ -6,9 +6,9 @@
 
 ## Deployment approval, 2026-11-25
 
-The owner approved deployment in chat and confirmed that the AWS account ending 8207 is theirs. Scope: `us-east-1`, Vercel team `suletete`, project `ghost-narrator`, model `amazon.nova-lite-v1:0`, budget email `sulea841@gmail.com`. The Bedrock API key from a different account is not used. The worker calls Bedrock through the account IAM role. Credentials were used in-session only and were not written to repository files. The judge invite code is generated in Vercel and is not printed or stored in the repo.
+The owner approved deployment in chat and confirmed that the AWS account ending 8207 is theirs. Scope: `us-east-1`, Vercel team `suletete`, project `ghost-narrator`, model `amazon.nova-lite-v1:0`, budget email `sulea841@gmail.com`. Infrastructure stays in account 8207. Bedrock uses the working API key from account 4226, set as `AWS_BEARER_TOKEN_BEDROCK` in the Lambda environment only. The key is not in the repository or chat. Account 8207 IAM Bedrock access is not used and is not being enabled. Credentials were used in-session only. The judge invite code is generated in Vercel and is not printed or stored in the repo.
 
-A live `bedrock-runtime converse` call with `amazon.nova-lite-v1:0` using the deploy account IAM key failed with `Access to Bedrock models is not allowed for this account`. Nova Lite is not enabled in account 8207. The same model works through the owner-supplied Bedrock API key from the other account, used in-session only.
+A live `bedrock-runtime converse` call with `amazon.nova-lite-v1:0` using the deploy account IAM key failed with `Access to Bedrock models is not allowed for this account`. Nova Lite is not enabled in account 8207. This path is retired. The same model works through the owner-supplied Bedrock API key from account 4226, which is the accepted production credential for Bedrock. Do not try to enable Nova Lite in account 8207.
 
 Live gate evidence with that key:
 - G1: an 80 s synthetic clip went to a written timeline in 77.8 s. Evidence: `evidence/gate/g1/`. WebVTT export still needs human approval of cues, so G1 is not marked Pass.

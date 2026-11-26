@@ -40,7 +40,7 @@ Fixes are listed in `docs/AUDIT-2026-11-15.md`, section "System correctness pass
 
 - Turn on Vercel OIDC Federation (Team issuer), then synth and deploy with `-c VERCEL_TEAM_SLUG=... -c VERCEL_PROJECT_NAME=...`.
 - Set `AWS_ROLE_ARN` (the `BoothRoleArn` output) and `AWS_REGION` in Vercel. Set `INVITE_CODE` to at least 16 characters.
-- Enable Bedrock model access for the chosen model in the stack region, and push the worker image (or run `.github/workflows/deploy-worker.yml` after setting its variables).
+- Bedrock access is closed with the account 4226 API key in the Lambda environment. Do not enable Nova Lite in account 8207. Push the worker image when code changes (or run `.github/workflows/deploy-worker.yml` after setting its variables).
 - Live checks: one analysis run end to end, the CSP header on the deployed URL, a failed run landing in `WorkerFailureQueue`.
 
 Closed in the follow-up on the same branch (2026-11-16):

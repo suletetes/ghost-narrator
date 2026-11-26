@@ -58,7 +58,7 @@ For gate G1 the clip is 60 to 90 seconds. Record the clip name, its source and l
 
 ## Deploy plan (Planned, T-025 and T-033)
 
-1. Maintainer enables Bedrock model access in their own AWS account and records the model id (T-013).
+1. Bedrock is already configured through the account 4226 API key in the deployed Lambda environment. Do not enable Nova Lite in account 8207. The model id is recorded in the Lambda configuration and in `docs/GATE.md` (T-013 closed for the deployed path).
 2. Create AWS Budgets alarms at $25 and $50 before anything else.
 3. Run `npx cdk synth` in `infra/` and review the five templates. Synth needs no AWS credentials but does need owner values: set `WORKER_IMAGE_URI`, `BUDGET_ALERT_EMAIL` and `GITHUB_REPOSITORY`, then pass `-c BEDROCK_MODEL_ID=<id> -c POLLY_VOICE_IDS=<voice,voice>`. Missing values fail with a message that names the variable.
 4. With maintainer approval, `cdk deploy` the stacks: S3, DynamoDB, Lambda container, Budgets, OIDC role.

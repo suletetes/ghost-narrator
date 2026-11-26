@@ -16,7 +16,13 @@ Live gate evidence with that key:
 - G3: 8 of 8 title cards were read exactly, 100 percent, in `evidence/gate/g3/`. This meets the G3 threshold on a synthetic clip.
 - G6: still needs the AWS bill for the live runs.
 
-A prompt fix was required: Nova Lite wrapped JSON in markdown fences and the strict parser rejected it. `worker/src/drafter/prompt.ts` now tells the model to start with `{` and end with `}`. The worker image was rebuilt, pushed, and the Lambda function code was updated to digest `sha256:ca4917194fc41aaf8e52428c45a5f188fb0b6d58ddfdeb494add5e313fdd313e`. The function is reachable and returns `E_VALIDATION` for an invalid event.
+A prompt fix was required: Nova Lite wrapped JSON in markdown fences and the strict parser rejected it. `worker/src/drafter/prompt.ts` now tells the model to start with `{` and end with `}`. `worker/src/drafter/bedrock.ts` now unwraps one optional markdown fence before strict JSON parsing and schema validation; malformed JSON and extra keys are still rejected.
+
+The worker image was rebuilt twice. The first image used musl-linked Alpine ffmpeg binaries and failed at probe with `E_FFMPEG` in the deployed Lambda. The final image uses static ffmpeg 7.0.2 binaries in `ffmpeg-static`, digest `sha256:a2576fce0054fa993f08590a1059dc83e86395b6dc9f4c6ddd1ad3a453ddb180` as the base. The worker function was updated to digest `sha256:b9a487e310895e7514301b2ccb2b20cc8633be20fcecbc3dccf8ac62d33a148f`.
+
+The Bedrock API key from account 4226 is set as `AWS_BEARER_TOKEN_BEDROCK` in the Lambda environment only. It is not in the repository. The deploy account remains 8207.
+
+A live deployed end-to-end run through the Booth API on 2026-11-26 created project `6ffb1e3bb728d86c83ff9e1349c45222`, uploaded the 40 s synthetic clip, started analysis, and completed all eight stages with zero failed shots in about 45 s. The temporary invite code used for that test was replaced by a fresh random code and Vercel was redeployed.
 
 ## Purpose
 

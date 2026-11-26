@@ -73,16 +73,28 @@ export function modelIdFromEnv(env: Record<string, string | undefined>): Result<
 }
 
 /**
- * Parses model output as exact JSON and checks it against the schema. Output that does not parse
- * or does not match is rejected, not repaired (steering: security, item 1).
+ * Removes one surrounding markdown code fence, if present. Nova Lite sometimes wraps valid JSON
+ * in ```json even when the prompt forbids it. This only unwraps the fence. The JSON inside is
+ * still parsed exactly and checked by the strict schema, so malformed or extra-key output is
+ * still rejected (steering: security, item 1).
  */
-function parseModelJson<T>(
+export function unwrapJsonFence(text: string): string {
+  const trimmed = text.trim();
+  const match = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
+  return match ? match[1]!.trim() : trimmed;
+}
+
+/**
+ * Parses model output as JSON after removing an optional fence, then checks the strict schema.
+ * Output that does not parse or does not match is rejected, not repaired.
+ */
+export function parseModelJson<T>(
   text: string,
   schema: { safeParse(value: unknown): { success: true; data: T } | { success: false } },
 ): T | null {
   let raw: unknown;
   try {
-    raw = JSON.parse(text);
+    raw = JSON.parse(unwrapJsonFence(text));
   } catch {
     return null;
   }

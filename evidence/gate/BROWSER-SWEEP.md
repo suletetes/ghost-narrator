@@ -77,7 +77,7 @@ Two public CC0 samples were fetched and used as real encoded video, not authored
 - 5 s `flower.mp4`: uploaded, all eight stages done in 6.2 s. Draft: "A close-up of a small red flower with a yellow center, surrounded by purple and green leaves." Approval worked; export correctly blocked because a single 5 s shot has no dialogue gap.
 - 65 s clip built from the two real samples with silent audio: all eight stages done in about 28 s with seven accurate drafts. Approving all seven produced five placed cues and two unplaced; extend of the two unplaced returned `E_PAUSE_DOES_NOT_FIT`.
 - Final 65 s run approving one placeable cue: export 200. WebVTT (352 bytes) contained the exact cue text with timestamp `00:00:35.040 --> 00:00:49.944`; sidecar JSON valid; audio mix 151 KB `audio/mp4`.
-- The audio mix was decoded in-browser: 80.016 s, mono, 48 kHz, peak 0.395, RMS 0.0136, with 160,131 non-zero samples out of 3,840,766 — valid, non-silent audio. A human ear has not judged quality.
+- The audio mix was decoded in-browser: 80.016 s, mono, 48 kHz, peak 0.395, RMS 0.0136, with 160,131 non-zero samples out of 3,840,766 - valid, non-silent audio. A human ear has not judged quality.
 
 ## Still requires a person
 

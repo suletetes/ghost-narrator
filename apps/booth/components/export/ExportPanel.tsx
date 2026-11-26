@@ -285,7 +285,7 @@ export function ExportPanel({ projectId }: { projectId: string }) {
               </span>
             </li>
             <li data-optional="true">
-              <span className="gn-mono gn-xp-ext">.mp3</span>
+              <span className="gn-mono gn-xp-ext">.m4a</span>
               <span>
                 <strong>Audio mix (optional)</strong>
                 <span className="gn-st-muted"> Rendered speech mixed with the original audio.</span>

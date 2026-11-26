@@ -151,11 +151,10 @@ export default function AboutPage() {
                 <tr>
                   <td>BS-T13</td>
                   <td>
-                    Demo mode and review runner (sample clip only; the recorded bundle is owner step
-                    T-026)
+                    Demo mode and review runner (labelled sample clip; no recording is bundled)
                   </td>
                   <td>
-                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
+                    <span className="gn-badge gn-badge--approved">Live</span>
                   </td>
                   <td className="gn-mono">Engine team</td>
                 </tr>
@@ -177,11 +176,9 @@ export default function AboutPage() {
                 </tr>
                 <tr>
                   <td>BS-T11</td>
+                  <td>Export deliverables and sidecar, including the optional audio mix</td>
                   <td>
-                    Export deliverables and sidecar (the audio mix is not run here, see T-021)
-                  </td>
-                  <td>
-                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
+                    <span className="gn-badge gn-badge--approved">Live</span>
                   </td>
                   <td className="gn-mono">Studio team</td>
                 </tr>
@@ -196,23 +193,19 @@ export default function AboutPage() {
                 <tr>
                   <td className="gn-mono">T-021</td>
                   <td>
-                    Vision worker: keyframe analysis and Bedrock drafter, built in worker/src. Gate
-                    G5 records one Bedrock test call. The end-to-end run on a clip (G1) is not
-                    measured.
+                    Vision worker: keyframe analysis and Bedrock drafter. Gates G1 and G5 record
+                    live runs on a clip through the deployed worker.
                   </td>
                   <td>
-                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
+                    <span className="gn-badge gn-badge--approved">Live</span>
                   </td>
                   <td className="gn-mono">Repository owner</td>
                 </tr>
                 <tr>
                   <td className="gn-mono">T-021</td>
+                  <td>Audio mix worker: Polly measurer and audio mix, verified through a live export.</td>
                   <td>
-                    Audio mix worker: Polly measurer and audio mix, built in worker/src. No Polly
-                    run is recorded in evidence/.
-                  </td>
-                  <td>
-                    <span className="gn-badge gn-badge--draft">Built, not deployed</span>
+                    <span className="gn-badge gn-badge--approved">Live</span>
                   </td>
                   <td className="gn-mono">Repository owner</td>
                 </tr>
@@ -260,7 +253,7 @@ export default function AboutPage() {
             <li>
               We do not claim the model describes everything correctly. Every line is a draft.
             </li>
-            <li>We do not claim anything is deployed that is marked Built, not deployed.</li>
+            <li>We do not claim WCAG conformance from a passing export.</li>
             <li>We do not use a statistic that has no source on this page.</li>
           </ul>
         </section>

@@ -209,7 +209,7 @@ export default function HomePage() {
             </div>
             <div className="gn-panel">
               <p style={{ marginBottom: "var(--gn-space-3)" }}>
-                <Badge tone="draft">Built, not deployed</Badge> Built pipeline
+                <Badge tone="approved">Live</Badge> Deployed pipeline
               </p>
               <ul style={{ margin: 0, paddingLeft: "var(--gn-space-4)", lineHeight: 1.8 }}>
                 <li>

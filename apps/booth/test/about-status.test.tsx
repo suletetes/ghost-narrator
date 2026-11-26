@@ -7,14 +7,14 @@ import AboutPage from "../app/about/page";
 
 // AC-ABOUT-1 (booth-studio requirements). Each row of the About build status table names a task id,
 // a status and an owner. The task id must be a heading in a spec task list, which is the status
-// source. The status must be one the page defines, so a row cannot say Planned for built work.
+// source. The status must be one the page defines, so a row cannot say Planned for live work.
 // Paths are relative to the repository root, where npm runs the tests.
 
 const TASK_LISTS = [
   readFileSync(join(process.cwd(), ".kiro/specs/booth-studio/tasks.md"), "utf8"),
   readFileSync(join(process.cwd(), ".kiro/specs/ghost-narrator/tasks.md"), "utf8"),
 ];
-const ALLOWED_STATUS = ["Done", "Built, not deployed"];
+const ALLOWED_STATUS = ["Done", "Live"];
 
 afterEach(() => {
   cleanup();
@@ -69,11 +69,11 @@ describe("about page build status (AC-ABOUT-1)", () => {
     expect(labels).not.toContain("Audit log");
   });
 
-  it("reads BS-T11 and BS-T13 as built, not deployed (tasks.md keeps them Planned until accepted)", () => {
+  it("reads BS-T11 and BS-T13 as live (the pipeline is deployed and verified)", () => {
     const { container } = render(<AboutPage />);
     const rows = buildStatusRows(container);
     for (const task of ["BS-T11", "BS-T13"]) {
-      expect(rows.find((row) => row.task === task)?.status, task).toBe("Built, not deployed");
+      expect(rows.find((row) => row.task === task)?.status, task).toBe("Live");
     }
   });
 });

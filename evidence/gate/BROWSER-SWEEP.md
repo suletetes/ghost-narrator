@@ -41,6 +41,44 @@ Lighthouse on `/`, `/about`, `/app`: accessibility 1, best practices 1, SEO 1. O
 
 Full suite: 1735 passed, 63 skipped, 164 files. `style:check` and `links:check` pass. Lighthouse scores unchanged. The deployed pages show "Live", the export panel shows `.m4a`, and the old test invite code is rejected.
 
+## Second sweep: previously untested surfaces, 2026-11-26
+
+Run with Playwright against the production alias using Chromium, Firefox and WebKit, plus real footage and API boundary tests.
+
+### Cross-browser and mobile
+
+| Check | Result |
+|---|---|
+| Six routes on all three engines, desktop 1280x800 and mobile 375x812 | All 200, no console errors, no horizontal overflow on any page |
+| Mobile Menu button | Opens and shows Home, Demo, Projects, About on all three |
+| Wrong invite code | 401 on Firefox and WebKit |
+| Command palette | Ctrl+K on Chromium/Firefox, Meta+K on WebKit opens Command menu |
+| Real offline (browser context set offline) | Offline banner appears and clears on reconnect in all three engines; offline navigation fails as expected. Earlier WebKit "not shown" was a timing artifact of the first script |
+
+All `net::ERR_ABORTED`, `NS_BINDING_ABORTED` and "Load request cancelled" entries were requests aborted by navigating to the next page, not application failures.
+
+### API boundaries
+
+| Check | Result |
+|---|---|
+| 11 rapid wrong invite attempts | First 10 return 401; 11th returns 429 with `Retry-After: 60` |
+| Oversized upload (501 MB) | 400 `E_VALIDATION` on `sizeBytes` |
+| Invalid content type, zero size | 400 `E_VALIDATION` |
+| Valid upload-url request | 200 with a presigned URL |
+| Empty title, 121-character title, extra body key | 400 `E_VALIDATION` |
+| 501 shot ids | 400 `E_VALIDATION` |
+| Unknown cue id, 65-character idempotency key | 400 `E_VALIDATION` |
+| Cue extend where a pause cannot fit | 409 `E_PAUSE_DOES_NOT_FIT` (coded, no crash) |
+
+### Real footage through the live pipeline
+
+Two public CC0 samples were fetched and used as real encoded video, not authored colour cards.
+
+- 5 s `flower.mp4`: uploaded, all eight stages done in 6.2 s. Draft: "A close-up of a small red flower with a yellow center, surrounded by purple and green leaves." Approval worked; export correctly blocked because a single 5 s shot has no dialogue gap.
+- 65 s clip built from the two real samples with silent audio: all eight stages done in about 28 s with seven accurate drafts. Approving all seven produced five placed cues and two unplaced; extend of the two unplaced returned `E_PAUSE_DOES_NOT_FIT`.
+- Final 65 s run approving one placeable cue: export 200. WebVTT (352 bytes) contained the exact cue text with timestamp `00:00:35.040 --> 00:00:49.944`; sidecar JSON valid; audio mix 151 KB `audio/mp4`.
+- The audio mix was decoded in-browser: 80.016 s, mono, 48 kHz, peak 0.395, RMS 0.0136, with 160,131 non-zero samples out of 3,840,766 — valid, non-silent audio. A human ear has not judged quality.
+
 ## Still requires a person
 
 G1 WebVTT cue approval by a human describer, G2 human rating of at least 20 cues, G3 owner confirmation, G6 cost from the AWS bill, public GitHub repo, demo video, and Devpost submission. This sweep does not replace any of those gates.

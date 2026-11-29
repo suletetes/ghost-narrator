@@ -23,7 +23,7 @@ This is a one-person project. The maintainer will aim to reply within 7 days. Th
 
 ## Scope
 
-In scope: code and configuration in this repository, and (once deployed) the public app.
+In scope: code and configuration in this repository, and the deployed public app at `https://ghost-narrator.vercel.app`.
 
 Out of scope: third-party services (AWS, Vercel), denial of service by volume, social engineering.
 

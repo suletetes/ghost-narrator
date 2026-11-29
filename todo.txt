@@ -77,7 +77,7 @@ SHOULD DO (makes the submission stronger)
    - Export the WebVTT
    - Save the run log to evidence/gate/g1/
    This satisfies gates G1, G2 (rate the cues yourself), G3 (check title card OCR),
-   G4 (already passed), G5 (already passed), G6 (record cost from AWS console).
+   G4 (already passed), G5 (Bedrock call recorded, owner confirmation still pending), G6 (record cost from AWS console).
    Fill in docs/GATE.md with the results and dates.
 
 7. POST FOR SOCIAL BLITZ BONUS PRIZE

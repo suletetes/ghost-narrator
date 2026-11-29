@@ -1,7 +1,7 @@
 # Live browser sweep, 2026-11-26
 
 Target: `https://ghost-narrator.vercel.app` (production alias), after commit `3fa26a0`.
-Method: real Chromium driven through the in-app browser, plus clean HTTP clients for logged-out checks. Every page was checked for DOM content, console errors, failed requests, and Lighthouse accessibility/best-practices/SEO.
+Method: real Chromium driven through the in-app browser, plus clean HTTP clients for logged-out checks. Every page was checked for DOM content, console errors and failed requests; Lighthouse accessibility, best practices and SEO were run on `/`, `/about` and `/app`. No raw browser or Lighthouse log file was saved; the findings below are the record.
 
 ## Routes
 
@@ -15,7 +15,7 @@ Lighthouse on `/`, `/about`, `/app`: accessibility 1, best practices 1, SEO 1. O
 |---|---|
 | Invite gate | Wrong code 401; correct code 200, session becomes `describer`, token rotates. Logged-out writes return `E_AUTH_INVITE` 401 |
 | Project create | Title + 80 s clip uploaded through the UI; project moved `CREATED` → `DRAFTED` |
-| Analysis | All eight stages reached `done` on a live clip; 23 drafts with model id and prompt version in provenance |
+| Analysis | All eight stages reached `done` on the 40 s `g3-clip.mp4`; 23 drafts with model id and prompt version in provenance (`evidence/gate/g3/analysis.json`). The separate 80 s run produced 15 cues (`evidence/gate/g1/`) |
 | Cancel analysis | Running analysis cancelled; stage becomes `cancelled` and a "Retry from the failed stage" action appears |
 | Cue review | Approve, edit text, reject with reason, restore, and all six status filters work; counts and export block update |
 | Settings | Voice and speaking-rate change saved and cues re-measured |
@@ -81,4 +81,4 @@ Two public CC0 samples were fetched and used as real encoded video, not authored
 
 ## Still requires a person
 
-G1 WebVTT cue approval by a human describer, G2 human rating of at least 20 cues, G3 owner confirmation, G6 cost from the AWS bill, public GitHub repo, demo video, and Devpost submission. This sweep does not replace any of those gates.
+G1 WebVTT cue approval by a human describer, G2 human rating of at least 20 cues, G3 owner confirmation, G5 owner confirmation of the recorded Bedrock call, G6 cost from the AWS bill, public GitHub repo, demo video, and Devpost submission. See [`docs/GATE.md`](../../docs/GATE.md), [`g1/report.md`](g1/report.md), [`g2/PROVISIONAL-CUE-REVIEW.md`](g2/PROVISIONAL-CUE-REVIEW.md), [`g3/report.md`](g3/report.md) and [`g5/RUN-LOG.md`](g5/RUN-LOG.md). This sweep does not replace any of those gates.

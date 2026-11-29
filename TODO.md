@@ -2,12 +2,12 @@
 
 This file lists what is still open for Ghost Narrator, and who needs to act on each item. Update it when an item closes.
 
-Current state: the project is deployed at `https://ghost-narrator.vercel.app` (2026-11-25, owner item T-033 closed). Six CDK stacks, the worker image and the DynamoDB/S3 resources are live; Bedrock uses the account 4226 key. The Frankenstein category is locked in ADR 0016, and ADR 0014 option 1 stands. The 2026-11-13 gate date has passed; G4 passes and G1, G2, G3, G6 and G7 still need evidence or a decision. See `docs/GATE.md`, `decision.md` and `evidence/gate/BROWSER-SWEEP.md`.
+Current state: the project is deployed at `https://ghost-narrator.vercel.app` (2026-11-25, owner item T-033 closed). Six CDK stacks, the worker image and the DynamoDB/S3 resources are live; Bedrock uses the account 4226 key. The Frankenstein category is locked in ADR 0016, and ADR 0014 option 1 stands. The 2026-11-13 gate date has passed; G4 passes and G1, G2, G3, G5, G6 and G7 still need evidence or a decision. See `docs/GATE.md`, `decision.md` and `evidence/gate/BROWSER-SWEEP.md`.
 
 ## Owner
 
 - **Spec drift (closed 2026-11-18).** The amendment adding `CueProvenance`, the `"flag"` action and `Decision.idempotencyKey` to `design.md` section 3 is on this branch as commit `729763e`, and `npm run spec:check` passes. The owner confirmed the amendment. No code change was needed.
-- **Spec amendment for option A (closed 2026-11-18).** The owner confirmed option 1 from ADR 0014, so no spec amendment is made. REQ-SCH-011 stays as written and is an accepted unmet requirement. P4 remains an expected failure in `core/test/properties.test.ts`, with the count property kept as a diagnostic.
+- **Spec amendment for option A (closed 2026-11-18).** The owner confirmed option 1 from ADR 0014, so no spec amendment is made. The 2026-11-21 audit fix amended REQ-SCH-011 to the count property (ADR 0014). P4 passes as a normal test in `core/test/properties.test.ts`, with the speech-span regression case kept.
 - **Wording in the P10 row.** The two design files differ by "projectionist-core design section 6" against "section 6". The N-18 test normalizes that phrase. The owner may align the wording.
 - **Format check on raw evidence (closed).** `evidence/gate/` is excluded in `.prettierignore`, and `npm run format:check` exits 0.
 - **Gate results in `docs/GATE.md`.** Still open:

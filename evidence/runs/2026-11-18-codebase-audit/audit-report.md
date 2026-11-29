@@ -1,5 +1,7 @@
 # Codebase audit, 2026-11-18
 
+Status: describes the repository as it was on 2026-11-18 at commit `98e38aa`. The app was deployed on 2026-11-25; present-tense statements below about deployment reflect the audit date only.
+
 Read-only audit of branch `fix/emulator-testing-findings` at commit `98e38aa`. Scope: the whole
 tracked source tree, 359 TypeScript, TSX, JS and MJS files. Findings use the severity labels from
 `@code-review-and-quality`. Skills and commands are logged in `skills-used.md` next to this file.
@@ -60,8 +62,8 @@ recorded in `docs/DEPENDENCY-OVERRIDES.md`.
 ### FYI: production audit engine not run
 
 `@production-audit` requires explicit approval before it downloads and runs `commitshow@0.3.23`.
-That approval was not given, so no external score was produced. The repository is pre-alpha and not
-deployed, so there is no live URL for the engine to inspect anyway. The written nine step checklist
+That approval was not given, so no external score was produced. On 2026-11-18 the repository was
+pre-alpha and not deployed, so there was no live URL for the engine to inspect. The written nine step checklist
 in `docs/RUNBOOK.md` is the current path to a real production verdict.
 
 ## What was verified

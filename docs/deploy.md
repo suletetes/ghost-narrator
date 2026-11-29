@@ -60,10 +60,10 @@ The worker is invoked asynchronously for an analysis run. A failed invocation is
 
 | Item | Status | Owner |
 |---|---|---|
-| Deploy approval | Not done | Maintainer |
-| Vercel project, OIDC Federation and environment values | Not done | Maintainer |
+| Deploy approval | Done 2026-11-25 | Maintainer |
+| Vercel project, OIDC Federation and environment values | Done 2026-11-25; OIDC federation with the team issuer is live | Maintainer |
 | Bedrock access for the worker | Closed: account 4226 API key is set as `AWS_BEARER_TOKEN_BEDROCK` in the Lambda environment. Do not enable Nova Lite in account 8207 | Maintainer |
-| AWS account, region and bootstrap | Not done | Maintainer |
-| Worker image build and push | Not done | Maintainer |
-| `cdk deploy` | Not done | Maintainer, after approval |
-| Headers check on the deployed URL | Not done | Maintainer |
+| AWS account, region and bootstrap | Done 2026-11-25; `us-east-1`, account 8207 | Maintainer |
+| Worker image build and push | Done 2026-11-25; ECR `ghost-narrator-worker:latest` on static ffmpeg 7.0.2 | Maintainer |
+| `cdk deploy` | Done 2026-11-25; six stacks live | Maintainer, after approval |
+| Headers check on the deployed URL | Done 2026-11-25/26; CSP, HSTS, `nosniff`, `DENY` and referrer policy verified on every public route | Maintainer |

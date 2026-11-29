@@ -51,4 +51,4 @@ You are implementing Ghost Narrator in this repository. Treat this prompt and th
 
 ## Completion report
 
-List the task ids completed, the commands run with their real outcomes, any task blocked by a spec gap, and the files changed. State that no deployment occurred. Never claim the full spec, conformance to any standard, or a security boundary without verified evidence.
+List the task ids completed, the commands run with their real outcomes, any task blocked by a spec gap, and the files changed. State the deployment status from `README.md` and `docs/deploy.md`; do not claim a deployment you did not perform. Never claim the full spec, conformance to any standard, or a security boundary without verified evidence.

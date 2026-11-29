@@ -17,7 +17,7 @@ Frankenstein stack: ffmpeg, vision and Polly make a ghost that narrates video on
 === About the project (paste the full Markdown from docs/devpost-story.md) ===
 
 Paste the contents of docs/devpost-story.md here.
-The file is at the root of the repository.
+The file is at `docs/devpost-story.md` in the repository.
 
 
 === Built with (add up to 25 tags) ===
@@ -85,7 +85,7 @@ https://github.com/suletetes/ghost-narrator
 
 === How your project meets the main technology requirement (Kiro usage) ===
 
-I built the artifacts with Kiro and kept the evidence boundary explicit.
+The Kiro artifacts are committed and I kept the evidence boundary explicit: one CLI session is recorded, and no session record shows which app built each artifact.
 Every item below points to a committed file. Where no session record exists,
 I say so instead of claiming the tool ran.
 
@@ -150,9 +150,10 @@ section 7 and implemented in core/test/properties.test.ts with fast-check.
 The greedy scheduler failed property P4, where enlarging a gap turned a placed
 cue into an unplaced one. fast-check found the counterexample in a few hundred
 runs from a shell. The fix, an exact dynamic program, is in
-docs/adr/0014-scheduler-algorithm.md, with seeds in evidence/pbt/. P4 still
-fails under some seeds, so the test stays an expected failure with a fixed
-seed. No test was deleted or softened to make the suite green. The offline
+docs/adr/0014-scheduler-algorithm.md, with seeds in evidence/pbt/. The owner
+then amended P4 to a count property; it now passes as a normal test and the
+speech-span set change is a hand-written regression case. No test was deleted
+or softened to make the suite green. The offline
 prompt evaluation now has 15 recorded cases and passes with zero error under
 npm run eval:prompts. The recorded cases are in worker/src/drafter/eval-golden.ts.
 
@@ -200,7 +201,7 @@ published during the submission period, and mention Kiroween 2026]
 
 #KiroweenHackathon26
 
-I thought specs were paperwork until Kiro turned 233 of them into a build plan. Ghost Narrator drafts audio description from video, but a person approves every line and a deterministic scheduler keeps each line off speech. Steering files became gates that fail the build. fast-check found a scheduler bug I could not see by reading code. The lesson: the model drafts, the constraints hold, the human authors.
+I thought specs were paperwork until writing 233 of them forced every architectural decision into the open. Ghost Narrator drafts audio description from video, but a person approves every line and a deterministic scheduler keeps each line off speech. Steering files became gates that fail the build. fast-check found a scheduler bug I could not see by reading code. The lesson: the model drafts, the constraints hold, the human authors.
 
 Repo: https://github.com/suletetes/ghost-narrator
 
@@ -216,7 +217,7 @@ Must state in the first paragraph that the post is written as part of Kiroween 2
 3. Specs first: 233 EARS requirements and what npm run spec:check enforces.
 4. Steering as constraints: style:check, honesty and the system/data boundary in the prompts.
 5. Property based testing: the P4 counterexample, the shrunk seed and the exact dynamic program in ADR 0014.
-6. What is not done: no live pipeline run, no deployed demo yet, no recorded Kiro hook run.
+6. What is not done: G1 human cue approval/export, G2 human cue ratings, G3 owner card confirmation, G5 owner confirmation, G6 AWS bill cost, G7 outreach, screen reader pass, and recorded Kiro hook runs.
 
 Link to the public repo.
 

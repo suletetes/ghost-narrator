@@ -1,6 +1,6 @@
 # Testing
 
-**Status:** Test tooling is in place. Repository gate tests exist. Core tests exist for the scheduler and the WebVTT codec (`core/test/scheduler.test.ts`, `core/test/webvtt.test.ts`). The ten property tests are in `core/test/properties.test.ts`. P4 is an expected failure with a fixed seed.
+**Status:** Test tooling is in place. Repository gate tests exist. Core tests exist for the scheduler and the WebVTT codec (`core/test/scheduler.test.ts`, `core/test/webvtt.test.ts`). The ten property tests are in `core/test/properties.test.ts`. P4 passes as a normal property; the speech-span set change is kept as a hand-written regression case (ADR 0014).
 
 ## Commands
 
@@ -23,7 +23,7 @@
 | Layer | Tool | Scope | Status |
 |---|---|---|---|
 | Unit | Vitest | core functions, codec, lifecycle | Built: `core/test/*.test.ts` |
-| Property | fast-check | ten properties P1 to P10 | Built in `core/test/properties.test.ts`. P4 is an expected failure |
+| Property | fast-check | ten properties P1 to P10 | Built in `core/test/properties.test.ts`. P4 passes as a normal property with a regression case for the speech-span deviation (ADR 0014) |
 | Interface | Vitest with fakes | `VisionDrafter`, `CueMeasurer`, `ProjectRepository` | Built: `worker/test/` and `apps/booth/test/` |
 | AWS emulator | Vitest with Moto | Booth storage and repository, worker S3 and DynamoDB adapters | Built: `apps/booth/test/emulator-*.test.ts` and `worker/test/emulator-adapters.test.ts`. Skipped when `AWS_ENDPOINT_URL` is unset |
 | Extended emulator | Vitest with an extended Moto server | Bedrock Converse, Lambda invoke through the Booth caller, presigned URL expiry | Built: `worker/test/emulator-extensions.test.ts`. Skipped when `AWS_EXTENDED_ENDPOINT_URL` is unset |

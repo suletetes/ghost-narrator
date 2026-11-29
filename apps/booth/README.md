@@ -61,11 +61,11 @@ The shell was generated with `npx create-next-app@latest booth --ts --app --esli
 
 ## Design tokens and fonts
 
-The visual system is defined in `ghost-narrator-ui/`. The source of truth is `ghost-narrator-ui/tokens.css`. Vercel builds this app with `apps/booth` as the root directory, so it cannot import that file directly. A script keeps a copy in the app instead.
+The visual system is defined in `tokens.css` at the repository root (ADR 0009). Vercel builds this app with `apps/booth` as the root directory, so it cannot import that file directly. A script keeps a copy in the app instead.
 
 | Step | Command | Effect |
 | --- | --- | --- |
-| Change a token | edit `ghost-narrator-ui/tokens.css`, then `npm run ui:contrast` | Checks every declared color pair in both themes |
+| Change a token | edit root `tokens.css`, then `npm run ui:contrast` | Checks every declared color pair in both themes |
 | Update the copy | `npm run tokens:sync` | Writes `app/tokens.css` (the source without its Tailwind `@theme` mapping) |
 | Detect drift | `npm run tokens:check` | Fails if the copy differs from the source |
 

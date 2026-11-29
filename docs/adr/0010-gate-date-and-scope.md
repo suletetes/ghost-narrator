@@ -3,11 +3,11 @@
 - **Status:** Accepted on 2026-11-18. The final gate decision after the live run goes in a later ADR.
 - **Date:** 2026-11-12
 - **Owner:** suletetes
-- **Related:** GAP-001, R01 in `docs/audit-2026/05-remediation-plan.md`, `docs/GATE.md`, `docs/GATE-TASKS.md`, PC-T14
+- **Related:** GAP-001, R01 in `docs/audit-2026/05-remediation-plan.md`, `docs/GATE.md`, PC-T14. The gate packet index `docs/GATE-TASKS.md` was removed in `b7200ef`.
 
 ## Context
 
-The gate in `docs/GATE.md` is set for 2026-11-13. On 2026-11-12 no Result cell is filled, `evidence/gate/` does not exist, and no packet in `docs/GATE-TASKS.md` has run. The prerequisite chain had a loop: T-017 needed tasks that T-020 owns after the gate. PC-T14 now breaks that loop (the gate slice depends only on PC-T01).
+The gate in `docs/GATE.md` was set for 2026-11-13. As of 2026-11-12 no Result cell was filled, `evidence/gate/` did not exist, and no packet in the now-removed `docs/GATE-TASKS.md` had run. The prerequisite chain had a loop: T-017 needed tasks that T-020 owns after the gate. PC-T14 now breaks that loop (the gate slice depends only on PC-T01).
 
 This record is written before any result is known. It fills no Result cell and changes no threshold.
 

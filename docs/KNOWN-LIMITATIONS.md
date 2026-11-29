@@ -4,7 +4,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 
 ## Not built
 
-- **No live pipeline run.** `core`, `worker`, `mcp/projectionist`, `infra`, `apps/usher` and `apps/booth` have code and tests. No run of the pipeline on a real clip is recorded, and the worker, Polly, S3 and Lambda have not been called live. Status per item is in `README.md` and `KIRO_USAGE.md`.
+- **Live pipeline verified; human gates open.** Real clips have completed all eight stages through the deployed worker, with WebVTT, a pause sidecar and a decoded audio mix. Evidence is in `evidence/gate/BROWSER-SWEEP.md`. G1 still needs a person to approve cues and export with timings, G2 needs 20 human ratings, G3 needs owner confirmation and G5 needs owner confirmation of the recorded Bedrock call. Status per item is in `README.md`, `docs/GATE.md` and `decision.md`.
 - **No Kiro hook or Crew runs are recorded.** `evidence/runs/` holds vendor price retrieval, `npm audit` before and after logs and script runs of the project checks. `evidence/pbt/` holds property-test logs, which are script runs. Script runs are not Kiro hook runs. A Kiro hook run needs Kiro IDE and a Crew run needs Kiro Crew, and neither runs in the environment that built this repository. The Booth footer points to `core/test/properties.test.ts` and shows no run count (`apps/booth/app/layout.tsx:34`). How to record real runs is in `evidence/HOW-TO-RECORD.md`.
 - **Hook runs are not recorded.** `npm run usher:lint` (apps/usher/src/cli.ts) and `npm run validate:vtt` (core/src/webvtt/cli.ts) both exist. No Kiro hook run of either is recorded.
 - **Booth screens are not checked against the design.** The studio routes exist under `/app` (see `apps/booth/README.md`). `apps/booth/app/globals.css` imports a synced copy of `tokens.css`, and `npm run tokens:check` fails if the copy drifts.
@@ -26,7 +26,7 @@ What is not done, not verified or deliberately limited today. Each item is also 
 - **Assumption:** workload sizes (tokens per shot, narration length, worker size) and every total built on them. The lean total of about $7 and the comfortable total of about $98 are modeled, not measured.
 - **Not measured:** cost per video minute (gate G6).
 - **Account plan:** the AWS Free plan closes the account 6 months after opening. Keeping the app online until 2027-01-29 may need a Paid plan.
-- **Strategy notes** under `docs/strategy/` keep unverified estimates. They are labeled not to be quoted.
+- **Strategy notes** under `docs/strategy/` were removed in `b7200ef`. Cost figures now live in `docs/COST.md` with Verified and Assumption labels.
 
 ## Identity
 
@@ -39,7 +39,7 @@ The hackathon build has no user accounts. A session cookie (`__Host-gn_session`,
 ## Decisions pending
 
 - **Video retention.** Uploaded source videos, exports and rendered cue audio are kept for the life of the project and are removed only when you delete the project (REQ-SEC-010, decision D-010, Assumption A-17). Frames, keyframes, the description cache and worker run artifacts are still regenerated on a 30-day S3 lifecycle rule. Cues, the schedule and the full audit log also stay until you delete the project. A new upload replaces the source video.
-- **Bedrock model id.** Not chosen. It comes from `BEDROCK_MODEL_ID` at deploy time.
+- **Bedrock model id.** Chosen: `amazon.nova-lite-v1:0`. It is read from `BEDROCK_MODEL_ID` in the deployed Lambda configuration; the account 4226 API key is supplied as `AWS_BEARER_TOKEN_BEDROCK`.
 - **Open design decisions** D-004 to D-007 in `.kiro/specs/ghost-narrator/design.md` section 13 have no ADR yet.
 
 ## Content and rights
@@ -52,7 +52,7 @@ The hackathon build has no user accounts. A session cookie (`__Host-gn_session`,
 
 - **`npm audit` reports 0 vulnerabilities** as of 2026-11-21, after bumping `aws-cdk-lib` from 2.277.0 to 2.278.0 to replace its bundled minimatch (see `docs/DEPENDENCY-OVERRIDES.md`). Earlier logs are in `evidence/runs/`. New advisories can appear at any time, so re-run it before submission.
 - **CI files are on `main`, and no CI run was verified here.** `.github/workflows/ci.yml` is tracked on `main`. The branch `chore/ci-workflow` was not found among the remote heads or local branches on 2026-11-12. This audit did not check a CI run result. Owner confirmation needed on the intended rule (GAP-036).
-- **Moto is the local AWS emulator, and a few services are incomplete.** A test-only launcher adds presign expiry, a Bedrock Converse response and a no-Docker Lambda reply so those code paths are exercised over HTTP; see `scripts/moto-test-server.py` and `docs/TESTING.md`. The stubs do not call a model or run function code, and the Bedrock control plane is still unimplemented. The Worker emulator suite forces HTTP/1.1 for Polly and Bedrock Runtime because Moto serves no HTTP/2. No live AWS run is recorded; the smoke checklist is in `docs/RUNBOOK.md`.
+- **Moto is the local AWS emulator, and a few services are incomplete.** A test-only launcher adds presign expiry, a Bedrock Converse response and a no-Docker Lambda reply so those code paths are exercised over HTTP; see `scripts/moto-test-server.py` and `docs/TESTING.md`. The stubs do not call a model or run function code, and the Bedrock control plane is still unimplemented. The Worker emulator suite forces HTTP/1.1 for Polly and Bedrock Runtime because Moto serves no HTTP/2. No live AWS run is recorded in the local emulator suite; deployed runs are recorded in `evidence/gate/BROWSER-SWEEP.md` and `docs/GATE.md`. The smoke checklist is in `docs/RUNBOOK.md`.
 - **External links are not fetched** by `links:check`. Only internal files and anchors are checked.
 - **Booth app folder is outside Vitest.** Booth tests run from `apps/booth/lib`, `src`, `components` and `test` (`vitest.config.ts`). Route handlers are tested from `apps/booth/test`. `apps/booth/app` is not in the Vitest include list.
 - **Prompt labels are curated, not human.** `worker/src/drafter/eval.ts` measures draft, critic and OCR answers against a golden set, with a live judge option that uses a different model. The nine reference labels in `eval-golden.ts` were curated from the documented rules during the 2026-11-18 audit. They need review by a describer before a passing run is a quality gate. Details are in `docs/TESTING.md`.

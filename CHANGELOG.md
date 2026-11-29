@@ -4,7 +4,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-Pre-alpha and deployed. The specifications, core scheduler, worker, Booth and CDK stacks are live at `https://ghost-narrator.vercel.app`. Real clips have run through the deployed pipeline and the full suite passes under Node 22. Gate G4 passes; G1, G2, G3 and G6 still need human or billing evidence.
+Pre-alpha and deployed. The specifications, core scheduler, worker, Booth and CDK stacks are live at `https://ghost-narrator.vercel.app`. Real clips have run through the deployed pipeline and the full suite passes under Node 22. Gate G4 passes; G1, G2, G3, G5, G6 and G7 still need human, owner or billing evidence.
 
 ### Deployed 2026-11-25
 
@@ -84,7 +84,7 @@ Pre-alpha and deployed. The specifications, core scheduler, worker, Booth and CD
 
 ### Known issues
 
-- Property P4 still fails for some seeds under the exact dynamic program (ADR 0014, `evidence/pbt/`). It is kept as an expected-fail test with a fixed seed (D-009).
+- Property P4 now passes as a normal test under the exact dynamic program. The old counterexample and seed are kept as a hand-written regression case for the speech-span-removal deviation (ADR 0014, `evidence/pbt/`, D-009).
 - The Booth CSP sets a per-request nonce for scripts. Styles still allow `'unsafe-inline'` (`apps/booth/src/security-headers.ts`).
 - The Booth has HTTP routes for projects, sessions and the invite code (`apps/booth/app/api/`). The browser journeys mock those calls, so the browser run does not exercise the server.
-- Gate items G1, G2, G3, G6 and G7 have no recorded evidence (`docs/GATE.md`). No screen reader pass, no live AWS run, and no Kiro hook or Crew run is recorded.
+- Gate items G1, G2, G3, G5, G6 and G7 still lack final human, owner or billing decisions (`docs/GATE.md`): G1, G3 and G5 have live evidence awaiting confirmation; G2, G6 and G7 have no result yet. No screen reader pass, and no Kiro hook or Crew run, is recorded.

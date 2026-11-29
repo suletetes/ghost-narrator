@@ -1,6 +1,6 @@
 # How Kiro is used in Ghost Narrator
 
-**Hackathon:** Kiroween 2026. Category: Decision pending, owner decision D-013 (due 2026-11-20). Owner T-036.
+**Hackathon:** Kiroween 2026. Category: Frankenstein, locked in ADR 0016 (decision D-013, 2026-11-25). Owner T-036.
 **Status:** Pre-alpha. This file answers the official questions in `kiroween.md`. Owner: task T-035. Each claim points to a file or a commit. Items not done are labelled Planned.
 
 ## How to read the tables
@@ -78,7 +78,7 @@ Hook files are configuration. The parse test is an example-based test that check
 | Focused specs | `.kiro/specs/projectionist-core/`, `booth-studio/`, `usher-cli/`, `projectionist-mcp/` | Done | 50b6dbb, e2c0102, 8917e51, d66748b |
 | Spec checks (REQ ids, tasks, traceability, data contracts) | `scripts/check-specs.mjs`, `scripts/check-specs.test.ts` | Done | 10101a8, `evidence/runs/2026-11-12-spec-check.md`, `evidence/runs/2026-11-12-test.md` |
 | Spec gap audit | `.kiro/specs/SPEC_AUDIT.md` | Done | Owner-maintained file |
-| Spec drift: `npm run spec:check` exits 1 | `.kiro/specs/ghost-narrator/design.md` section 3 | In progress | Owner amendment pending. The open items are in the FEAT-001 findings |
+| Spec drift resolved | `.kiro/specs/ghost-narrator/design.md` section 3 | Done | Closed 2026-11-18; `npm run spec:check` passes |
 | Comparison with vibe coding | This file, after the build | Planned | |
 
 The traceability matrix is In progress because some rows are not yet built. The contract checks in `scripts/check-specs.test.ts` are example-based tests, not property tests. Script runs of `npm run spec:check` and `npm run links:check` are recorded in `evidence/runs/`. They are not Kiro runs. The comparison needs real build experience, so it stays Planned.
@@ -125,12 +125,12 @@ The server starts over stdio in a test (d1eb9a2). The entry is enabled in `.kiro
 |---|---|---|---|
 | Ten properties defined | `.kiro/specs/ghost-narrator/design.md` section 7 | Done | e120a85 |
 | fast-check installed | `package.json` | Done | 157ef46 |
-| Property tests for core | `core/test/properties.test.ts` | In progress | ff68480, e05b939. P4 is an expected failure with a fixed seed |
+| Property tests for core | `core/test/properties.test.ts` | Done | ff68480, e05b939. P4 passes as a normal property; the speech-span regression case is kept (ADR 0014) |
 | Seeds and failures found | `evidence/pbt/` | Done | `evidence/pbt/2026-11-12-p4-greedy-counterexample.md` (seed and shrunk case of the failure) |
 | Fix for the failure | `core/src/scheduler.ts` | Done | ff68480 (exact dynamic program, algorithm 2) |
 | Timing and seed records for the fix | `evidence/pbt/2026-11-13-algorithm2-timing-and-p4.md` | Done | cbeed53 |
 
-Property tests for core ran from a shell with vitest and fast-check, not from a Kiro hook. The property run found that P4 fails for the greedy scheduler. The fix is algorithm 2, recorded in `docs/adr/0014-scheduler-algorithm.md`. Under algorithm 2, P4 still fails for some seeds within a few hundred runs (see the timing record), so the test stays an expected failure with a fixed seed. No record shows that Kiro itself caught the failure.
+Property tests for core ran from a shell with vitest and fast-check, not from a Kiro hook. The property run found that P4 fails for the greedy scheduler. The fix is algorithm 2, recorded in `docs/adr/0014-scheduler-algorithm.md`. Under algorithm 2 the original per-cue wording of P4 still fails, so REQ-SCH-011 was amended to the count property on 2026-11-21; P4 now passes as a normal test and the speech-span set change is a hand-written regression case (ADR 0014). No record shows that Kiro itself caught the failure.
 
 ## 8. Kiro powers
 

@@ -1,6 +1,6 @@
 # G5 run log: vision call from the maintainer's Bedrock account
 
-- Result: PASS. One successful vision model call (HTTP 200) returned a description of the input image.
+- Result: one Bedrock Converse call succeeded (HTTP 200) and returned a description of the input image. G5 gate: not passed; the account id is redacted in this record, so the owner still needs to confirm the account belongs to the maintainer before the Pass cell is set.
 - Date (UTC) of saved call: 2026-11-13T13:12:23Z
 - Region: us-east-1 (Bedrock runtime endpoint)
 - Model id: amazon.nova-lite-v1:0 (chosen as the lowest-cost multimodal Bedrock model; set BEDROCK_MODEL_ID to this value for the run)

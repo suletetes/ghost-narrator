@@ -3,7 +3,7 @@
 - **Status:** Accepted on 2026-11-25. Supersedes the category choice in ADR 0011 only.
 - **Date:** 2026-11-25
 - **Owner:** suletetes
-- **Related:** ADR 0011, decision D-013, T-036, `docs/FINAL-DECISIONS.md`, `docs/KIROWEEN-2026-COMPLIANCE.md`
+- **Related:** ADR 0011, decision D-013, T-036. The local decision and compliance notes are gitignored working files, not part of the public repository.
 
 ## Context
 

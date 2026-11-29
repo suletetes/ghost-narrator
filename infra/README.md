@@ -44,15 +44,15 @@ Run from `infra/`. No AWS credentials are needed for synth.
 
     npx cdk synth
 
-Only `cdk synth` and the template tests (`npm test -- infra`) run in this repository. `cdk deploy` and `cdk bootstrap` have not been run and need the maintainer's approval.
+Only `cdk synth` and the template tests (`npm test -- infra`) run in this repository. Deploy and bootstrap were run by the maintainer on 2026-11-25 with approval (T-033); six stacks are live in `us-east-1`, account 8207.
 
 ## Open items
 
 | Item | Status | Owner |
 | --- | --- | --- |
-| Deploy to AWS | Not done. Needs maintainer approval. | Maintainer (T-033) |
-| The Booth production origin for `BOOTH_ORIGINS` | Not set. Until it is, the bucket has no CORS rule and a browser upload fails. Use the production origin only, because preview deployments have other origins. | Owner, with the deploy |
-| An existing GitHub OIDC provider in the account | Not checked. If one already exists, pass `GITHUB_OIDC_PROVIDER_ARN` at synth so the stack imports it instead of creating a duplicate, which fails at deploy. | Owner, before deploy |
+| Deploy to AWS | Done 2026-11-25 (T-033 closed). Six stacks live in `us-east-1`, account 8207. | Maintainer |
+| The Booth production origin for `BOOTH_ORIGINS` | Set to `https://ghost-narrator.vercel.app`. Browser upload and presigned links verified live; see `evidence/gate/BROWSER-SWEEP.md`. | Owner, closed |
+| An existing GitHub OIDC provider in the account | Resolved during the 2026-11-25 deploy. The Vercel OIDC federation path is live. | Owner, closed |
 | Budget alert email and the budget amounts | Set by the owner. The 25 and 50 USD amounts come from the spec. After the first deploy, confirm the email subscription in the AWS Budgets console; until then AWS sends no alerts. Budgets alert but do not hard-cap spend. | Owner |
 | Cross-stack reference strength | `cdk synth` prints a warning that the default is strong. The setting is not changed. | Coder, later |
 
@@ -66,7 +66,7 @@ The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG 
 
 [SVG](../docs/diagrams/svg/09-infra-stacks.svg)
 
-Five stacks, all built from infra/src/app.ts. The storage stack has the private bucket, its lifecycle rules and the optional CORS rule. The data stack has the table. The worker stack has the container Lambda and its role. The deploy stack has the GitHub OIDC trust and a role that may only update the worker code for pushes to main. The budgets stack has two monthly alerts.
+Six stacks, all built from `infra/src/app.ts`. The storage stack has the private bucket, its lifecycle rules and the optional CORS rule. The data stack has the table. The worker stack has the container Lambda and its role. The booth access stack holds the Vercel OIDC provider and role. The deploy stack has the GitHub OIDC trust and a role that may only update the worker code for pushes to main. The budgets stack has two monthly alerts.
 
 Synth needs no AWS credentials. Table and function names are generated, and their names are stack outputs for the Booth settings.
 
@@ -76,7 +76,7 @@ Synth needs no AWS credentials. Table and function names are generated, and thei
 
 [SVG](../docs/diagrams/svg/03-worker-permissions.svg)
 
-The worker execution role has five grants and nothing else: S3 get and put on its own prefixes, S3 list on the media bucket (so a missing key returns 404, not 403), DynamoDB GetItem, PutItem and Query on the app table, Polly SynthesizeSpeech, and Bedrock InvokeModel on the configured model only.
+The worker execution role has six grants and nothing else: S3 get and put on its own prefixes, S3 list on the media bucket (so a missing key returns 404, not 403), DynamoDB GetItem, PutItem and Query on the app table, Polly SynthesizeSpeech, Bedrock InvokeModel on the configured model, and `sqs:SendMessage` on `WorkerFailureQueue`.
 
 The Booth role may invoke the worker function and no other function, and only when the owner sets BOOTH_ROLE_NAME. The worker refuses unknown event kinds, because IAM cannot limit an invoke to one event kind.
 

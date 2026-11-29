@@ -59,7 +59,7 @@ Each stage writes its stage record to DynamoDB, so a failed run keeps the stages
 
 [SVG](../docs/diagrams/svg/03-worker-permissions.svg)
 
-The worker execution role has five grants and nothing else: S3 get and put on its own prefixes, S3 list on the media bucket (so a missing key returns 404, not 403), DynamoDB GetItem, PutItem and Query on the app table, Polly SynthesizeSpeech, and Bedrock InvokeModel on the configured model only.
+The worker execution role has six grants and nothing else: S3 get and put on its own prefixes, S3 list on the media bucket (so a missing key returns 404, not 403), DynamoDB GetItem, PutItem and Query on the app table, Polly SynthesizeSpeech, Bedrock InvokeModel on the configured model, and `sqs:SendMessage` on `WorkerFailureQueue`.
 
 The Booth role may invoke the worker function and no other function, and only when the owner sets BOOTH_ROLE_NAME. The worker refuses unknown event kinds, because IAM cannot limit an invoke to one event kind.
 

@@ -29,7 +29,7 @@ nvm-windows fails with 'C:\Users\<name>' is not recognized when its root folder 
 3. **Use the honest claim exactly.** See `README.md`. Do not state a stronger guarantee.
 4. **Label numbers.** Every price, statistic and date is Verified (with a source) or Assumption.
 5. **Keep `.kiro/` tracked.** Never add it to `.gitignore`. `npm run kiro:check` enforces this.
-6. **No secrets.** No keys, account ids or personal data. `.env.example` holds names only.
+6. **No secrets.** No keys, credentials or personal data. `.env.example` holds names only; the account labels already published in the status docs are not secrets.
 7. **Writing style.** No em dashes, no en dashes used as dashes, no filler phrases, no emoji in docs or UI. `npm run style:check` enforces the list. Details in `.kiro/steering/writing-style.md`.
 
 ## Specs first

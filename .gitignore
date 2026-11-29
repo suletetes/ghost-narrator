@@ -43,6 +43,12 @@ docs/AUDITOR-PROMPT-v2.md
 docs/POST-ANALYSIS-TODO.md
 docs/LIVE-DEPLOYMENT-HANDOFF.md
 
+# local credentials and drafts (never commit)
+AWS.txt
+.env
+.env.local
+.env.*.local
+
 # NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.
 
 # browser test output (Playwright)

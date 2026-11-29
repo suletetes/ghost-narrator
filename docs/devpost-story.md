@@ -145,10 +145,12 @@ The `core/` library ships ten property tests verified with fast-check:
 9. Rejected or draft cues never appear in the schedule or any export.
 10. Exports contain exactly the approved and extended cues.
 
-Property P4 is an expected failure for some fast-check seeds. The
-failure, the shrunk counterexample, the seed, and the design decision
-are recorded honestly in `evidence/pbt/` and `docs/adr/0014-scheduler-algorithm.md`.
-No test was deleted or softened to make the suite green.
+Property P4 failed under the greedy scheduler. The shrunk counterexample,
+the seed and the design decision are recorded in `evidence/pbt/` and
+`docs/adr/0014-scheduler-algorithm.md`. The owner then amended P4 to a
+count property; it now passes as a normal test and the speech-span set
+change is a hand-written regression case. No test was deleted or softened
+to make the suite green.
 
 ### The MCP server
 
@@ -277,9 +279,10 @@ The greedy scheduler failed property P4: enlarging a gap could turn a
 previously placed cue into an unplaced one. The failure was found by
 fast-check in a few hundred runs, not by reading the code. The fix
 (algorithm 2, an exact dynamic program) was designed, implemented, and
-verified against the seeds from the failing run. The fix reduces but
-does not eliminate P4 failures under some seeds. That is recorded
-honestly in the ADR and in the test, not papered over.
+verified against the seeds from the failing run. The original per-cue
+wording still fails, so the owner amended P4 to a count property; the
+speech-span set change is a hand-written regression case. That is recorded
+in the ADR and in the test, not papered over.
 
 ### Prompt injection through the video itself
 

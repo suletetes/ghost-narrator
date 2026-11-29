@@ -4,7 +4,7 @@
 
 Ghost Narrator is a studio for audio description. An AI model drafts one description per shot of a video. A describer approves, edits, rejects or extends every line. A deterministic scheduler then places each approved line in the gaps between speech, read-aloud title cards and other cues, so no line collides with them.
 
-> **Status: pre-alpha and deployed.** The Booth is live at **https://ghost-narrator.vercel.app**. The six CDK stacks, the worker container image and the DynamoDB/S3 resources are deployed in AWS account 8207; Bedrock calls use the API key from account 4226. Real clips have run through the live pipeline end to end, including WebVTT, the pause sidecar and the audio mix. See [`BROWSER-SWEEP`](evidence/gate/BROWSER-SWEEP.md) and the [deployment handoff](docs/LIVE-DEPLOYMENT-HANDOFF.md). Work that is not finished is labeled **Planned** or **Not done**, with the owner task id. The status of each item is in [`KNOWN-LIMITATIONS`](docs/KNOWN-LIMITATIONS.md).
+> **Status: pre-alpha and deployed.** The Booth is live at **https://ghost-narrator.vercel.app**. The six CDK stacks, the worker container image and the DynamoDB/S3 resources are deployed in AWS account 8207; Bedrock calls use the API key from account 4226. Real clips have run through the live pipeline end to end, including WebVTT, the pause sidecar and the audio mix. See [`BROWSER-SWEEP`](evidence/gate/BROWSER-SWEEP.md) and [`docs/deploy.md`](docs/deploy.md). Work that is not finished is labeled **Planned** or **Not done**, with the owner task id. The status of each item is in [`KNOWN-LIMITATIONS`](docs/KNOWN-LIMITATIONS.md).
 
 ## Contents
 
@@ -93,7 +93,7 @@ The scheduler is deterministic code in `core/`. No model decides timing. Archite
 
 | Path | Contents | Status |
 |---|---|---|
-| `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. Property P4 is an expected failure for some seeds (ADR 0014, `evidence/pbt/`) |
+| `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. P4 passes as a normal property; the speech-span regression case is kept (ADR 0014, `evidence/pbt/`) |
 | `apps/booth/` | Next.js studio: projects, upload, cue review, timeline, voice settings, export, labeled demo | Deployed at `https://ghost-narrator.vercel.app`. Live browser sweeps in Chromium, Firefox and WebKit at desktop and mobile sizes. No screen reader pass recorded |
 | `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without a description track | `usher lint` is built and tested. The remaining parts are Planned (T-023) |
 | `worker/` | Lambda container with ffmpeg: the eight stages, the mix, shorten and measure events | Built and deployed with static ffmpeg 7.0.2. Live runs completed all eight stages on synthetic and real clips |
@@ -169,7 +169,7 @@ Run these checks before you open a pull request. Each command exits non-zero on 
 | `npm run tokens:check` | The Booth token copy matches the specification |
 | `npm run usher:lint` | Usher lints the repository for videos without a description track |
 
-The last full run is recorded in [`docs/AUDIT-2026-11-15.md`](docs/AUDIT-2026-11-15.md). The CI pipeline runs most of these checks on every push and pull request.
+The latest recorded full run is in [`BROWSER-SWEEP`](evidence/gate/BROWSER-SWEEP.md) (1735 passed, 63 skipped under Node 22). The 2026-11-15 audit is a dated record. The CI pipeline runs most of these checks on every push and pull request.
 
 ![CI pipeline: file checks, then code checks](docs/diagrams/svg/10-ci-pipeline.svg)
 
@@ -201,7 +201,7 @@ The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
 | [`DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) | Two minute video plan for the submission |
 | [`CHANGELOG.md`](CHANGELOG.md) | Notable changes |
 
-Competition notes, audits and decision logs are local working files. They are gitignored and are not part of the public submission.
+Some competition notes and audits under `docs/` are gitignored. Other working files (for example `decision.md`, `bugs.md` and `kiroween.md`) are tracked; treat them as internal notes, not judge-facing submission content.
 
 ## Contributing, security and license
 

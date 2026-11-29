@@ -32,7 +32,7 @@ read "C:\Users\Suleiman Abdulkadir\IdeaProjects\ghost-narrator\stitch_ghostnarra
 work the the system correctness plus the api integration
 
 --
-Still not proven: - The new CSP violation check only visits the public pages. The studio pages pass their browser tests, but nothing counts refused styles there. - Browsers that don't support style-src-attr (Safari before 15.4, Firefox before 105) would block style attributes.  What only you can do: - Deploy, including the Vercel OIDC setup, the environment values, Bedrock model access and pushing the worker image. - Run the live checks, plus a full Docker image build with your pinned ffmpeg. - Run gates G1 to G3 and G7, record the demo bundle, and do a screen reader pass. - Decide D-010: how long to keep the source videos and exports.
+As of 2026-11-24, before deployment. Deploy, OIDC, environment values, Bedrock access and the worker image were completed on 2026-11-25; see `docs/GATE.md`. Still not proven: - The new CSP violation check only visits the public pages. The studio pages pass their browser tests, but nothing counts refused styles there. - Browsers that don't support style-src-attr (Safari before 15.4, Firefox before 105) would block style attributes.  What only you can do now: - Run gates G1 to G3 and G7, record the demo bundle, and do a screen reader pass. - Make the repo public and publish the video. - Decide D-010: how long to keep the source videos and exports.
 
 
 

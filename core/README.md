@@ -22,8 +22,8 @@ Status: pre-alpha. Types, lifecycle, authorization checks, gap derivation, the s
 
 | Item | Status | Owner |
 | --- | --- | --- |
-| Property P4 (enlarging a gap never unplaces a placed cue) | Not met by algorithm 2, the shipped scheduler. P4 fails for fixed seeds 1, 2, 3 and 20261113 (recorded in `evidence/pbt/`, kept as `it.fails`). REQ-SCH-011 is not met as written. See `docs/adr/0014-scheduler-algorithm.md` | Owner item OG-2 (amend REQ-SCH-011 or change the scheduler), PC-T05, decision D-005 |
-| Algorithm 2 (exact dynamic program) | Built in `src/scheduler.ts` and used for placement. P4 fails for it (row above) | ADR 0014, D-009 |
+| Property P4 (count property after the 2026-11-21 amendment) | Passes as a normal test under algorithm 2. The original per-cue wording fails and the speech-span set change is a hand-written regression case. Earlier failures and seeds are in `evidence/pbt/`; REQ-SCH-011 was amended to the count property. See `docs/adr/0014-scheduler-algorithm.md` | Closed by owner audit fix, PC-T05, decision D-005 |
+| Algorithm 2 (exact dynamic program) | Built in `src/scheduler.ts` and used for placement. P4 passes as a normal property (row above) | ADR 0014, D-009 |
 | Recorded property runs | `evidence/pbt/` holds 10,000-run logs for P1, P2 and P7 (`npm run test:props`). Gate G4 decision is owner work | PC-T13 |
 
 ## Commands

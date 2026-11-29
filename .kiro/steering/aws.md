@@ -5,7 +5,7 @@ fileMatchPattern: "{infra/**,worker/**,**/aws/**,.env.example}"
 
 # AWS steering
 
-Backend runs on AWS. The frontend runs on Vercel. Infrastructure is AWS CDK in TypeScript under `infra/` (scaffold and documentation only until task owners land it).
+Backend runs on AWS. The frontend runs on Vercel. Infrastructure is AWS CDK in TypeScript under `infra/`; six stacks are deployed in `us-east-1`, account 8207. The maintainer deploys; agents produce CDK code and documentation (rule 4).
 
 ## Services
 

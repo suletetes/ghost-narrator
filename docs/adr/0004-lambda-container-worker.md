@@ -17,5 +17,5 @@ Package the worker as a Lambda container image with ffmpeg. Limit input to short
 
 - No servers to patch or keep running.
 - Long films do not fit. The product is for short clips, and the limit is shown in the UI (REQ-ING-002).
-- The image must be built and tested locally. No system ffmpeg exists in the current dev sandbox, so worker tests that need it are skipped with a stated reason.
+- The image must be built and tested locally. At the 2026-11-11 decision date no system ffmpeg was available; worker tests skip with a stated reason when ffmpeg or ffprobe are not on `PATH`. The deployed image now carries static ffmpeg 7.0.2.
 - Alternative considered: ECS Fargate tasks. Not chosen because of added setup for short jobs. Revisit if clips outgrow 15 minutes.

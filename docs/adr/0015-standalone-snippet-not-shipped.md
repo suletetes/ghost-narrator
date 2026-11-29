@@ -26,8 +26,9 @@ shown next to the video (REQ-A11Y-009).
 ## Consequences
 
 - The Booth player is mounted by Listen mode (`apps/booth/components/listen/ListenMode.tsx`), which the studio view (`apps/booth/components/studio/StudioView.tsx`) renders. REQ-EXP-007
-  also needs the export page to explain the H96 limit and to mount or link the player. The export page does not do
-  that yet (BS-T11), so REQ-EXP-007 is not met in full.
+  also needs the export page to explain the H96 limit and to mount or link the player. As of 2026-11-25 the export
+  page does both through "Listen to the described track" (`ExportPanel.tsx`), so REQ-EXP-007 is met. This sentence
+  records the 2026-11-13 decision context.
 - A viewer needs the Booth to hear the descriptions in this build.
 - The player relies on `timeupdate` and a 250 ms look-ahead for standard cues. It has no native text track
   for descriptions, because browsers do not support `<track kind="descriptions">` (W3C H96). The player

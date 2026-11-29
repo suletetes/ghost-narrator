@@ -10,8 +10,9 @@
 # The build stage bundles worker/src/lambda.ts into one CommonJS file. The image runs that file
 # with the handler `lambda.handler`, so the Lambda runtime needs no TypeScript loader.
 #
-# Status: written, not built. Docker does not run in the development environment, so the image
-# is unverified here. The bundle step is checked with esbuild, and the handler with fake adapters.
+# Status: built and deployed. The image was pushed to ECR and the Lambda function was updated on
+# 2026-11-25. See docs/GATE.md for the final digest. The bundle step is checked with esbuild, and
+# the handler with fake adapters.
 ARG FFMPEG_IMAGE
 FROM ${FFMPEG_IMAGE} AS ffmpeg
 

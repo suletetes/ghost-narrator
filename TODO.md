@@ -2,7 +2,7 @@
 
 This file lists what is still open for Ghost Narrator, and who needs to act on each item. Update it when an item closes.
 
-Current state: the owner approved a live AWS run to fill the gates, chose the Frankenstein category on 2026-11-25 under ADR 0016, and confirmed that ADR 0014 option 1 stands. The build decision is still blank in `docs/GATE.md` and will be written after the live run. The gate date of 2026-11-13 has passed.
+Current state: the project is deployed at `https://ghost-narrator.vercel.app` (2026-11-25, owner item T-033 closed). Six CDK stacks, the worker image and the DynamoDB/S3 resources are live; Bedrock uses the account 4226 key. The Frankenstein category is locked in ADR 0016, and ADR 0014 option 1 stands. The 2026-11-13 gate date has passed; G4 passes and G1, G2, G3, G6 and G7 still need evidence or a decision. See `docs/GATE.md`, `decision.md` and `evidence/gate/BROWSER-SWEEP.md`.
 
 ## Owner
 
@@ -41,7 +41,7 @@ Fixes are listed in `docs/AUDIT-2026-11-15.md`, section "System correctness pass
 - Turn on Vercel OIDC Federation (Team issuer), then synth and deploy with `-c VERCEL_TEAM_SLUG=... -c VERCEL_PROJECT_NAME=...`.
 - Set `AWS_ROLE_ARN` (the `BoothRoleArn` output) and `AWS_REGION` in Vercel. Set `INVITE_CODE` to at least 16 characters.
 - Bedrock access is closed with the account 4226 API key in the Lambda environment. Do not enable Nova Lite in account 8207. Push the worker image when code changes (or run `.github/workflows/deploy-worker.yml` after setting its variables).
-- Live checks: one analysis run end to end, the CSP header on the deployed URL, a failed run landing in `WorkerFailureQueue`.
+- Live checks: analysis runs end to end and the CSP header on the deployed URL are verified (`evidence/gate/BROWSER-SWEEP.md`). A failed run landing in `WorkerFailureQueue` is not recorded.
 
 Closed in the follow-up on the same branch (2026-11-16):
 
@@ -52,7 +52,7 @@ Closed in the follow-up on the same branch (2026-11-16):
 - `artifacts/<id>.json` expires after 30 days. A resume whose artifacts are gone starts from the first stage.
 - `readProject` returns `scheduleError` next to a null schedule, and the studio shows it.
 
-No Low item is left open. The owner steps above stay open until a deploy.
+No Low item is left open. The OIDC, role, region, invite and worker-image steps above were completed in the 2026-11-25 deploy. Only the unrecorded failure-queue check remains.
 
 ## Code and spec work (FEAT-001)
 
@@ -74,9 +74,9 @@ Other open items:
 ## Booth browser journeys and open Booth work (FEAT-003)
 
 - **Test-only switches for end-to-end journeys (approved 2026-11-18, not yet implemented).** The four browser journeys still answer `/api` in the test. The Booth needs an in-memory upload store and a fake drafter behind a new variable, with a hard refusal to start in production when it is set. A test must cover that refusal. The existing `BOOTH_MOCK` cannot be reused for this.
-- **Real keyboard pass and screen reader pass** for the create, review, schedule and export journeys. Owner items (T-032). The browser run used focus and Enter, not a full Tab order.
-- **Worker output to the timeline** (T-025): after each analysis run, the Lambda entry point (`worker/src/lambda.ts`) publishes the cues and the timeline to the Booth table through `publishArtifacts` (`worker/src/publish.ts`). No live run is recorded, so the studio timeline after a real analysis is not verified.
+- **Real keyboard pass and screen reader pass** for the create, review, schedule and export journeys. Owner items (T-032). Command palette, review keys and player keys were driven in the live app and mobile reflow was checked in three engines, but a full Tab order and a screen reader pass are not recorded.
+- **Worker output to the timeline** (T-025): after each analysis run, the Lambda entry point (`worker/src/lambda.ts`) publishes the cues and the timeline to the Booth table through `publishArtifacts` (`worker/src/publish.ts`). Live runs are recorded in `evidence/gate/BROWSER-SWEEP.md` and the studio showed the cues and timeline after analysis.
 - **Shortening action route** (REQ-CRT-003): `apps/booth/app/api/projects/[id]/cues/[cueId]/shorten/route.ts` exists and sends a `shorten` event to the worker (`apps/booth/lib/shorten.ts`). Its test is `apps/booth/test/shorten-route.test.ts`. No live model call is recorded.
-- **Export page player (approved 2026-11-18, not yet implemented):** mount the studio `ListenMode` and `Player` on the export page so REQ-EXP-007 is met. Keep the H96 explanation on the page.
-- **Audio mix:** the worker handles `mix` events (`worker/src/lambda.ts`, runner in `worker/src/mix.ts`) and builds the ffmpeg arguments in `worker/src/ffmpeg/mix.ts`. No real mix has run, and ffmpeg is not installed in this sandbox.
+- **Export page player:** the studio `ListenMode` and `Player` are mounted on the export page through "Listen to the described track"; REQ-EXP-007 is met and the H96 explanation stays on the page.
+- **Audio mix:** the worker handles `mix` events (`worker/src/lambda.ts`, runner in `worker/src/mix.ts`) and builds the ffmpeg arguments in `worker/src/ffmpeg/mix.ts`. A live mix was exported as M4A and decoded to confirm non-silent audio (`evidence/gate/BROWSER-SWEEP.md`).
 - **Demo bundle (T-026, owner):** AC-DEMO-2 and AC-DEMO-3 wait for the recorded bundle.

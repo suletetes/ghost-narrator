@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** Design. Nothing is deployed. Requirements: REQ-SEC-001 to REQ-SEC-026 and REQ-AUD-001 to REQ-AUD-006 in `.kiro/specs/ghost-narrator/requirements.md`. Reporting process: `SECURITY.md` at the repository root.
+**Status:** Deployed and verified in part. The live app, headers, invite gate, rate limits and validation boundaries were checked; see `evidence/gate/BROWSER-SWEEP.md`. A screen reader pass and an external security audit are not recorded. Requirements: REQ-SEC-001 to REQ-SEC-026 and REQ-AUD-001 to REQ-AUD-006 in `.kiro/specs/ghost-narrator/requirements.md`. Reporting process: `SECURITY.md` at the repository root.
 
 ## Assets
 

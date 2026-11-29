@@ -1,6 +1,6 @@
 # Runbook
 
-**Status:** Plan only. Nothing is deployed and no AWS resources exist. Deployment needs explicit approval from the maintainer (task T-033). Do not run anything here against a real account until then.
+**Status:** Deployed on 2026-11-25 under owner approval (task T-033). The Booth runs on Vercel, the worker and its support resources run in AWS account 8207, and Bedrock uses the API key from account 4226. The sections below record the live configuration and the checks that were run. Do not tear down the production resources; the teardown steps apply only to a throwaway smoke account.
 
 ## Topology
 
@@ -56,7 +56,7 @@ Output goes to `evidence/runs/<date>-local-run/` unless `--out` names another fo
 
 For gate G1 the clip is 60 to 90 seconds. Record the clip name, its source and licence, the date and the report. A fake run does not count as a G1 result.
 
-## Deploy plan (Planned, T-025 and T-033)
+## Deployed configuration (T-025 and T-033, closed 2026-11-25)
 
 1. Bedrock is already configured through the account 4226 API key in the deployed Lambda environment. Do not enable Nova Lite in account 8207. The model id is recorded in the Lambda configuration and in `docs/GATE.md` (T-013 closed for the deployed path).
 2. Create AWS Budgets alarms at $25 and $50 before anything else.
@@ -70,7 +70,7 @@ For gate G1 the clip is 60 to 90 seconds. Record the clip name, its source and l
 
 ### Live smoke checklist
 
-Local emulator runs do not prove the deployed system works. Check these in a throwaway account with a tiny clip and stop when a step fails. Save commands and outputs under `evidence/deploy/`.
+Local emulator runs do not prove the deployed system works. Steps 1 to 8 were checked on the live deployment and the results are in [`evidence/gate/BROWSER-SWEEP.md`](../evidence/gate/BROWSER-SWEEP.md). Run the checklist again only in a throwaway account; stop when a step fails and save commands and outputs under `evidence/deploy/`. Step 9 applies to that throwaway account, never to the production deployment.
 
 1. Record the account id, region, Bedrock model id, voice ids and the five stack outputs.
 2. Confirm the Vercel OIDC role assumes with `aws sts get-caller-identity` from a preview deployment.
@@ -82,7 +82,7 @@ Local emulator runs do not prove the deployed system works. Check these in a thr
 8. Confirm the budget alarms exist and that no other resource was created.
 9. Run the teardown steps below and confirm the account is empty of project resources.
 
-A passing local suite plus a passing checklist is the evidence needed to move the status off pre-alpha. Neither alone is enough.
+The full suite passes under Node 22 and the live checklist has been exercised, but the project still calls itself pre-alpha. Gate G1 needs a person to approve cues and export with timings, G2 needs human ratings and G3 needs owner confirmation before the gates pass.
 
 ## Monitoring through judging (to 2027-01-29)
 

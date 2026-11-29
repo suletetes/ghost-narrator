@@ -2,7 +2,7 @@
 
 The Booth: the studio where a describer reviews, edits and approves every description line.
 
-Status: pre-alpha, not deployed. The studio runs on the server. Projects, uploads, analysis runs, cue decisions, the schedule, export and the audit log are stored through the repository in `lib/repository/`. Browser storage is not used for project data. Voice and speaking rate are saved on the project record through `PATCH /api/projects/[id]`. The flat routes (`/projects`, `/studio`, `/settings`) moved under `/app` (BS-T16, decision D-016) and now answer with a permanent redirect.
+Status: pre-alpha, deployed at https://ghost-narrator.vercel.app. The studio runs on the server. Projects, uploads, analysis runs, cue decisions, the schedule, export and the audit log are stored through the repository in `lib/repository/`. Browser storage is not used for project data. Voice and speaking rate are saved on the project record through `PATCH /api/projects/[id]`. The flat routes (`/projects`, `/studio`, `/settings`) moved under `/app` (BS-T16, decision D-016) and now answer with a permanent redirect.
 
 ## What exists
 
@@ -15,7 +15,7 @@ Status: pre-alpha, not deployed. The studio runs on the server. Projects, upload
 | Project API | `app/api/projects/` | Create and read projects, upload URLs, analysis start and cancel, analysis result, speech, schedule, cue transition, shorten, flag, cue audio, export, audit read, and session invite |
 | Project list and upload | `app/app/page.tsx` | Upload a clip and open a project |
 | Studio at `/app/[projectId]` | `app/app/[projectId]/page.tsx`, `components/studio/`, `components/cues/` | Cue review: approve, reject and restore through the core lifecycle, with shorten and flag. Speech corrections go through the speech route. Placement comes from the core scheduler |
-| Speech measurement for cue edits, voice changes and speaking-rate changes | `lib/cue-measure.ts`, `app/api/projects/[id]/` | Calls the worker `measure` event (renders with Polly, stores the audio, returns the length). It runs only when `POLLY_VOICE_IDS` lists a voice and `WORKER_FUNCTION_NAME` is set. When either is missing the request returns `E_POLLY` (502) and changes nothing. The daily generation cap is checked before the call. Tested with a fake worker. Not run against AWS in this repository |
+| Speech measurement for cue edits, voice changes and speaking-rate changes | `lib/cue-measure.ts`, `app/api/projects/[id]/` | Calls the worker `measure` event (renders with Polly, stores the audio, returns the length). It runs only when `POLLY_VOICE_IDS` lists a voice and `WORKER_FUNCTION_NAME` is set. When either is missing the request returns `E_POLLY` (502) and changes nothing. The daily generation cap is checked before the call. Verified through a live export with the audio mix on the deployed app |
 | Timeline | `components/timeline/` | Four lanes (speech, read-aloud, cues, pauses), a text list of the same items, and a frame keyboard map |
 | Player and Listen mode | `components/player/`, `components/listen/` | The player shows the caption for the placed cue at each time. Listen mode builds on the player |
 | Export at `/app/[projectId]/export` | `components/export/`, `app/api/projects/[id]/export/route.ts` | WebVTT, the sidecar for extended cues, and the audio mix. Output goes through the core WebVTT serializer and export builder |
@@ -23,7 +23,7 @@ Status: pre-alpha, not deployed. The studio runs on the server. Projects, upload
 | Demo at `/demo` | `app/demo/`, `components/demo/` | Labelled "Fixture data, not a recorded run". Runs on the built-in sample only. Does not write to the server |
 | Repository | `lib/repository/` | DynamoDB when `DDB_TABLE` is set. Without it, outside production, an in-memory store is used for local development and tests, and its data is lost when the process restarts. With `NODE_ENV=production` and no `DDB_TABLE`, the first repository call throws |
 
-Tests: vitest covers the logic in `lib/`, `src/`, `components/` and the API routes. The Playwright suite in `e2e/` runs the journeys with keyboard only, plus axe checks. Its `/api` responses are mocked with `page.route`, so the browser suite does not exercise the server routes. No screen reader pass is recorded. This README makes no accessibility conformance claim.
+Tests: vitest covers the logic in `lib/`, `src/`, `components/` and the API routes. The Playwright suite in `e2e/` runs the journeys with keyboard only, plus axe checks. Its `/api` responses are mocked with `page.route`, so that suite does not exercise the server routes. The live deployment was separately driven through Chromium, Firefox and WebKit on desktop and mobile, and its real API routes and error paths were checked; see `evidence/gate/BROWSER-SWEEP.md`. No screen reader pass is recorded. This README makes no accessibility conformance claim.
 
 ## Run
 
@@ -49,7 +49,7 @@ The shell was generated with `npx create-next-app@latest booth --ts --app --esli
 | Item | Status | Owner |
 | --- | --- | --- |
 | Tailwind v4, shadcn/ui with @base-ui/react on top of the Next.js 16 shell | Deferred: the app uses plain CSS classes over the design tokens, and these packages are not installed | `.kiro/specs/booth-studio` |
-| Deployment of the Booth and its DynamoDB table | Not done. Owner step T-033 (maintainer approval) | `docs/KNOWN-LIMITATIONS.md` |
+| Deployment of the Booth and its DynamoDB table | Done 2026-11-25, owner step T-033 closed | `docs/deploy.md`, `evidence/gate/BROWSER-SWEEP.md` |
 | Screen reader and keyboard passes on the studio | Not recorded | `docs/KNOWN-LIMITATIONS.md` |
 
 

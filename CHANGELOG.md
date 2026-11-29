@@ -4,12 +4,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-Pre-alpha. Specifications, a pure core library, a worker handler, a Booth shell and a fixture-backed Studio review page. No gate has run and no real pipeline run exists.
+Pre-alpha and deployed. The specifications, core scheduler, worker, Booth and CDK stacks are live at `https://ghost-narrator.vercel.app`. Real clips have run through the deployed pipeline and the full suite passes under Node 22. Gate G4 passes; G1, G2, G3 and G6 still need human or billing evidence.
+
+### Deployed 2026-11-25
+
+- Six CDK stacks in `us-east-1`, account 8207: Storage, Data, Budgets, Worker, BoothAccess and Deploy.
+- Worker image in ECR with static ffmpeg 7.0.2; final digest recorded in `docs/GATE.md`.
+- Booth on Vercel with OIDC federation, invite code and the production environment variables. Bedrock uses the account 4226 API key through `AWS_BEARER_TOKEN_BEDROCK` in the Lambda environment only.
+- Live end-to-end runs, validation boundaries and a three-browser desktop/mobile sweep recorded in `evidence/gate/BROWSER-SWEEP.md`.
 
 ### Fixed
 
 - System correctness pass (`docs/AUDIT-2026-11-15.md`, section "System correctness pass"): analysis runs end and settle, review steps write in one transaction, versioned timeline writes, title-card cues, coded route errors, invite attempt limits and form, stale data recovery, mock mode only in local development, Vercel OIDC role for the Booth, no async worker retries, DynamoDB TTL, prompt rules in the system field with strict schemas and instruction flags on worker text, CSP limited to the media bucket host, CDK synth and worker bundle build in CI. Follow-up: session token rotation on promotion, `__Host-` session cookie, inline style attributes only in the production CSP, bounded worker calls with `maxDuration`, 30-day expiry for run artifacts with a resume guard, and a named scheduler error in the studio.
 - Windows portability: LF line endings through `.gitattributes`, Windows-safe test setup, a Node 22 guard (`scripts/require-node-22.mjs`).
+- Deployed worker failed at probe with `E_FFMPEG` because the first image used musl-linked Alpine binaries; rebuilt on a static ffmpeg base. Nova Lite wrapped JSON in markdown fences and the strict parser rejected it; the prompt now asks for bare JSON and the parser unwraps one optional fence.
+- Export panel labelled the audio mix `.mp3` although the artifact is M4A; corrected to `.m4a`. Home and About still said "Built, not deployed" after deployment; corrected to "Live" with the status test updated.
 - Bedrock cross-region inference IAM grant, generated CDK resource names, optional `BOOTH_ORIGINS` CORS, S3 lifecycle rules.
 - Sourced facts re-fetched on 2026-11-15 and relabeled Verified. The European Accessibility Act citation is Article 31(2).
 

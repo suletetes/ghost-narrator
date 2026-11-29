@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Pre-alpha. Code exists for core, the worker, the Booth, the usher CLI, the projectionist MCP server and the CDK stacks. None of it has run on a real clip or against live AWS services. This file summarizes the design in `.kiro/specs/ghost-narrator/design.md`.
+**Status:** Pre-alpha and deployed. Code exists for core, the worker, the Booth, the usher CLI, the projectionist MCP server and the CDK stacks. The Booth, worker and CDK stacks run against live AWS services, and real clips have gone through the full pipeline. See [`evidence/gate/BROWSER-SWEEP.md`](../evidence/gate/BROWSER-SWEEP.md). This file summarizes the design in `.kiro/specs/ghost-narrator/design.md`.
 
 ## Claim the architecture protects
 
@@ -74,7 +74,7 @@ Each stage has code and tests in the repository. No pipeline run through the wor
 | Usher | `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without description tracks |
 | Worker | `worker/` | Lambda container running ffmpeg |
 | Projectionist MCP | `mcp/projectionist/` | Local MCP tools: `detect_shots`, `detect_speech`, `extract_frames`, `read_title_cards` |
-| Infra | `infra/` | AWS CDK TypeScript stacks that synthesize. Nothing is deployed |
+| Infra | `infra/` | AWS CDK TypeScript stacks. Six stacks deployed in `us-east-1`, account 8207 |
 | Published | `published/` | Public-domain or CC0 films with provenance |
 | Evidence | `evidence/` | Redacted hook logs, property test seeds, Crew outputs |
 

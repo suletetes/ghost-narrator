@@ -1,6 +1,6 @@
 # Cost
 
-**Status:** Estimate only. No AWS resources exist and nothing has been spent. This file is the single source of truth for every price and total in the repository. Other documents link here and do not restate numbers.
+**Status:** Live deployment plus estimates. AWS resources are deployed in account 8207 and live runs have incurred charges. Cost per video minute is still not measured from the bill (gate G6). This file is the single source of truth for every price and total in the repository. Other documents link here and do not restate numbers.
 
 **Last verified:** 2026-11-12. Prices change. Re-read the sources below before submission, and again if a Verified figure is older than a month.
 

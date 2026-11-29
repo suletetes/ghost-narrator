@@ -34,9 +34,9 @@ W3C technique H96 (advisory, last reviewed September 2023) notes there is no nat
 |---|---|---|---|
 | Token contrast, both themes | `npm run ui:contrast` | ADR 0009 | Done (design tokens only, not computed styles in a running page) |
 | Automated rules | axe in Playwright (`apps/booth/e2e/public.spec.ts`, `apps/booth/e2e/journeys.spec.ts`) | BS-T14 | Done for the public and mocked-API routes (`evidence/a11y/README.md`). A result, not a conformance claim |
-| Keyboard-only pass | manual | T-032 | Planned |
+| Keyboard-only pass | manual | T-032 | Partly done: command palette, review keys and player keys were driven in the live app (`evidence/gate/BROWSER-SWEEP.md`). Not a full manual pass |
 | Screen reader pass | tool and version recorded | T-032 | Planned |
-| Reflow and zoom | manual at 320 px and 200 percent | T-032 | Planned |
+| Reflow and zoom | manual at 320 px and 200 percent | T-032 | Partly done: all public routes checked at 375 px in three engines with no horizontal overflow (`evidence/gate/BROWSER-SWEEP.md`). 200 percent zoom not tested |
 
 Results go to `evidence/a11y/`. Gaps are listed, not hidden.
 

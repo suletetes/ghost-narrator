@@ -2,7 +2,7 @@
 
 ## Status
 
-Ghost Narrator is pre-alpha. Nothing is deployed, and the repository holds no secrets by design. Supported versions: only the `main` branch.
+Ghost Narrator is pre-alpha and deployed at `https://ghost-narrator.vercel.app`. The repository holds no secrets by design: the Bedrock key and the judge invite code live only in Vercel and Lambda environment settings. Supported versions: only the `main` branch.
 
 ## Reporting a vulnerability
 

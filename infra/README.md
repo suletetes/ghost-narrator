@@ -2,7 +2,7 @@
 
 AWS CDK (TypeScript) for Ghost Narrator.
 
-Status: stacks are written and `cdk synth` works. Nothing is deployed, no AWS resource exists, and no deploy has been approved (see `docs/deploy.md`, owner item T-033).
+Status: stacks are written, `cdk synth` works, and six stacks are deployed in `us-east-1` under owner approval (T-033, closed 2026-11-25): Storage, Data, Budgets, Worker, BoothAccess and Deploy. See `docs/deploy.md` and `docs/GATE.md`.
 
 ## Stacks
 

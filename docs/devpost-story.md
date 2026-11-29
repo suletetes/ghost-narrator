@@ -11,9 +11,11 @@ property-based-testing
 human review gate are stitched into one app. The unexpected result is a description
 track that cannot collide with speech.
 
-**Judge quick start:** The home page runs the scheduler in the browser with no login.
-Open the labeled demo project to see cues and decisions. A deployment URL is added to
-the submission form when available. The two minute demo plan is in `docs/DEMO-SCRIPT.md`.
+**Judge quick start:** The app is live at https://ghost-narrator.vercel.app.
+The home page runs the scheduler in the browser with no login. Open `/demo` to see
+the labeled sample cues and decisions. To review or create projects, click
+"Enter invite code" in the header and use the code in the private form field.
+The two minute demo plan is in `docs/DEMO-SCRIPT.md`.
 
 ---
 
@@ -339,11 +341,13 @@ to that rule.
 
 ## What is not done
 
-This project is pre-alpha. No real clip has run through the full live
-pipeline with a production video. The cost model is built from verified
-per-token prices and modeled workload sizes, not from a measured run.
-The Booth studio runs locally in memory mode. A deployment URL is
-added to the submission form when it exists.
+This project is pre-alpha and deployed. Real CC0 clips have gone through
+the live pipeline, which produced WebVTT, a pause sidecar and an audio
+mix. The result is in `evidence/gate/BROWSER-SWEEP.md`. The cost model is
+still built from verified unit prices and modeled workload sizes: the
+cost per video minute is not measured from the bill yet (gate G6).
+Gate G1 needs a person to approve cues and export with timings, G2 needs
+human ratings and G3 needs owner confirmation.
 
 Items that are not done are labeled Planned or Not done in every
 file they appear in, with an owner task id. Nothing is hidden.

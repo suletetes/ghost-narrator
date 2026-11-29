@@ -58,16 +58,19 @@ https://ghost-narrator.vercel.app
 
 === Testing instructions for judges (not public) ===
 
-Open the Booth studio at the URL above. It is deployed and returns 200.
-The invite code is set in the Vercel Production environment. Ask the
-maintainer for the code rather than expecting it in this file.
+Open the Booth studio at the URL above. It is deployed and every public
+route returns 200.
 
-To review cues without uploading a video, use the labeled demo project
-visible on the project list page. No login is needed to browse the
-landing page and try the scheduler widget.
+To review cues without uploading a video, open /demo. It holds a labeled
+sample with cues, statuses and decisions. Nothing is saved there and no
+login is needed. The home page scheduler widget also runs in the browser
+without an account.
 
-To unlock the reviewer role and approve or edit cues, go to /invite
-and enter the invite code: [add invite code before submitting]
+To unlock the reviewer role and create or approve projects, click
+"Enter invite code" in the header and enter the code supplied in the
+private form field. There is no /invite page. The code is set in the
+Vercel Production environment and is deliberately not written in this
+file or in the repository.
 
 The scheduler widget on the home page (/) runs the core scheduler
 in the browser with no login required. The two minute recording plan is

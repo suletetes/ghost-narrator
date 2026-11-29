@@ -1,6 +1,6 @@
 # Gate: Friday 2026-11-13
 
-**Status:** Not run. Result columns are blank on purpose. They are filled in only from real runs, with dates and evidence paths.
+**Status:** Partly evidenced, no final decision recorded. G4 passes; G1, G3 and G5 have live evidence but need human or owner confirmation; G2 and G6 have no result yet. Result cells are filled in only from real runs, with dates and evidence paths. Thresholds are unchanged.
 **Owner:** suletetes
 **Related:** umbrella tasks T-014 to T-018 in `.kiro/specs/ghost-narrator/tasks.md`.
 
@@ -23,6 +23,8 @@ The worker image was rebuilt twice. The first image used musl-linked Alpine ffmp
 The Bedrock API key from account 4226 is set as `AWS_BEARER_TOKEN_BEDROCK` in the Lambda environment only. It is not in the repository. The deploy account remains 8207.
 
 A live deployed end-to-end run through the Booth API on 2026-11-26 created project `6ffb1e3bb728d86c83ff9e1349c45222`, uploaded the 40 s synthetic clip, started analysis, and completed all eight stages with zero failed shots in about 45 s. The temporary invite code used for that test was replaced by a fresh random code and Vercel was redeployed.
+
+A second sweep on 2026-11-26 checked the previously untested surfaces: three browser engines at desktop and mobile sizes, real offline behavior, invite and upload limits, validation boundaries, and two real CC0 clips through the full pipeline including WebVTT, the pause sidecar and a decoded, non-silent audio mix. No new product defects were found. Evidence: `evidence/gate/BROWSER-SWEEP.md`. These runs do not replace the human actions in G1, G2 and G3.
 
 ## Purpose
 

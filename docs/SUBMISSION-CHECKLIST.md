@@ -2,6 +2,8 @@
 
 Source of truth: `kiroween.md` (official text, verbatim). Submission period: 2026-10-30 9:00 AM PT to 2026-12-04 2:00 PM PT (shown on Devpost as 2026-12-04 22:00 GMT). No extensions. The plan is to submit on 2026-12-03. Judging period: 2026-12-16 to 2027-01-29 1:00 PM PT. Boxes are checked only by the maintainer, after verifying the item. Last compared with `kiroween.md` on 2026-11-12.
 
+Status note 2026-11-29: the Booth is deployed at `https://ghost-narrator.vercel.app` and its public routes are verified. The full suite passes under Node 22. The repository is still private, and the demo video, bonus post URLs, judge invite field and G1 to G3 human evidence are still open. See `docs/KIROWEEN-2026-COMPLIANCE.md` and `decision.md` at the repository root.
+
 ## Before the deadline
 
 - [ ] Kiro credit request submitted by 2026-12-01 12:00 PM PT (task T-039, planned for 2026-11-30). Codes must be redeemed by 2026-12-04 (rules section 4)

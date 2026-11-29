@@ -1,6 +1,6 @@
 # Deploy
 
-**Status: instructions only. Nothing is deployed.** A deploy needs the maintainer's explicit approval (`.kiro/steering/aws.md`, rule 4). Owner item T-033. This file does not start a deploy and records no deployed URL.
+**Status: deployed 2026-11-25 with the maintainer's approval (`.kiro/steering/aws.md`, rule 4, owner item T-033 closed).** The Booth is at `https://ghost-narrator.vercel.app`; six CDK stacks and the worker image are in `us-east-1`, account 8207. Bedrock uses the account 4226 API key in the Lambda environment. G6 cost is still unmeasured, so step 2 below was recorded as an open item rather than a blocker. Verification is in `evidence/gate/BROWSER-SWEEP.md`. This file does not start a new deploy.
 
 This file covers two targets: the Booth (Next.js app, Vercel) and the AWS stacks (CDK, GitHub OIDC). Costs are in [COST.md](COST.md). Environment names are in [`.env.example`](../.env.example). Values never go into the repository.
 

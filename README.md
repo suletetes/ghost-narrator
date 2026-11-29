@@ -1,10 +1,10 @@
 # Ghost Narrator
 
-![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node 22](https://img.shields.io/badge/node-22-green)
+![Status: pre-alpha, deployed](https://img.shields.io/badge/status-pre--alpha%2C%20deployed-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node 22](https://img.shields.io/badge/node-22-green)
 
 Ghost Narrator is a studio for audio description. An AI model drafts one description per shot of a video. A describer approves, edits, rejects or extends every line. A deterministic scheduler then places each approved line in the gaps between speech, read-aloud title cards and other cues, so no line collides with them.
 
-> **Status: pre-alpha and not deployed.** The repository holds the specifications, the core scheduler, the WebVTT codec, the studio, the worker and MCP code, and AWS CDK stacks that synthesize. No real clip has run through the live pipeline, and nothing is deployed. Work that is not finished is labeled **Planned** or **Not done**, with the owner task id. The status of each item is in [`KNOWN-LIMITATIONS`](docs/KNOWN-LIMITATIONS.md).
+> **Status: pre-alpha and deployed.** The Booth is live at **https://ghost-narrator.vercel.app**. The six CDK stacks, the worker container image and the DynamoDB/S3 resources are deployed in AWS account 8207; Bedrock calls use the API key from account 4226. Real clips have run through the live pipeline end to end, including WebVTT, the pause sidecar and the audio mix. See [`BROWSER-SWEEP`](evidence/gate/BROWSER-SWEEP.md) and the [deployment handoff](docs/LIVE-DEPLOYMENT-HANDOFF.md). Work that is not finished is labeled **Planned** or **Not done**, with the owner task id. The status of each item is in [`KNOWN-LIMITATIONS`](docs/KNOWN-LIMITATIONS.md).
 
 ## Contents
 
@@ -36,9 +36,11 @@ One pipeline has four entry points: the Booth studio, the browser scheduler widg
 
 ## Judge quick start
 
+Live app: **https://ghost-narrator.vercel.app**
+
 1. Open the home page and run the scheduler widget. It works in the browser with no login.
-2. Open the labeled demo project to see cues, statuses and decisions. No upload is needed.
-3. Use the invite code in the submission form to enter describer mode and approve a cue.
+2. Open `/demo` to see the labeled sample cues, statuses and decisions. No upload or sign-in is needed.
+3. To create a project or approve cues, click **Enter invite code** in the header and use the code in the private submission field. There is no `/invite` page and no demo project on the project list; the sample lives at `/demo`.
 
 The two minute recording plan is in [`DEMO-SCRIPT`](docs/DEMO-SCRIPT.md).
 
@@ -92,11 +94,11 @@ The scheduler is deterministic code in `core/`. No model decides timing. Archite
 | Path | Contents | Status |
 |---|---|---|
 | `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. Property P4 is an expected failure for some seeds (ADR 0014, `evidence/pbt/`) |
-| `apps/booth/` | Next.js studio: projects, upload, cue review, timeline, voice settings, export, labeled demo | Built and tested. Not deployed. Browser checks run against a mocked API. No live pipeline run is recorded |
+| `apps/booth/` | Next.js studio: projects, upload, cue review, timeline, voice settings, export, labeled demo | Deployed at `https://ghost-narrator.vercel.app`. Live browser sweeps in Chromium, Firefox and WebKit at desktop and mobile sizes. No screen reader pass recorded |
 | `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without a description track | `usher lint` is built and tested. The remaining parts are Planned (T-023) |
-| `worker/` | Lambda container with ffmpeg: the eight stages, the mix, shorten and measure events | Built and tested with fake adapters. Not deployed (T-033). The container image is not built |
+| `worker/` | Lambda container with ffmpeg: the eight stages, the mix, shorten and measure events | Built and deployed with static ffmpeg 7.0.2. Live runs completed all eight stages on synthetic and real clips |
 | `mcp/projectionist/` | Local MCP server with four tools: `detect_shots`, `detect_speech`, `extract_frames`, `read_title_cards` | Built and tested over stdio. Not run on a real clip |
-| `infra/` | AWS CDK stacks: storage, data, worker, deploy role, budgets | `cdk synth` works with no AWS credentials. Nothing is deployed (T-033, owner) |
+| `infra/` | AWS CDK stacks: storage, data, budgets, worker, booth access, deploy role | Six stacks deployed in `us-east-1`, account 8207 |
 | `published/` | Public-domain or CC0 described films | Empty. Planned (T-026) |
 | `evidence/` | Redacted run logs, property-test seeds, browser results | Contains only runs that happened |
 | `tokens.css` | Design token source of truth for color, type, space, motion | Synced to `apps/booth/app/tokens.css` via `npm run tokens:sync` |
@@ -124,7 +126,7 @@ npm test
 
 Start the studio with `npm run dev --workspace @ghost-narrator/booth`.
 
-Outside production, the Booth keeps data in memory when `DDB_TABLE` is not set. The live pipeline needs AWS resources that are not deployed. Setup details are in [`apps/booth/README.md`](apps/booth/README.md).
+Outside production, the Booth keeps data in memory when `DDB_TABLE` is not set. The deployed app uses the live AWS resources; see [`docs/deploy.md`](docs/deploy.md) and the [runbook](docs/RUNBOOK.md). Setup details are in [`apps/booth/README.md`](apps/booth/README.md).
 
 ### Run the analysis locally
 

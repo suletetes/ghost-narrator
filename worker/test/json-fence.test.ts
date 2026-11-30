@@ -20,7 +20,9 @@ describe("model JSON fence", () => {
   });
 
   it("still rejects invalid JSON and extra keys", () => {
-    expect(parseModelJson('```json\n{"text":"A door.", "status":"approved"}\n```', schema)).toBeNull();
-    expect(parseModelJson('```json\nnot json\n```', schema)).toBeNull();
+    expect(
+      parseModelJson('```json\n{"text":"A door.", "status":"approved"}\n```', schema),
+    ).toBeNull();
+    expect(parseModelJson("```json\nnot json\n```", schema)).toBeNull();
   });
 });

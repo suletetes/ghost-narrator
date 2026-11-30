@@ -203,7 +203,9 @@ export default function AboutPage() {
                 </tr>
                 <tr>
                   <td className="gn-mono">T-021</td>
-                  <td>Audio mix worker: Polly measurer and audio mix, verified through a live export.</td>
+                  <td>
+                    Audio mix worker: Polly measurer and audio mix, verified through a live export.
+                  </td>
                   <td>
                     <span className="gn-badge gn-badge--approved">Live</span>
                   </td>

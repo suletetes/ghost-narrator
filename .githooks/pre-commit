@@ -1,0 +1,5 @@
+#!/bin/sh
+# Lightweight local guard; CI still runs the full suite. No npm package required.
+set -e
+npm run style:check
+npm run kiro:check

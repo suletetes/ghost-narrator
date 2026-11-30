@@ -178,7 +178,7 @@ export class WorkerStack extends cdk.Stack {
       new iam.PolicyStatement({
         actions: ["bedrock:InvokeModel"],
         resources: [
-          `arn:${this.partition}:bedrock:${this.region}::foundation-model/${props.modelId}`,
+          `arn:${this.partition}:bedrock:${this.region}::foundation-model/${baseModelId(props.modelId)}`,
           ...foundationModelArns(this.partition, props.modelId, props.inferenceRegions),
           `arn:${this.partition}:bedrock:${this.region}:${this.account}:inference-profile/${props.modelId}`,
         ],

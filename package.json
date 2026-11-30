@@ -16,6 +16,7 @@
     "infra"
   ],
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts/tsconfig.json",
     "test": "node scripts/require-node-22.mjs && vitest --run",

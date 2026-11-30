@@ -101,8 +101,8 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Install Moto
-        run: python3 -m pip install "moto[server]==5.2.5"
+      - name: Install Moto (locked transitive deps)
+        run: python3 -m pip install -r scripts/requirements-test.txt
 
       # The plain server covers S3 and DynamoDB. The extended server adds Converse, presign expiry
       # and a no-Docker Lambda reply, as documented in docs/TESTING.md.

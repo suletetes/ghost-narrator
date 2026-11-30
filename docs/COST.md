@@ -1,5 +1,7 @@
 # Cost
 
+**Model-name note (2026-11-30):** the worker calls `amazon.nova-lite-v1:0` (Amazon **Nova Lite** v1), which is a different model from **Nova 2 Lite**. The worked totals in this file that say "Nova 2 Lite" assume Nova 2 Lite prices and are **not** the cost of the deployed worker. Use the `amazon.nova-lite-v1:0` rows ($0.06 / $0.24 per 1M) for any G6 calculation, or read actual usage from the account 4226 Bedrock bill. **Infrastructure account 8207 measured ~$0** on the AWS Cost Explorer API for 2026-11-24..12-01 (free tier / credits; `Estimated=true`).
+
 **Status:** Live deployment plus estimates. AWS resources are deployed in account 8207 and live runs have incurred charges. Cost per video minute is still not measured from the bill (gate G6). This file is the single source of truth for every price and total in the repository. Other documents link here and do not restate numbers.
 
 **Last verified:** 2026-11-12. Prices change. Re-read the sources below before submission, and again if a Verified figure is older than a month.
@@ -20,6 +22,8 @@ Unit prices for AWS services are for US East (N. Virginia), `us-east-1`, USD, on
 |---|---|---|---|---|---|
 | Amazon Nova 2 Lite, input | per 1M tokens | $0.33 | Verified 2026-11-12 | [AmazonBedrock offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), published 2026-11-11 | 2026-11-12 |
 | Amazon Nova 2 Lite, output | per 1M tokens | $2.75 | Verified 2026-11-12 | [AmazonBedrock offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), published 2026-11-11 | 2026-11-12 |
+| **Amazon Nova Lite (`amazon.nova-lite-v1:0`, in-region), input** - the model the worker actually calls | per 1M tokens | $0.06 | Verified 2026-11-30 | [AmazonBedrock offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), model "Nova Lite", $0.00006 per 1K; matches `evidence/gate/g5/RUN-LOG.md` | 2026-11-30 |
+| **Amazon Nova Lite (`amazon.nova-lite-v1:0`, in-region), output** - the model the worker actually calls | per 1M tokens | $0.24 | Verified 2026-11-30 | [AmazonBedrock offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json), model "Nova Lite", $0.00024 per 1K; matches `evidence/gate/g5/RUN-LOG.md` | 2026-11-30 |
 | Claude Haiku 4.5, input (in-region) | per 1M tokens | $1.10 | Verified 2026-11-12 | [AmazonBedrockFoundationModels offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json), published 2026-11-09 | 2026-11-12 |
 | Claude Haiku 4.5, output (in-region) | per 1M tokens | $5.50 | Verified 2026-11-12 | [AmazonBedrockFoundationModels offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json), published 2026-11-09 | 2026-11-12 |
 | Claude Haiku 4.5, input and output, Global cross-region | per 1M tokens | $1.00 and $5.00 | Verified 2026-11-12 | [AmazonBedrockFoundationModels offer](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json) | 2026-11-12 |

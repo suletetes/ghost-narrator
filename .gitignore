@@ -49,6 +49,12 @@ AWS.txt
 .env.local
 .env.*.local
 
+# scratch / working notes (not part of the submission)
+all.txt
+note.txt
+todo.txt
+slides/
+
 # NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.
 
 # browser test output (Playwright)

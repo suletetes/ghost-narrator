@@ -73,6 +73,7 @@ all.txt
 note.txt
 todo.txt
 bugs.md
+SUBMISSION-GUIDE.txt
 slides/
 
 # NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.

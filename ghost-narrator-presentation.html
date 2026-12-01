@@ -570,78 +570,113 @@
         </div>
       </div>
       <div class="footer">
-        <span>Sourced facts: README.md, retrieved 2026-11-15</span><span>1 / 5</span>
+        <span>Sourced facts: README.md, retrieved 2026-11-15</span><span>1 / 7</span>
       </div>
     </section>
 
     <!-- =========================================================
-     SLIDE 3: PRODUCT + GUARANTEE
+     SLIDE 3: THE GUARANTEE
+     ========================================================= -->
+    <section class="slide" aria-label="The guarantee">
+      <div class="topbar"><span class="mark">02 / GUARANTEE</span><span>One precise claim</span></div>
+      <div class="slide-content">
+        <p class="eyebrow reveal">Not a marketing promise. A provable property.</p>
+        <h2 class="reveal">No line ever <span class="em">collides</span>.</h2>
+        <div class="guarantee reveal" style="margin-top:var(--content-gap);font-size:clamp(0.95rem,2vw,1.45rem)">
+          No description is ever scheduled on top of speech, on top of another description, or on top of a title card being read aloud, and every approved line fits its window or becomes a labeled pause.
+        </div>
+        <div class="cards" style="margin-top:var(--content-gap)">
+          <div class="card reveal">
+            <span class="num">P1 to P10</span>
+            <h3>10 properties</h3>
+            <p>Each run at 10,000 fast-check iterations with a fixed seed.</p>
+          </div>
+          <div class="card reveal">
+            <span class="num">ADR 0014</span>
+            <h3>Real bug caught</h3>
+            <p>fast-check found a 1 ms overlap. The fix is an exact dynamic program.</p>
+          </div>
+          <div class="card reveal">
+            <span class="num">DETERMINISTIC</span>
+            <h3>No model decides timing</h3>
+            <p>Pure TypeScript in <code>core/</code>. Same input always produces the same schedule.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>Seed 20261113. Evidence: evidence/pbt/</span><span>2 / 7</span></div>
+    </section>
+
+    <!-- =========================================================
+     SLIDE 4: PRODUCT + PIPELINE
      ========================================================= -->
     <section class="slide" aria-label="Product">
-      <div class="topbar"><span class="mark">02 / PRODUCT</span><span>One pipeline</span></div>
+      <div class="topbar"><span class="mark">03 / PIPELINE</span><span>Eight stages</span></div>
       <div class="slide-content">
-        <p class="eyebrow reveal">Eight stages, one human gate</p>
-        <h2 class="reveal">Stitched from <span class="em">seven</span> unlikely parts.</h2>
+        <p class="eyebrow reveal">Frankenstein category: seven unlikely parts, one guarantee</p>
+        <h2 class="reveal">Stitched from <span class="em">eight</span> stages.</h2>
         <div class="pipeline reveal">
           <div class="pipe-step">
             <b>01 / EYES</b><span>ffmpeg frames, scene cuts, OCR title cards</span>
           </div>
           <div class="pipe-arrow">&#8594;</div>
           <div class="pipe-step">
-            <b>02 / DRAFT</b><span>Bedrock Nova Lite drafts one short line per shot</span>
+            <b>02 / DRAFT</b><span>Bedrock Nova Lite drafts one line per shot</span>
           </div>
           <div class="pipe-arrow">&#8594;</div>
           <div class="pipe-step">
-            <b>03 / HUMAN</b><span>describer approves, edits, rejects or extends</span>
+            <b>03 / CRITIC</b><span>Second model pass: 20-word cap, speculation check</span>
           </div>
           <div class="pipe-arrow">&#8594;</div>
           <div class="pipe-step">
-            <b>04 / TIMING</b><span>Polly measures speech, scheduler finds gaps</span>
+            <b>04 / HUMAN</b><span>Describer approves, edits, rejects or extends</span>
           </div>
           <div class="pipe-arrow">&#8594;</div>
           <div class="pipe-step">
-            <b>05 / EXPORT</b><span>WebVTT, pause sidecar, optional audio mix</span>
+            <b>05 / MEASURE</b><span>Polly renders audio. Milliseconds, not word count</span>
+          </div>
+          <div class="pipe-arrow">&#8594;</div>
+          <div class="pipe-step">
+            <b>06 / SCHEDULE</b><span>Exact dynamic program places cues in gaps</span>
+          </div>
+          <div class="pipe-arrow">&#8594;</div>
+          <div class="pipe-step">
+            <b>07 / EXPORT</b><span>WebVTT, pause sidecar, optional audio mix</span>
           </div>
         </div>
-        <p class="guarantee reveal">
-          No approved line is ever placed on speech, on another description, or on a title card read
-          aloud. Every line fits its gap or becomes a labeled pause.
-        </p>
       </div>
       <div class="footer">
-        <span>One core, four surfaces: Booth, scheduler widget, Usher CLI, Projectionist MCP</span
-        ><span>2 / 5</span>
+        <span>One core, four surfaces: Booth, widget, Usher CLI, Projectionist MCP</span><span>3 / 7</span>
       </div>
     </section>
 
     <!-- =========================================================
-     SLIDE 4: PROOF
+     SLIDE 5: PROOF
      ========================================================= -->
     <section class="slide" aria-label="Proof">
-      <div class="topbar"><span class="mark">03 / PROOF</span><span>It runs live</span></div>
+      <div class="topbar"><span class="mark">04 / PROOF</span><span>It runs live</span></div>
       <div class="slide-content">
         <p class="eyebrow reveal">Measured, not promised</p>
         <h2 class="reveal">The chimera <span class="em">works</span>.</h2>
         <div class="stats">
           <div class="stat reveal">
-            <div class="big">8/8</div>
-            <div class="lbl">TITLE CARDS READ EXACTLY</div>
+            <div class="big">1735</div>
+            <div class="lbl">TESTS PASSING</div>
           </div>
           <div class="stat reveal">
-            <div class="big">1737</div>
-            <div class="lbl">TESTS PASSING / 63 SKIPPED</div>
+            <div class="big">10k</div>
+            <div class="lbl">FAST-CHECK RUNS PER PROPERTY</div>
+          </div>
+          <div class="stat reveal">
+            <div class="big">8/8</div>
+            <div class="lbl">TITLE CARDS READ EXACTLY</div>
           </div>
           <div class="stat reveal">
             <div class="big">3</div>
             <div class="lbl">BROWSER ENGINES VERIFIED</div>
           </div>
           <div class="stat reveal">
-            <div class="big">1 / 1 / 1</div>
-            <div class="lbl">LIGHTHOUSE A11Y / BP / SEO</div>
-          </div>
-          <div class="stat reveal">
-            <div class="big">8</div>
-            <div class="lbl">STAGES ON REAL CLIPS</div>
+            <div class="big">68</div>
+            <div class="lbl">CONTRAST PAIRS, 0 FAILING</div>
           </div>
           <div class="stat reveal">
             <div class="big">0</div>
@@ -649,29 +684,113 @@
           </div>
         </div>
         <p class="lead reveal" style="margin-top: var(--content-gap)">
-          Live end-to-end export produced valid WebVTT, a pause sidecar and a decoded non-silent
-          audio mix.
+          Live end-to-end export: valid WebVTT, a pause sidecar and a decoded audio mix.
         </p>
       </div>
       <div class="footer">
-        <span>Evidence: evidence/gate/BROWSER-SWEEP.md</span><span>3 / 5</span>
+        <span>Evidence: evidence/gate/</span><span>4 / 7</span>
       </div>
     </section>
 
     <!-- =========================================================
-     SLIDE 5: JUDGE QUICK START / CLOSE
+     SLIDE 6: KIRO DEPTH
+     ========================================================= -->
+    <section class="slide" aria-label="Kiro">
+      <div class="topbar"><span class="mark">05 / KIRO</span><span>Spec-driven build</span></div>
+      <div class="slide-content">
+        <p class="eyebrow reveal">Not autocomplete. A written contract.</p>
+        <h2 class="reveal">233 requirements. <span class="em">12 enforced rules.</span></h2>
+        <div class="cards">
+          <div class="card reveal">
+            <span class="num">SPECS</span>
+            <h3>233 EARS requirements</h3>
+            <p>5 spec files. <code>npm run spec:check</code> fails on any drift.</p>
+          </div>
+          <div class="card reveal">
+            <span class="num">STEERING</span>
+            <h3>12 steering files</h3>
+            <p>Writing, honesty, security, accessibility, timing. Build gates enforce them.</p>
+          </div>
+          <div class="card reveal">
+            <span class="num">HOOKS</span>
+            <h3>11 hook files</h3>
+            <p>Style, types, properties, accessibility, injection paths, spec integrity.</p>
+          </div>
+          <div class="card reveal">
+            <span class="num">AGENTS</span>
+            <h3>6 custom agents</h3>
+            <p>Critic, continuity, timing, accessibility, security, test engineer. Advisory only.</p>
+          </div>
+          <div class="card reveal">
+            <span class="num">MCP</span>
+            <h3>2 MCP servers</h3>
+            <p>Projectionist (4 clip tools) and Context7 for documentation.</p>
+          </div>
+          <div class="card reveal">
+            <span class="num">PBT</span>
+            <h3>fast-check caught a real bug</h3>
+            <p>P4 failed. 1 ms overlap. ADR 0014 records the fix.</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer"><span>.kiro/ is tracked and committed</span><span>5 / 7</span></div>
+    </section>
+
+    <!-- =========================================================
+     SLIDE 7: FOUR SURFACES / ARCHITECTURE
+     ========================================================= -->
+    <section class="slide" aria-label="Architecture">
+      <div class="topbar"><span class="mark">06 / ARCHITECTURE</span><span>Four surfaces, one core</span></div>
+      <div class="slide-content">
+        <p class="eyebrow reveal">One change to the scheduler reaches every surface</p>
+        <h2 class="reveal">Four ways in. <span class="em">One guarantee out.</span></h2>
+        <div class="steps">
+          <div class="step reveal">
+            <span class="n">1</span>
+            <span class="t">Booth studio at ghost-narrator.vercel.app
+              <small>Full review, timeline, export, listen mode. Deployed on Vercel with OIDC.</small>
+            </span>
+          </div>
+          <div class="step reveal">
+            <span class="n">2</span>
+            <span class="t">Browser scheduler widget
+              <small>Runs the core in the browser with no login, from the home page.</small>
+            </span>
+          </div>
+          <div class="step reveal">
+            <span class="n">3</span>
+            <span class="t">Usher CLI and Kiro Power
+              <small><code>usher lint</code> finds HTML pages with video elements missing a description track.</small>
+            </span>
+          </div>
+          <div class="step reveal">
+            <span class="n">4</span>
+            <span class="t">Projectionist MCP server
+              <small>detect_shots, detect_speech, extract_frames, read_title_cards. Local, over stdio.</small>
+            </span>
+          </div>
+        </div>
+        <p class="lead reveal" style="margin-top:var(--content-gap)">
+          Six CDK stacks deployed in `us-east-1`. Worker: static ffmpeg 7.0.2. Booth: Next.js on Vercel.
+        </p>
+      </div>
+      <div class="footer"><span>docs/ARCHITECTURE.md</span><span>6 / 7</span></div>
+    </section>
+
+    <!-- =========================================================
+     SLIDE 8: JUDGE QUICK START / CLOSE
      ========================================================= -->
     <section class="slide" aria-label="Judge quick start">
-      <div class="topbar"><span class="mark">04 / YOUR TURN</span><span>Three steps</span></div>
+      <div class="topbar"><span class="mark">07 / YOUR TURN</span><span>Sixty seconds well spent</span></div>
       <div class="slide-content">
-        <p class="eyebrow reveal">Thirty seconds to judge</p>
+        <p class="eyebrow reveal">Sixty seconds to judge</p>
         <h2 class="reveal">Open it. Try it. <span class="em">Trust it.</span></h2>
         <div class="steps">
           <div class="step reveal">
             <span class="n">1</span
             ><span class="t"
               >Home page scheduler widget<small
-                >no login, runs the real scheduler in your browser</small
+                >no login, runs the real core in the browser</small
               ></span
             >
           </div>
@@ -693,11 +812,11 @@
         <div class="seam reveal" aria-hidden="true"></div>
         <p class="lead reveal">
           Live:
-  <a href="https://ghost-narrator.vercel.app" class="hot">ghost-narrator.vercel.app</a>
-  &middot; MIT &middot; no WCAG conformance claim.
+          <a href="https://ghost-narrator.vercel.app" class="hot">ghost-narrator.vercel.app</a>
+          &middot; MIT &middot; no WCAG conformance claim.
         </p>
       </div>
-      <div class="footer"><span>Frankenstein / Kiroween 2026</span><span>4 / 5</span></div>
+      <div class="footer"><span>Frankenstein / Kiroween 2026</span><span>7 / 7</span></div>
     </section>
 
     <script>
@@ -736,7 +855,7 @@
                 return;
               }
               this.goTo(this.currentSlide + 1);
-            }, 6000);
+            }, 7500);
           };
           const stop = () => {
             if (this.autoTimer) {

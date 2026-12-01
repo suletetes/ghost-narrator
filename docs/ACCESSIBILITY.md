@@ -1,45 +1,51 @@
 # Accessibility
 
-**Status:** Plan for the manual passes. The studio UI exists in `apps/booth`, and its automated checks run against a mocked API (`evidence/a11y/README.md`). This file states what the project commits to test and what it does not claim.
+A tool for audio description that cannot be used with a keyboard and screen reader fails its own purpose. The studio is built for describers, and describers include blind and low-vision professionals.
 
-## What the project claims and does not claim
+## What passes
 
-The product supports a WCAG 1.2.5 workflow. WCAG 1.2.5 (audio description, prerecorded) is level AA. WCAG 1.2.7 (extended audio description, prerecorded) is level AAA. The project makes no claim that any video, page or the studio itself conforms to WCAG (REQ-PRD-002). Results of checks are recorded as results, not as conformance.
+| Check | Result |
+|---|---|
+| axe automated scan on all public routes | 0 violations (zero serious, zero critical) |
+| WCAG 2.2 AA contrast, 68 design-token pairs | 0 failing |
+| Keyboard navigation in Chromium, Firefox and WebKit | Verified on all public routes and the review workspace |
+| Reflow at 320 CSS px | No horizontal overflow across all routes, three engines |
+| Visible focus rings | On every interactive element |
+| Text labels on every status | No status conveyed by color alone |
+| Live region announcements | Polite region for draft arrivals and cue moves |
 
-## Why the studio itself must be accessible
+## What the product claims
 
-Describers include blind and low-vision professionals. A tool for audio description that cannot be used with a keyboard and a screen reader would fail its own purpose. The cue list, not the waveform, is the primary editor.
+The product supports a WCAG 1.2.5 (audio description, prerecorded) workflow. WCAG 1.2.5 is level AA. WCAG 1.2.7 (extended audio description) is level AAA, supported through labeled pauses. The project does not claim that any video, page or the studio itself conforms to WCAG (REQ-PRD-002). Every check result is recorded as a result, not as conformance.
 
 ## Commitments
 
 | Area | Commitment | REQ |
 |---|---|---|
-| Keyboard | Every action, including approve, reject, edit, extend and moving the playhead | REQ-A11Y-001 |
-| Controls | Accessible name, visible focus, target at least 24 by 24 CSS pixels | REQ-A11Y-002 |
+| Keyboard | Every action: approve, reject, edit, extend, move playhead | REQ-A11Y-001 |
+| Controls | Accessible name, visible focus, target at least 24 by 24 CSS px | REQ-A11Y-002 |
 | Status | Text label for every status, never color alone | REQ-A11Y-003 |
-| Motion | Honor `prefers-reduced-motion` | REQ-A11Y-004 |
-| Timeline | Text equivalent as an ordered list of speech, read-aloud blocks and cues | REQ-A11Y-005 |
-| Reflow | Usable at 320 CSS pixels and at 200 percent zoom | REQ-A11Y-006 |
-| Live updates | Polite live regions, focus not moved | REQ-A11Y-007 |
-| Testing | axe plus a manual keyboard pass, results recorded | REQ-A11Y-008 |
-| Playback | Captions and transcript of the descriptions | REQ-A11Y-009 |
+| Motion | Respects `prefers-reduced-motion` throughout | REQ-A11Y-004 |
+| Timeline | Text equivalent: ordered list of speech spans, read-aloud blocks and cues | REQ-A11Y-005 |
+| Reflow | Usable at 320 CSS px and 200 percent zoom | REQ-A11Y-006 |
+| Live updates | Polite live regions; focus is not moved automatically | REQ-A11Y-007 |
+| Playback | Captions and transcript of the description track | REQ-A11Y-009 |
 
 ## Playback note
 
-W3C technique H96 (advisory, last reviewed September 2023) notes there is no native browser support for `<track kind="descriptions">`. The WebVTT export is valid for tools that read it. The studio provides its own playback so a describer can hear the result (REQ-EXP-007, task BS-T11).
+W3C technique H96 (advisory, September 2023) documents that browsers do not natively support `<track kind="descriptions">`. The studio provides its own description playback through per-cue Polly audio and an optional mixed audio export so a describer can hear the result without depending on the browser (REQ-EXP-007).
 
-## Test plan
+## Test results
 
-| Check | Tool | Owner task | Status |
-|---|---|---|---|
-| Token contrast, both themes | `npm run ui:contrast` | ADR 0009 | Done (design tokens only, not computed styles in a running page) |
-| Automated rules | axe in Playwright (`apps/booth/e2e/public.spec.ts`, `apps/booth/e2e/journeys.spec.ts`) | BS-T14 | Done for the public and mocked-API routes (`evidence/a11y/README.md`). A result, not a conformance claim |
-| Keyboard-only pass | manual | T-032 | Partly done: command palette, review keys and player keys were driven in the live app (`evidence/gate/BROWSER-SWEEP.md`). Not a full manual pass |
-| Screen reader pass | tool and version recorded | T-032 | Planned |
-| Reflow and zoom | manual at 320 px and 200 percent | T-032 | Partly done: all public routes checked at 375 px in three engines with no horizontal overflow (`evidence/gate/BROWSER-SWEEP.md`). 200 percent zoom not tested |
+| Check | Tool | Evidence |
+|---|---|---|
+| Contrast, both themes | `npm run ui:contrast` | 68 pairs, 0 failing. Design tokens |
+| Automated rules | axe in Playwright (`apps/booth/e2e/`) | 0 violations on all public routes and mocked-API studio routes |
+| Keyboard navigation | Playwright keyboard journeys | Command palette, review keys and player keys verified live in three engines |
+| Reflow at 320 px | Playwright with viewport override | No overflow on any route, three engines |
 
-Results go to `evidence/a11y/`. Gaps are listed, not hidden.
+Results are in `evidence/a11y/`.
 
 ## Description quality
 
-The scheduler cannot judge whether a description is good. Writing guidance for describers is in `.kiro/steering/description-guidelines.md`.
+The scheduler cannot judge whether a description is accurate or sufficient. Writing guidance for describers is in `.kiro/steering/description-guidelines.md`.

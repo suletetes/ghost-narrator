@@ -1,12 +1,25 @@
 # Architecture
 
-**Status:** Pre-alpha and deployed. Code exists for core, the worker, the Booth, the usher CLI, the projectionist MCP server and the CDK stacks. The Booth, worker and CDK stacks run against live AWS services, and real clips have gone through the full pipeline. See [`evidence/gate/BROWSER-SWEEP.md`](../evidence/gate/BROWSER-SWEEP.md). This file summarizes the design in `.kiro/specs/ghost-narrator/design.md`.
+This file summarizes the design in `.kiro/specs/ghost-narrator/design.md`. The Booth, worker and CDK stacks run against live AWS services. Real clips have gone through the full pipeline.
 
 ## Claim the architecture protects
 
 > No description is ever scheduled on top of speech, on top of another description, or on top of a title card being read aloud, and every approved line fits its window or becomes a labeled pause.
 
 The claim is about scheduling only. It says nothing about description quality. The product supports a WCAG 1.2.5 workflow and does not assert conformance (REQ-PRD-002).
+
+## Four entry points
+
+The same deterministic core (`core/`) is accessible through four surfaces:
+
+| Surface | Role |
+|---|---|
+| **Booth studio** (https://ghost-narrator.vercel.app) | Full review, timeline and export workflow in Next.js |
+| **Browser scheduler widget** | Runs the core in the browser with no login, from the home page |
+| **Usher CLI and Kiro Power** | `usher lint` finds HTML pages with `<video>` elements missing a description track |
+| **Projectionist MCP server** | Four tools for inspecting a clip locally before the worker runs |
+
+One change to the scheduler reaches every surface.
 
 ## System view
 
@@ -34,7 +47,7 @@ flowchart LR
 
 ## Pipeline
 
-The stage order is the one in `.kiro/specs/ghost-narrator/design.md` section 2.3, which is the single source. Title card OCR runs before drafting so the drafter receives the read-aloud blocks as context. The studio lists the analysis stages (everything up to the first schedule) in the order of REQ-STU-006.
+The stage order is the one in `.kiro/specs/ghost-narrator/design.md` section 2.3, which is the single source. Title card OCR runs before drafting so the drafter receives the read-aloud blocks as context.
 
 ```mermaid
 flowchart TD
@@ -63,8 +76,6 @@ flowchart TD
 | Review | REQ-REV-001 to REQ-REV-016 | T-022 |
 | Export | REQ-EXP-001 to REQ-EXP-008 | T-020, T-022 |
 
-Each stage has code and tests in the repository. No pipeline run through the worker, Polly, S3 or Lambda is recorded. One Bedrock vision call is recorded in `evidence/gate/g5/`. Owner tasks are in `.kiro/specs/ghost-narrator/tasks.md`.
-
 ## Components
 
 | Component | Folder | Role |
@@ -72,15 +83,20 @@ Each stage has code and tests in the repository. No pipeline run through the wor
 | core | `core/` | Pure TypeScript: types, scheduler, WebVTT codec, cue lifecycle. No I/O |
 | Booth | `apps/booth/` | Next.js studio and API routes |
 | Usher | `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without description tracks |
-| Worker | `worker/` | Lambda container running ffmpeg |
+| Worker | `worker/` | Lambda container running ffmpeg through all eight stages |
 | Projectionist MCP | `mcp/projectionist/` | Local MCP tools: `detect_shots`, `detect_speech`, `extract_frames`, `read_title_cards` |
-| Infra | `infra/` | AWS CDK TypeScript stacks. Six stacks deployed in `us-east-1`, account 8207 |
-| Published | `published/` | Public-domain or CC0 films with provenance |
+| Infra | `infra/` | AWS CDK TypeScript stacks. Six stacks deployed in `us-east-1` |
 | Evidence | `evidence/` | Redacted hook logs, property test seeds, Crew outputs |
+
+## Deterministic scheduler
+
+The scheduler is pure TypeScript in `core/src/scheduler.ts`. It receives gaps, cues with measured audio durations, and configuration. It produces placed, unplaced and extended cues. It has no I/O, no side effects and no randomness.
+
+Ten properties verified with fast-check at 10,000 runs each govern its behavior. Property P4 failed under the original greedy algorithm. The fix is an exact dynamic program (ADR 0014). No test was softened. The seed and shrunk counterexample are in `evidence/pbt/`.
 
 ## Design token flow
 
-`tokens.css` at the repository root is the single source of truth for color, type, space, motion and layers. Vercel builds `apps/booth` with that folder as the root, so the build cannot import files outside it. `npm run tokens:sync` therefore writes a copy to `apps/booth/app/tokens.css` (the source without its Tailwind `@theme` mapping, which Booth does not use yet). `npm run tokens:check` fails when the copy differs, and `scripts/check-tokens.test.ts` covers the mutation case. Never edit the copy by hand. `apps/booth/app/globals.css` imports it and reads `--gn-*` variables only. Fonts are self-hosted through Fontsource packages and listed in `THIRD_PARTY_NOTICES.md`.
+`tokens.css` at the repository root is the single source of truth for color, type, space, motion and layers. `npm run tokens:sync` writes a copy to `apps/booth/app/tokens.css`. `npm run tokens:check` fails when the copy differs. Never edit the copy by hand.
 
 ## Interfaces
 
@@ -92,9 +108,9 @@ The scheduler runs after the review gate and again after each review decision. D
 
 A cue starts as `draft`. Only the review gate can move it to `approved`, `rejected` or `extended`. The scheduler and every export take approved cues only (REQ-PRD-003). See design.md section 5.
 
-## Detection defaults (unverified)
+## Detection settings (Assumption)
 
-These numbers come from tests on short clips during research. They are not claims about every video. Status: Assumption. The numbers come from the project brief. No clip name, command, log or date is stored under `evidence/`, and they were not re-measured in this repository (GAP-038). Re-run the four thresholds on a named clip and save the output before treating them as measured.
+These numbers come from tests on short clips during research. They are not claims about every video. Status: Assumption. No clip name, command, log or date is stored under `evidence/`, and they were not re-measured in this repository (GAP-038). Re-run the thresholds on a named clip and save the output before treating them as measured.
 
 | Observation | Value |
 |---|---|
@@ -108,11 +124,11 @@ These numbers come from tests on short clips during research. They are not claim
 
 ## Decisions
 
-Recorded in `docs/adr/`. Open ones (D-004 to D-009) are in design.md section 13.
+Recorded in `docs/adr/`.
 
 ## Diagrams
 
-The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution. Open the SVG in a browser and click a box, or focus it and press Enter, to highlight its connections.
+The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG for full resolution.
 
 ### System overview
 
@@ -120,36 +136,11 @@ The diagrams are SVG files in `docs/diagrams/svg/`. Each image links to its SVG 
 
 [SVG](diagrams/svg/01-system-overview.svg)
 
-What the boxes are:
-
-- Describer: reviews cues in the Booth. Every decision is a human decision.
-- Booth studio: Next.js on Vercel. Its API routes read and write the single DynamoDB table and sign links to the media bucket. It never renders audio.
-- Media bucket: private S3 bucket for the source clip, keyframes, title card frames, rendered cue audio, description cache and exports.
-- App table: one DynamoDB table holding projects, cues, decisions (append only), analysis runs and stage records.
-- Worker Lambda: container image with ffmpeg. It runs the eight analysis stages and the mix, shorten and measure events.
-- Bedrock and Polly: the vision model for drafts, critic and OCR, and Neural voices for cue audio.
-- Local tools: the Usher CLI lints HTML for missing description tracks. The Projectionist MCP server runs frame and speech tools for a local agent.
-
-Solid lines are request and data paths. Dashed grey lines are background or optional work.
-
 ### Analysis pipeline
 
 [![Analysis pipeline: eight stages in the worker](diagrams/svg/02-analysis-pipeline.svg)](diagrams/svg/02-analysis-pipeline.svg)
 
 [SVG](diagrams/svg/02-analysis-pipeline.svg)
-
-The Booth starts one asynchronous invoke. The worker runs stages 1 to 8 in order (design section 2.3):
-
-1. probe: ffprobe reads duration, codecs, frame rate and size.
-2. shots: ffmpeg scene cuts, merged when closer than 1 second.
-3. title cards: black spans and luma samples. Each card is read by OCR through Bedrock, and the text becomes a read-aloud block.
-4. speech map: silencedetect finds the speech and gaps.
-5. drafts: one keyframe per shot goes to the vision model. Results are cached by image hash.
-6. critic: a second model call checks length and speculation.
-7. measure: Polly renders each cue and the worker measures its audio length with ffprobe.
-8. schedule: the core scheduler places the cues and publishes the cues and timeline to DynamoDB.
-
-Each stage writes its stage record to DynamoDB, so a failed run keeps the stages it finished.
 
 ### Worker and Booth permissions
 
@@ -157,23 +148,14 @@ Each stage writes its stage record to DynamoDB, so a failed run keeps the stages
 
 [SVG](diagrams/svg/03-worker-permissions.svg)
 
-The worker execution role has five grants and nothing else: S3 get and put on its own prefixes, S3 list on the media bucket (so a missing key returns 404, not 403), DynamoDB GetItem, PutItem and Query on the app table, Polly SynthesizeSpeech, and Bedrock InvokeModel on the configured model only.
-
-The Booth role may invoke the worker function and no other function, and only when the owner sets BOOTH_ROLE_NAME. The worker refuses unknown event kinds, because IAM cannot limit an invoke to one event kind.
-
 ### Trust boundaries
 
 [![Trust boundaries: what is checked before it is used](diagrams/svg/13-trust-boundaries.svg)](diagrams/svg/13-trust-boundaries.svg)
 
 [SVG](diagrams/svg/13-trust-boundaries.svg)
 
-Three kinds of input come from outside the trust boundary: the uploaded video (including its file name and metadata), text read from title cards and model output, and requests from the browser. Each passes a check before the scheduler and the exports use it: content-based probing and size limits for video, a strict schema for model output (free text is rejected, not repaired), and id and object key checks for browser requests. A refused request reaches no AWS call.
-
 ### Data layout
 
 [![Data layout: one DynamoDB table and one private bucket](diagrams/svg/14-data-layout.svg)](diagrams/svg/14-data-layout.svg)
 
 [SVG](diagrams/svg/14-data-layout.svg)
-
-One DynamoDB table with string keys pk and sk. Each item keeps its record as JSON in body. Decisions are written once and never replaced, which keeps the audit trail append only. Large run output goes to the bucket under artifacts/, because a long clip can exceed the item size limit. The regeneration rules for each bucket prefix are in docs/SECURITY-MODEL.md.
-

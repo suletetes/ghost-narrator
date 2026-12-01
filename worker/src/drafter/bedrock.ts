@@ -48,6 +48,15 @@ export function converseClientFrom(client: BedrockRuntimeClient): ConverseClient
       const response = await client.send(new ConverseCommand(input), {
         abortSignal: options.signal,
       });
+      // Converse returns token usage. Emitting it as a structured log makes a real run's
+      // Bedrock cost computable from CloudWatch Logs without needing billing access.
+      // No key, account id or prompt text is logged.
+      const usage = response.usage;
+      if (usage) {
+        console.info(
+          `BEDROCK_USAGE model=${input.modelId} input=${usage.inputTokens ?? 0} output=${usage.outputTokens ?? 0} total=${usage.totalTokens ?? 0}`,
+        );
+      }
       const block = response.output?.message?.content?.find(
         (b: ContentBlock) => "text" in b && typeof b.text === "string",
       );

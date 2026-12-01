@@ -1,8 +1,18 @@
 # Addressing every audit finding
 
-**Date:** 2026-11-30. **Submission deadline:** 2026-12-04 14:00 PT. Full audit: see `evidence/gate/BROWSER-SWEEP.md`, `docs/GATE.md`, `docs/COST.md`, `docs/SECURITY-MODEL.md`. This page maps every finding from the aggressive audit to its status and exact action. No secret values are printed here.
+**Date:** 2026-11-30; updated 2026-12-01. **Submission deadline:** 2026-12-04 14:00 PT. Full audit: see `evidence/gate/BROWSER-SWEEP.md`, `docs/GATE.md`, `docs/COST.md`, `docs/SECURITY-MODEL.md`. This page maps every finding from the aggressive audit to its status and exact action. No secret values are printed here.
 
 Status keys: **FIXED** (changed and verified this session), **READY** (safe change committed; needs a redeploy/re-run to take effect in production), **YOU** (needs your account or a human; cannot be done from code), **GATE** (human gate evidence), **VERIFIED** (already true; confirmed).
+
+## Best options (research + code, 2026-12-01)
+
+| Issue | Best option | Why |
+|---|---|---|
+| Budget hard cap | `scripts/cost-kill-switch.mjs --stop --confirm` (manual, reversible DAILY_GENERATION_CAP=0 + Booth redeploy). Keep budgets as alerts. | Automatic Budgets -> SNS -> Lambda cannot set reserved concurrency here (C2); a manual cap is fast, safe and testable before the deadline. |
+| Worker concurrency | Keep `none`. Do not request a quota increase before submission. | Live `get-account-settings`: 10 total / 10 unreserved. AWS requires 10 unreserved; reserving any fails. Quota L-B99A9384 is adjustable later. |
+| Failure alarm silence | One `aws sns subscribe` + click the confirmation email. | The topic and alarm action exist; only the subscription is missing. One console action fixes silent failures. |
+| G6 cost | Token-based: worker logs `BEDROCK_USAGE`, then `scripts/g6-cost.mjs` computes cost from a measured run. Bill alternative only if you read account 4226. | Research: Bedrock API keys are scoped to Bedrock, cannot read Cost Explorer. Token usage is now emitted locally and costs ~$0.06/$0.24 per 1M verified. |
+| Bedrock ARN | Bundle `cdk deploy GhostNarratorWorker` with the worker image redeploy in one window. | The code change is safe but inert until redeploy; one window avoids two production changes. |
 
 ---
 
@@ -29,18 +39,30 @@ Everything else in the hard-requirements list is **VERIFIED** and ready once A1/
 
 ### B1.1 G6 runbook (measured number)
 
-1. Note `clipMinutes` for the G1 clip (e.g. 80 s = 1.333 min).
-2. **Account 8207 (infra):** read-only Cost Explorer query you can run with your account key:
-   ```bash
-   aws ce get-cost-and-usage \
-     --time-period Start=RUN_DATE,End=NEXT_DAY \
-     --granularity DAILY --metrics UnblendedCost \
-     --group-by Type=DIMENSION,Key=SERVICE --output json
+1. **Best option (code + research, no billing access needed):** the worker now logs one structured
+   line per Converse call: `BEDROCK_USAGE model=<id> input=<n> output=<n> total=<n>` in
+   `worker/src/drafter/bedrock.ts`. Research confirmed a Bedrock API key is scoped to Bedrock calls,
+   so it cannot read Cost Explorer. The only reliable account-4226 number without that bill is the
+   sum of token usage from a measured run.
+2. **Apply the code change to production:** rebuild and push the worker image
+   (`gh workflow run deploy-worker.yml` on `main` with `FFMPEG_IMAGE` pinned by digest), then run
+   one measured G1 clip. Nothing changes in production until this redeploy.
+3. **Sum the run's token usage** from CloudWatch Logs Insights on the worker log group:
    ```
-   Sum Lambda + S3 + DynamoDB + Polly + ECR + data transfer. (Measured ~$0 here.)
-3. **Account 4226 (Bedrock):** Cost Explorer, service `Amazon Bedrock`, `us-east-1`, same dates. If $0 on free tier, say so with source. Otherwise read total USD. (You cannot read this bill with the Bedrock-only key.)
-4. **Optional precise recompute:** capture per-run Bedrock `usage.inputTokens` + `usage.outputTokens` (the Converse response already returns them; G5 recorded 538 + 12). Bedrock cost = `(sumInput x $0.06 + sumOutput x $0.24) / 1,000,000`. Add infra + Bedrock, then `costPerVideoMinute = total / clipMinutes`.
-5. **Record** in `evidence/gate/g6/report.md` with all inputs + sources + date; fill `docs/COST.md`; set `docs/GATE.md` G6. **G6 does not block the build decision but must still be written down.**
+   fields @timestamp, @message
+   | filter @message like /BEDROCK_USAGE/
+   | parse @message /BEDROCK_USAGE input=(?<in>\d+) output=(?<out>\d+)/
+   | stats sum(in) as inputTokens, sum(out) as outputTokens
+   ```
+   The script can do this directly:
+   `node scripts/g6-cost.mjs --cloudwatch-log <log-group> --since <iso> --until <iso> --minutes <clipMinutes>`.
+4. **If you prefer the bill instead:** account 8207 (infra) is measured ~$0 with read-only
+   `aws ce get-cost-and-usage --time-period Start=RUN_DATE,End=NEXT_DAY --granularity DAILY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE --output json`.
+   Account 4226 (Bedrock) must be read by you in Cost Explorer; a Bedrock-only key cannot.
+5. **Compute:** `node scripts/g6-cost.mjs --input <tokens> --output <tokens> --minutes <clipMinutes> [--infra <usd>]`.
+   It uses the verified Nova Lite v1 prices in `docs/COST.md` and prints the full JSON with inputs.
+6. **Record** in `evidence/gate/g6/report.md` with all inputs + sources + date; fill `docs/COST.md`;
+   set `docs/GATE.md` G6. **G6 does not block the build decision but must still be written down.**
 
 ---
 
@@ -48,9 +70,9 @@ Everything else in the hard-requirements list is **VERIFIED** and ready once A1/
 
 | # | Finding | Status | Exact action | Verify |
 |---|---|---|---|---|
-| C1 | **Budgets are alert-only; no hard cap.** $50 doesn't stop spend. | **YOU (recommended)** | Either (a) documented response SLA, or (b) add a hard cap. Recommended safe automation: a budget action on `Budgets:Notify` to an SNS topic that runs a small Lambda calling `lambda:PutFunctionConcurrency` with 0 / revoking invoke, or set `DAILY_GENERATION_CAP=0`. **Do NOT auto-disable prod blindly.** | Current brakes to rely on now: `DAILY_GENERATION_CAP`, budgets, account credits. Budgets email must be confirmed (C3). |
-| C2 | `WORKER_RESERVED_CONCURRENCY=none` in production; no per-minute brake. | **YOU; cannot safely re-enable** | The live account has a **new-account unreserved-concurrency floor of 10**; reserving 2 would drop unreserved to 8 and fail deploy. That is why it is `none`. Keep it; rely on `DAILY_GENERATION_CAP` + budgets. Re-enable a modest reservation **only after** AWS raises the account limit. | After any AWS limit increase, set `WORKER_RESERVED_CONCURRENCY=2`, redeploy `GhostNarratorWorker`, verify `cdk deploy` succeeds. |
-| C3 | `WorkerFailureAlarm` needs **SNS email confirmed**, or failures are silent; queue has no consumer. | **YOU** | AWS Console, Amazon SNS, **Subscriptions**, find `BUDGET_ALERT_EMAIL`, click **Confirm subscription** in the email. Same for the two budget notifications. | Trigger a test failure; confirm an email arrives. Optionally add a queue consumer. |
+| C1 | **Budgets are alert-only; no hard cap.** $50 doesn't stop spend. Budgets exist with email subscribers but are not a cap. | **BEST OPTION: manual kill switch (code ready)** | Do **not** add an automatic budget action that disables prod before the deadline. The fastest reversible cap is `scripts/cost-kill-switch.mjs`: `node scripts/cost-kill-switch.mjs --stop --confirm` sets Production `DAILY_GENERATION_CAP=0` and redeploys, stopping paid generation while read-only pages and `/demo` stay live. Restore with `--restore --confirm`. The value is passed on stdin, never printed. A true automatic hard cap (Budgets -> SNS -> Lambda) can be added later, but SNS -> Lambda cannot set reserved concurrency on this account (C2). | Run `--stop --confirm`, then a logged-out GET of the app plus one POST that returns `E_RATE_LIMITED`. Then `--restore --confirm`. |
+| C2 | `WORKER_RESERVED_CONCURRENCY=none` in production; no per-minute brake. | **VERIFIED; keep as-is** | Live check: `aws lambda get-account-settings` returns `ConcurrentExecutions: 10` and `UnreservedConcurrentExecutions: 10`; quota `L-B99A9384` is 10 and adjustable. AWS requires at least 10 unreserved, so reserving any would fail. **Best option: do not request an increase before submission** (it raises spend risk and takes time). Keep `none`, rely on `DAILY_GENERATION_CAP` (C1 kill switch) + budgets. | Later, if AWS raises the quota, `aws service-quotas request-quota-increase --service-code lambda --quota-code L-B99A9384 --desired-value 100`, wait for approval, then set `WORKER_RESERVED_CONCURRENCY=2` and redeploy. |
+| C3 | `WorkerFailureAlarm` needs **SNS email confirmed**, or failures are silent. | **YOU (one console action)** | Live check: the alarm has an SNS action to topic `GhostNarratorWorker-WorkerFailureTopic...`, but `aws sns list-subscriptions` shows **zero subscriptions**, so alerts go nowhere. Best option: subscribe once with your CLI then confirm from the email: `aws sns subscribe --topic-arn <topic-arn> --protocol email --notification-endpoint <your-email>`; open the confirmation email and click **Confirm subscription**. The two budgets already have email subscribers (`sulea841@gmail.com`); confirm those emails too if AWS sent a confirmation. | `aws sns list-subscriptions` shows the endpoint with `SubscriptionConfirmed: true`; trigger a test failure and confirm an email arrives. |
 | C4 | **Daily cap** default. | **VERIFIED** | `DAILY_GENERATION_CAP` default **20**; always enforced; `E_RATE_LIMITED` + `Retry-After`. | Lower it if credits run low; runbook says lower cap first. |
 
 ---
@@ -61,7 +83,7 @@ Everything else in the hard-requirements list is **VERIFIED** and ready once A1/
 |---|---|---|---|---|
 | D1 | **FFMPEG_IMAGE `@sha256:` pin** only checked at deploy. | **VERIFIED** | It IS CI-enforced in `.github/workflows/deploy-worker.yml` (`case ... *@sha256:* ... exit 1`) before any build. The infra audit's "not enforced" was a false negative. | `FFMPEG_IMAGE` repo variable must be `name@sha256:...`. Base `public.ecr.aws/lambda/nodejs:22` + static ffmpeg 7.0.2; not musl-Alpine (fixed `E_FFMPEG`). |
 | D2 | **`.kiro/steering/aws.md`** reported missing. | **VERIFIED** | It exists, tracked, content correct. `npm run kiro:check` passes. | - |
-| D3 | **Bedrock in-region ARN** `foundation-model/${modelId}`. | **READY** | Applied `baseModelId(props.modelId)`. Safe no-op today (`amazon.nova-lite-v1:0` is not a profile); protects against a cross-region id. | **Redeploy:** `cd infra && npx cdk deploy GhostNarratorWorker` (after C1/A1); infra tests (76) + `cdk synth` pass now; then one live Bedrock call. Nothing changed in production until redeploy. |
+| D3 | **Bedrock in-region ARN** `foundation-model/${modelId}`. | **READY; best option: bundle into one redeploy** | Applied `baseModelId(props.modelId)` (no-op for `amazon.nova-lite-v1:0`, protects a cross-region profile id). Infra tests (76) and `cdk synth` pass locally. **Best option:** do this single redeploy once, together with the G6 worker image in B1.1, so AWS changes happen in one window: `cd infra && npx cdk deploy GhostNarratorWorker`, then `gh workflow run deploy-worker.yml` (digest-pinned). Verify with one live Bedrock call. Nothing changes in production until you run these. | `aws lambda get-function-configuration` shows the new image digest; one live analysis returns 200 and logs `BEDROCK_USAGE`. |
 | D4 | Account 8207 key is **long-lived `AdministratorAccess`**. | **YOU (accepted)** | Not in repo/chat. Rotate periodically; prefer OIDC/short-lived; least-privilege role instead of admin where possible. | CI/deploy already use GitHub + Vercel OIDC with no stored keys; consider revoking the key's admin scope. |
 | D5 | Budgets stack created budgets + emails. | **VERIFIED** | Two monthly $25/$50 USD budgets, 50/80/100% actual + 100% forecast. | Confirm email subs (C3). |
 

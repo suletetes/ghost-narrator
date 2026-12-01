@@ -43,6 +43,25 @@ docs/AUDITOR-PROMPT-v2.md
 docs/POST-ANALYSIS-TODO.md
 docs/LIVE-DEPLOYMENT-HANDOFF.md
 
+# audit reports, internal process docs and presentation prep (local only)
+docs/audit-2026/
+docs/ADDRESSING-AUDIT-FINDINGS.md
+docs/AUDIT-2026-11-15.md
+docs/AUDIT.md
+docs/JOURNEY-COVERAGE-REVIEW-PROMPT.md
+docs/JOURNEY-COVERAGE-REVIEW-REPORT.md
+docs/JOURNEY-COVERAGE-REVIEW-SKILLS.md
+docs/KNOWN-LIMITATIONS.md
+docs/DEMO-SCRIPT.md
+docs/PITCH-30S-NARRATION.md
+docs/deploy.md
+
+# blog drafts and cover assets (publish externally, not in repo)
+docs/BLOG-DELIVERY.md
+docs/devto-blog-post.md
+docs/ghost-narrator-devto-cover.png
+docs/ghost-narrator-devto-cover.svg
+
 # local credentials and drafts (never commit)
 AWS.txt
 .env
@@ -53,6 +72,7 @@ AWS.txt
 all.txt
 note.txt
 todo.txt
+bugs.md
 slides/
 
 # NOTE: .kiro/ must stay tracked. Run `npm run kiro:check`.

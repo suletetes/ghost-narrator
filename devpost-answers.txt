@@ -73,8 +73,7 @@ Vercel Production environment and is deliberately not written in this
 file or in the repository.
 
 The scheduler widget on the home page (/) runs the core scheduler
-in the browser with no login required. The two minute recording plan is
-in docs/DEMO-SCRIPT.md.
+in the browser with no login required.
 
 Public demo video on YouTube (under three minutes):
 [add public YouTube URL before submitting]

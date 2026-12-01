@@ -1,6 +1,6 @@
 # Contributing
 
-Ghost Narrator is pre-alpha. Read `README.md` for status and `.kiro/steering/product.md` before changing anything.
+Read `README.md` and `.kiro/steering/product.md` before changing anything.
 
 ## Setup
 

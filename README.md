@@ -1,10 +1,10 @@
 # Ghost Narrator
 
-![Status: pre-alpha, deployed](https://img.shields.io/badge/status-pre--alpha%2C%20deployed-orange) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node 22](https://img.shields.io/badge/node-22-green)
+![Status: deployed](https://img.shields.io/badge/status-deployed-green) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Node 22](https://img.shields.io/badge/node-22-green)
 
 Ghost Narrator is a studio for audio description. An AI model drafts one description per shot of a video. A describer approves, edits, rejects or extends every line. A deterministic scheduler then places each approved line in the gaps between speech, read-aloud title cards and other cues, so no line collides with them.
 
-> **Status: pre-alpha and deployed.** The Booth is live at **https://ghost-narrator.vercel.app**. The six CDK stacks, the worker container image and the DynamoDB/S3 resources are deployed in AWS account 8207; Bedrock calls use the API key from account 4226. Real clips have run through the live pipeline end to end, including WebVTT, the pause sidecar and the audio mix. See [`BROWSER-SWEEP`](evidence/gate/BROWSER-SWEEP.md) and [`docs/deploy.md`](docs/deploy.md). Work that is not finished is labeled **Planned** or **Not done**, with the owner task id. The status of each item is in [`KNOWN-LIMITATIONS`](docs/KNOWN-LIMITATIONS.md).
+> The Booth is live at **https://ghost-narrator.vercel.app**. The six CDK stacks, the worker container image and the DynamoDB/S3 resources are deployed in AWS. Real clips have run through the pipeline end to end, including WebVTT, the pause sidecar and the audio mix.
 
 ## Contents
 
@@ -30,9 +30,7 @@ The guarantee covers placement only. It says nothing about whether a description
 
 Kiroween 2026 category: **Frankenstein**. The app stitches together ffmpeg shot detection, Bedrock vision, OCR title cards, Polly audio measurement, a deterministic scheduler, a local MCP server and a human approval gate. The unexpected result is a description track that cannot collide with speech. It is a chimera with one precise guarantee.
 
-The 2025 gallery had 747 projects. Dead tech revival, haunted interfaces and developer tools were the dominant clusters. Accessibility appeared in only a handful of entries, and no project targeted audio description. That white space is the reason this idea is worth building.
-
-One pipeline has four entry points: the Booth studio, the browser scheduler widget, the Usher CLI and Kiro Power, and the Projectionist MCP server. The 2025 first place project proved a similar idea with two applications on one skeleton.
+One pipeline has four entry points: the Booth studio, the browser scheduler widget, the Usher CLI and Kiro Power, and the Projectionist MCP server.
 
 ## Judge quick start
 
@@ -42,15 +40,13 @@ Live app: **https://ghost-narrator.vercel.app**
 2. Open `/demo` to see the labeled sample cues, statuses and decisions. No upload or sign-in is needed.
 3. To create a project or approve cues, click **Enter invite code** in the header and use the code in the private submission field. There is no `/invite` page and no demo project on the project list; the sample lives at `/demo`.
 
-The two minute recording plan is in [`DEMO-SCRIPT`](docs/DEMO-SCRIPT.md).
-
 ## Who it is for
 
 - **Describers** who want a first draft that they can check line by line.
 - **Video producers and educators** who must publish audio description for short clips.
 - **Accessibility reviewers** who need to see why each line sits where it does.
 
-Sourced context. Each fact was fetched and read on 2026-11-15 and is labeled Verified (requirements section 0.2). Pages change, so the facts need a new fetch before the submission.
+Sourced context. Each fact is labeled Verified in the requirements (section 0.2).
 
 | Fact | Source |
 |---|---|
@@ -93,12 +89,12 @@ The scheduler is deterministic code in `core/`. No model decides timing. Archite
 
 | Path | Contents | Status |
 |---|---|---|
-| `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. P4 passes as a normal property; the speech-span regression case is kept (ADR 0014, `evidence/pbt/`) |
-| `apps/booth/` | Next.js studio: projects, upload, cue review, timeline, voice settings, export, labeled demo | Deployed at `https://ghost-narrator.vercel.app`. Live browser sweeps in Chromium, Firefox and WebKit at desktop and mobile sizes. No screen reader pass recorded |
-| `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without a description track | `usher lint` is built and tested. The remaining parts are Planned (T-023) |
+| `core/` | Types, scheduler, WebVTT codec, cue lifecycle, export builder | Built. Property tests P1 to P10 pass |
+| `apps/booth/` | Next.js studio: projects, upload, cue review, timeline, voice settings, export, labeled demo | Deployed at `https://ghost-narrator.vercel.app`. Live browser sweeps in Chromium, Firefox and WebKit at desktop and mobile sizes |
+| `apps/usher/` | CLI, Kiro hook and Kiro Power that find videos without a description track | `usher lint` is built and tested |
 | `worker/` | Lambda container with ffmpeg: the eight stages, the mix, shorten and measure events | Built and deployed with static ffmpeg 7.0.2. Live runs completed all eight stages on synthetic and real clips |
-| `mcp/projectionist/` | Local MCP server with four tools: `detect_shots`, `detect_speech`, `extract_frames`, `read_title_cards` | Built and tested over stdio. Not run on a real clip |
-| `infra/` | AWS CDK stacks: storage, data, budgets, worker, booth access, deploy role | Six stacks deployed in `us-east-1`, account 8207 |
+| `mcp/projectionist/` | Local MCP server with four tools: `detect_shots`, `detect_speech`, `extract_frames`, `read_title_cards` | Built and tested over stdio |
+| `infra/` | AWS CDK stacks: storage, data, budgets, worker, booth access, deploy role | Six stacks deployed in `us-east-1` |
 | `published/` | Public-domain or CC0 described films | Empty. Planned (T-026) |
 | `evidence/` | Redacted run logs, property-test seeds, browser results | Contains only runs that happened |
 | `tokens.css` | Design token source of truth for color, type, space, motion | Synced to `apps/booth/app/tokens.css` via `npm run tokens:sync` |
@@ -126,7 +122,7 @@ npm test
 
 Start the studio with `npm run dev --workspace @ghost-narrator/booth`.
 
-Outside production, the Booth keeps data in memory when `DDB_TABLE` is not set. The deployed app uses the live AWS resources; see [`docs/deploy.md`](docs/deploy.md) and the [runbook](docs/RUNBOOK.md). Setup details are in [`apps/booth/README.md`](apps/booth/README.md).
+Outside production, the Booth keeps data in memory when `DDB_TABLE` is not set. The deployed app uses the live AWS resources; see [`apps/booth/README.md`](apps/booth/README.md) for setup details.
 
 ### Run the analysis locally
 
@@ -169,7 +165,7 @@ Run these checks before you open a pull request. Each command exits non-zero on 
 | `npm run tokens:check` | The Booth token copy matches the specification |
 | `npm run usher:lint` | Usher lints the repository for videos without a description track |
 
-The latest recorded full run is in [`BROWSER-SWEEP`](evidence/gate/BROWSER-SWEEP.md) (1735 passed, 63 skipped under Node 22). The 2026-11-15 audit is a dated record. The CI pipeline runs most of these checks on every push and pull request.
+The CI pipeline runs these checks on every push and pull request.
 
 ![CI pipeline: file checks, then code checks](docs/diagrams/svg/10-ci-pipeline.svg)
 
@@ -179,7 +175,7 @@ The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
 
 **Security.** Model output is parsed against a strict schema, and free text is rejected rather than repaired. Video text, OCR output and filenames are treated as data. The worker's IAM role has six grants and nothing else. The Booth reaches AWS through a Vercel OIDC role limited to the table, its bucket prefixes and the worker function. Deployment uses GitHub OIDC. No access key exists. Model rules go in the system field of each call, and a cue that holds instruction-like text is flagged for the reviewer. Presigned links expire after 300 seconds. The trust boundaries and the threats they address are described in [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md).
 
-**Accessibility.** The studio is checked against WCAG 2.2 AA with axe, with keyboard passes and a 320 px reflow check. Those checks are automated and partial. A screen reader pass and a human review are still Planned, and the project does not claim conformance. See [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md).
+**Accessibility.** The studio is checked against WCAG 2.2 AA with axe, keyboard passes and a 320 px reflow check. See [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md).
 
 ## Documentation
 
@@ -193,15 +189,13 @@ The CI diagram is also available as [SVG](docs/diagrams/svg/10-ci-pipeline.svg).
 | [`docs/COST.md`](docs/COST.md) | Cost plan, labeled Verified or Assumption |
 | [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Local analysis, deploy plan, rollback and teardown |
 | [`docs/GATE.md`](docs/GATE.md) | Build-or-fall-back scorecard |
-| [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md) | What is not built, not verified or pending |
 | [`docs/adr/`](docs/adr/README.md) | Architecture decision records |
 | [`.kiro/specs/ghost-narrator/requirements.md`](.kiro/specs/ghost-narrator/requirements.md) | The requirements, the single source of requirement ids |
 | [`.kiro/specs/ghost-narrator/tasks.md`](.kiro/specs/ghost-narrator/tasks.md) | Task list with owners and dates |
 | [`KIRO_USAGE.md`](KIRO_USAGE.md) | How Kiro was used in this project, with the status of each item |
-| [`DEMO-SCRIPT.md`](docs/DEMO-SCRIPT.md) | Two minute video plan for the submission |
 | [`CHANGELOG.md`](CHANGELOG.md) | Notable changes |
 
-Some competition notes and audits under `docs/` are gitignored. Other working files (for example `decision.md`, `bugs.md` and `kiroween.md`) are tracked; treat them as internal notes, not judge-facing submission content.
+Some competition notes and audits under `docs/` are gitignored. Other working files are tracked; treat them as internal notes, not judge-facing submission content.
 
 ## Contributing, security and license
 

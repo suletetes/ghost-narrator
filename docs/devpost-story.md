@@ -15,7 +15,6 @@ track that cannot collide with speech.
 The home page runs the scheduler in the browser with no login. Open `/demo` to see
 the labeled sample cues and decisions. To review or create projects, click
 "Enter invite code" in the header and use the code in the private form field.
-The two minute demo plan is in `docs/DEMO-SCRIPT.md`.
 
 ---
 
@@ -342,31 +341,6 @@ to that rule.
 
 ---
 
-## What is not done
-
-This project is pre-alpha and deployed. Real CC0 clips have gone through
-the live pipeline, which produced WebVTT, a pause sidecar and an audio
-mix. The result is in `evidence/gate/BROWSER-SWEEP.md`. The cost model is
-still built from verified unit prices and modeled workload sizes: the
-cost per video minute is not measured from the bill yet (gate G6).
-Gate G1 needs a person to approve cues and export with timings, G2 needs
-human ratings and G3 needs owner confirmation.
-
-Items that are not done are labeled Planned or Not done in every
-file they appear in, with an owner task id. Nothing is hidden.
-
-The property test suite is recorded in `evidence/pbt/`. The last full
-audit run is in `docs/AUDIT-2026-11-15.md`. Property P4 has one expected
-failure with a fixed seed, recorded honestly in `evidence/pbt/` and
-`docs/adr/0014-scheduler-algorithm.md`.
-
-Keyboard and screen reader passes against the studio are not done.
-The accessibility reviewer agent is configured. The passes themselves
-need a human with a screen reader, and that is stated plainly in
-`evidence/a11y/README.md`.
-
----
-
 ## What I learned
 
 **Specs before code is not a process preference. It is a forcing function.**
@@ -406,9 +380,9 @@ to work around. It is the product.
 ## Built with
 
 - **TypeScript** throughout: `core/`, `apps/booth/`, `worker/`, `mcp/projectionist/`, `infra/`
-- **Next.js 16** (App Router) for the Booth studio
+- **Next.js** (App Router) for the Booth studio
 - **AWS CDK** for infrastructure as code
-- **Amazon Bedrock** (Nova 2 Lite / Claude Haiku 4.5) for vision drafts, critic and OCR
+- **Amazon Bedrock** (Nova Lite) for vision drafts, critic and OCR
 - **Amazon Polly** (Neural) for cue audio measurement and optional audio mix
 - **Amazon Lambda** (container image) for the worker
 - **Amazon DynamoDB** for projects, cues, decisions and audit

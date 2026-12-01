@@ -1,7 +1,7 @@
 # How Kiro is used in Ghost Narrator
 
 **Hackathon:** Kiroween 2026. Category: Frankenstein, locked in ADR 0016 (decision D-013, 2026-11-25). Owner T-036.
-**Status:** Pre-alpha. This file answers the official questions in `kiroween.md`. Owner: task T-035. Each claim points to a file or a commit. Items not done are labelled Planned.
+**Status:** This file answers the official questions in `kiroween.md`. Owner: task T-035. Each claim points to a file or a commit. Items not done are labelled Planned.
 
 ## How to read the tables
 

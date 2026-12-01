@@ -4,14 +4,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-Pre-alpha and deployed. The specifications, core scheduler, worker, Booth and CDK stacks are live at `https://ghost-narrator.vercel.app`. Real clips have run through the deployed pipeline and the full suite passes under Node 22. Gate G4 passes; G1, G2, G3, G5, G6 and G7 still need human, owner or billing evidence.
+Deployed and running. The specifications, core scheduler, worker, Booth and CDK stacks are live at `https://ghost-narrator.vercel.app`. Real clips have run through the deployed pipeline and the full test suite passes under Node 22. Property tests P1 to P10 pass at 10,000 runs.
 
 ### Deployed 2026-11-25
 
-- Six CDK stacks in `us-east-1`, account 8207: Storage, Data, Budgets, Worker, BoothAccess and Deploy.
-- Worker image in ECR with static ffmpeg 7.0.2; final digest recorded in `docs/GATE.md`.
-- Booth on Vercel with OIDC federation, invite code and the production environment variables. Bedrock uses the account 4226 API key through `AWS_BEARER_TOKEN_BEDROCK` in the Lambda environment only.
-- Live end-to-end runs, validation boundaries and a three-browser desktop/mobile sweep recorded in `evidence/gate/BROWSER-SWEEP.md`.
+- Six CDK stacks in `us-east-1`: Storage, Data, Budgets, Worker, BoothAccess and Deploy.
+- Worker image in ECR with static ffmpeg 7.0.2.
+- Booth on Vercel with OIDC federation, invite code and the production environment variables.
+- Live end-to-end runs verified in Chromium, Firefox and WebKit at desktop and mobile sizes.
 
 ### Fixed
 

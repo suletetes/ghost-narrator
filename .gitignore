@@ -67,6 +67,7 @@ AWS.txt
 .env
 .env.local
 .env.*.local
+devpost-answers.txt
 
 # scratch / working notes (not part of the submission)
 all.txt

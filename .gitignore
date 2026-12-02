@@ -104,3 +104,7 @@ docs/diagrams/svgkit.mjs
 # raw media from local analysis runs (never commit)
 evidence/runs/*-live-run/objects/
 
+
+# owner scratch notes with private judge material (never commit)
+new.txt
+

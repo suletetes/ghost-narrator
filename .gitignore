@@ -100,3 +100,7 @@ docs/diagrams/README.md
 docs/diagrams/svgkit.mjs
 
 .vercel
+
+# raw media from local analysis runs (never commit)
+evidence/runs/*-live-run/objects/
+

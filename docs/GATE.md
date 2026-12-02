@@ -7,7 +7,7 @@ Thresholds were fixed before any results were seen. No threshold was changed aft
 | Id | Check | Threshold | Result |
 |---|---|---|---|
 | G1 | End-to-end pipeline | A 60 to 90 s clip from video to WebVTT in under 5 minutes | **Pass.** 2026-12-02 live run: 65 s CC0 clip, all 8 stages done, 7 drafts, 3 approved, 1 edited, WebVTT exported in 30 s from analyze click to download (well under 300 s). Evidence: `evidence/gate/g1/run-log.md`, `evidence/gate/g1/export.vtt` |
-| G2 | Draft quality | At least 20 cues rated. At least 60% usable. At most 15% wrong | 23 live-drafted cues from a real clip are in `evidence/gate/g3/analysis.json`. Evidence: `evidence/gate/g2/` |
+| G2 | Draft quality | At least 20 cues rated. At least 60% usable. At most 15% wrong | **Pass.** 2026-12-02 owner rating of 24 live-drafted cues: 16 usable (66.7%), 8 needs edit, 0 wrong (0%). Evidence: `evidence/gate/g2/ratings.csv`, `summary.md` |
 | G3 | Title card OCR | At least 90% of words exact on at least 8 cards | 8 of 8 synthetic title cards read exactly, 100%, in a live run. Evidence: `evidence/gate/g3/` |
 | G4 | Scheduler properties | P1, P2 and P7 each pass 10,000 fast-check runs. Every approved cue is placed, unplaced with a reason, or an extended pause | **Pass.** P1, P2, P7 each passed 10,000 runs with seed 20261113. All properties P1 to P10 pass. Evidence: `evidence/gate/g4/`, `evidence/pbt/` |
 | G5 | Vision call from the maintainer's account | One successful Bedrock call with the model id from `BEDROCK_MODEL_ID` | One Bedrock Converse call returned HTTP 200 (model `amazon.nova-lite-v1:0`, `us-east-1`). Evidence: `evidence/gate/g5/` |

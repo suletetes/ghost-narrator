@@ -108,3 +108,15 @@ evidence/runs/*-live-run/objects/
 # owner scratch notes with private judge material (never commit)
 new.txt
 
+
+# local-only presentation, ratings and working docs (kept locally, not on GitHub)
+g2-rater.html
+ghost-narrator-presentation.html
+ghost-narrator-presentation.pdf
+kiroween.md
+TODO.md
+docs/GATES-DETAILED-GUIDE.md
+docs/WINNING-WALKTHROUGH.md
+docs/devpost-story.md
+docs/SUBMISSION-CHECKLIST.md
+

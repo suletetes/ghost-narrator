@@ -578,14 +578,21 @@
      SLIDE 3: THE GUARANTEE
      ========================================================= -->
     <section class="slide" aria-label="The guarantee">
-      <div class="topbar"><span class="mark">02 / GUARANTEE</span><span>One precise claim</span></div>
+      <div class="topbar">
+        <span class="mark">02 / GUARANTEE</span><span>One precise claim</span>
+      </div>
       <div class="slide-content">
         <p class="eyebrow reveal">Not a marketing promise. A provable property.</p>
         <h2 class="reveal">No line ever <span class="em">collides</span>.</h2>
-        <div class="guarantee reveal" style="margin-top:var(--content-gap);font-size:clamp(0.95rem,2vw,1.45rem)">
-          No description is ever scheduled on top of speech, on top of another description, or on top of a title card being read aloud, and every approved line fits its window or becomes a labeled pause.
+        <div
+          class="guarantee reveal"
+          style="margin-top: var(--content-gap); font-size: clamp(0.95rem, 2vw, 1.45rem)"
+        >
+          No description is ever scheduled on top of speech, on top of another description, or on
+          top of a title card being read aloud, and every approved line fits its window or becomes a
+          labeled pause.
         </div>
-        <div class="cards" style="margin-top:var(--content-gap)">
+        <div class="cards" style="margin-top: var(--content-gap)">
           <div class="card reveal">
             <span class="num">P1 to P10</span>
             <h3>10 properties</h3>
@@ -599,11 +606,15 @@
           <div class="card reveal">
             <span class="num">DETERMINISTIC</span>
             <h3>No model decides timing</h3>
-            <p>Pure TypeScript in <code>core/</code>. Same input always produces the same schedule.</p>
+            <p>
+              Pure TypeScript in <code>core/</code>. Same input always produces the same schedule.
+            </p>
           </div>
         </div>
       </div>
-      <div class="footer"><span>Seed 20261113. Evidence: evidence/pbt/</span><span>2 / 7</span></div>
+      <div class="footer">
+        <span>Seed 20261113. Evidence: evidence/pbt/</span><span>2 / 7</span>
+      </div>
     </section>
 
     <!-- =========================================================
@@ -645,7 +656,8 @@
         </div>
       </div>
       <div class="footer">
-        <span>One core, four surfaces: Booth, widget, Usher CLI, Projectionist MCP</span><span>3 / 7</span>
+        <span>One core, four surfaces: Booth, widget, Usher CLI, Projectionist MCP</span
+        ><span>3 / 7</span>
       </div>
     </section>
 
@@ -687,9 +699,7 @@
           Live end-to-end export: valid WebVTT, a pause sidecar and a decoded audio mix.
         </p>
       </div>
-      <div class="footer">
-        <span>Evidence: evidence/gate/</span><span>4 / 7</span>
-      </div>
+      <div class="footer"><span>Evidence: evidence/gate/</span><span>4 / 7</span></div>
     </section>
 
     <!-- =========================================================
@@ -719,7 +729,9 @@
           <div class="card reveal">
             <span class="num">AGENTS</span>
             <h3>6 custom agents</h3>
-            <p>Critic, continuity, timing, accessibility, security, test engineer. Advisory only.</p>
+            <p>
+              Critic, continuity, timing, accessibility, security, test engineer. Advisory only.
+            </p>
           </div>
           <div class="card reveal">
             <span class="num">MCP</span>
@@ -740,38 +752,53 @@
      SLIDE 7: FOUR SURFACES / ARCHITECTURE
      ========================================================= -->
     <section class="slide" aria-label="Architecture">
-      <div class="topbar"><span class="mark">06 / ARCHITECTURE</span><span>Four surfaces, one core</span></div>
+      <div class="topbar">
+        <span class="mark">06 / ARCHITECTURE</span><span>Four surfaces, one core</span>
+      </div>
       <div class="slide-content">
         <p class="eyebrow reveal">One change to the scheduler reaches every surface</p>
         <h2 class="reveal">Four ways in. <span class="em">One guarantee out.</span></h2>
         <div class="steps">
           <div class="step reveal">
             <span class="n">1</span>
-            <span class="t">Booth studio at ghost-narrator.vercel.app
-              <small>Full review, timeline, export, listen mode. Deployed on Vercel with OIDC.</small>
+            <span class="t"
+              >Booth studio at ghost-narrator.vercel.app
+              <small
+                >Full review, timeline, export, listen mode. Deployed on Vercel with OIDC.</small
+              >
             </span>
           </div>
           <div class="step reveal">
             <span class="n">2</span>
-            <span class="t">Browser scheduler widget
+            <span class="t"
+              >Browser scheduler widget
               <small>Runs the core in the browser with no login, from the home page.</small>
             </span>
           </div>
           <div class="step reveal">
             <span class="n">3</span>
-            <span class="t">Usher CLI and Kiro Power
-              <small><code>usher lint</code> finds HTML pages with video elements missing a description track.</small>
+            <span class="t"
+              >Usher CLI and Kiro Power
+              <small
+                ><code>usher lint</code> finds HTML pages with video elements missing a description
+                track.</small
+              >
             </span>
           </div>
           <div class="step reveal">
             <span class="n">4</span>
-            <span class="t">Projectionist MCP server
-              <small>detect_shots, detect_speech, extract_frames, read_title_cards. Local, over stdio.</small>
+            <span class="t"
+              >Projectionist MCP server
+              <small
+                >detect_shots, detect_speech, extract_frames, read_title_cards. Local, over
+                stdio.</small
+              >
             </span>
           </div>
         </div>
-        <p class="lead reveal" style="margin-top:var(--content-gap)">
-          Six CDK stacks deployed in `us-east-1`. Worker: static ffmpeg 7.0.2. Booth: Next.js on Vercel.
+        <p class="lead reveal" style="margin-top: var(--content-gap)">
+          Six CDK stacks deployed in `us-east-1`. Worker: static ffmpeg 7.0.2. Booth: Next.js on
+          Vercel.
         </p>
       </div>
       <div class="footer"><span>docs/ARCHITECTURE.md</span><span>6 / 7</span></div>
@@ -781,7 +808,9 @@
      SLIDE 8: JUDGE QUICK START / CLOSE
      ========================================================= -->
     <section class="slide" aria-label="Judge quick start">
-      <div class="topbar"><span class="mark">07 / YOUR TURN</span><span>Sixty seconds well spent</span></div>
+      <div class="topbar">
+        <span class="mark">07 / YOUR TURN</span><span>Sixty seconds well spent</span>
+      </div>
       <div class="slide-content">
         <p class="eyebrow reveal">Sixty seconds to judge</p>
         <h2 class="reveal">Open it. Try it. <span class="em">Trust it.</span></h2>

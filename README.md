@@ -140,17 +140,13 @@ npm test
 
 ### Run the studio locally
 
-```bash
-npm run dev --workspace @ghost-narrator/booth
-```
+Start the studio with `npm run dev --workspace @ghost-narrator/booth`.
 
 Without `DDB_TABLE` set, the Booth stores data in memory. The deployed app uses live AWS resources. See [`apps/booth/README.md`](apps/booth/README.md) for the full setup.
 
 ### Run a local analysis
 
-```bash
-npm run analysis:local -- --clip path/to/clip.mp4
-```
+Run the analysis on a clip with `npm run analysis:local -- --clip path/to/clip.mp4`.
 
 The default run uses fake adapters: no AWS call, no cost. The report says so. Add `--live --confirm-cost` for a real run against deployed infrastructure.
 

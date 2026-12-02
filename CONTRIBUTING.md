@@ -20,7 +20,13 @@ npm run links:check
 All of these must exit 0:
 
 ```bash
-npm run typecheck && npm test && npm run style:check && npm run kiro:check && npm run spec:check && npm run links:check && npm run format:check
+npm run typecheck
+npm test
+npm run style:check
+npm run kiro:check
+npm run spec:check
+npm run links:check
+npm run format:check
 ```
 
 ## Writing rules

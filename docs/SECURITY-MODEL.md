@@ -50,17 +50,22 @@ The live app, headers, invite gate, rate limits and validation boundaries have a
 
 ## Data retention
 
-A project owner can delete a project, its video, frames, cues and all audit records. The table below shows how long each object type is kept.
+A project owner can delete a project, its video, frames, cues and all audit records (REQ-SEC-010). Retention periods are in the table below (Assumption A-17, decision D-010, owner task T-031).
 
-| Object | Lifecycle | Period |
-|---|---|---|
-| Source video | No expiry rule | Life of the project. Owner delete removes it |
-| Exports | No expiry rule | Life of the project. Owner delete removes it |
-| Title-card frames | S3 lifecycle rule on `frames/` | 30 days after write |
-| Keyframes | S3 lifecycle rule on `keyframes/` | 30 days after write |
-| Rendered cue audio | No expiry rule | Life of the project. Listen mode and the mix export rely on it |
-| Description cache | S3 lifecycle rule on `cache/` | 30 days after write. A cache miss costs one new draft call |
-| Worker run artifacts | S3 lifecycle rule on `artifacts/` | 30 days after last write |
-| Cues, decisions, audit records | DynamoDB, no lifecycle rule | Life of the project |
+The S3 lifecycle rules are the prefixes in `EXPIRING_PREFIXES` in `infra/src/stacks/storage-stack.ts`. Each rule expires objects 30 days after they are written. The rules cover the regenerable prefixes `frames/`, `keyframes/`, `cache/` and `artifacts/` only. Source video and exports under `projects/`, and rendered cue audio under `audio/`, are not in that list: they last for the life of the project so a reviewed project stays listenable and exportable (A-17, decision D-010). Project delete removes them at once (REQ-SEC-010). The `infra/test/retention-docs.test.ts` test fails when this table and the rules disagree.
 
-The `infra/test/retention-docs.test.ts` test fails when the S3 rules and this table disagree.
+| Object | Written under | Lifecycle rule | Period | Status |
+|---|---|---|---|---|
+| Source video | `projects/<id>/source` | none | Until the owner deletes the project (REQ-SEC-010). Analysis needs the original upload; a new upload replaces it | Decision D-010 |
+| Exports | `projects/<id>/exports/` | none | Until the owner deletes the project (REQ-SEC-010). A new export adds fresh files | Decision D-010 |
+| Title-card frames | `frames/<id>/` | `frames/` | 30 days after the write, by S3 lifecycle rule | Assumption (A-17) |
+| Keyframes | `keyframes/<id>/` | `keyframes/` | 30 days after the write, by S3 lifecycle rule. A new analysis writes them again | Assumption (A-17) |
+| Rendered cue audio | `audio/<id>/` | none | Until the owner deletes the project (REQ-SEC-010). The audio route never renders and cannot serve a deleted object, so Listen mode and the mix export rely on it | Assumption (A-17) |
+| Description cache | `cache/<id>/` | `cache/` | 30 days after the write, by S3 lifecycle rule. A miss costs one new draft call | Assumption (A-17) |
+| Worker run artifacts (shots, speech spans, card text, cue drafts) | `artifacts/<id>.json` | `artifacts/` | 30 days after the last write, by S3 lifecycle rule. A resume after that starts from the first stage, and a shot or card retry answers `E_NOT_FOUND`. Project delete removes it at once | Assumption (A-17) |
+| Cues, decisions and audit records | DynamoDB table, not S3 | none | Until the owner deletes the project (REQ-SEC-010) | Assumption (A-17) |
+| Published and demo projects | not applicable (no owner) | none | Kept, read-only (REQ-SEC-019) | Built (`core/src/authz.ts:88` to `:96`). Visitors may still flag a cue, which writes an audit record |
+
+## Review
+
+A security review by the `security-reviewer` agent and a human is task T-031. Findings and fixes are recorded in `evidence/security/` only after the review happens.

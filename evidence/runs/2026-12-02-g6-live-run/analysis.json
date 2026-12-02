@@ -1,0 +1,593 @@
+{
+  "projectId": "c008d7c4febd4dc19bee3a324c2aa826",
+  "artifacts": {
+    "probe": {
+      "durationMs": 65040,
+      "container": "mov,mp4,m4a,3gp,3g2,mj2",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "width": 640,
+      "height": 360,
+      "frameRateNumerator": 25,
+      "frameRateDenominator": 1,
+      "frameRateVariable": false
+    },
+    "shots": [
+      {
+        "id": "shot-1",
+        "start": 0,
+        "end": 35040,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-1.jpg"]
+      },
+      {
+        "id": "shot-2",
+        "start": 35040,
+        "end": 38840,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-2.jpg"]
+      },
+      {
+        "id": "shot-3",
+        "start": 38840,
+        "end": 45040,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-3.jpg"]
+      },
+      {
+        "id": "shot-4",
+        "start": 45040,
+        "end": 48840,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-4.jpg"]
+      },
+      {
+        "id": "shot-5",
+        "start": 48840,
+        "end": 55040,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-5.jpg"]
+      },
+      {
+        "id": "shot-6",
+        "start": 55040,
+        "end": 58840,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-6.jpg"]
+      },
+      {
+        "id": "shot-7",
+        "start": 58840,
+        "end": 65040,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-7.jpg"]
+      }
+    ],
+    "cards": [],
+    "speech": [
+      {
+        "start": 65039,
+        "end": 65040
+      }
+    ],
+    "speechMap": {
+      "noiseDb": -30,
+      "minSilenceMs": 500
+    },
+    "cues": [
+      {
+        "id": "a66c2cfb-f8e7-46bc-bf2d-c4bc9e8ee18a",
+        "shotId": "shot-1",
+        "text": "A close-up of a small red flower with a few purple petals and green leaves.",
+        "anchor": 0,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": ["d402ca6414e4923b67c53bd244f169708343839b6be93fe2f209dd5937eefd1f"]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "15 words."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "No neighboring cue has this text."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "reject",
+            "note": "The cue does not match the neighboring cues in terms of subject matter."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue does not interpret intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not duplicated."
+          }
+        ],
+        "duration": 4056,
+        "measuredHash": "317cc7bb9b58a7f7abd2b7671f01d01716a5c234e544ef8e74f4800321695712"
+      },
+      {
+        "id": "367264a6-83ae-4321-8162-2b2a5a198a86",
+        "shotId": "shot-2",
+        "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+        "anchor": 35040,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": ["5ba68e555ad3a53df001b6b2166f87ea97f668590cf57c9e8c45c500ddb04f5a"]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "shorten",
+            "note": "21 words. The standard limit is 20."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the neighboring cues."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the scene without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 5928,
+        "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf"
+      },
+      {
+        "id": "dee0c941-5004-4968-ba8c-09dec66a94f3",
+        "shotId": "shot-3",
+        "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+        "anchor": 38840,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": ["6ba80e9e1d3a6cd2d1b4a504a5d9c6d4d13f80dce393bc11349fea8b93fabacc"]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "shorten",
+            "note": "21 words. The standard limit is 20."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the neighboring cues."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the scene without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is repeated in the neighboring cues."
+          }
+        ],
+        "duration": 5928,
+        "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf"
+      },
+      {
+        "id": "59e7a789-af96-4091-8e0a-ad892a93f9f4",
+        "shotId": "shot-4",
+        "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+        "anchor": 45040,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": ["59cb937cf77cef2f2522e69f1167cdc84f92d0d64bfb8d96beb10ed92221c385"]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "shorten",
+            "note": "21 words. The standard limit is 20."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the neighboring cues."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the scene without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 5928,
+        "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf"
+      },
+      {
+        "id": "a535c400-6e32-4892-9f3b-ac0805dddc4b",
+        "shotId": "shot-5",
+        "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+        "anchor": 48840,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": ["6ba80e9e1d3a6cd2d1b4a504a5d9c6d4d13f80dce393bc11349fea8b93fabacc"]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "shorten",
+            "note": "21 words. The standard limit is 20."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the neighboring cues."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the scene without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 5928,
+        "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf"
+      },
+      {
+        "id": "89b41017-0d05-4bed-ab5e-e5675d9e2fc1",
+        "shotId": "shot-6",
+        "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+        "anchor": 55040,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": ["59cb937cf77cef2f2522e69f1167cdc84f92d0d64bfb8d96beb10ed92221c385"]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "shorten",
+            "note": "21 words. The standard limit is 20."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the neighboring cues."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the scene without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is not an exact duplicate of its neighbors."
+          }
+        ],
+        "duration": 5928,
+        "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf"
+      },
+      {
+        "id": "86bb11fc-e818-4aa0-938a-bcdab473e929",
+        "shotId": "shot-7",
+        "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+        "anchor": 58840,
+        "status": "draft",
+        "confidence": 0.95,
+        "source": "shot",
+        "provenance": {
+          "modelId": "amazon.nova-lite-v1:0",
+          "promptVersion": "draft-v1",
+          "imageHashes": ["6ba80e9e1d3a6cd2d1b4a504a5d9c6d4d13f80dce393bc11349fea8b93fabacc"]
+        },
+        "criticFindings": [
+          {
+            "check": "length",
+            "result": "shorten",
+            "note": "21 words. The standard limit is 20."
+          },
+          {
+            "check": "duplication",
+            "result": "reject",
+            "note": "The same text as a neighboring cue."
+          },
+          {
+            "check": "length",
+            "result": "ok",
+            "note": "The cue is 20 words long."
+          },
+          {
+            "check": "continuity",
+            "result": "ok",
+            "note": "The cue matches the neighboring cues."
+          },
+          {
+            "check": "speculation",
+            "result": "ok",
+            "note": "The cue describes the scene without interpreting intent or identity."
+          },
+          {
+            "check": "duplication",
+            "result": "ok",
+            "note": "The cue is repeated but does not introduce new information."
+          }
+        ],
+        "duration": 5928,
+        "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf"
+      }
+    ],
+    "retiredCueIds": []
+  },
+  "cues": [
+    {
+      "id": "a66c2cfb-f8e7-46bc-bf2d-c4bc9e8ee18a",
+      "shotId": "shot-1",
+      "text": "A close-up of a small red flower with a few purple petals and green leaves.",
+      "anchor": 0,
+      "duration": 4056,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "317cc7bb9b58a7f7abd2b7671f01d01716a5c234e544ef8e74f4800321695712",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": ["d402ca6414e4923b67c53bd244f169708343839b6be93fe2f209dd5937eefd1f"]
+      },
+      "version": 1
+    },
+    {
+      "id": "367264a6-83ae-4321-8162-2b2a5a198a86",
+      "shotId": "shot-2",
+      "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+      "anchor": 35040,
+      "duration": 5928,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": ["5ba68e555ad3a53df001b6b2166f87ea97f668590cf57c9e8c45c500ddb04f5a"]
+      },
+      "version": 1
+    },
+    {
+      "id": "dee0c941-5004-4968-ba8c-09dec66a94f3",
+      "shotId": "shot-3",
+      "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+      "anchor": 38840,
+      "duration": 5928,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": ["6ba80e9e1d3a6cd2d1b4a504a5d9c6d4d13f80dce393bc11349fea8b93fabacc"]
+      },
+      "version": 1
+    },
+    {
+      "id": "59e7a789-af96-4091-8e0a-ad892a93f9f4",
+      "shotId": "shot-4",
+      "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+      "anchor": 45040,
+      "duration": 5928,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": ["59cb937cf77cef2f2522e69f1167cdc84f92d0d64bfb8d96beb10ed92221c385"]
+      },
+      "version": 1
+    },
+    {
+      "id": "a535c400-6e32-4892-9f3b-ac0805dddc4b",
+      "shotId": "shot-5",
+      "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+      "anchor": 48840,
+      "duration": 5928,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": ["6ba80e9e1d3a6cd2d1b4a504a5d9c6d4d13f80dce393bc11349fea8b93fabacc"]
+      },
+      "version": 1
+    },
+    {
+      "id": "89b41017-0d05-4bed-ab5e-e5675d9e2fc1",
+      "shotId": "shot-6",
+      "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+      "anchor": 55040,
+      "duration": 5928,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": ["59cb937cf77cef2f2522e69f1167cdc84f92d0d64bfb8d96beb10ed92221c385"]
+      },
+      "version": 1
+    },
+    {
+      "id": "86bb11fc-e818-4aa0-938a-bcdab473e929",
+      "shotId": "shot-7",
+      "text": "A white creature with large ears and a pink butterfly on its head stands on a grassy field with purple flowers.",
+      "anchor": 58840,
+      "duration": 5928,
+      "status": "draft",
+      "confidence": 0.95,
+      "source": "shot",
+      "measuredHash": "e4398b49d0e1a031efe9b60cd8692e33aa045c2887ea72e9174c1cb7ac498ccf",
+      "provenance": {
+        "modelId": "amazon.nova-lite-v1:0",
+        "promptVersion": "draft-v1",
+        "imageHashes": ["6ba80e9e1d3a6cd2d1b4a504a5d9c6d4d13f80dce393bc11349fea8b93fabacc"]
+      },
+      "version": 1
+    }
+  ],
+  "timeline": {
+    "version": 1,
+    "speech": [
+      {
+        "id": "85751b9c-efb9-48d4-a138-9a579a4428e6",
+        "start": 65039,
+        "end": 65040
+      }
+    ],
+    "readAloud": [],
+    "shots": [
+      {
+        "id": "shot-1",
+        "start": 0,
+        "end": 35040,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-1.jpg"]
+      },
+      {
+        "id": "shot-2",
+        "start": 35040,
+        "end": 38840,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-2.jpg"]
+      },
+      {
+        "id": "shot-3",
+        "start": 38840,
+        "end": 45040,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-3.jpg"]
+      },
+      {
+        "id": "shot-4",
+        "start": 45040,
+        "end": 48840,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-4.jpg"]
+      },
+      {
+        "id": "shot-5",
+        "start": 48840,
+        "end": 55040,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-5.jpg"]
+      },
+      {
+        "id": "shot-6",
+        "start": 55040,
+        "end": 58840,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-6.jpg"]
+      },
+      {
+        "id": "shot-7",
+        "start": 58840,
+        "end": 65040,
+        "keyframeKeys": ["keyframes/c008d7c4febd4dc19bee3a324c2aa826/shot-7.jpg"]
+      }
+    ],
+    "corrections": []
+  },
+  "schedule": {
+    "placed": [],
+    "unplaced": [],
+    "pauses": [],
+    "reasons": {}
+  }
+}

@@ -2,7 +2,7 @@
 
 **Model-name note (2026-11-30):** the worker calls `amazon.nova-lite-v1:0` (Amazon **Nova Lite** v1), which is a different model from **Nova 2 Lite**. The worked totals in this file that say "Nova 2 Lite" assume Nova 2 Lite prices and are **not** the cost of the deployed worker. Use the `amazon.nova-lite-v1:0` rows ($0.06 / $0.24 per 1M) for any G6 calculation, or read actual usage from the account 4226 Bedrock bill. **Infrastructure account 8207 measured ~$0** on the AWS Cost Explorer API for 2026-11-24..12-01 (free tier / credits; `Estimated=true`).
 
-**Status:** Live deployment plus estimates. AWS resources are deployed in account 8207 and live runs have incurred charges. Cost per video minute is still not measured from the bill (gate G6). This file is the single source of truth for every price and total in the repository. Other documents link here and do not restate numbers.
+**Status:** Live deployment plus measured cost. AWS resources are deployed in account 8207. Cost per video minute is measured from a real live run (gate G6): **$0.000926 per minute**, inputs in `evidence/gate/g6/report.md`. This file is the single source of truth for every price and total in the repository. Other documents link here and do not restate numbers.
 
 **Last verified:** 2026-11-12. Prices change. Re-read the sources below before submission, and again if a Verified figure is older than a month.
 
@@ -52,7 +52,7 @@ Unit prices for AWS services are for US East (N. Virginia), `us-east-1`, USD, on
 | AWS Budgets alarm thresholds | per alarm | $25 and $50 | Assumption | Maintainer choice, sized against the $200 credit | not applicable |
 | Spend ceiling, lean | whole project | $30 | Assumption | Maintainer target. The modeled total is below | not applicable |
 | Spend ceiling, comfortable | whole project | $150 | Assumption | Maintainer target. The modeled total is below | not applicable |
-| Cost per video minute | per minute | blank | Not measured | Gate G6, `evidence/gate/g6/` | not applicable |
+| Cost per video minute | per minute | $0.000926 | Verified 2026-12-02 | Live local run with real Bedrock Nova Lite, `evidence/gate/g6/report.md` | 2026-12-02 |
 
 ### Non-price facts used by the models
 
@@ -196,7 +196,7 @@ Sizes above 180 s are sensitivity figures only. The worked models and project to
 
 Owner items, not done by the coder:
 
-- Cost per video minute, measured from a real run: not measured, owner item (gate G6). The table row above stays blank.
+- Cost per video minute, measured from a real live run: $0.000926, computed from 11,728 input and 1,246 output tokens on the 65 s clip; inputs and script output in `evidence/gate/g6/report.md` (gate G6).
 - Plan to keep the app online until 2027-01-29: decision D-012, pending, owner item (T-030).
 - REQ-ING-003 limit: SA-031 says REQ-ING-003 accepts up to 300 seconds by default, while Assumption A-10 uses 180 seconds. The owner decides which limit applies. This table follows A-10 until then.
 
@@ -221,7 +221,7 @@ Public generation is the only path where a stranger controls the spend. Cap it b
 | Budgets alarm thresholds, spend ceilings | Maintainer choices, not vendor facts |
 | Token counts per call, narration length, worker size, request counts | Design inputs. No run has measured them. Replace with G6 data |
 | All worked totals | Built on the inputs above |
-| Cost per video minute | Not measured: needs the G1 clip run with a real model id (gate G6) |
+| Cost per video minute | Measured: $0.000926 per minute from a real live run on the G1 clip (gate G6) |
 | Whether Free plan credits cover the project | Depends on the owner's account age and plan. Not stated in any repository file |
 | Model availability in the owner's account and region | Bedrock model access is per account. Not checked here |
 

@@ -239,9 +239,13 @@ describe("scratch directory fails closed (audit #3/#4)", () => {
     const realTemp = tmpdir();
     const originalTemp = process.env.TEMP;
     const originalTmp = process.env.TMP;
+    const originalTmpDir = process.env.TMPDIR;
     try {
-      process.env.TEMP = join(realTemp, `missing-${Date.now()}`);
-      process.env.TMP = process.env.TEMP;
+      const missing = join(realTemp, `missing-${Date.now()}`);
+      // Windows reads TEMP/TMP; POSIX reads TMPDIR. Set all three so mkdtemp fails everywhere.
+      process.env.TEMP = missing;
+      process.env.TMP = missing;
+      process.env.TMPDIR = missing;
       const result = await guardCall(async () => success({ ok: 1 }), 1000);
       expect(bodyOf(result)).toMatchObject({ error: { code: "E_INTERNAL" } });
     } finally {
@@ -249,6 +253,8 @@ describe("scratch directory fails closed (audit #3/#4)", () => {
       else process.env.TEMP = originalTemp;
       if (originalTmp === undefined) delete process.env.TMP;
       else process.env.TMP = originalTmp;
+      if (originalTmpDir === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = originalTmpDir;
     }
   });
 

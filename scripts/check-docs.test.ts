@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -135,12 +135,13 @@ describe("cross-document facts", () => {
 
   it("every doc that cites an npm script names one that exists or is Planned", () => {
     const pkg = JSON.parse(read("package.json")) as { scripts: Record<string, string> };
+    // Local-only artifacts are intentionally absent from a clean checkout and CI.
     for (const rel of [
       "README.md",
       "docs/TESTING.md",
       "CONTRIBUTING.md",
       "docs/SUBMISSION-CHECKLIST.md",
-    ]) {
+    ].filter((rel) => existsSync(path.join(root, rel)))) {
       for (const m of read(rel).matchAll(/`npm run ([\w:-]+)`([^\n]{0,120})/g)) {
         const ok = (m[1] as string) in pkg.scripts || /Planned/.test(m[0]);
         expect(ok, `${rel}: npm run ${m[1]}`).toBe(true);

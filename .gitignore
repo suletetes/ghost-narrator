@@ -132,5 +132,10 @@ WALKTHROUGH-VOICEOVER.md
 walkthrough-clean.mp4
 walkthrough-mustwin.mp4
 WALKTHROUGH-VOICEOVER-2MIN.md
+
+# Social Blitz local-only drafts and images (never commit)
+SOCIAL-BLITZ*
+docs/social-blitz/
+img.jpg
 YOUTUBE-TITLE-DESCRIPTION.txt
 

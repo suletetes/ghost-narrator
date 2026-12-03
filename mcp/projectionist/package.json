@@ -12,7 +12,7 @@
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=dist/index.js"
   },
   "dependencies": {
-    "@aws-sdk/client-bedrock-runtime": "^3.1169.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1181.0",
     "@ghost-narrator/core": "^0.1.0",
     "@ghost-narrator/worker": "^0.1.0",
     "@modelcontextprotocol/sdk": "^1.32.2",

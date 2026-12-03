@@ -1,6 +1,6 @@
 #KiroweenHackathon26
 
-img.jpg place it here
+docs/social-blitz/thumbnail.png place it here
 
 Kiro is not autocomplete. It is the operating system for my Kiroween 2026 Frankenstein build.
 

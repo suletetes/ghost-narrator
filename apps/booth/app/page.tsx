@@ -42,7 +42,7 @@ export default function HomePage() {
             </LinkButton>
           </div>
           <p className="gn-land__fine gn-mono">
-            Pre-alpha. The scheduler and studio review are live in demo mode.
+            The scheduler and studio review are live in demo mode. Nothing is saved in the demo.
           </p>
         </div>
         <HeroTimeline />

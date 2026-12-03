@@ -2,7 +2,7 @@
 
 The Usher: a CLI, a Kiro hook and a Kiro Power that find videos without an audio description track.
 
-Status: pre-alpha. The `usher lint` CLI, the Kiro hook that runs it and the Kiro Power files exist. The lint checks markup only. It does not test conformance to any standard.
+Status: built. The `usher lint` CLI, the Kiro hook that runs it and the Kiro Power files exist. The lint checks markup only. It does not test conformance to any standard.
 
 ## What exists
 

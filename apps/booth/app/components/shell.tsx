@@ -176,7 +176,7 @@ export function SiteHeader() {
         <div className="gn-header-left">
           <a href="/" className="gn-brand-group">
             <span className="gn-brand">Ghost Narrator</span>
-            <span className="gn-tag">Pre-alpha</span>
+            <span className="gn-tag">Live demo</span>
           </a>
           <nav
             id="gn-primary-nav"

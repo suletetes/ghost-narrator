@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global fetch */
 // Fills evidence/gate/g2/ratings.csv with live-drafted cues from a project.
 // The project is session-owned, so this runs inside an authenticated browser context.
 // Only the rating and note columns are left for the human rater.

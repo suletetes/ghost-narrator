@@ -1,7 +1,7 @@
 # Requirements: Usher CLI, hook and Power
 
 **Version:** 0.1
-**Status:** Pre-alpha. The prototype files `apps/usher/src/alternative.ts` and `apps/usher/src/index.ts` exist. Each requirement below is Planned until its task is accepted.
+**Status:** Partly built. The prototype files `apps/usher/src/alternative.ts` and `apps/usher/src/index.ts` exist. Each requirement below is Planned until its task is accepted.
 **Parent:** `.kiro/specs/ghost-narrator/requirements.md` defines every REQ id. This file selects the ids that Usher must satisfy and adds acceptance criteria. It does not define new ids.
 
 ## 1. Scope

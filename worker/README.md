@@ -2,7 +2,7 @@
 
 A Lambda container image that runs ffmpeg for media analysis on short clips.
 
-Status: pre-alpha and deployed. The pipeline, the Lambda entry point and the DynamoDB adapter are in `src/` and are tested with fakes and scripted clients. The container image is deployed in AWS account 8207 with static ffmpeg 7.0.2, and live runs have made real Bedrock, Polly, S3, DynamoDB and ffmpeg calls. See `evidence/gate/BROWSER-SWEEP.md`.
+Status: deployed. The pipeline, the Lambda entry point and the DynamoDB adapter are in `src/` and are tested with fakes and scripted clients. The container image is deployed in AWS account 8207 with static ffmpeg 7.0.2, and live runs have made real Bedrock, Polly, S3, DynamoDB and ffmpeg calls. See `evidence/gate/BROWSER-SWEEP.md`.
 
 ## Modules
 

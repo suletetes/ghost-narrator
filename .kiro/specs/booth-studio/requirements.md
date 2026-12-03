@@ -1,7 +1,7 @@
 # Requirements: Booth studio
 
 **Version:** 0.1
-**Status:** Pre-alpha. `apps/booth` holds a prototype (flat routes, browser-storage settings, browser speech in Listen mode). The `/app` routes and the rules here are Planned until their tasks are accepted (BS-T01 to BS-T17).
+**Status:** Partly built. See `traceability.md` for current implementation status. The acceptance criteria below remain the contract.
 **Parent:** `.kiro/specs/ghost-narrator/requirements.md` defines every REQ id. This file selects the ids that the Next.js studio must satisfy and adds screen-level acceptance criteria. It does not define new ids.
 
 ## 1. Scope
@@ -29,7 +29,7 @@ Booth is the web studio: project list, upload, analysis progress, timeline, cue 
 
 | Route | Purpose | Acceptance criteria |
 |---|---|---|
-| `/` | Landing. States the product, the honest claim, the status (pre-alpha), the sourced facts. | AC-LAND-1: no unsourced statistic. AC-LAND-2: no WCAG conformance claim (REQ-PRD-002, REQ-PRD-008, REQ-PRD-005). |
+| `/` | Landing. States the product, the honest claim, the status (live demo), the sourced facts. | AC-LAND-1: no unsourced statistic. AC-LAND-2: no WCAG conformance claim (REQ-PRD-002, REQ-PRD-008, REQ-PRD-005). |
 | `/about` | Method, limits, what is Planned. | AC-ABOUT-1: every unbuilt feature is labeled Planned with a task id (REQ-PRD-006, REQ-PRD-009). |
 | `/demo` | Pre-processed clip with real pipeline output. | AC-DEMO-1: works without sign-in and without any AWS call. AC-DEMO-2: changing a gap re-runs the scheduler in the browser (REQ-DEM-001, REQ-DEM-003). AC-DEMO-3: the judge removes or resizes one speech span with the speech editor (REQ-SPC-005, Assumption A-18). The scheduler re-runs in the browser and placement changes. Nothing is saved, and the demo owner task is BS-T13. |
 | `/app` | Project list and upload. | AC-LIST-1: shows size and duration limits before upload (REQ-ING-003). AC-LIST-2: rejected files show the error code and a plain message (REQ-ING-004, REQ-ING-008). |

@@ -1,7 +1,7 @@
 # Requirements: Ghost Narrator
 
 **Version:** 0.2
-**Status:** Pre-alpha. Specification only. No requirement below is implemented yet.
+**Status:** Specification. See `traceability.md` for implementation status.
 **Normative language:** SHALL is mandatory. SHOULD is recommended. MAY is optional.
 **Format:** EARS (Easy Approach to Requirements Syntax). Each requirement has a stable id of the form `REQ-<AREA>-<NNN>`.
 

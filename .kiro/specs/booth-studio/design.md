@@ -1,7 +1,7 @@
 # Design: Booth studio
 
 **Version:** 0.1
-**Status:** Pre-alpha. Design only.
+**Status:** Design only.
 **Parent design:** `.kiro/specs/ghost-narrator/design.md`. UI design system: `docs/adr/0009-visual-identity.md` and the `--gn-*` tokens in `tokens.css` at the repository root (task T-019).
 
 ## 1. Stack

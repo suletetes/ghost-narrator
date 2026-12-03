@@ -2,7 +2,7 @@
 
 The Booth: the studio where a describer reviews, edits and approves every description line.
 
-Status: pre-alpha, deployed at https://ghost-narrator.vercel.app. The studio runs on the server. Projects, uploads, analysis runs, cue decisions, the schedule, export and the audit log are stored through the repository in `lib/repository/`. Browser storage is not used for project data. Voice and speaking rate are saved on the project record through `PATCH /api/projects/[id]`. The flat routes (`/projects`, `/studio`, `/settings`) moved under `/app` (BS-T16, decision D-016) and now answer with a permanent redirect.
+Status: live demo at https://ghost-narrator.vercel.app. The studio runs on the server. Projects, uploads, analysis runs, cue decisions, the schedule, export and the audit log are stored through the repository in `lib/repository/`. Browser storage is not used for project data. Voice and speaking rate are saved on the project record through `PATCH /api/projects/[id]`. The flat routes (`/projects`, `/studio`, `/settings`) moved under `/app` (BS-T16, decision D-016) and now answer with a permanent redirect.
 
 ## What exists
 

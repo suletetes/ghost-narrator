@@ -1,7 +1,7 @@
 # Requirements: Projectionist MCP server
 
 **Version:** 0.1
-**Status:** Pre-alpha. `mcp/projectionist/src/index.ts` exports the four tool names. Each requirement is Planned until its task is accepted.
+**Status:** Partly built. `mcp/projectionist/src/index.ts` exports the four tool names. Each requirement is Planned until its task is accepted.
 **Parent:** `.kiro/specs/ghost-narrator/requirements.md` defines every REQ id. This file selects the ids that the MCP server must satisfy and adds tool-level acceptance criteria. It does not define new ids.
 
 ## 1. Scope

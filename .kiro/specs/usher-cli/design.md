@@ -1,7 +1,7 @@
 # Design: Usher CLI, hook and Power
 
 **Version:** 0.1
-**Status:** Pre-alpha. Design only.
+**Status:** Design only.
 **Parent design:** `.kiro/specs/ghost-narrator/design.md`.
 
 ## 1. Pieces

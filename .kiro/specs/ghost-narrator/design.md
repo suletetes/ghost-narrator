@@ -1,7 +1,7 @@
 # Design: Ghost Narrator
 
 **Version:** 0.1
-**Status:** Pre-alpha. The type definitions, cue lifecycle, project authorization, gap derivation, greedy scheduler and WebVTT codec exist in `core/`. The export builder, the studio, the Worker pipeline and every AWS call do not.
+**Status:** Partly built. See `traceability.md` and `evidence/gate/` for current implementation status.
 **Requirements:** `requirements.md` in this folder defines every REQ id cited below.
 **Focused designs:** `projectionist-core`, `booth-studio`, `usher-cli`, `projectionist-mcp` (siblings under `.kiro/specs/`). They add module-level detail and cite the same REQ ids.
 

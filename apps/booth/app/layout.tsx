@@ -39,8 +39,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </main>
         <footer className="gn-footer">
           <div>
-            <span>Ghost Narrator</span> · <span>Pre-alpha</span> · <span>MIT License</span> ·{" "}
-            <span>Property tests: see core/test/properties.test.ts</span>
+            <span>Ghost Narrator</span> · <span>Kiroween 2026 · Frankenstein</span> ·{" "}
+            <span>MIT License</span> · <span>Property tests: see core/test/properties.test.ts</span>
           </div>
           <div>
             <span>WCAG 1.2.5 diagnostic workflow</span> ·{" "}

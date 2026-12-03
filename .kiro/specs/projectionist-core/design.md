@@ -1,7 +1,7 @@
 # Design: Projectionist core
 
 **Version:** 0.1
-**Status:** Pre-alpha. Partly built; see `tasks.md` for what exists.
+**Status:** Partly built; see `tasks.md` for what exists.
 **Parent design:** `.kiro/specs/ghost-narrator/design.md`. Contracts in umbrella section 3, state machine in section 5, scheduler policy in section 6. This file adds module layout, function signatures and the property test plan.
 
 ## 1. Module layout (planned)
@@ -60,7 +60,7 @@ readingTimeMs(text: string, wordsPerMinute: number): Millis
 
 All functions are pure. `Result<T>` is `{ ok: true; value: T } | { ok: false; error: { code: ErrorCode; message: string } }`.
 
-The hash is `hashMeasurement`, SHA-256 in lowercase hex over the UTF-8 string `v1|<voiceId>|<speakingRate formatted with exactly 3 decimals>|<normalizeCueText(text)>`. The fields keep this order, and `|` never appears inside a voice id. The hash is not a core function. It lives in `worker/src/measure/hash.ts`, which the Worker stage 7 and the Booth both import, because hashing needs `node:crypto` and `core/src` may not import it (lint rule of PC-T01). Core receives the hash as a string and checks only that it is present and equal to the stored one. The current `measureHash` in `core/src/lifecycle.ts` is a non-cryptographic placeholder with a different input, and it is not the function defined here. PC-T07 removes it from core, and BS-T08 switches its callers to `hashMeasurement`. Pre-alpha measurements made with the placeholder are re-measured, not migrated. `mergeCuts` keeps the first cut of each cluster (REQ-SHT-002).
+The hash is `hashMeasurement`, SHA-256 in lowercase hex over the UTF-8 string `v1|<voiceId>|<speakingRate formatted with exactly 3 decimals>|<normalizeCueText(text)>`. The fields keep this order, and `|` never appears inside a voice id. The hash is not a core function. It lives in `worker/src/measure/hash.ts`, which the Worker stage 7 and the Booth both import, because hashing needs `node:crypto` and `core/src` may not import it (lint rule of PC-T01). Core receives the hash as a string and checks only that it is present and equal to the stored one. The current `measureHash` in `core/src/lifecycle.ts` is a non-cryptographic placeholder with a different input, and it is not the function defined here. PC-T07 removes it from core, and BS-T08 switches its callers to `hashMeasurement`. Earlier measurements made with the placeholder are re-measured, not migrated. `mergeCuts` keeps the first cut of each cluster (REQ-SHT-002).
 
 ## 3. Interval model
 

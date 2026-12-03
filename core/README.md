@@ -2,7 +2,7 @@
 
 Shared domain types for Ghost Narrator, plus the pure logic that sits on top of them.
 
-Status: pre-alpha. Types, lifecycle, authorization checks, gap derivation, the scheduler (algorithm 2, an exact dynamic program), pause placement, shot clustering, title-card timing, speech corrections, the export builder and the WebVTT codec exist. The scheduler does not meet property P4, REQ-SCH-011 (see the table below and `docs/adr/0014-scheduler-algorithm.md`).
+Status: built in part. Types, lifecycle, authorization checks, gap derivation, the scheduler (algorithm 2, an exact dynamic program), pause placement, shot clustering, title-card timing, speech corrections, the export builder and the WebVTT codec exist. Property P4, REQ-SCH-011, passes as a normal test after the 2026-11-21 count-property amendment; the earlier per-cue wording and its counterexample are kept as regression evidence (see the table below and `docs/adr/0014-scheduler-algorithm.md`).
 
 ## What exists
 

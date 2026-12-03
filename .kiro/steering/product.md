@@ -4,7 +4,7 @@ inclusion: always
 
 # Product steering: Ghost Narrator
 
-Status: pre-alpha. Hackathon: Kiroween 2026. Read this before any change.
+Status: live demo. Hackathon: Kiroween 2026. Read this before any change.
 
 ## One sentence
 

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "The Booth: studio web app (Next.js 16, hosted on Vercel). Pre-alpha, not deployed.",
+  "description": "The Booth: studio web app (Next.js 16, hosted on Vercel), live at https://ghost-narrator.vercel.app.",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

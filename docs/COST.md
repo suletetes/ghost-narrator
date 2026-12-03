@@ -52,7 +52,7 @@ Unit prices for AWS services are for US East (N. Virginia), `us-east-1`, USD, on
 | AWS Budgets alarm thresholds | per alarm | $25 and $50 | Assumption | Maintainer choice, sized against the $200 credit | not applicable |
 | Spend ceiling, lean | whole project | $30 | Assumption | Maintainer target. The modeled total is below | not applicable |
 | Spend ceiling, comfortable | whole project | $150 | Assumption | Maintainer target. The modeled total is below | not applicable |
-| Cost per video minute | per minute | $0.000926 | Verified 2026-12-02 | Live local run with real Bedrock Nova Lite, `evidence/gate/g6/report.md` | 2026-12-02 |
+| Cost per video minute | per minute | $0.000926 | Verified 2026-12-02 | Live local run with real Bedrock Nova Lite, [evidence/gate/g6/report.md](https://github.com/suletetes/ghost-narrator/blob/main/evidence/gate/g6/report.md) | 2026-12-02 |
 
 ### Non-price facts used by the models
 

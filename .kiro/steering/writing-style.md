@@ -14,7 +14,7 @@ This applies to every word written in this repository: Markdown, code comments, 
 4. No emoji in product UI or docs.
 5. No rule-of-three padding, inflated symbolism, or vague attributions ("experts say").
 
-Hyphens inside compound words (pre-alpha, read-aloud) are fine.
+Hyphens inside compound words (read-aloud, title-card) are fine.
 
 ## Replacements
 

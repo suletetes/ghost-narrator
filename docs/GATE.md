@@ -12,6 +12,7 @@ Thresholds were fixed before any results were seen. No threshold was changed aft
 | G4 | Scheduler properties | P1, P2 and P7 each pass 10,000 fast-check runs. Every approved cue is placed, unplaced with a reason, or an extended pause | **Pass.** P1, P2, P7 each passed 10,000 runs with seed 20261113. All properties P1 to P10 pass. Evidence: `evidence/gate/g4/`, `evidence/pbt/` |
 | G5 | Vision call from the maintainer's account | One successful Bedrock call with the model id from `BEDROCK_MODEL_ID` | **Pass.** 2026-11-13 Converse call, HTTP 200, `amazon.nova-lite-v1:0` in `us-east-1`; owner confirmed account 4226 is theirs on 2026-12-02. Evidence: `evidence/gate/g5/owner-confirmation.md`, `RUN-LOG.md` |
 | G6 | Cost per video minute | A number written down from real usage | **Pass.** 2026-12-02 live run on the G1 clip: 11,728 input + 1,246 output tokens, $0.00100272 total, **$0.000926 per minute**. Evidence: `evidence/gate/g6/report.md`, `docs/COST.md` |
+| G7 | Outreach to blind or low-vision contacts | At least 3 messages sent to blind or low-vision contacts; replies not required | **Not sent.** Ready-to-send package and evidence templates in `evidence/gate/g7/READY-TO-SEND.md`. No messages fabricated. |
 
 ## Decision
 

@@ -82,7 +82,7 @@ Local emulator runs do not prove the deployed system works. Steps 1 to 8 were ch
 8. Confirm the budget alarms exist and that no other resource was created.
 9. Run the teardown steps below and confirm the account is empty of project resources.
 
-The full suite passes under Node 22 and the live checklist has been exercised. Gates G1 to G6 pass with recorded evidence in `evidence/gate/`; G7 outreach remains open. The web app no longer uses a legacy status label. See `docs/GATE.md` for the current decision.
+The full suite passes under Node 22 and the live checklist has been exercised. Gates G1 to G6 pass with recorded evidence in `evidence/gate/`. The web app no longer uses a legacy status label. See `docs/GATE.md` for the current decision.
 
 ## Monitoring through judging (to 2027-01-29)
 

@@ -113,7 +113,7 @@ python-dateutil==2.9.0.post0
     # via botocore
 python-dotenv==1.2.4
     # via pydantic-settings
-pywin32==312
+pywin32==312 ; sys_platform == "win32"
     # via docker
 pyyaml==6.0.4
     # via
